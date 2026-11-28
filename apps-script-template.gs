@@ -1,5 +1,5 @@
 /**
- * 헤니 AI 오피스 v3.0 — Google Apps Script 백엔드 (공개 템플릿)
+ * 헤니 AI 오피스 v3.5 — Google Apps Script 백엔드 (공개 템플릿)
  * ------------------------------------------------------------------
  * 이 파일은 공개 저장소(preceo/pickle-ai-office)에 올라가는 "빈 템플릿"입니다.
  * 실제 시트 ID·비밀번호·노션 토큰은 아래 상수에 직접 채워 넣으세요.
@@ -7,6 +7,7 @@
  *   var PASSCODE       = '여기에_비밀번호';
  *   var NOTION_TOKEN   = '';                    // 선택 (노션 매뉴얼 연동)
  *   var NOTION_PAGE_ID = '여기에_노션_페이지ID';  // 선택
+ *   var CRM_SHEET_ID   = '여기에_CRM_시트ID';     // 선택 (고객 CRM 탭)
  *
  * 설치 (처음 한 번만)
  * 1) https://script.google.com → 새 프로젝트
@@ -19,12 +20,20 @@
  *    → [배포] → 나온 "웹 앱 URL"(.../exec)을 복사
  * 5) 오피스 앱 → ⚙️ 설정 → 실시간 연동에 URL + 비밀번호 입력 → [연결 테스트]
  *
- * v2.0 → v3.0 업데이트 방법 (이미 배포한 경우)
+ * v3.4 → v3.5 업데이트 방법 (이미 배포한 경우)
  *  1) script.google.com 에서 기존 프로젝트 열기
- *  2) Code.gs 전체를 이 파일로 교체 (PASSCODE·SHEET_ID 는 그대로 유지)
- *  3) [배포] → [배포 관리] → 연필(수정) → 버전: "새 버전" → [배포]
+ *  2) Code.gs 전체를 이 파일로 교체 (PASSCODE·SHEET_ID·CRM_SHEET_ID 는 그대로 유지)
+ *  3) [저장] → [배포] → [배포 관리] → 연필(수정) → 버전: "새 버전" → [배포]
  *     ← 이 단계를 빠뜨리면 앱은 계속 옛 버전을 봅니다.
- *  4) 앱에서 [연결 테스트] → 설정에 "v3.0" 이 보이면 완료
+ *  4) 앱에서 [연결 테스트] → 설정에 "v3.5" 가 보이면 완료
+ *
+ * 고객 CRM 연동 (선택 · v3.5에서 추가)
+ *  · CRM_SHEET_ID 는 'AI BRIEF CRM 고객상담-V2' 스프레드시트의 ID 입니다.
+ *  · 탭 이름은 CRM_TAB('상담기록') 이고, A~R 18개 컬럼을 그대로 씁니다.
+ *      A 날짜 | B 고객명 | C 카테고리 | D 중요도 | E 키워드 | F 상담요약 | G 해야할일 | H 마감일
+ *      I 체크 | J 원본입력 | K 저장시간 | L 완료 | M record_id | N 수정시간 | O 상태
+ *      P 삭제여부 | Q 삭제시간 | R 삭제자
+ *  · 비워두면 앱의 고객 CRM 탭은 "CRM 시트 ID를 채워 주세요" 안내만 보여줍니다.
  *
  * 노션 매뉴얼 연동 (선택 · 원할 때만)
  *  1) https://www.notion.so/my-integrations → [새 통합] → 이름 입력 → 시크릿 토큰 복사
@@ -34,7 +43,7 @@
  *  ※ 토큰을 비워두면 앱의 [새 매뉴얼]은 자동으로 작업함에 [매뉴얼등록]으로 넘어갑니다.
  *
  * 동작 (GET / POST text/plain JSON 모두 지원)
- *   action=ping          연결 확인 { ok, time, tz, version, notionConfigured }
+ *   action=ping          연결 확인 { ok, time, tz, version, notionConfigured, crmConfigured }
  *   action=calendar      캘린더 일정 (start·end=YYYY-MM-DD 범위 / 없으면 오늘부터 7일)
  *   action=tasks         작업함 (limit=20 기본, limit=all 이면 전체)
  *   action=add_task      작업함에 pending 행 추가
@@ -43,6 +52,10 @@
  *   action=delete_event  calendarId + eventId 로 삭제
  *   action=manuals       노션 '업무 매뉴얼' 페이지 하위 블록 목록
  *   action=add_manual    노션에 제목(heading_3)+본문(paragraph) 추가 (토큰 없으면 작업함으로)
+ *   action=crm_list      상담기록 시트 목록 (삭제된 행 제외 · 최신 행이 먼저)
+ *   action=crm_add       상담기록에 새 상담 1행 추가
+ *   action=crm_toggle    recordId 로 찾아 체크·완료·상태·수정시간 토글
+ *   action=crm_update    recordId 로 찾아 상담요약·해야할일·마감일·중요도·카테고리·상태 수정
  *
  * 참고: 브라우저에서 POST application/json 을 보내면 preflight(OPTIONS)가 막혀
  *       CORS 오류가 납니다. 그래서 오피스 앱은 text/plain POST 를 먼저 시도하고
@@ -62,6 +75,11 @@ var MAX_EVENTS   = 600;                  // 한 번에 돌려줄 최대 일정 �
 var NOTION_TOKEN   = '';                       // notion.so/my-integrations 시크릿 토큰
 var NOTION_PAGE_ID = '여기에_노션_페이지ID';    // '업무 매뉴얼 (GPT용)' 페이지 ID
 var NOTION_VERSION = '2022-06-28';
+
+/* 고객 CRM (선택 · AI BRIEF CRM 고객상담-V2) */
+var CRM_SHEET_ID = '여기에_CRM_시트ID';   // CRM 스프레드시트 ID
+var CRM_TAB      = '상담기록';            // CRM 탭 이름
+var CRM_COLS     = 18;                    // A~R 18개 컬럼 고정
 
 /* ===================== 라우팅 ===================== */
 function doGet(e) {
@@ -91,7 +109,7 @@ function handle(p) {
       return out({ ok: false, error: 'unauthorized' });
     }
     if (action === 'ping') {
-      return out({ ok: true, time: now(), tz: tz(), version: '3.0', notionConfigured: notionOn() });
+      return out({ ok: true, time: now(), tz: tz(), version: '3.5', notionConfigured: notionOn(), crmConfigured: crmOn() });
     }
     if (action === 'calendar') {
       return out({ ok: true, time: now(), events: readCalendar(p.start, p.end, Number(p.days || DEFAULT_DAYS)) });
@@ -116,6 +134,18 @@ function handle(p) {
     }
     if (action === 'add_manual') {
       return out(addManual(p));
+    }
+    if (action === 'crm_list') {
+      return out(crmList());
+    }
+    if (action === 'crm_add') {
+      return out(crmAdd(p));
+    }
+    if (action === 'crm_toggle') {
+      return out(crmToggle(p));
+    }
+    if (action === 'crm_update') {
+      return out(crmUpdate(p));
     }
     return out({ ok: false, error: 'unknown_action' });
   } catch (err) {
@@ -401,6 +431,302 @@ function sheet() {
   return sh;
 }
 
+/* ===================== 고객 CRM (AI BRIEF CRM 고객상담-V2) ===================== */
+/*
+ * 상담기록 탭 A~R 18개 컬럼 — 기존 CRM v2 프로그램과 100% 같은 순서를 씁니다.
+ *  A 날짜 | B 고객명 | C 카테고리 | D 중요도 | E 키워드 | F 상담요약 | G 해야할일 | H 마감일
+ *  I 체크 | J 원본입력 | K 저장시간 | L 완료 | M record_id | N 수정시간 | O 상태
+ *  P 삭제여부 | Q 삭제시간 | R 삭제자
+ */
+var CRM_C = {
+  date: 1, customer: 2, category: 3, priority: 4, keywords: 5, summary: 6,
+  todo: 7, dueDate: 8, checked: 9, source: 10, createdAt: 11, done: 12,
+  recordId: 13, updatedAt: 14, status: 15, deleted: 16, deletedAt: 17, deletedBy: 18
+};
+
+function crmOn() {
+  var id = String(CRM_SHEET_ID || '').trim();
+  if (!id) return false;
+  if (id.indexOf('여기에') === 0) return false;
+  return true;
+}
+
+function crmSheet() {
+  if (!crmOn()) throw new Error('CRM 시트 ID(CRM_SHEET_ID)가 설정되지 않았습니다');
+  var ss = SpreadsheetApp.openById(CRM_SHEET_ID);
+  var sh = ss.getSheetByName(CRM_TAB);
+  if (!sh) throw new Error('CRM 탭("' + CRM_TAB + '")을 찾을 수 없습니다');
+  return sh;
+}
+
+function crmList() {
+  if (!crmOn()) {
+    return {
+      ok: false,
+      error: 'crm_not_configured',
+      message: 'CRM_SHEET_ID 가 비어 있습니다. Apps Script 설정에서 CRM 스프레드시트 ID를 채우고 새 버전으로 배포해 주세요.'
+    };
+  }
+  var sh = crmSheet();
+  var last = sh.getLastRow();
+  if (last < 2) return { ok: true, time: now(), tab: CRM_TAB, count: 0, items: [] };
+
+  var values = sh.getRange(2, 1, last - 1, CRM_COLS).getValues();
+  var items = [];
+  for (var i = 0; i < values.length; i++) {
+    var r = values[i];
+    if (crmDeleted(r)) continue;                                    // 삭제여부 TRUE 제외
+    if (!String(r[CRM_C.customer - 1] || '').trim()
+      && !String(r[CRM_C.summary - 1] || '').trim()) continue;      // 빈 행 제외
+    items.push(crmItem(r, i + 2));
+  }
+  items.reverse(); // 최신 행이 먼저
+  return { ok: true, time: now(), tab: CRM_TAB, count: items.length, items: items };
+}
+
+function crmItem(r, row) {
+  var done = isTrue(r[CRM_C.done - 1]);
+  var checked = isTrue(r[CRM_C.checked - 1]);
+  var status = String(r[CRM_C.status - 1] || '').trim();
+  if (!status) status = done ? '완료' : '진행중';
+  return {
+    recordId: String(r[CRM_C.recordId - 1] || '').trim(),
+    rowIndex: row,
+    date: cellDate(r[CRM_C.date - 1]),
+    customer: String(r[CRM_C.customer - 1] || '').trim(),
+    category: String(r[CRM_C.category - 1] || '').trim(),
+    priority: String(r[CRM_C.priority - 1] || '').trim(),
+    keywords: String(r[CRM_C.keywords - 1] || '').trim(),
+    summary: String(r[CRM_C.summary - 1] || ''),
+    todo: String(r[CRM_C.todo - 1] || ''),
+    dueDate: cellDate(r[CRM_C.dueDate - 1]),
+    checked: checked,
+    done: done,
+    status: status,
+    updatedAt: cellTime(r[CRM_C.updatedAt - 1])
+  };
+}
+
+/* 마지막으로 값이 있는 행 번호 (헤더 1행 다음부터) */
+function crmLastDataRow(sh) {
+  var last = sh.getLastRow();
+  if (last < 2) return 1;
+  var values = sh.getRange(2, 1, last - 1, CRM_COLS).getValues();
+  for (var i = values.length - 1; i >= 0; i--) {
+    var r = values[i];
+    for (var c = 0; c < CRM_COLS; c++) {
+      if (String(r[c] === null || r[c] === undefined ? '' : r[c]).trim() !== '') return i + 2;
+    }
+  }
+  return 1;
+}
+
+/* record_id 로 행을 찾습니다 (행이 밀려도 안전) */
+function crmFindRow(sh, recordId) {
+  var id = String(recordId || '').trim();
+  if (!id) return 0;
+  var last = sh.getLastRow();
+  if (last < 2) return 0;
+  var recs = sh.getRange(2, CRM_C.recordId, last - 1, 1).getValues();
+  for (var i = 0; i < recs.length; i++) {
+    if (String(recs[i][0] || '').trim() === id) return i + 2;
+  }
+  return 0;
+}
+
+function crmAdd(p) {
+  if (!crmOn()) {
+    return {
+      ok: false,
+      error: 'crm_not_configured',
+      message: 'CRM_SHEET_ID 가 비어 있습니다. Apps Script 설정에서 CRM 스프레드시트 ID를 채우고 새 버전으로 배포해 주세요.'
+    };
+  }
+  var customer = String(p.customer || '').trim();
+  if (!customer) return { ok: false, error: 'empty_customer', message: '고객명을 입력해 주세요' };
+  if (customer.length > 60) customer = customer.slice(0, 60);
+  var summary = String(p.summary || '').trim();
+  if (!summary) return { ok: false, error: 'empty_summary', message: '상담요약을 입력해 주세요' };
+  if (summary.length > 5000) summary = summary.slice(0, 5000);
+  var todo = String(p.todo || '').trim();
+  if (todo.length > 3000) todo = todo.slice(0, 3000);
+
+  var when = parseWhen(p.date);
+  var dateStr = when ? fmtDate(when) : fmtDate(new Date());
+  var due = parseWhen(p.dueDate);
+  var dueStr = due ? fmtDate(due) : '';
+  var category = String(p.category || '').trim().slice(0, 40);
+  var priority = crmPriority(p.priority);
+  var keywords = String(p.keywords || '').trim().slice(0, 500);
+  var source = String(p.source || '').trim().slice(0, 5000);
+
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(10000);
+  } catch (err) {
+    return { ok: false, error: 'busy', message: '다른 저장 작업이 진행 중입니다. 잠시 후 다시 시도해 주세요.' };
+  }
+  try {
+    var sh = crmSheet();
+    var row = crmLastDataRow(sh) + 1;
+    var recordId = 'CRM-' + Utilities.getUuid().toLowerCase();
+    var stamp = now();
+    var values = [];
+    values[CRM_C.date - 1] = dateStr;
+    values[CRM_C.customer - 1] = customer;
+    values[CRM_C.category - 1] = category;
+    values[CRM_C.priority - 1] = priority;
+    values[CRM_C.keywords - 1] = keywords;
+    values[CRM_C.summary - 1] = summary;
+    values[CRM_C.todo - 1] = todo;
+    values[CRM_C.dueDate - 1] = dueStr;
+    values[CRM_C.checked - 1] = false;
+    values[CRM_C.source - 1] = source;
+    values[CRM_C.createdAt - 1] = stamp;
+    values[CRM_C.done - 1] = false;
+    values[CRM_C.recordId - 1] = recordId;
+    values[CRM_C.updatedAt - 1] = stamp;
+    values[CRM_C.status - 1] = '진행중';
+    values[CRM_C.deleted - 1] = false;
+    values[CRM_C.deletedAt - 1] = '';
+    values[CRM_C.deletedBy - 1] = '';
+    sh.getRange(row, 1, 1, CRM_COLS).setValues([values]);
+    SpreadsheetApp.flush();
+    var saved = sh.getRange(row, 1, 1, CRM_COLS).getValues()[0];
+    return { ok: true, time: now(), row: row, recordId: recordId, item: crmItem(saved, row) };
+  } catch (err) {
+    return { ok: false, error: 'write_failed', message: String(err) };
+  } finally {
+    try { lock.releaseLock(); } catch (err2) {}
+  }
+}
+
+function crmToggle(p) {
+  if (!crmOn()) {
+    return { ok: false, error: 'crm_not_configured', message: 'CRM_SHEET_ID 가 설정되지 않았습니다.' };
+  }
+  var recordId = String(p.recordId || '').trim();
+  if (!recordId) return { ok: false, error: 'empty_record', message: '기록 ID가 없습니다' };
+
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(10000);
+  } catch (err) {
+    return { ok: false, error: 'busy', message: '다른 저장 작업이 진행 중입니다. 잠시 후 다시 시도해 주세요.' };
+  }
+  try {
+    var sh = crmSheet();
+    var row = crmFindRow(sh, recordId);
+    if (!row) {
+      return { ok: false, error: 'not_found', message: '해당 상담 기록을 찾지 못했습니다. 새로고침한 뒤 다시 시도해 주세요.' };
+    }
+    var current = isTrue(sh.getRange(row, CRM_C.done).getValue());
+    var next = (p.done === undefined || p.done === null || p.done === '')
+      ? !current
+      : truthy(p.done);
+    var stamp = now();
+    sh.getRange(row, CRM_C.checked).setValue(next);
+    sh.getRange(row, CRM_C.done).setValue(next);
+    sh.getRange(row, CRM_C.status).setValue(next ? '완료' : '진행중');
+    sh.getRange(row, CRM_C.updatedAt).setValue(stamp);
+    SpreadsheetApp.flush();
+    return {
+      ok: true, time: now(), row: row, recordId: recordId,
+      checked: next, done: next, status: next ? '완료' : '진행중', updatedAt: stamp
+    };
+  } catch (err) {
+    return { ok: false, error: 'write_failed', message: String(err) };
+  } finally {
+    try { lock.releaseLock(); } catch (err2) {}
+  }
+}
+
+function crmUpdate(p) {
+  if (!crmOn()) {
+    return { ok: false, error: 'crm_not_configured', message: 'CRM_SHEET_ID 가 설정되지 않았습니다.' };
+  }
+  var recordId = String(p.recordId || '').trim();
+  if (!recordId) return { ok: false, error: 'empty_record', message: '기록 ID가 없습니다' };
+
+  var sets = [];   // [{col, value}]
+  if (has(p, 'customer')) {
+    var customer = String(p.customer || '').trim();
+    if (!customer) return { ok: false, error: 'empty_customer', message: '고객명을 입력해 주세요' };
+    sets.push({ col: CRM_C.customer, value: customer.slice(0, 60) });
+  }
+  if (has(p, 'date')) {
+    var when = parseWhen(p.date);
+    sets.push({ col: CRM_C.date, value: when ? fmtDate(when) : '' });
+  }
+  if (has(p, 'category')) {
+    sets.push({ col: CRM_C.category, value: String(p.category || '').trim().slice(0, 40) });
+  }
+  if (has(p, 'priority')) {
+    sets.push({ col: CRM_C.priority, value: crmPriority(p.priority) });
+  }
+  if (has(p, 'keywords')) {
+    sets.push({ col: CRM_C.keywords, value: String(p.keywords || '').trim().slice(0, 500) });
+  }
+  if (has(p, 'summary')) {
+    var summary = String(p.summary || '').trim();
+    if (!summary) return { ok: false, error: 'empty_summary', message: '상담요약을 입력해 주세요' };
+    sets.push({ col: CRM_C.summary, value: summary.slice(0, 5000) });
+  }
+  if (has(p, 'todo')) {
+    sets.push({ col: CRM_C.todo, value: String(p.todo || '').trim().slice(0, 3000) });
+  }
+  if (has(p, 'dueDate')) {
+    var due = parseWhen(p.dueDate);
+    sets.push({ col: CRM_C.dueDate, value: due ? fmtDate(due) : '' });
+  }
+  if (has(p, 'status')) {
+    var status = String(p.status || '').trim() || '진행중';
+    sets.push({ col: CRM_C.status, value: status });
+    var done = (status === '완료');
+    sets.push({ col: CRM_C.done, value: done });
+    sets.push({ col: CRM_C.checked, value: done });
+  }
+  if (!sets.length) return { ok: false, error: 'empty_update', message: '수정할 내용이 없습니다' };
+
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(10000);
+  } catch (err) {
+    return { ok: false, error: 'busy', message: '다른 저장 작업이 진행 중입니다. 잠시 후 다시 시도해 주세요.' };
+  }
+  try {
+    var sh = crmSheet();
+    var row = crmFindRow(sh, recordId);
+    if (!row) {
+      return { ok: false, error: 'not_found', message: '해당 상담 기록을 찾지 못했습니다. 새로고침한 뒤 다시 시도해 주세요.' };
+    }
+    for (var i = 0; i < sets.length; i++) {
+      sh.getRange(row, sets[i].col).setValue(sets[i].value);
+    }
+    var stamp = now();
+    sh.getRange(row, CRM_C.updatedAt).setValue(stamp);
+    SpreadsheetApp.flush();
+    var saved = sh.getRange(row, 1, 1, CRM_COLS).getValues()[0];
+    return { ok: true, time: now(), row: row, recordId: recordId, item: crmItem(saved, row) };
+  } catch (err) {
+    return { ok: false, error: 'write_failed', message: String(err) };
+  } finally {
+    try { lock.releaseLock(); } catch (err2) {}
+  }
+}
+
+function crmPriority(v) {
+  var s = String(v || '').trim().toLowerCase();
+  if (s === 'high' || s === '높음' || s === '상') return 'high';
+  if (s === 'medium' || s === '중간' || s === '중') return 'medium';
+  if (s === 'low' || s === '낮음' || s === '하') return 'low';
+  return 'normal';
+}
+
+function crmDeleted(r) {
+  return isTrue(r[CRM_C.deleted - 1]) || isTrue(r[CRM_C.deletedAt - 1]);
+}
+
 /* ===================== 노션 업무 매뉴얼 ===================== */
 function notionOn() {
   var token = String(NOTION_TOKEN || '').trim();
@@ -596,10 +922,21 @@ function addManual(p) {
 }
 
 /* ===================== 도우미 ===================== */
+function has(obj, key) {
+  return Object.prototype.hasOwnProperty.call(obj, key) && obj[key] !== undefined && obj[key] !== null;
+}
+
 function truthy(v) {
   if (v === true) return true;
   var s = String(v == null ? '' : v).toLowerCase();
   return s === 'true' || s === '1' || s === 'yes' || s === 'y';
+}
+
+/* TRUE/FALSE 불리언과 'TRUE' 문자열을 모두 받습니다 (기존 CRM v2 시트 호환) */
+function isTrue(v) {
+  if (v === true) return true;
+  var s = String(v === null || v === undefined ? '' : v).trim().toLowerCase();
+  return s === 'true' || s === '1' || s === 'y' || s === 'yes';
 }
 
 function parseWhen(v) {
@@ -629,6 +966,19 @@ function cellTime(v) {
   if (!v) return '';
   if (Object.prototype.toString.call(v) === '[object Date]') return Utilities.formatDate(v, tz(), 'yyyy-MM-dd HH:mm:ss');
   return String(v);
+}
+/* 날짜 셀은 Date 객체·'2026-11-23'·ISO 문자열 어느 쪽이어도 YYYY-MM-DD 로 */
+function cellDate(v) {
+  if (!v) return '';
+  if (Object.prototype.toString.call(v) === '[object Date]') return fmtDate(v);
+  var s = String(v).trim();
+  var m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (m) {
+    var mm = Number(m[2]), dd = Number(m[3]);
+    return m[1] + '-' + (mm < 10 ? '0' : '') + mm + '-' + (dd < 10 ? '0' : '') + dd;
+  }
+  var d = parseWhen(s);
+  return d ? fmtDate(d) : s;
 }
 function clip(s, n) {
   return s.length > n ? s.slice(0, n) + ' …' : s;
