@@ -792,9 +792,9 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
 .qi-head{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin-bottom:6px}
 .qi-head b{font-size:12.5px;color:#4C7C3E;font-family:var(--display)}
 .qi-head span{font-size:11px;color:#9A8D80;line-height:1.45}
-.qi textarea{width:100%;font:inherit;font-size:13px;color:var(--text);background:#fff;border:1px solid var(--line);border-radius:11px;padding:9px 11px;outline:none;line-height:1.6;resize:vertical;min-height:68px;transition:border-color .16s,box-shadow .16s}
+.qi textarea{width:100%;font:inherit;font-size:13px;color:var(--text);background:#fff;border:1px solid var(--line);border-radius:11px;padding:9px 11px;outline:none;line-height:1.6;resize:vertical;min-height:64px;transition:border-color .16s,box-shadow .16s}
 .qi textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(104,163,87,.13)}
-#crmSummary,#crmTodo{min-height:66px}
+#crmSummary,#crmTodo{min-height:58px}
 .qi-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .qi-acts .btn{font-size:11.5px;padding:7px 10px}
 .qi-henny{background:#F7FAF2;border-color:#E1EBD6;color:#5B7A48}
@@ -804,6 +804,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
 .qi-status:empty{display:none}
 .qi-status.ok{color:#5F7F4C}
 .qi-status.warn{color:#B07A4A}
+.qi-done .qi-head span{display:none}
 .qi-cal{margin:10px 1px 0}
 .qi-cal b{color:#6E8F5C}
 .qi-cal[hidden]{display:none}
@@ -5135,6 +5136,8 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     var rep = qiApply(parsed);
     qiState.raw = String(text).slice(0, QI_RAW_MAX);
     qiState.last = rep;
+    var panel = $('#crmQuick');
+    if (panel && rep.filled.length) panel.classList.add('qi-done');
     var msg = rep.filled.length
       ? ('✨ ' + rep.filled.length + '개 항목을 채웠어요 — ' + rep.filled.join(' · '))
       : '이미 채워진 값과 같아 바꾼 항목이 없어요';
@@ -5152,7 +5155,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
   }
   function qiPrepareAdd(){
     var panel = $('#crmQuick');
-    if (panel) panel.hidden = false;
+    if (panel){ panel.hidden = false; panel.classList.remove('qi-done'); }
     var row = $('#crmQuickCalRow');
     if (row) row.hidden = false;
     var cal = $('#crmQuickCal');
