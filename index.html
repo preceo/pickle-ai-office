@@ -1104,6 +1104,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
           <ol>
             <li>script.google.com → 새 프로젝트 → 내려받은 <b>pickle_office_apps_script.txt</b> 전체를 붙여넣기</li>
             <li>맨 위 <b>PASSCODE</b>를 원하는 비밀번호로 바꾸고 저장</li>
+            <li>(고객 CRM) <b>CRM_SHEET_ID</b>에 ‘AI BRIEF CRM 고객상담-V2’ 시트 ID를 넣으면 <b>📋 고객 CRM</b> 탭이 켜집니다</li>
             <li>배포 → 새 배포 → 유형 <b>웹 앱</b> / 실행 <b>나</b> / 액세스 <b>모든 사용자</b> → 배포</li>
             <li>나온 <b>웹 앱 URL</b>을 위에 붙여넣고 [연결 테스트]</li>
             <li>(선택) 노션 매뉴얼까지 실시간으로 보려면 <b>NOTION_TOKEN</b>을 채우고 <b>배포 관리 → 수정 → 새 버전</b>으로 다시 배포</li>
@@ -2830,12 +2831,17 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
       live = {
         on:false, connecting:false, error:'',
         lastOk:0, lastErr:0, lastPing:0, lastCal:0, lastTasks:0,
-        cal:[], tasks:[], calBusy:false, taskBusy:false
+        cal:[], tasks:[], tasksAll:[], calBusy:false, taskBusy:false,
+        calRange:'', lastTasksAll:0, lastSearchCal:0, serverVersion:'',
+        manuals:[], notionConfigured:null, lastManuals:0, mnBusy:false, mnError:'',
+        crm:[], crmBusy:false, lastCrm:0, crmError:'', crmOld:false, crmConfigured:null
       };
       if($('#connUrl')) $('#connUrl').value = '';
       if($('#connPass')) $('#connPass').value = '';
       refreshLiveUI();
       renderCalendar();
+      renderManuals();
+      renderCrm();
       renderRoomTabs();
       renderRoomPanel();
       lockState.locked = false;
