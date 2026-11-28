@@ -3630,6 +3630,7 @@ a{color:var(--green-dark)}
     bookmark: { label: '링크', cls: '' }
   };
   var mnState = { q: '' };
+  var mnPreviewMode = false;
 
   function syncManuals(silent){
     if(!hasConn()){ renderManuals(); return Promise.resolve(false); }
@@ -3668,7 +3669,7 @@ a{color:var(--green-dark)}
     if(!host) return;
     var cnt = $('#mnCount');
     if(cnt) cnt.textContent = live.manuals && live.manuals.length ? (live.manuals.length + '개 블록') : '';
-    if(!hasConn()){
+    if(!hasConn() && !mnPreviewMode){
       host.innerHTML = '<div class="mn-lock"><div class="lk">📚</div><h3>노션 매뉴얼을 보려면 연동이 필요해요</h3>'
         + '<p>설정에서 <b>Apps Script 웹앱 URL · 비밀번호</b>를 연결하면<br />‘업무 매뉴얼 (GPT용)’ 페이지를 그대로 읽어옵니다.</p>'
         + '<button class="btn primary" type="button" data-act="go-conn">설정에서 연결하기 →</button></div>';
@@ -3835,6 +3836,17 @@ a{color:var(--green-dark)}
     calDays: calDays,
     calTitle: calTitle,
     setCalView: setCalView,
+    renderManuals: renderManuals,
+    manualsPreview: function(items, configured){
+      mnPreviewMode = true;
+      live.manuals = (items || []).map(function(b){
+        return { id: String(b.id || ''), type: String(b.type || 'paragraph'), text: String(b.text || ''), checked: !!b.checked, hasChildren: false };
+      });
+      live.notionConfigured = configured !== false;
+      live.mnBusy = false;
+      live.mnError = '';
+      renderManuals();
+    },
     renderCalendar: renderCalendar,
     renderMonth: renderMonth,
     renderWeek: renderWeek,
