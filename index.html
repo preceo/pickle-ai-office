@@ -1706,13 +1706,13 @@ a{color:var(--green-dark)}
       memo.taskSync = 'sent';
       memo.sheetId = String(d.id || '');
       saveState();
-      if(activeRoom === room.id) renderRoomPanel();
+      if(activeRoom === room.id) refreshPanel();
       toast('작업함에 등록했어요 · 5분 안에 처리돼요');
-      setTimeout(function(){ syncTasks(true); }, 2500);
+      setTimeout(function(){ syncTasks(true); }, 800);
     }).catch(function(err){
       memo.taskSync = 'failed';
       saveState();
-      if(activeRoom === room.id) renderRoomPanel();
+      if(activeRoom === room.id) refreshPanel();
       toast('작업함 등록 실패 · ' + ((err && err.message) || '연결을 확인해 주세요') + ' — 메모는 저장됐어요');
     });
   }
@@ -1850,9 +1850,9 @@ a{color:var(--green-dark)}
       if(e.target && e.target.id === 'memoForm'){
         e.preventDefault();
         var input = $('#memoInput');
-        addMemo(input.value);
-        input.value = '';
-        input.focus();
+        addMemo(input ? input.value : '');
+        var fresh = $('#memoInput');
+        if(fresh){ fresh.value = ''; fresh.focus(); }
       }
     });
     $('#roomPanel').addEventListener('click', function(e){
@@ -2117,14 +2117,14 @@ a{color:var(--green-dark)}
       markResult(true);
       refreshLiveUI();
       renderRoomTabs();
-      renderRoomPanel();
+      refreshPanel();
       pushLiveBubble();
       return true;
     }).catch(function(err){
       live.taskBusy = false;
       markResult(false, (err && err.message) || '작업함을 불러오지 못했어요');
       refreshLiveUI();
-      renderRoomPanel();
+      refreshPanel();
       if(!silent) toast('작업함 · ' + live.error);
       return false;
     });
@@ -2204,6 +2204,16 @@ a{color:var(--green-dark)}
   }
 
   function taskKey(t){ return t.id || String(t.row); }
+
+  /* 입력 중인 메모를 지우지 않도록 패널 재렌더을 잠시 미룹니다 */
+  function canRerenderPanel(){
+    var el = document.activeElement;
+    if(el && el.id === 'memoInput' && el.value) return false;
+    return true;
+  }
+  function refreshPanel(){
+    if(canRerenderPanel()) renderRoomPanel();
+  }
 
   function unreadByRoom(){
     var out = {};
