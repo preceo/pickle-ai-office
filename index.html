@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>JK's AI 오피스 v3.3</title>
+<title>JK's AI 오피스 v3.4</title>
 <meta name="description" content="프라임에셋 지사장 정진규 대표님의 비주얼 AI 오피스 — 통합 스마트 검색, 월·주·일 캘린더(등록/수정/삭제·PDF), 노션 업무 매뉴얼, 4개 방과 5개 루틴." />
 <meta name="theme-color" content="#FAF7F2" />
 <meta name="color-scheme" content="light" />
@@ -490,6 +490,76 @@ a{color:var(--green-dark)}
 .conn-steps li{font-size:11.5px;color:#8D8175;line-height:1.55}
 .conn-steps b{color:#6B5B45}
 
+/* ---------- 잠금(로그인) 화면 ---------- */
+.lock-out{
+  flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;
+  background:#fff;border:1px solid var(--line);border-radius:999px;
+  padding:6px 10px;font-size:11.5px;color:#7E7266;cursor:pointer;
+  box-shadow:0 2px 8px rgba(107,79,53,.05);transition:.16s;white-space:nowrap;
+}
+.lock-out:hover{border-color:#E3C7BE;color:#B4644F;background:#FDF6F4}
+.lock-out:active{transform:scale(.97)}
+
+html.prelocked .app,html.prelocked .sheet,html.prelocked .sheet-backdrop,
+html.prelocked .search-panel,html.prelocked .modal,html.prelocked .modal-back,
+html.prelocked .toast,html.prelocked #printArea{display:none !important}
+body.is-locked{overflow:hidden}
+body.is-locked .app,body.is-locked .sheet,body.is-locked .sheet-backdrop,
+body.is-locked .search-panel,body.is-locked .modal,body.is-locked .modal-back,
+body.is-locked .toast,body.is-locked #printArea{display:none !important}
+
+.lock-screen{
+  position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;
+  padding:calc(22px + env(safe-area-inset-top)) 18px calc(22px + env(safe-area-inset-bottom));
+  overflow:auto;
+  background:
+    radial-gradient(700px 360px at 12% -10%, #FFFDF8 0%, rgba(255,253,248,0) 64%),
+    radial-gradient(620px 340px at 100% 6%, #EFF7E5 0%, rgba(239,247,229,0) 62%),
+    var(--bg);
+}
+.lock-card{
+  width:100%;max-width:372px;background:#fff;border:1px solid var(--line);
+  border-radius:26px;box-shadow:var(--shadow-lift);padding:30px 22px 18px;text-align:center;
+}
+.lock-mascot{
+  width:62px;height:62px;margin:0 auto 12px;border-radius:20px;
+  background:linear-gradient(160deg,#F2F9EA,#E2EFD6);border:1px solid #D9E8CB;
+  display:grid;place-items:center;box-shadow:0 6px 18px rgba(104,163,87,.18);
+}
+.lock-name{font-size:22px;color:#33291F;letter-spacing:-.02em}
+.lock-sub{font-size:11.5px;color:var(--muted);margin-top:3px}
+.lock-reason{
+  margin-top:12px;font-size:12px;color:#8A6A3E;background:#FBF6EC;border:1px solid #EFE3CB;
+  border-radius:12px;padding:8px 10px;line-height:1.5;text-align:left;
+}
+.lock-field{display:block;text-align:left;margin-top:16px}
+.lock-field > span{display:block;font-size:11.5px;color:#9A8D80;margin-bottom:5px}
+.lock-field input{
+  width:100%;font:inherit;font-size:14px;color:var(--text);background:#FCFAF6;
+  border:1px solid var(--line);border-radius:12px;padding:11px 12px;outline:none;
+  transition:border-color .16s,box-shadow .16s;
+}
+.lock-field input:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(104,163,87,.13);background:#fff}
+.lock-err{min-height:19px;margin-top:8px;font-size:12px;color:#B4644F;line-height:1.45}
+.lock-submit{width:100%;margin-top:4px;padding:12px 14px;font-size:14px;border-radius:13px}
+.lock-submit:disabled{opacity:.7;cursor:default}
+.lock-logout{
+  display:block;width:100%;margin-top:16px;padding:8px 4px;
+  background:none;border:0;border-top:1px solid var(--line-soft);
+  font-size:11.5px;color:#A09383;cursor:pointer;transition:color .16s;
+}
+.lock-logout:hover{color:#B4644F}
+.lock-foot{font-size:10.5px;color:#B3A698;margin-top:10px;line-height:1.5}
+.lock-hint{font-size:10.5px;color:#A9BD9A;margin-top:7px}
+@keyframes lockShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+.lock-card.shake{animation:lockShake .32s ease}
+
+.set-select{
+  font:inherit;font-size:12.5px;color:var(--text);background:#FCFAF6;
+  border:1px solid var(--line);border-radius:11px;padding:8px 10px;outline:none;max-width:140px;flex:0 0 auto;
+}
+.set-select:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(104,163,87,.13);background:#fff}
+
 /* ---------- 통합 검색 ---------- */
 .search-box{display:flex;align-items:center;gap:8px;max-width:1080px;margin:9px auto 0;background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px 11px;box-shadow:0 3px 12px rgba(107,79,53,.05);transition:border-color .16s,box-shadow .16s}
 .search-box:focus-within{border-color:var(--green);box-shadow:0 0 0 3px rgba(104,163,87,.13)}
@@ -699,6 +769,8 @@ a{color:var(--green-dark)}
   .brand h1{font-size:17px}
   .mascot{width:40px;height:40px;border-radius:13px}
   .status{font-size:10.5px;padding:5px 9px}
+  .lock-out{padding:7px 10px;font-size:13px;min-width:34px;justify-content:center}
+  .lock-out .lbl{display:none}
   .rc-now{font-size:11px}
 }
 @media(min-width:760px){
@@ -730,9 +802,23 @@ a{color:var(--green-dark)}
   *{animation-duration:.001ms !important;transition-duration:.001ms !important}
 }
 </style>
+<script>
+/* 잠금 상태면 첫 화면부터 본문을 가립니다 — 잠금 화면이 그려지기 전 민감 정보가 잠깐 보이는 것을 막음 */
+(function(){
+  try{
+    var c = JSON.parse(localStorage.getItem('henny-office-conn.v1') || '{}') || {};
+    if(!c.url) return;
+    var l = JSON.parse(localStorage.getItem('henny-office-lock.v1') || '{}') || {};
+    if(!l.lastActivityAt && l.locked !== true) return;
+    var min = (l.autoLockMin === 0 || l.autoLockMin === 30) ? l.autoLockMin : 10;
+    var idle = Date.now() - (Number(l.lastActivityAt) || 0);
+    if(l.locked === true || (min > 0 && idle >= min * 60000)) document.documentElement.className += ' prelocked';
+  }catch(e){}
+})();
+</script>
 </head>
 <body>
-<div class="app">
+<div class="app" id="appRoot">
 
   <div class="topbar-wrap">
     <header class="topbar">
@@ -754,6 +840,7 @@ a{color:var(--green-dark)}
         </div>
       </div>
       <div class="status demo" id="statusBadge" role="button" tabindex="0" title="설정에서 실시간 연동을 켤 수 있어요"><span class="dot"></span><span id="statusText">데모 모드</span></div>
+      <button class="lock-out" id="logoutBtn" type="button" aria-label="로그아웃 · 잠금 화면으로" title="로그아웃 · 비밀번호를 다시 넣어야 열려요" hidden><span aria-hidden="true">🔒</span><span class="lbl">로그아웃</span></button>
     </header>
 
     <div class="search-box" role="search">
@@ -967,6 +1054,28 @@ a{color:var(--green-dark)}
       </div>
 
       <div class="set-card">
+        <div class="set-title">보안 · 자동 잠금</div>
+        <div class="set-row">
+          <div class="set-body">
+            <div class="set-label">🔒 무활동 자동 잠금</div>
+            <div class="set-desc">연결된 뒤 이 시간 동안 아무 작업이 없으면 잠금 화면으로 돌아갑니다. 화면을 다시 열 때도 바로 확인합니다.</div>
+          </div>
+          <select class="set-select" id="autoLockSelect" aria-label="자동 잠금 시간">
+            <option value="10">10분 (기본)</option>
+            <option value="30">30분</option>
+            <option value="0">사용 안 함</option>
+          </select>
+        </div>
+        <div class="set-row">
+          <div class="set-body">
+            <div class="set-label">지금 잠그기</div>
+            <div class="set-desc">자리를 비울 때 바로 잠급니다. 열려면 비밀번호를 다시 넣어야 해요. (연결된 상태에서만)</div>
+          </div>
+          <button class="btn small" type="button" id="lockNowBtn">🔒 지금 잠그기</button>
+        </div>
+      </div>
+
+      <div class="set-card">
         <div class="set-title">루틴 5개</div>
         <div id="routineToggles"></div>
       </div>
@@ -1011,11 +1120,40 @@ a{color:var(--green-dark)}
       </div>
 
       <div class="about">
-        JK's AI 오피스 · v3.3<br />
+        JK's AI 오피스 · v3.4<br />
         <a href="https://github.com/preceo/pickle-ai-office" target="_blank" rel="noopener">github.com/preceo/pickle-ai-office</a>
       </div>
     </section>
   </main>
+</div>
+
+<!-- 잠금(로그인) 화면 — 연결된 뒤에는 이 화면을 통과해야 오피스가 보입니다 -->
+<div class="lock-screen" id="lockScreen" role="dialog" aria-modal="true" aria-labelledby="lockName" hidden>
+  <form class="lock-card" id="lockForm" autocomplete="off">
+    <div class="lock-mascot" aria-hidden="true">
+      <svg width="40" height="40" viewBox="0 0 32 32" fill="none">
+        <path d="M11 10 V26 H25" stroke="#5A9445" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M11 10 V26 H25" stroke="#96CC7A" stroke-width="6.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M8.6 13.5 q-1.3 -1.6 -0.6 -3" stroke="#BCE0A6" stroke-width="1.6" stroke-linecap="round"/>
+        <circle cx="9.4" cy="17" r="1.35" fill="#3B3128"/>
+        <circle cx="12.9" cy="17" r="1.35" fill="#3B3128"/>
+        <path d="M9.6 20.6 q1.9 1.8 3.9 0" stroke="#3B3128" stroke-width="1.25" stroke-linecap="round" fill="none"/>
+        <path d="M10.2 6.6 q1 -3.6 4.2 -3 q-.5 3 -4.2 3z" fill="#7CB662"/>
+      </svg>
+    </div>
+    <h2 class="lock-name" id="lockName">JK's AI 오피스</h2>
+    <p class="lock-sub">프라임에셋 · 센텀마크 양양 관리단</p>
+    <p class="lock-reason" id="lockReason" hidden></p>
+    <label class="lock-field">
+      <span>비밀번호</span>
+      <input id="lockPass" type="password" autocomplete="off" spellcheck="false" placeholder="Apps Script 접속 비밀번호" aria-label="비밀번호" enterkeyhint="go" />
+    </label>
+    <p class="lock-err" id="lockErr" role="alert" aria-live="polite"></p>
+    <button class="btn primary lock-submit" id="lockBtn" type="submit">🔓 로그인(잠금 해제)</button>
+    <p class="lock-hint" id="lockHint"></p>
+    <button class="lock-logout" id="fullLogoutBtn" type="button">공용 PC 완전 로그아웃 (연결 정보 모두 삭제)</button>
+    <p class="lock-foot">잠금 상태입니다 · 비밀번호를 넣으면 오피스가 열립니다</p>
+  </form>
 </div>
 
 <!-- 방 상세 시트 -->
@@ -1802,6 +1940,7 @@ a{color:var(--green-dark)}
     badge.title = isLive()
       ? ('마지막 동기화 ' + (live.lastTasks ? hm(live.lastTasks) : '—') + ' · 눌러서 설정')
       : '설정에서 실시간 연동을 켤 수 있어요';
+    syncLogoutBtn();
   }
 
   function renderCards(){
@@ -2549,6 +2688,7 @@ a{color:var(--green-dark)}
       readConnInputs();
       saveConn();
       $('#connUrl').value = conn.url;
+      if(conn.url){ lockState.locked = false; lockState.reason = ''; touchActivityNow(); }
       renderConnUI();
       refreshLiveUI();
       toast(hasConn() ? '저장했어요 · [연결 테스트]로 확인해 보세요' : '저장했어요 · 아직 연결 정보가 비어 있어요');
@@ -2569,8 +2709,39 @@ a{color:var(--green-dark)}
       renderCalendar();
       renderRoomTabs();
       renderRoomPanel();
+      lockState.locked = false;
+      lockState.reason = '';
+      saveLockState();
+      syncLogoutBtn();
       toast('연동을 해제했어요');
     });
+
+    /* ---------- 잠금 · 로그아웃 ---------- */
+    var lockForm = $('#lockForm');
+    if(lockForm) lockForm.addEventListener('submit', function(e){
+      e.preventDefault();
+      tryUnlock();
+    });
+    var fullLogoutBtn = $('#fullLogoutBtn');
+    if(fullLogoutBtn) fullLogoutBtn.addEventListener('click', fullLogout);
+    var logoutBtn = $('#logoutBtn');
+    if(logoutBtn) logoutBtn.addEventListener('click', function(){
+      lockOffice('로그아웃했어요 · 비밀번호를 넣어야 다시 열립니다.');
+    });
+    var lockNowBtn = $('#lockNowBtn');
+    if(lockNowBtn) lockNowBtn.addEventListener('click', function(){
+      if(!hasConn()){ toast('연결된 상태에서만 잠글 수 있어요'); return; }
+      lockOffice('로그아웃했어요 · 비밀번호를 넣어야 다시 열립니다.');
+    });
+    var autoLockSel = $('#autoLockSelect');
+    if(autoLockSel){
+      autoLockSel.value = String(lockState.autoLockMin);
+      autoLockSel.addEventListener('change', function(){
+        var m = setAutoLock(autoLockSel.value);
+        toast(m ? ('자동 잠금 · ' + m + '분으로 설정했어요') : '자동 잠금을 사용하지 않습니다');
+      });
+    }
+    bindLockWatch();
 
     document.addEventListener('keydown', function(e){
       if(e.key === 'Escape') closeSheet();
@@ -2785,6 +2956,9 @@ a{color:var(--green-dark)}
       live.serverVersion = String((d && d.version) || '');
       markResult(true);
       live.lastPing = Date.now();
+      lockState.locked = false;
+      lockState.reason = '';
+      touchActivityNow();
       renderConnUI();
       refreshLiveUI();
       toast(live.serverVersion && live.serverVersion !== '3.0'
@@ -2798,6 +2972,269 @@ a{color:var(--green-dark)}
       refreshLiveUI();
       toast('연결하지 못했어요 · ' + live.error);
     });
+  }
+
+  /* =========================================================
+     11-b. 잠금(로그인) · 10분 무활동 자동 잠금
+     ========================================================= */
+  var LOCK_KEY = 'henny-office-lock.v1';
+  var ACTIVITY_THROTTLE = 5000;   /* 활동 시각 갱신 쓰로틀 */
+  var ACTIVITY_PERSIST = 15000;   /* localStorage 저장 주기 */
+
+  var lockState = loadLockState();
+  var activityTouch = 0;
+  var activityPersist = 0;
+
+  function loadLockState(){
+    var base = { locked:false, lastActivityAt:Date.now(), autoLockMin:10, reason:'' };
+    try{
+      var o = JSON.parse(localStorage.getItem(LOCK_KEY) || '{}') || {};
+      if(o.locked === true) base.locked = true;
+      var n = Number(o.lastActivityAt);
+      if(n > 0) base.lastActivityAt = n;
+      var m = Number(o.autoLockMin);
+      base.autoLockMin = (m === 0 || m === 30 || m === 10) ? m : 10;
+      if(typeof o.reason === 'string') base.reason = o.reason;
+    }catch(e){}
+    return base;
+  }
+  function saveLockState(){
+    if(!conn.url){ try{ localStorage.removeItem(LOCK_KEY); }catch(e){} return; }  /* 데모 모드에서는 잠금 기록을 남기지 않음 */
+    try{ localStorage.setItem(LOCK_KEY, JSON.stringify(lockState)); }catch(e){}
+  }
+  function isLocked(){ return lockState.locked === true; }
+  function lockable(){ return !!conn.url; }
+  function autoLockMs(){ return lockState.autoLockMin > 0 ? lockState.autoLockMin * 60000 : 0; }
+  function autoLockMessage(){ return (lockState.autoLockMin || 10) + '분 동안 작업이 없어 자동으로 잠겼어요.'; }
+
+  /* 열려 있던 패널을 닫습니다 (잠금 화면 뒤로 내용이 새지 않게) */
+  function closeAllPanels(){
+    try{ closeSheet(); }catch(e){}
+    try{ closeSearch(); }catch(e){}
+    try{ closeModals(); }catch(e){}
+  }
+
+  /* 잠금: passcode는 메모리·저장소에서 지우고 잠금 플래그만 남깁니다. URL은 유지 */
+  function lockOffice(reason){
+    if(!lockable()) return false;
+    if(!isLocked()) closeAllPanels();
+    lockState.locked = true;
+    lockState.reason = String(reason || '');
+    lockState.lastActivityAt = Date.now();
+    conn.passcode = '';
+    saveConn();
+    saveLockState();
+    activityTouch = 0;
+    applyLockUI();
+    return true;
+  }
+
+  function showLockErr(msg){
+    var err = $('#lockErr');
+    if(err) err.textContent = String(msg || '');
+    var card = $('#lockForm');
+    if(card && msg){
+      card.classList.remove('shake');
+      void card.offsetWidth;
+      card.classList.add('shake');
+    }
+  }
+
+  function setLockBusy(busy){
+    var btn = $('#lockBtn');
+    if(!btn) return;
+    btn.disabled = !!busy;
+    btn.textContent = busy ? '확인 중…' : '🔓 로그인(잠금 해제)';
+  }
+
+  function syncLogoutBtn(){
+    var btn = $('#logoutBtn');
+    if(!btn) return;
+    btn.hidden = isLocked() || !hasConn();
+  }
+
+  function applyLockUI(){
+    var locked = isLocked();
+    document.documentElement.classList.remove('prelocked');
+    if(document.body) document.body.classList.toggle('is-locked', locked);
+    var app = $('#appRoot');
+    if(app) app.setAttribute('aria-hidden', locked ? 'true' : 'false');
+    var screen = $('#lockScreen');
+    if(screen) screen.hidden = !locked;
+    syncLogoutBtn();
+    if(locked){
+      var reason = $('#lockReason');
+      if(reason){ reason.textContent = lockState.reason || ''; reason.hidden = !lockState.reason; }
+      var hint = $('#lockHint');
+      if(hint) hint.textContent = lockState.autoLockMin > 0 ? (lockState.autoLockMin + '분 동안 아무 작업이 없으면 자동으로 잠깁니다.') : '';
+      showLockErr('');
+      setLockBusy(false);
+      var pass = $('#lockPass');
+      if(pass){
+        pass.value = '';
+        setTimeout(function(){ try{ if(isLocked()) pass.focus(); }catch(e){} }, 80);
+      }
+    }else{
+      lockState.lastActivityAt = Date.now();
+      saveLockState();
+      if($('#connPass')) $('#connPass').value = conn.passcode;
+      try{ renderConnUI(); renderBadge(); }catch(e){}
+    }
+  }
+
+  /* 잠금 해제 — 입력한 비밀번호로 기존 action=ping 검증 */
+  function tryUnlock(){
+    var pass = String(($('#lockPass') && $('#lockPass').value) || '').trim();
+    if(!pass){ showLockErr('비밀번호를 입력해 주세요.'); return; }
+    if(!conn.url){ showLockErr('연결 정보가 없어요 · 설정에서 다시 연결해 주세요.'); return; }
+    var saved = conn.passcode;
+    setLockBusy(true);
+    showLockErr('');
+    conn.passcode = pass;
+    apiCall('ping').then(function(){
+      conn.passcode = pass;
+      saveConn();
+      lockState.locked = false;
+      lockState.reason = '';
+      lockState.lastActivityAt = Date.now();
+      saveLockState();
+      activityTouch = Date.now();
+      if($('#lockPass')) $('#lockPass').value = '';
+      setLockBusy(false);
+      applyLockUI();
+      if($('#connPass')) $('#connPass').value = pass;
+      toast('잠금을 풀었어요 · 오피스가 열렸습니다');
+      syncAll();
+    }).catch(function(err){
+      conn.passcode = saved;
+      setLockBusy(false);
+      var msg = (err && err.code === 'unauthorized') ? '비밀번호가 맞지 않아요'
+        : (err && err.message) ? ('연결하지 못했어요 · ' + err.message)
+        : '비밀번호가 맞지 않아요';
+      showLockErr(msg);
+      var inp = $('#lockPass');
+      if(inp){ try{ inp.select(); }catch(e){} }
+    });
+  }
+
+  /* 공용 PC 완전 로그아웃 — 연결 정보·캐시·메모를 모두 지우고 데모/초기 상태로 */
+  function fullLogout(){
+    var ok = false;
+    try{
+      ok = confirm('공용 PC 완전 로그아웃\n\n이 브라우저에 저장된 내용을 모두 지웁니다.\n· 웹앱 URL · 비밀번호\n· 캘린더 · 작업함 · 매뉴얼 캐시\n· 방 메모\n\n되돌릴 수 없어요. 계속할까요?');
+    }catch(e){ ok = true; }
+    if(!ok) return;
+    closeAllPanels();
+    conn = { url:'', passcode:'' };
+    seen = {};
+    state = clone(DEFAULT_STATE);
+    if(prefersReduced()) state.motion = false;
+    live = {
+      on:false, connecting:false, error:'',
+      lastOk:0, lastErr:0, lastPing:0, lastCal:0, lastTasks:0,
+      cal:[], tasks:[], tasksAll:[], calBusy:false, taskBusy:false,
+      calRange:'', lastTasksAll:0, lastSearchCal:0,
+      serverVersion:'', manuals:[], notionConfigured:null, lastManuals:0, mnBusy:false, mnError:''
+    };
+    lockState = { locked:false, lastActivityAt:Date.now(), autoLockMin:10, reason:'' };
+    activityTouch = 0;
+    activityPersist = 0;
+    if($('#connUrl')) $('#connUrl').value = '';
+    if($('#connPass')) $('#connPass').value = '';
+    if($('#lockPass')) $('#lockPass').value = '';
+    var sel = $('#autoLockSelect');
+    if(sel) sel.value = '10';
+    applyLockUI();
+    try{
+      renderBadge(); renderCards(); renderRoomTabs(); renderRoomPanel();
+      renderTimeline(); renderPrinciples(); renderRoutineToggles();
+      renderCalendar(); renderManuals(); refreshLiveUI();
+      switchTab('map');
+    }catch(e){}
+    /* 렌더 중 다시 쓰인 흔적까지 마지막에 한 번 더 정리 */
+    try{
+      localStorage.removeItem(CONN_KEY);
+      localStorage.removeItem(SEEN_KEY);
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(LOCK_KEY);
+    }catch(e){}
+    toast('완전 로그아웃했어요 · 연결 정보와 캐시를 모두 지웠습니다');
+  }
+
+  function setAutoLock(min){
+    var m = Number(min);
+    lockState.autoLockMin = (m === 0 || m === 30) ? m : 10;
+    lockState.lastActivityAt = Date.now();
+    saveLockState();
+    var hint = $('#lockHint');
+    if(hint) hint.textContent = lockState.autoLockMin > 0 ? (lockState.autoLockMin + '분 동안 아무 작업이 없으면 자동으로 잠깁니다.') : '';
+    return lockState.autoLockMin;
+  }
+
+  /* 사용자 활동 추적 (쓰로틀 5초) */
+  function noteActivity(){
+    if(isLocked()) return;
+    var now = Date.now();
+    activityTouch = activityTouch || 0;
+    if(now - activityTouch < ACTIVITY_THROTTLE) return;
+    activityTouch = now;
+    lockState.lastActivityAt = now;
+    if(now - activityPersist >= ACTIVITY_PERSIST){
+      activityPersist = now;
+      saveLockState();
+    }
+  }
+  function touchActivityNow(){
+    if(isLocked()) return;
+    activityTouch = Date.now();
+    lockState.lastActivityAt = activityTouch;
+    saveLockState();
+  }
+
+  /* 무활동 확인 — 잠금 조건을 만족하면 잠금 */
+  function checkIdle(){
+    if(isLocked() || !hasConn() || !autoLockMs()) return false;
+    if(Date.now() - lockState.lastActivityAt >= autoLockMs()){
+      lockOffice(autoLockMessage());
+      return true;
+    }
+    return false;
+  }
+
+  /* 앱을 열었을 때의 잠금 판정 (백그라운드·재열람·새로고침 대응) */
+  function settleLockAtStartup(){
+    if(!lockable()){
+      if(lockState.locked){ lockState.locked = false; lockState.reason = ''; saveLockState(); }
+      return false;
+    }
+    if(isLocked()){
+      /* 잠금 상태면 저장되어 있던 비밀번호도 즉시 지워 동기화·요청이 나가지 않게 */
+      if(conn.passcode){ conn.passcode = ''; saveConn(); }
+      return true;
+    }
+    var limit = autoLockMs();
+    /* 로그인(URL+비밀번호)되어 있던 세션만 자동 잠금 대상 — URL만 저장한 상태는 잠그지 않음 */
+    if(limit && conn.passcode && Date.now() - lockState.lastActivityAt >= limit){
+      lockOffice(autoLockMessage());
+      return true;
+    }
+    touchActivityNow();
+    return false;
+  }
+
+  function bindLockWatch(){
+    var opts = { passive:true, capture:true };
+    ['mousemove', 'mousedown', 'keydown', 'touchstart', 'scroll', 'wheel'].forEach(function(ev){
+      document.addEventListener(ev, noteActivity, opts);
+    });
+    document.addEventListener('visibilitychange', function(){
+      if(document.hidden){ saveLockState(); return; }
+      if(!checkIdle()) touchActivityNow();
+    });
+    window.addEventListener('pagehide', function(){ saveLockState(); });
+    window.addEventListener('beforeunload', function(){ saveLockState(); });
+    window.addEventListener('focus', function(){ checkIdle(); });
+    setInterval(checkIdle, 5000);
   }
 
   /* ---------- 데이터 정리 ---------- */
@@ -3501,7 +3938,7 @@ a{color:var(--green-dark)}
     if(!total) rows = '<tr class="pr-empty"><td colspan="5">이 기간에는 등록된 일정이 없습니다.</td></tr>';
     var html = '<div class="pr-doc">'
       + '<div class="pr-top"><h1>일정표</h1><span class="pr-sub">' + esc(title) + '</span></div>'
-      + '<div class="pr-meta">출력 ' + nowLabel().full + ' · 총 ' + total + '건 · JK\'s AI 오피스 v3.3</div>'
+      + '<div class="pr-meta">출력 ' + nowLabel().full + ' · 총 ' + total + '건 · JK\'s AI 오피스 v3.4</div>'
       + '<table class="pr-table"><thead><tr><th>날짜</th><th>시간</th><th>일정</th><th>장소</th><th>캘린더</th></tr></thead><tbody>' + rows + '</tbody></table>'
       + '<div class="pr-foot"><span>프라임에셋 · 센텀마크 양양 관리단</span><span>JK\'s AI 오피스</span></div>'
       + '</div>';
@@ -4050,6 +4487,7 @@ a{color:var(--green-dark)}
   }
 
   function init(){
+    settleLockAtStartup();
     renderBadge();
     renderCards();
     renderRoomTabs();
@@ -4071,6 +4509,7 @@ a{color:var(--green-dark)}
     renderCalendar();
     renderManuals();
     refreshLiveUI();
+    applyLockUI();
 
     setInterval(function(){
       if(!hasConn() || document.hidden) return;
@@ -4096,7 +4535,7 @@ a{color:var(--green-dark)}
 
   /* 배포 자동 검증용 훅 (화면에는 아무 영향 없음 · 비밀 정보 없음) */
   window.__hennyTest = {
-    version: '3.3',
+    version: '3.4',
     isMobileTouch: isMobileTouch,
     memoKeysHtml: memoKeysHtml,
     insertMemoNewline: insertMemoNewline,
@@ -4151,6 +4590,43 @@ a{color:var(--green-dark)}
     memoState: function(roomId){ return (state.memos[roomId || activeRoom] || []).map(function(m){ return { text: m.text, done: !!m.done, taskSync: m.taskSync || '' }; }); },
     autoGrowMemo: autoGrowMemo,
     switchTab: switchTab,
+    /* 배포 검증용 — 잠금/로그아웃/자동 잠금 */
+    lock: {
+      isLocked: isLocked,
+      lock: lockOffice,
+      submit: tryUnlock,
+      fullLogout: fullLogout,
+      checkIdle: checkIdle,
+      noteActivity: function(){ touchActivityNow(); return lockState.lastActivityAt; },
+      setAutoLock: setAutoLock,
+      state: function(){
+        return {
+          locked: isLocked(), autoLockMin: lockState.autoLockMin,
+          lastActivityAt: lockState.lastActivityAt, reason: lockState.reason,
+          overlayVisible: (function(){ var el = $('#lockScreen'); return !!(el && !el.hidden); })(),
+          appHidden: (function(){
+            var app = $('#appRoot');
+            if(!app) return false;
+            return app.getAttribute('aria-hidden') === 'true' || getComputedStyle(app).display === 'none';
+          })()
+        };
+      },
+      idleFor: function(ms){
+        lockState.lastActivityAt = Date.now() - Math.max(0, Number(ms) || 0);
+        saveLockState();
+        return checkIdle();
+      },
+      setLastActivityAt: function(ms){ lockState.lastActivityAt = Number(ms) || Date.now(); saveLockState(); return lockState.lastActivityAt; },
+      conn: function(){ return { url: conn.url, hasPass: !!conn.passcode }; },
+      stored: function(){
+        var out = {};
+        try{ out.conn = localStorage.getItem('henny-office-conn.v1'); }catch(e){ out.conn = null; }
+        try{ out.lock = localStorage.getItem('henny-office-lock.v1'); }catch(e){ out.lock = null; }
+        try{ out.state = localStorage.getItem('henny-ai-office.v1'); }catch(e){ out.state = null; }
+        try{ out.seen = localStorage.getItem('henny-office-seen.v1'); }catch(e){ out.seen = null; }
+        return out;
+      }
+    },
     searchNow: function(q){
       var input = $('#searchInput');
       if(input) input.value = String(q || '');
