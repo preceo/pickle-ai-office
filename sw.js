@@ -1,5 +1,5 @@
 /* 헤니 AI 오피스 — 오프라인 셸 캐시 */
-const CACHE = 'henny-office-v2';
+const CACHE = 'henny-office-v3';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
