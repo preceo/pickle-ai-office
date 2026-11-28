@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>JK's AI 오피스 v3.6</title>
+<title>JK's AI 오피스 v3.6.1</title>
 <meta name="description" content="프라임에셋 지사장 정진규 대표님의 비주얼 AI 오피스 — 통합 스마트 검색, 월·주·일 캘린더(등록/수정/삭제·PDF), 노션 업무 매뉴얼, 4개 방과 5개 루틴." />
 <meta name="theme-color" content="#FAF7F2" />
 <meta name="color-scheme" content="light" />
@@ -751,8 +751,6 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
 .crm-search input{flex:1;border:0;background:transparent;font:inherit;font-size:13px;color:var(--text);padding:9px 0;outline:none;min-width:0}
 .crm-count{font-size:11.5px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
 .crm-acts{display:flex;gap:6px;margin-left:auto}
-.crm-acts .qi-open{background:#F2F8EB;border-color:#DCEACD;color:#4C7C3E;font-weight:600}
-.crm-acts .qi-open:hover{background:#EAF5E0;border-color:#CEE1BC}
 .crm-list{display:grid;gap:8px}
 .crm-card{position:relative;text-align:left;background:#fff;border:1px solid var(--line);border-radius:16px;padding:11px 13px 11px 42px;box-shadow:var(--shadow);cursor:pointer;transition:border-color .16s,box-shadow .16s;font:inherit;color:inherit;width:100%}
 .crm-card:hover{border-color:#D9CDBA;box-shadow:var(--shadow-lift)}
@@ -1058,9 +1056,8 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
         </label>
         <span class="crm-count" id="crmCount"></span>
         <div class="crm-acts">
-          <button class="btn small qi-open" type="button" id="crmQuickBtn" title="자유롭게 적으면 상담 양식이 자동으로 채워져요">⚡ 빠른 상담 입력</button>
           <button class="btn small" type="button" id="crmRefresh">새로고침</button>
-          <button class="btn small primary" type="button" id="crmAddBtn">＋ 상담 등록</button>
+          <button class="btn small primary" type="button" id="crmAddBtn" title="⚡ 빠른 입력 — 자유롭게 적으면 상담 양식이 자동으로 채워져요">＋ 상담 등록</button>
         </div>
       </div>
       <div id="crmBody"></div>
@@ -1242,7 +1239,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
       </div>
 
       <div class="about">
-        JK's AI 오피스 · v3.6<br />
+        JK's AI 오피스 · v3.6.1<br />
         <a href="https://github.com/preceo/pickle-ai-office" target="_blank" rel="noopener">github.com/preceo/pickle-ai-office</a>
       </div>
     </section>
@@ -4130,7 +4127,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     if(!total) rows = '<tr class="pr-empty"><td colspan="5">이 기간에는 등록된 일정이 없습니다.</td></tr>';
     var html = '<div class="pr-doc">'
       + '<div class="pr-top"><h1>일정표</h1><span class="pr-sub">' + esc(title) + '</span></div>'
-      + '<div class="pr-meta">출력 ' + nowLabel().full + ' · 총 ' + total + '건 · JK\'s AI 오피스 v3.6</div>'
+      + '<div class="pr-meta">출력 ' + nowLabel().full + ' · 총 ' + total + '건 · JK\'s AI 오피스 v3.6.1</div>'
       + '<table class="pr-table"><thead><tr><th>날짜</th><th>시간</th><th>일정</th><th>장소</th><th>캘린더</th></tr></thead><tbody>' + rows + '</tbody></table>'
       + '<div class="pr-foot"><span>프라임에셋 · 센텀마크 양양 관리단</span><span>JK\'s AI 오피스</span></div>'
       + '</div>';
@@ -4528,8 +4525,6 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     });
     var add = $('#crmAddBtn');
     if(add) add.addEventListener('click', openCrmAdd);
-    var quickBtn = $('#crmQuickBtn');
-    if(quickBtn) quickBtn.addEventListener('click', openCrmAdd);
     qiBind();
     var body = $('#crmBody');
     if(body){
@@ -5905,7 +5900,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
 
   /* 배포 자동 검증용 훅 (화면에는 아무 영향 없음 · 비밀 정보 없음) */
   window.__hennyTest = {
-    version: '3.6',
+    version: '3.6.1',
     isMobileTouch: isMobileTouch,
     memoKeysHtml: memoKeysHtml,
     insertMemoNewline: insertMemoNewline,
