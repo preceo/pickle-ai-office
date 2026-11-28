@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>JK's AI 오피스 v3.5</title>
+<title>JK's AI 오피스 v3.6</title>
 <meta name="description" content="프라임에셋 지사장 정진규 대표님의 비주얼 AI 오피스 — 통합 스마트 검색, 월·주·일 캘린더(등록/수정/삭제·PDF), 노션 업무 매뉴얼, 4개 방과 5개 루틴." />
 <meta name="theme-color" content="#FAF7F2" />
 <meta name="color-scheme" content="light" />
@@ -785,6 +785,38 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
 .crm-notice b{color:#8A5535}
 .crm-notice ol{margin:6px 0 0 16px;list-style:decimal;padding:0}
 .crm-notice li{margin:2px 0}
+
+/* ---------- ⚡ 빠른 입력 (v3.6) ---------- */
+.qi{background:#FBF8F1;border:1px solid #EFE7D8;border-radius:16px;padding:9px 10px 8px}
+.qi[hidden]{display:none}
+.qi-head{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.qi-head b{font-size:12.5px;color:#4C7C3E;font-family:var(--display)}
+.qi-head span{font-size:11px;color:#9A8D80;line-height:1.45}
+.qi textarea{width:100%;font:inherit;font-size:13px;color:var(--text);background:#fff;border:1px solid var(--line);border-radius:11px;padding:9px 11px;outline:none;line-height:1.6;resize:vertical;min-height:68px;transition:border-color .16s,box-shadow .16s}
+.qi textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(104,163,87,.13)}
+#crmSummary,#crmTodo{min-height:66px}
+.qi-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.qi-acts .btn{font-size:11.5px;padding:7px 10px}
+.qi-henny{background:#F7FAF2;border-color:#E1EBD6;color:#5B7A48}
+.qi-henny:hover{background:#F1F7EA;border-color:#D3E3C5}
+.qi-copy{background:transparent;border-color:#E7DFD1;color:#8B7F73}
+.qi-status{font-size:11px;line-height:1.5;color:#8D8175;margin:6px 1px 0}
+.qi-status:empty{display:none}
+.qi-status.ok{color:#5F7F4C}
+.qi-status.warn{color:#B07A4A}
+.qi-cal{margin:10px 1px 0}
+.qi-cal b{color:#6E8F5C}
+.qi-cal[hidden]{display:none}
+/* 스마트 분석으로 채워진 항목 — 은은한 초록 테두리 */
+.fld.qi-hit input:not([type="checkbox"]),.fld.qi-hit textarea,.fld.qi-hit select{
+  border-color:#8FBF74 !important;background:#FFFEFA !important;
+  animation:qiPulse 1.4s ease-out 2;
+}
+@keyframes qiPulse{
+  0%{box-shadow:0 0 0 0 rgba(104,163,87,.42)}
+  70%{box-shadow:0 0 0 7px rgba(104,163,87,0)}
+  100%{box-shadow:0 0 0 3px rgba(104,163,87,.16)}
+}
 .fld select{width:100%;font:inherit;font-size:13px;color:var(--text);background:#FCFAF6;border:1px solid var(--line);border-radius:11px;padding:9px 11px;outline:none;transition:border-color .16s,box-shadow .16s}
 .fld select:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(104,163,87,.13);background:#fff}
 
@@ -1023,6 +1055,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
         </label>
         <span class="crm-count" id="crmCount"></span>
         <div class="crm-acts">
+          <button class="btn small qi-open" type="button" id="crmQuickBtn" title="자유롭게 적으면 상담 양식이 자동으로 채워져요">⚡ 빠른 상담 입력</button>
           <button class="btn small" type="button" id="crmRefresh">새로고침</button>
           <button class="btn small primary" type="button" id="crmAddBtn">＋ 상담 등록</button>
         </div>
@@ -1206,7 +1239,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
       </div>
 
       <div class="about">
-        JK's AI 오피스 · v3.5<br />
+        JK's AI 오피스 · v3.6<br />
         <a href="https://github.com/preceo/pickle-ai-office" target="_blank" rel="noopener">github.com/preceo/pickle-ai-office</a>
       </div>
     </section>
@@ -1328,6 +1361,16 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     <button class="icon-btn" id="crmClose" aria-label="닫기">✕</button>
   </div>
   <form id="crmForm" class="md-grid" autocomplete="off">
+    <div class="qi" id="crmQuick" hidden>
+      <div class="qi-head"><b>⚡ 빠른 입력</b><span>통화·카톡 내용을 그대로 붙여넣고 <b>스마트 분석</b>을 누르면 아래 양식이 자동으로 채워져요</span></div>
+      <textarea id="crmQuickText" rows="4" maxlength="5000" placeholder="김샘플 : 상무승진, 암 보험 문의&#10;- 12월 1일까지 해주기로 함.&#10;- 아이 보험 문의"></textarea>
+      <div class="qi-acts">
+        <button class="btn small primary" type="button" id="crmQuickFill">✨ 스마트 분석 및 폼 자동 완성</button>
+        <button class="btn small qi-henny" type="button" id="crmQuickHenny">🥒 헤니 AI로 5분 풀요약 등록</button>
+        <button class="btn small qi-copy" type="button" id="crmQuickCopy" title="원문 전체를 복사">⧉ 원문 복사</button>
+      </div>
+      <p class="qi-status" id="crmQuickStatus"></p>
+    </div>
     <div class="fld-row" id="crmWhoRow">
       <label class="fld"><span>고객명 *</span><input id="crmName" type="text" maxlength="60" placeholder="예) 홍길동" /></label>
       <label class="fld"><span>날짜</span><input id="crmDate" type="date" /></label>
@@ -1339,9 +1382,13 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     <div class="fld-row" id="crmStatusRow">
       <label class="fld"><span>상태</span><select id="crmStatus"><option value="진행중">진행중</option><option value="pending">대기(pending)</option><option value="완료">완료</option></select></label>
     </div>
-    <label class="fld"><span>마감일</span><input id="crmDueDate" type="date" /></label>
+    <div class="fld-row">
+      <label class="fld"><span>마감일</span><input id="crmDueDate" type="date" /></label>
+      <label class="fld"><span>키워드</span><input id="crmKeywords" type="text" maxlength="500" placeholder="예) 암보험, 승진" /></label>
+    </div>
     <label class="fld"><span>상담요약 *</span><textarea id="crmSummary" maxlength="5000" placeholder="상담 내용을 적어 주세요"></textarea></label>
     <label class="fld"><span>해야할일</span><textarea id="crmTodo" maxlength="3000" placeholder="다음에 할 일·청구서류 등"></textarea></label>
+    <label class="chk qi-cal" id="crmQuickCalRow" hidden><input type="checkbox" id="crmQuickCal" /> <span>저장 후 내 Google Calendar에 <b>종일 일정</b> 등록(마감일 기준)</span></label>
     <p class="md-note" id="crmFormNote"></p>
     <div class="md-foot">
       <button class="btn primary" type="submit" id="crmSave">시트에 등록</button>
@@ -4080,7 +4127,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     if(!total) rows = '<tr class="pr-empty"><td colspan="5">이 기간에는 등록된 일정이 없습니다.</td></tr>';
     var html = '<div class="pr-doc">'
       + '<div class="pr-top"><h1>일정표</h1><span class="pr-sub">' + esc(title) + '</span></div>'
-      + '<div class="pr-meta">출력 ' + nowLabel().full + ' · 총 ' + total + '건 · JK\'s AI 오피스 v3.5</div>'
+      + '<div class="pr-meta">출력 ' + nowLabel().full + ' · 총 ' + total + '건 · JK\'s AI 오피스 v3.6</div>'
       + '<table class="pr-table"><thead><tr><th>날짜</th><th>시간</th><th>일정</th><th>장소</th><th>캘린더</th></tr></thead><tbody>' + rows + '</tbody></table>'
       + '<div class="pr-foot"><span>프라임에셋 · 센텀마크 양양 관리단</span><span>JK\'s AI 오피스</span></div>'
       + '</div>';
@@ -4358,11 +4405,13 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     $('#crmSummary').value = '';
     $('#crmTodo').value = '';
     $('#crmDueDate').value = '';
+    $('#crmKeywords').value = '';
+    qiPrepareAdd();
     $('#crmFormNote').textContent = '저장하면 상담기록 시트 마지막 행에 바로 추가됩니다.';
     var btn = $('#crmSave');
     if(btn){ btn.disabled = false; btn.textContent = '시트에 등록'; }
     openCrmModal();
-    setTimeout(function(){ try{ $('#crmName').focus(); }catch(e){} }, 60);
+    setTimeout(function(){ try{ $('#crmQuickText').focus(); }catch(e){} }, 60);
   }
   function openCrmDetail(id){
     var c = crmById(id);
@@ -4381,6 +4430,8 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     $('#crmSummary').value = c.summary;
     $('#crmTodo').value = c.todo;
     $('#crmDueDate').value = c.dueDate || '';
+    $('#crmKeywords').value = c.keywords || '';
+    qiPrepareEdit();
     $('#crmFormNote').textContent = (c.updatedAt ? ('마지막 수정 ' + c.updatedAt + ' · ') : '') + '고객명과 날짜는 시트에서 직접 고칩니다.';
     var btn = $('#crmSave');
     if(btn){ btn.disabled = false; btn.textContent = '저장'; }
@@ -4398,13 +4449,25 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     var payload = {
       category: String($('#crmCategory').value || '').trim(),
       priority: $('#crmPriority').value,
+      keywords: String($('#crmKeywords').value || '').trim(),
       summary: summary,
       todo: String($('#crmTodo').value || '').trim(),
       dueDate: $('#crmDueDate').value || ''
     };
+    var quickEl = $('#crmQuickText');
+    var rawQuick = quickEl ? String(quickEl.value || '').trim() : '';
+    var wantCal = mode === 'add' && !!($('#crmQuickCal') && $('#crmQuickCal').checked);
+    if(wantCal && !payload.dueDate){
+      toast('캘린더에 올리려면 마감일을 먼저 정해 주세요');
+      try{ $('#crmDueDate').focus(); }catch(err){}
+      return;
+    }
     if(mode === 'add'){
       payload.customer = name;
       payload.date = $('#crmDate').value || dkey(new Date());
+      /* J열 원본입력 — 빠른 입력 원문을 함께 보냅니다 */
+      payload.rawInput = rawQuick.slice(0, QI_RAW_MAX);
+      payload.source = payload.rawInput;
     } else {
       payload.recordId = crmState.editing;
       payload.status = $('#crmStatus').value;
@@ -4417,9 +4480,28 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
       closeCrmModal();
       if(d && d.item) applyCrmItem(d.item);
       renderCrm();
-      toast(mode === 'add' ? '상담을 등록했어요 · 시트에 반영됐어요' : '수정했어요 · 시트에 반영됐어요');
       syncCrm(true);
       if(searchState.open && searchState.q) runSearch();
+      if(!wantCal){
+        toast(mode === 'add' ? '상담을 등록했어요 · 시트에 반영됐어요' : '수정했어요 · 시트에 반영됐어요');
+        if(mode === 'add') qiResetAfterSave();
+        return;
+      }
+      /* 체크했으면 마감일 기준 종일 일정을 구글 캘린더에도 등록 */
+      var evTitle = '[CRM] ' + (name || '상담') + ' : ' + qiEventTopic();
+      apiCall('create_event', {
+        title: evTitle.slice(0, 500),
+        allDay: true,
+        start: payload.dueDate,
+        end: payload.dueDate,
+        description: qiEventDesc(payload.summary, payload.todo)
+      }).then(function(){
+        qiResetAfterSave();
+        toast('상담 등록 완료 · 캘린더에 종일 일정을 올렸어요');
+      }).catch(function(err){
+        qiResetAfterSave();
+        toast('상담은 등록했어요 · 캘린더 등록은 실패 · ' + ((err && err.message) || '연결을 확인해 주세요'));
+      });
     }).catch(function(err){
       if(btn){ btn.disabled = false; btn.textContent = label; }
       toast('저장하지 못했어요 · ' + ((err && err.message) || '연결을 확인해 주세요'));
@@ -4443,6 +4525,9 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     });
     var add = $('#crmAddBtn');
     if(add) add.addEventListener('click', openCrmAdd);
+    var quickBtn = $('#crmQuickBtn');
+    if(quickBtn) quickBtn.addEventListener('click', openCrmAdd);
+    qiBind();
     var body = $('#crmBody');
     if(body){
       body.addEventListener('click', function(e){
@@ -4474,6 +4559,734 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     if(back) back.addEventListener('click', closeCrmModal);
     var form = $('#crmForm');
     if(form) form.addEventListener('submit', saveCrmForm);
+  }
+
+  /* =========================================================
+     12-c. ⚡ 빠른 입력 — 스마트 분석 · 폼 자동 완성 (v3.6)
+     추가 비용·API 키 없이 브라우저 안에서만 규칙 기반으로
+     고객명·마감일·카테고리·중요도·키워드·상담요약·해야할일을
+     뽑아 상담 기록 양식에 채웁니다.
+     ========================================================= */
+  var QI_RAW_MAX = 5000;
+
+  function qiPad2(n){ return (n < 10 ? '0' : '') + n; }
+  function qiFlat(s){
+    return String(s == null ? '' : s).replace(/[\s\u00A0\u3000]+/g, '').toLowerCase();
+  }
+  function qiToday(now){
+    var d = now ? new Date(now.getTime()) : new Date();
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  }
+  function qiAddDays(d, n){ var x = new Date(d.getTime()); x.setDate(x.getDate() + n); return x; }
+  function qiKey(d){ return d.getFullYear() + '-' + qiPad2(d.getMonth() + 1) + '-' + qiPad2(d.getDate()); }
+  function qiLines(text){ return String(text == null ? '' : text).replace(/\r\n?/g, '\n').split('\n'); }
+
+  /* 짧은 낱말이 다른 낱말 속에서 잘못 걸리는 것만 따로 막습니다 (문자보내기 → '자보' 제외) */
+  var QI_GUARD = { '자보': /자보(?!내|장|기)/ };
+  function qiFind(flat, term){
+    var g = QI_GUARD[term];
+    if (g){ var m = g.exec(flat); return m ? m.index : -1; }
+    return flat.indexOf(term);
+  }
+
+  /* --- 사전 : 보험 상품·업무·인사 낱말 (키워드 추출·카테고리 판정에 함께 씀) --- */
+  var QI_INS = [
+    '태아보험', '어린이보험', '운전자보험', '자동차보험', '간병보험', '실손보험', '실비보험', '암보험',
+    '연금보험', '화재보험', '종신보험', '치아보험', '반려동물보험', '변액보험', '저축보험', '건강보험',
+    '재물보험', '상해보험', '아이보험', '배상책임', '후유장해', '비급여', '산정특례', '수술비', '진단비',
+    '입원비', '간병비', '보험금', '진단서', '검사결과지', '조직검사', '보장분석', '자동이체', '피보험자',
+    '수익자', '계약자', '설계안', '청구', '용종', '수술', '입원', '통원', '만기', '갱신', '재가입', '자보', '배서',
+    '해지', '유지', '감액', '부활', '실효', '납입', '증권', '약관', '설계', '견적', '리모델링', '전환',
+    '승계', '실손', '실비', '운전자', '태아', '연금', '종신', '간병',
+    '상무승진', '승진', '생일', '결혼', '이사', '출산', '돌잔치', '은퇴', '취업', '개업', '부고',
+    '건강검진', '휴직', '복직', '전근', '이직', '소개', '추천'
+  ];
+  var QI_GEN = ['문의', '상담', '연락', '방문', '미팅', '약속', '전화', '문자', '카톡', '계약', '서류', '확인', '처리', '회신', '요청', '공유', '가입', '보험'];
+
+  var QI_NAME_STOP = {};
+  (function(){
+    var stop = ['고객', '상담', '문의', '오늘', '내일', '모레', '이번', '다음', '긴급', '중요', '보험',
+      '연락', '확인', '통화', '카톡', '문자', '전화', '방문', '미팅', '계약', '설계', '견적', '서류',
+      '처리', '진행', '완료', '예정', '그리고', '그런데', '우선', '먼저', '혹시', '일단', '관련', '정리',
+      '메모', '요청', '공유', '전달', '보고', '추가', '변경', '취소', '접수', '등록'];
+    var i;
+    for (i = 0; i < stop.length; i++) QI_NAME_STOP[stop[i]] = 1;
+    for (i = 0; i < QI_INS.length; i++) QI_NAME_STOP[QI_INS[i]] = 1;
+    for (i = 0; i < QI_GEN.length; i++) QI_NAME_STOP[QI_GEN[i]] = 1;
+  })();
+
+  /* --- 카테고리 사전 (낱말별 가중치) --- */
+  var QI_CATS = [
+    ['신계약', {
+      '암보험': 3, '태아': 3, '태아보험': 3, '연금': 2, '연금보험': 3, '운전자': 2, '운전자보험': 3,
+      '실손': 2, '실비': 2, '종신': 2, '신규': 2, '신계약': 3, '가입': 2, '설계': 2, '견적': 2,
+      '상품': 1, '전환': 1, '리모델링': 2, '보장분석': 3, '보험료': 1, '어린이보험': 3, '치아보험': 3,
+      '간병보험': 3, '화재보험': 2, '저축보험': 2, '건강보험': 2, '아이보험': 3, '변액보험': 2
+    }],
+    ['청구', {
+      '청구': 3, '보험금': 2, '진단서': 2, '검사결과지': 3, '조직검사': 3, '용종': 3, '수술': 2,
+      '입원': 2, '통원': 2, '진단': 2, '비급여': 2, '산정특례': 3, '서류': 1, '지급': 1, '약관': 1
+    }],
+    ['갱신', { '만기': 3, '갱신': 3, '자보': 3, '자동차보험': 3, '차보험': 3, '재가입': 3, '연장': 1, '갱신일': 3 }],
+    ['계약관리', {
+      '배서': 3, '해지': 3, '유지': 2, '감액': 3, '부활': 3, '주소변경': 3, '계좌변경': 3,
+      '납입': 2, '자동이체': 2, '실효': 3, '승계': 2, '피보험자': 2, '수익자': 2
+    }],
+    ['고객정보', {
+      '승진': 3, '상무승진': 3, '생일': 3, '결혼': 3, '이사': 2, '출산': 3, '돌잔치': 3,
+      '은퇴': 3, '취업': 2, '개업': 2, '부고': 3, '근황': 3, '인사': 1
+    }],
+    ['할일등록', { '연락': 1, '확인': 1, '체크': 1, '방문': 1, '미팅': 1, '약속': 1, '전화': 1, '문자': 1, '카톡': 1 }]
+  ];
+
+  var QI_HIGH = ['긴급', '급함', '급한', '급히', '중요', '오늘까지', '내일까지', '오늘중', '실효', '당장', '즉시', 'asap', '반드시', '데드라인'];
+  var QI_MED = ['문의', '견적', '설계', '요청', '관심', '상담', '확인', '체크'];
+
+  /* --- 날짜 표현 → YYYY-MM-DD --- */
+  var QI_WD = { '월': 1, '화': 2, '수': 3, '목': 4, '금': 5, '토': 6, '일': 0 };
+
+  function qiWeekday(base, wdChar, weekMode){
+    var target = QI_WD[wdChar];
+    if (target === undefined) return null;
+    var mondayIdx = (base.getDay() + 6) % 7;              /* 월=0 … 일=6 */
+    var targetIdx = (target === 0) ? 6 : target - 1;
+    var delta;
+    if (weekMode === 'next') delta = targetIdx - mondayIdx + 7;
+    else { delta = targetIdx - mondayIdx; if (delta < 0) delta += 7; }
+    return qiAddDays(base, delta);
+  }
+
+  function qiParseDates(text, now){
+    var t = String(text == null ? '' : text);
+    var base = qiToday(now);
+    var cands = [];
+
+    function add(dt, idx, len, hint){
+      if (!dt || isNaN(dt.getTime())) return;
+      cands.push({ d: dt, idx: idx, len: len, hint: !!hint });
+    }
+    function scan(re, fn){
+      var m, guard = 0;
+      re.lastIndex = 0;
+      while ((m = re.exec(t)) !== null && guard++ < 40){
+        fn(m);
+        if (m.index === re.lastIndex) re.lastIndex++;
+      }
+    }
+    function hinted(idx, len){
+      var around = t.slice(idx, Math.min(t.length, idx + len + 10));
+      var before = t.slice(Math.max(0, idx - 4), idx);
+      return /까지|마감|기한|안에|내로|전에/.test(around) || /마감|기한/.test(before);
+    }
+    function monthDay(mo, dy, idx, len){
+      if (mo < 1 || mo > 12 || dy < 1 || dy > 31) return;
+      var y = base.getFullYear();
+      var dt = new Date(y, mo - 1, dy);
+      if (dt.getMonth() !== mo - 1) return;
+      if (dt.getTime() < base.getTime() - 90 * 86400000) dt = new Date(y + 1, mo - 1, dy);
+      add(dt, idx, len, hinted(idx, len));
+    }
+
+    /* 1) 2026-12-01 · 2026.12.1 · 2026/12/1 */
+    scan(/(\d{4})\s*[-.\/]\s*(\d{1,2})\s*[-.\/]\s*(\d{1,2})/g, function(m){
+      var dt = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      if (dt.getMonth() === Number(m[2]) - 1) add(dt, m.index, m[0].length, hinted(m.index, m[0].length));
+    });
+    /* 2) 2026년 12월 1일 */
+    scan(/(\d{4})\s*년\s*(\d{1,2})\s*월\s*(\d{1,2})\s*일/g, function(m){
+      var dt = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      if (dt.getMonth() === Number(m[2]) - 1) add(dt, m.index, m[0].length, hinted(m.index, m[0].length));
+    });
+    /* 3) 12월 1일 */
+    scan(/(\d{1,2})\s*월\s*(\d{1,2})\s*일/g, function(m){
+      monthDay(Number(m[1]), Number(m[2]), m.index, m[0].length);
+    });
+    /* 4) 12/1 */
+    scan(/(\d{1,2})\s*\/\s*(\d{1,2})(?!\s*\/)(?!\d)/g, function(m){
+      monthDay(Number(m[1]), Number(m[2]), m.index, m[0].length);
+    });
+    /* 5) 다음 달 12일 */
+    scan(/(?:다음\s*달|담달|차월)\s*(\d{1,2})\s*일/g, function(m){
+      var dy = Number(m[1]);
+      var dt = new Date(base.getFullYear(), base.getMonth() + 1, dy);
+      if (dt.getDate() === dy) add(dt, m.index, m[0].length, hinted(m.index, m[0].length));
+    });
+    /* 6) 오늘 · 내일 · 모레 · 글피 */
+    scan(/(오늘|금일)\s*(?:까지|마감|중|안|안에|내로|오전|오후)?/g, function(m){
+      add(new Date(base.getTime()), m.index, m[0].length, hinted(m.index, m[0].length));
+    });
+    scan(/(내일|명일)\s*(?:까지|마감|중|안|안에|내로|오전|오후)?/g, function(m){
+      add(qiAddDays(base, 1), m.index, m[0].length, hinted(m.index, m[0].length));
+    });
+    scan(/모레\s*(?:까지|마감|중|안|안에|내로)?/g, function(m){
+      add(qiAddDays(base, 2), m.index, m[0].length, hinted(m.index, m[0].length));
+    });
+    scan(/글피\s*(?:까지|마감|중|안|안에|내로)?/g, function(m){
+      add(qiAddDays(base, 3), m.index, m[0].length, hinted(m.index, m[0].length));
+    });
+    /* 7) 3일 후 · 2주 뒤 */
+    scan(/(\d{1,2})\s*일\s*(?:후|뒤|뒤에)/g, function(m){
+      add(qiAddDays(base, Number(m[1])), m.index, m[0].length, hinted(m.index, m[0].length));
+    });
+    scan(/(\d{1,2})\s*주\s*(?:후|뒤|뒤에)/g, function(m){
+      add(qiAddDays(base, Number(m[1]) * 7), m.index, m[0].length, hinted(m.index, m[0].length));
+    });
+    /* 8) 이번 주 금요일 · 다음 주 월요일 · 금요일 */
+    scan(/(?:이번|금주|이번주)\s*(?:주\s*)?(월|화|수|목|금|토|일)\s*(?:요일)?/g, function(m){
+      add(qiWeekday(base, m[1], 'this'), m.index, m[0].length, hinted(m.index, m[0].length));
+    });
+    scan(/(?:다음|담|차|다음번)\s*주\s*(월|화|수|목|금|토|일)\s*(?:요일)?/g, function(m){
+      add(qiWeekday(base, m[1], 'next'), m.index, m[0].length, hinted(m.index, m[0].length));
+    });
+    scan(/(월|화|수|목|금|토|일)\s*요일/g, function(m){
+      add(qiWeekday(base, m[1], 'near'), m.index, m[0].length, hinted(m.index, m[0].length));
+    });
+    /* 9) 12일까지 (이번 달, 이미 지났으면 다음 달) */
+    scan(/(\d{1,2})\s*일\s*(?:까지|마감|전까지|안에|내로)/g, function(m){
+      var dy = Number(m[1]);
+      if (dy < 1 || dy > 31) return;
+      var dt = new Date(base.getFullYear(), base.getMonth(), dy);
+      if (dt.getDate() !== dy) return;
+      if (dt.getTime() < base.getTime()) dt = new Date(base.getFullYear(), base.getMonth() + 1, dy);
+      add(dt, m.index, m[0].length, true);
+    });
+
+    if (!cands.length) return { date: null, hint: false, matched: '' };
+    /* 겹치는 후보는 먼저 온 것만 남깁니다 */
+    cands.sort(function(a, b){ return (a.idx - b.idx) || (b.len - a.len); });
+    var kept = [];
+    for (var i = 0; i < cands.length; i++){
+      var c = cands[i], skip = false;
+      for (var j = 0; j < kept.length; j++){
+        if (c.idx < kept[j].idx + kept[j].len && kept[j].idx < c.idx + c.len){ skip = true; break; }
+      }
+      if (!skip) kept.push(c);
+    }
+    var pick = null;
+    for (var k = 0; k < kept.length; k++){ if (kept[k].hint){ pick = kept[k]; break; } }
+    if (!pick) pick = kept[0];
+    return { date: qiKey(pick.d), hint: pick.hint, matched: t.substr(pick.idx, pick.len) };
+  }
+
+  /* --- 고객명 --- */
+  function qiExtractName(text){
+    var lines = qiLines(text), line = '', i;
+    for (i = 0; i < lines.length; i++){
+      var ln = String(lines[i] || '').replace(/^\s+|\s+$/g, '');
+      if (ln){ line = ln; break; }
+    }
+    if (!line) return '';
+    var body = line.replace(/^[\[\(<{【〔]\s*/, '');
+    var m = body.match(/^(?:고객명|성함|이름)\s*[:：]\s*([가-힣]{2,5})/);
+    if (!m) m = body.match(/^([가-힣]{2,5})\s*(?:님|고객님|대표님|사장님|팀장님|실장님|원장님|선생님|씨)(?=$|[\s,.:：()\[\]!?~\-·])/);
+    if (!m) m = body.match(/^([가-힣]{2,5})\s*[:：,、]/);
+    if (!m){
+      /* '김 샘플 : …' 처럼 이름 사이에 띄어쓰기가 있는 경우 */
+      var sp = body.match(/^([가-힣]{1,2})\s+([가-힣]{1,3})\s*[:：,、]/);
+      if (sp && !QI_NAME_STOP[sp[1] + sp[2]]) m = [sp[0], sp[1] + sp[2]];
+    }
+    if (!m){
+      var t = body.match(/^([가-힣]{2,5})(?=$|\s)/);
+      if (t && !QI_NAME_STOP[t[1]] && !/(까지|부터|중|안)$/.test(t[1])) m = t;
+    }
+    if (!m){
+      var p = body.match(/[\(\[]\s*([가-힣]{2,5})\s*[\)\]]/);
+      if (p && !QI_NAME_STOP[p[1]]) m = p;
+    }
+    if (!m) return '';
+    return String(m[1] || '').replace(/(님|씨)$/, '');
+  }
+
+  /* --- 카테고리 --- */
+  function qiCategory(flat){
+    var scores = [], i;
+    for (i = 0; i < QI_CATS.length; i++){
+      var name = QI_CATS[i][0], dict = QI_CATS[i][1], score = 0;
+      for (var w in dict){
+        if (!Object.prototype.hasOwnProperty.call(dict, w)) continue;
+        if (qiFind(flat, w) > -1) score += dict[w];
+      }
+      if (score > 0) scores.push({ name: name, score: score, order: i });
+    }
+    scores.sort(function(a, b){ return (b.score - a.score) || (a.order - b.order); });
+    var best = [];
+    for (i = 0; i < scores.length && best.length < 2; i++) best.push(scores[i].name);
+    return best.length ? best.join(' · ') : '';
+  }
+
+  /* --- 중요도 --- */
+  function qiPriority(flat, dueDate, now){
+    var i;
+    for (i = 0; i < QI_HIGH.length; i++){
+      if (flat.indexOf(QI_HIGH[i]) > -1) return 'high';
+    }
+    if (dueDate){
+      var base = qiToday(now);
+      var m = String(dueDate).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (m){
+        var d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+        var diff = Math.round((d.getTime() - base.getTime()) / 86400000);
+        if (diff <= 1) return 'high';
+      }
+    }
+    for (i = 0; i < QI_MED.length; i++){
+      if (flat.indexOf(QI_MED[i]) > -1) return 'medium';
+    }
+    return 'normal';
+  }
+
+  /* --- 키워드 (사전 낱말을 원문 순서대로, 겹치면 긴 것 우선) --- */
+  function qiKeywords(flat, limit){
+    var max = limit || 6, found = [], i;
+    function collect(list, tier){
+      for (var k = 0; k < list.length; k++){
+        var w = list[k], idx = qiFind(flat, w);
+        if (idx < 0) continue;
+        found.push({ w: w, idx: idx, tier: tier });
+      }
+    }
+    collect(QI_INS, 'ins');
+    collect(QI_GEN, 'gen');
+    found.sort(function(a, b){ return (b.w.length - a.w.length) || (a.idx - b.idx); });
+    var used = [], chosen = [];
+    for (i = 0; i < found.length; i++){
+      var f = found[i], overlap = false;
+      for (var u = 0; u < used.length; u++){
+        if (f.idx < used[u].idx + used[u].len && used[u].idx < f.idx + f.w.length){ overlap = true; break; }
+      }
+      if (overlap) continue;
+      used.push({ idx: f.idx, len: f.w.length });
+      chosen.push(f);
+    }
+    chosen.sort(function(a, b){ return a.idx - b.idx; });
+    var ins = [], gen = [];
+    for (i = 0; i < chosen.length; i++){
+      if (chosen[i].tier === 'ins'){ if (ins.length < max) ins.push(chosen[i].w); }
+      else if (gen.length < 3) gen.push(chosen[i].w);
+    }
+    var out = ins.length ? ins : gen;
+    return out.slice(0, max).join(', ');
+  }
+
+  /* --- 요약·할 일에 쓰는 토막 정리 --- */
+  function qiStripDates(s){
+    return String(s == null ? '' : s)
+      .replace(/\d{4}\s*년\s*\d{1,2}\s*월\s*\d{1,2}\s*일/g, ' ')
+      .replace(/\d{4}\s*[-.\/]\s*\d{1,2}\s*[-.\/]\s*\d{1,2}/g, ' ')
+      .replace(/\d{1,2}\s*월\s*\d{1,2}\s*일/g, ' ')
+      .replace(/\d{1,2}\s*\/\s*\d{1,2}/g, ' ')
+      .replace(/(?:이번|다음|담)\s*주\s*(?:월|화|수|목|금|토|일)요일?/g, ' ')
+      .replace(/(?:월|화|수|목|금|토|일)요일/g, ' ')
+      .replace(/\d{1,2}\s*(?:일|주)\s*(?:후|뒤|뒤에)/g, ' ')
+      .replace(/\d{1,2}\s*시(?:\s*\d{1,2}\s*분)?/g, ' ')
+      .replace(/오전|오후|아침|점심|저녁|밤|새벽/g, ' ')
+      .replace(/오늘|금일|내일|명일|모레|글피|까지|마감|기한|안에|내로/g, ' ');
+  }
+  function qiTidy(s){
+    return String(s == null ? '' : s)
+      .replace(/^[\s\-*•·◦>→:：]+/, '')
+      .replace(/^\d+[.)]\s*/, '')
+      .replace(/[①②③④⑤⑥⑦⑧⑨⑩]\s*/, '')
+      .replace(/\s+/g, ' ')
+      .replace(/[\s,.;:!?~·]+$/, '')
+      .replace(/(해\s*주기로\s*함|해\s*주기로|하기로\s*함|하기로|하라고\s*함|요청\s*드림|문의\s*드림|문의\s*함|연락\s*주기로|예정임|예정|필요함|필요|부탁함|부탁|드림|합니다|입니다|이에요|에요)$/g, '')
+      .replace(/[\s,.;:!?~·]+$/, '')
+      .trim();
+  }
+  var QI_TOPIC_BAD = {
+    '문의': 1, '상담': 1, '연락': 1, '확인': 1, '처리': 1, '요청': 1, '공유': 1, '전달': 1, '보고': 1,
+    '메모': 1, '정리': 1, '준비': 1, '준비물': 1, '체크': 1, '방문': 1, '전화': 1, '문자': 1, '카톡': 1,
+    '미팅': 1, '약속': 1, '내용': 1, '통화': 1, '회신': 1, '등록': 1, '접수': 1, '진행': 1, '완료': 1,
+    '예정': 1, '필요': 1, '부탁': 1, '주세요': 1, '알려': 1, '보내': 1
+  };
+  function qiNormTopic(s){
+    var t = qiTidy(qiStripDates(s));
+    if (t.indexOf(':') > -1 || t.indexOf('：') > -1) t = t.split(/[:：]/).pop();
+    t = qiTidy(t);
+    t = t.replace(/([가-힣])\s+(보험|보험금|진단비|수술비|입원비|간병비)/g, '$1$2');
+    t = t.replace(/(주세요|주십시오|주기로|하세요|바랍니다|보내기|해주|하기)$/, '').trim();
+    if (t.length >= 3) t = t.replace(/(으로|로|은|는|이|가|을|를|도|만|와|과)$/, '');
+    t = t.replace(/(관련|건|사항|문의|상담|요청|전달)$/, '').trim();
+    t = t.replace(/(문자|전화|연락|카톡|방문|미팅|메모)$/, '').trim();
+    if (t.length >= 3) t = t.replace(/(으로|로|은|는|이|가|을|를|도|만|와|과)$/, '');
+    t = t.replace(/[\s,.;:!?~·]+$/, '');
+    return t;
+  }
+  function qiTopicOk(t){
+    var f = qiFlat(t);
+    if (f.length < 2 || f.length > 10) return false;
+    if (QI_TOPIC_BAD[f]) return false;
+    if (/^[0-9]+$/.test(f)) return false;
+    var parts = String(t).split(/\s+/), badOnly = true;
+    for (var i = 0; i < parts.length; i++){ if (!QI_TOPIC_BAD[parts[i]]) badOnly = false; }
+    if (badOnly) return false;
+    return true;
+  }
+  function qiIsBullet(line){
+    return /^\s*(?:[-*•·◦>→]|\d+[.)]|[①-⑳])\s*/.test(String(line || ''));
+  }
+
+  /* --- 전체 분석 --- */
+  function qiParse(text, now){
+    var raw = String(text == null ? '' : text);
+    var flat = qiFlat(raw);
+    var lines = qiLines(raw).filter(function(l){ return String(l || '').trim().length > 0; });
+    var name = qiExtractName(raw);
+    var dateKey = qiKey(qiToday(now));
+    var due = qiParseDates(raw, now);
+    var category = qiCategory(flat);
+    var priority = qiPriority(flat, due.date, now);
+    var keywords = qiKeywords(flat, 6);
+
+    /* 주제 : 첫 줄의 짧은 조각 → 불릿 줄 → (부족하면) 키워드 */
+    var topics = [], seen = {}, i;
+    function pushTopic(v){
+      var t = qiNormTopic(v);
+      if (!qiTopicOk(t)) return;
+      var f = qiFlat(t), k;
+      if (seen[f]) return;
+      for (k = 0; k < topics.length; k++){
+        var g = qiFlat(topics[k]);
+        if (g.indexOf(f) > -1 || f.indexOf(g) > -1) return;   /* 이미 담긴 주제와 겹치면 건너뜀 */
+      }
+      seen[f] = 1;
+      topics.push(t);
+    }
+    var first = lines.length ? lines[0] : '';
+    var head = first;
+    if (name){
+      head = head.replace(/^[\[\(<{【〔]?\s*/, '');
+      if (head.indexOf(name) === 0) head = head.slice(name.length);
+      head = head.replace(/^\s*(?:님|고객님|대표님|사장님|팀장님|실장님|원장님|선생님|씨)\s*/, '');
+      head = head.replace(/^\s*[:：,、\-–—]\s*/, '');
+    }
+    var parts = head.split(/[,、;；]|·{1,}|\s{2,}/);
+    for (i = 0; i < parts.length; i++) pushTopic(parts[i]);
+    for (i = 1; i < lines.length && topics.length < 4; i++) pushTopic(lines[i]);
+    if (topics.length < 2 && keywords){
+      var kws = keywords.split(', ');
+      for (i = 0; i < kws.length && topics.length < 3; i++) pushTopic(kws[i]);
+    }
+    topics = topics.slice(0, 3);
+
+    /* 동사 */
+    var verb = '상담';
+    if (/청구|보험금|진단서|서류|지급/.test(flat)) verb = '청구';
+    else if (/견적|설계안|설계|보장분석/.test(flat)) verb = '견적 요청';
+    else if (/문의|궁금|여쭤|물어|알려/.test(flat)) verb = '문의';
+    else if (/승진|생일|결혼|출산|이사|부고|은퇴|취업/.test(flat)) verb = '근황 공유';
+    if (verb !== '상담' && topics.length && qiFlat(topics.join('·')).indexOf(qiFlat(verb.split(' ')[0])) > -1) verb = '상담';
+
+    var duePhrase = '';
+    if (due.date){
+      var dm = due.date.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (dm) duePhrase = Number(dm[2]) + '월 ' + Number(dm[3]) + '일까지 ';
+    }
+    var summary = '';
+    if (topics.length){
+      var body = topics.join('·') + ' 관련 ' + verb + (duePhrase ? ', ' + duePhrase + '처리 예정' : '');
+      summary = name ? (name + ' 고객이 ' + body + '.') : (body + '.');
+    } else if (name){
+      var rest = qiTidy(qiStripDates(head)).slice(0, 60);
+      summary = name + ' 고객 상담' + (rest ? ' — ' + rest : '') + (duePhrase ? ' · ' + duePhrase + '처리 예정' : '') + '.';
+    } else if (lines.length){
+      summary = qiTidy(qiStripDates(lines[0])).slice(0, 80);
+      if (summary && !/[.。]$/.test(summary)) summary += '.';
+    }
+
+    /* 해야 할 일 : 불릿 우선, 없으면 행동 낱말이 있는 줄 */
+    var todoLines = [], seenTodo = {};
+    function pushTodo(v){
+      var t = String(v || '').replace(/^\s+/, '');
+      if (name && t.indexOf(name) === 0) t = t.slice(name.length);
+      t = t.replace(/^\s*(?:[-*•·◦>→:：]|\d+[.)]|[①-⑳])\s*/, '')
+           .replace(/^\s*(?:님|고객님|씨)\s*/, '')
+           .replace(/[\[\]]\s*[\[\]]/g, ' ')
+           .replace(/^[\s,.:：\-–—]+/, '')
+           .trim();
+      if (!t) return;
+      var f = qiFlat(t);
+      if (f.length < 2 || seenTodo[f]) return;
+      seenTodo[f] = 1;
+      todoLines.push('- ' + t);
+    }
+    for (i = 0; i < lines.length; i++){
+      if (qiIsBullet(lines[i])) pushTodo(lines[i]);
+    }
+    if (!todoLines.length){
+      for (i = 0; i < lines.length; i++){
+        if (/(서류|준비|보내|발송|작성|만들|청구|확인|연락|방문|요청|전달|등록|처리|체크|회신|알려)/.test(lines[i])) pushTodo(lines[i]);
+        if (todoLines.length >= 3) break;
+      }
+    }
+    var todo = todoLines.slice(0, 6).join('\n').slice(0, 3000);
+
+    return {
+      name: name,
+      date: dateKey,
+      dueDate: due.date || '',
+      dueHint: !!due.hint,
+      dueMatched: due.matched || '',
+      category: category,
+      priority: priority,
+      keywords: keywords,
+      summary: summary.slice(0, 5000),
+      todo: todo,
+      topics: topics,
+      raw: raw.slice(0, QI_RAW_MAX)
+    };
+  }
+/*__QI_UI__*/
+
+  /* ---- 빠른 입력 UI (모달 안내·자동 완성·캘린더·헤니 AI) ---- */
+  var QI_FIELD_IDS = ['crmName', 'crmDate', 'crmCategory', 'crmPriority', 'crmKeywords', 'crmDueDate', 'crmSummary', 'crmTodo'];
+  var QI_FIELD_LABEL = {
+    crmName: '고객명', crmDate: '날짜', crmCategory: '카테고리', crmPriority: '중요도',
+    crmKeywords: '키워드', crmDueDate: '마감일', crmSummary: '상담요약', crmTodo: '해야할일'
+  };
+  var QI_CAL_KEY = 'henny-crm-quick-cal.v1';
+  var qiState = { auto: {}, touched: {}, raw: '', last: null };
+
+  function qiFieldEl(id){ return document.getElementById(id); }
+  function qiFieldVal(id){ var el = qiFieldEl(id); return el ? String(el.value || '') : ''; }
+  function qiDefaults(id){
+    if (id === 'crmDate') return dkey(new Date());
+    if (id === 'crmPriority') return 'normal';
+    return '';
+  }
+  function qiStatus(msg, tone){
+    var el = $('#crmQuickStatus');
+    if (!el) return;
+    el.textContent = String(msg || '');
+    el.className = 'qi-status' + (tone ? ' ' + tone : '');
+  }
+  function qiFlash(el){
+    if (!el) return;
+    var fld = el.closest ? el.closest('.fld') : null;
+    if (!fld) return;
+    fld.classList.remove('qi-hit');
+    void fld.offsetWidth;                       /* 애니메이션 재시작 */
+    fld.classList.add('qi-hit');
+    setTimeout(function(){ fld.classList.remove('qi-hit'); }, 2800);
+  }
+  function qiMarkTouched(id){
+    var el = qiFieldEl(id);
+    if (!el) return;
+    var cur = String(el.value || '');
+    qiState.touched[id] = (qiState.auto[id] !== undefined) ? (cur !== qiState.auto[id]) : (cur !== qiDefaults(id));
+  }
+  function qiResetState(){
+    qiState.auto = {};
+    qiState.touched = {};
+    qiState.raw = '';
+    qiState.last = null;
+  }
+  function qiResetAfterSave(){
+    qiResetState();
+    var t = $('#crmQuickText');
+    if (t) t.value = '';
+    qiStatus('');
+  }
+  /* 분석 결과를 폼에 반영 — 직접 고친 항목은 그대로 둡니다 */
+  function qiApply(parsed){
+    var map = {
+      crmName: parsed.name, crmDate: parsed.date, crmCategory: parsed.category,
+      crmPriority: parsed.priority, crmKeywords: parsed.keywords, crmDueDate: parsed.dueDate,
+      crmSummary: parsed.summary, crmTodo: parsed.todo
+    };
+    var filled = [], kept = [], empty = [], values = {};
+    for (var i = 0; i < QI_FIELD_IDS.length; i++){
+      var id = QI_FIELD_IDS[i];
+      var el = qiFieldEl(id);
+      if (!el) continue;
+      var want = (map[id] == null ? '' : String(map[id]));
+      var cur = String(el.value || '');
+      values[id] = cur;
+      if (!want) continue;
+      if (cur === want){
+        qiState.auto[id] = want;
+        continue;
+      }
+      if (qiState.touched[id]){
+        kept.push(QI_FIELD_LABEL[id]);
+        continue;
+      }
+      el.value = want;
+      qiState.auto[id] = want;
+      qiState.touched[id] = false;
+      if (id !== 'crmDate') qiFlash(el);
+      filled.push(QI_FIELD_LABEL[id]);
+      values[id] = want;
+    }
+    if (!parsed.dueDate) empty.push('마감일');
+    if (!parsed.name) empty.push('고객명');
+    return { filled: filled, kept: kept, empty: empty, values: values, parsed: parsed };
+  }
+  /* ✨ 스마트 분석 및 폼 자동 완성 */
+  function qiAnalyze(){
+    var t = $('#crmQuickText');
+    var text = t ? String(t.value || '') : '';
+    if (!text.trim()){
+      qiStatus('분석할 내용을 먼저 적어 주세요. 통화 메모·카톡 내용을 그대로 붙여넣어도 돼요.', 'warn');
+      if (t) { try{ t.focus(); }catch(e){} }
+      return null;
+    }
+    var parsed = qiParse(text);
+    var rep = qiApply(parsed);
+    qiState.raw = String(text).slice(0, QI_RAW_MAX);
+    qiState.last = rep;
+    var msg = rep.filled.length
+      ? ('✨ ' + rep.filled.length + '개 항목을 채웠어요 — ' + rep.filled.join(' · '))
+      : '이미 채워진 값과 같아 바꾼 항목이 없어요';
+    if (rep.kept.length) msg += ' · 직접 고친 ' + rep.kept.join('·') + '은(는) 그대로 뒀어요';
+    if (!parsed.name) msg += ' · 고객명은 직접 넣어 주세요';
+    if (!parsed.dueDate) msg += ' · 마감일 표현을 찾지 못했어요';
+    qiStatus(msg, rep.filled.length ? 'ok' : '');
+    return rep;
+  }
+  function qiCalPref(){
+    try{ return localStorage.getItem(QI_CAL_KEY) === '1'; }catch(e){ return false; }
+  }
+  function qiSetCalPref(on){
+    try{ localStorage.setItem(QI_CAL_KEY, on ? '1' : '0'); }catch(e){}
+  }
+  function qiPrepareAdd(){
+    var panel = $('#crmQuick');
+    if (panel) panel.hidden = false;
+    var row = $('#crmQuickCalRow');
+    if (row) row.hidden = false;
+    var cal = $('#crmQuickCal');
+    if (cal) cal.checked = qiCalPref();
+    qiResetState();
+    qiStatus('');
+  }
+  function qiPrepareEdit(){
+    var panel = $('#crmQuick');
+    if (panel) panel.hidden = true;
+    var row = $('#crmQuickCalRow');
+    if (row) row.hidden = true;
+    qiStatus('');
+  }
+  /* 캘린더 종일 일정 제목에 쓸 '할 일 한 줄' — 보험·업무 낱말이 있는 줄을 고릅니다 */
+  function qiEventTopic(){
+    var todo = qiFieldVal('crmTodo');
+    var lines = String(todo).split('\n').map(function(s){
+      return s.replace(/^\s*[-*•·]\s*/, '').trim();
+    }).filter(Boolean);
+    for (var i = 0; i < lines.length; i++){
+      if (qiKeywords(qiFlat(lines[i]), 1)) return lines[i].slice(0, 60);
+    }
+    if (lines.length) return lines[0].slice(0, 60);
+    var cat = qiFieldVal('crmCategory');
+    return cat ? cat.slice(0, 40) : '상담';
+  }
+  function qiEventDesc(summary, todo){
+    var out = String(summary || '').trim();
+    var td = String(todo || '').trim();
+    if (td) out += (out ? '\n\n' : '') + '해야 할 일\n' + td;
+    return (out + (out ? '\n\n' : '') + "JK's AI 오피스 · 고객 CRM에서 등록").slice(0, 4500);
+  }
+  /* 🥒 헤니 AI로 5분 풀요약 등록 — 작업함에 [CRM-AI등록]으로 넘깁니다 */
+  function qiHennySend(){
+    var text = String((($('#crmQuickText') || {}).value) || '').trim();
+    var name = qiFieldVal('crmName').trim();
+    var due = qiFieldVal('crmDueDate');
+    var cat = qiFieldVal('crmCategory').trim();
+    var summary = qiFieldVal('crmSummary').trim();
+    if (!text && !name && !summary){
+      qiStatus('작업함으로 보낼 내용이 없어요. 위에 내용을 적거나 [✨ 스마트 분석]을 먼저 눌러 주세요.', 'warn');
+      return null;
+    }
+    if (!hasConn()){
+      qiStatus('작업함으로 보내려면 설정에서 연동이 필요해요.', 'warn');
+      return null;
+    }
+    var head = '[CRM-AI등록] ' + (name || '고객명 미상')
+      + (due ? (' · 마감 ' + due) : '')
+      + (cat ? (' · ' + cat) : '')
+      + ' — ';
+    var body = (text || summary).replace(/\s*\n+\s*/g, ' / ');
+    var room = 500 - head.length;
+    var cut = body.length > room;
+    var task = head + (cut ? (body.slice(0, Math.max(80, room - 6)) + ' …') : body);
+    if (task.length > 500) task = task.slice(0, 500);
+    var btn = $('#crmQuickHenny');
+    var label = '🥒 헤니 AI로 5분 풀요약 등록';
+    if (btn){ btn.disabled = true; btn.textContent = '작업함으로 보내는 중…'; }
+    return apiCall('add_task', { task: task }).then(function(){
+      if (btn){ btn.disabled = false; btn.textContent = label; }
+      toast('작업함에 [CRM-AI등록]으로 보냈어요');
+      qiStatus(cut
+        ? ('작업함에 [CRM-AI등록]으로 보냈어요 · 원문 ' + body.length + '자 중 ' + Math.max(80, room - 6)
+           + '자만 담겼어요. [⧉ 원문 복사]로 채팅에 붙여 주시면 전문까지 처리돼요.')
+        : '작업함에 [CRM-AI등록]으로 보냈어요 · 5분 안에 헤니가 풀요약 · 시트 · 틱틱 · 캘린더 등록을 처리해요.', 'ok');
+      return true;
+    }).catch(function(err){
+      if (btn){ btn.disabled = false; btn.textContent = label; }
+      qiStatus('작업함에 보내지 못했어요 · ' + ((err && err.message) || '연결을 확인해 주세요'), 'warn');
+      return false;
+    });
+  }
+  function qiCopyRaw(){
+    var text = String((($('#crmQuickText') || {}).value) || '');
+    if (!text.trim()){ qiStatus('복사할 원문이 없어요.', 'warn'); return false; }
+    function done(){
+      qiStatus('원문 ' + text.length + '자를 복사했어요 · 채팅에 붙여 넣으면 헤니가 전문을 읽어요.', 'ok');
+      toast('원문을 복사했어요');
+    }
+    function fallback(){
+      try{
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-1000px';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try{ ta.setSelectionRange(0, text.length); }catch(e){}
+        var ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (ok) done();
+        else qiStatus('복사가 막혔어요 · 원문을 길게 눌러 직접 선택해 주세요.', 'warn');
+      }catch(e2){
+        qiStatus('복사가 막혔어요 · 원문을 길게 눌러 직접 선택해 주세요.', 'warn');
+      }
+    }
+    try{
+      if (navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(done).catch(fallback);
+        return true;
+      }
+    }catch(e){}
+    fallback();
+    return true;
+  }
+  function qiBind(){
+    var fill = $('#crmQuickFill');
+    if (fill) fill.addEventListener('click', function(){ qiAnalyze(); });
+    var henny = $('#crmQuickHenny');
+    if (henny) henny.addEventListener('click', function(){ qiHennySend(); });
+    var copy = $('#crmQuickCopy');
+    if (copy) copy.addEventListener('click', function(){ qiCopyRaw(); });
+    var text = $('#crmQuickText');
+    if (text){
+      /* Ctrl(⌘)+Enter 는 커서 위치에 줄바꿈 (그냥 Enter 도 줄바꿈) */
+      text.addEventListener('keydown', function(e){
+        if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)){
+          e.preventDefault();
+          insertMemoNewline(text);
+        }
+      });
+    }
+    var cal = $('#crmQuickCal');
+    if (cal) cal.addEventListener('change', function(){ qiSetCalPref(!!cal.checked); });
+    QI_FIELD_IDS.forEach(function(id){
+      var el = qiFieldEl(id);
+      if (!el) return;
+      el.addEventListener('input', function(){ qiMarkTouched(id); });
+      el.addEventListener('change', function(){ qiMarkTouched(id); });
+    });
   }
 
   /* =========================================================
@@ -5087,7 +5900,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
 
   /* 배포 자동 검증용 훅 (화면에는 아무 영향 없음 · 비밀 정보 없음) */
   window.__hennyTest = {
-    version: '3.5',
+    version: '3.6',
     isMobileTouch: isMobileTouch,
     memoKeysHtml: memoKeysHtml,
     insertMemoNewline: insertMemoNewline,
@@ -5212,7 +6025,34 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
       save: function(){ saveCrmForm(); },
       toggle: crmToggle,
       modalOpen: function(){ var m = $('#crmModal'); return !!(m && m.classList.contains('open')); },
-      oldHtml: crmOldHtml
+      oldHtml: crmOldHtml,
+      /* v3.6 — ⚡ 빠른 입력 검증용 */
+      qi: {
+        open: function(text){
+          openCrmAdd();
+          var el = $('#crmQuickText');
+          if(el && text !== undefined) el.value = String(text || '');
+          return !!(el && !$('#crmQuick').hidden);
+        },
+        analyze: function(text){
+          var el = $('#crmQuickText');
+          if(el && text !== undefined) el.value = String(text || '');
+          return qiAnalyze();
+        },
+        parse: function(text, now){ return qiParse(text, now); },
+        fields: function(){
+          var out = {};
+          QI_FIELD_IDS.forEach(function(id){ out[id] = qiFieldVal(id); });
+          return out;
+        },
+        highlighted: function(){ return $$('.fld.qi-hit').length; },
+        state: function(){ return { auto: qiState.auto, touched: qiState.touched, rawLen: (qiState.raw || '').length }; },
+        sendHenny: qiHennySend,
+        copy: qiCopyRaw,
+        eventTopic: qiEventTopic,
+        status: function(){ var el = $('#crmQuickStatus'); return el ? el.textContent : ''; },
+        calChecked: function(){ var el = $('#crmQuickCal'); return !!(el && el.checked); }
+      }
     }
   };
 
