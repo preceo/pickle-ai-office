@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>JK's AI 오피스 v3.2</title>
+<title>JK's AI 오피스 v3.3</title>
 <meta name="description" content="프라임에셋 지사장 정진규 대표님의 비주얼 AI 오피스 — 통합 스마트 검색, 월·주·일 캘린더(등록/수정/삭제·PDF), 노션 업무 매뉴얼, 4개 방과 5개 루틴." />
 <meta name="theme-color" content="#FAF7F2" />
 <meta name="color-scheme" content="light" />
@@ -1011,7 +1011,7 @@ a{color:var(--green-dark)}
       </div>
 
       <div class="about">
-        JK's AI 오피스 · v3.2<br />
+        JK's AI 오피스 · v3.3<br />
         <a href="https://github.com/preceo/pickle-ai-office" target="_blank" rel="noopener">github.com/preceo/pickle-ai-office</a>
       </div>
     </section>
@@ -1038,7 +1038,7 @@ a{color:var(--green-dark)}
       <textarea id="sheetMemoInput" rows="2" maxlength="4000" enterkeyhint="enter" placeholder="이 방에 지시·메모 남기기" aria-label="이 방 지시·메모 입력"></textarea>
       <button type="submit">남기기</button>
     </form>
-    <p class="memo-keys"><kbd>Enter</kbd> 등록<span class="sep">·</span><kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Enter</kbd> 또는 <kbd>Shift</kbd>+<kbd>Enter</kbd> 줄바꿈</p>
+    <p class="memo-keys" id="sheetMemoKeys" data-memo-keys><kbd>Enter</kbd> 등록<span class="sep">·</span><kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Enter</kbd> 또는 <kbd>Shift</kbd>+<kbd>Enter</kbd> 줄바꿈</p>
   </div>
   <div class="sheet-actions">
     <button class="btn primary" id="sheetEnter">메모 보드 열기 →</button>
@@ -1953,7 +1953,7 @@ a{color:var(--green-dark)}
       +   '<textarea id="memoInput" rows="2" maxlength="4000" enterkeyhint="enter" placeholder="' + (r.id === 'hq' ? '예) 내일 10시 고객 미팅 자료 준비' : '예) 이번 주에 처리할 일') + '" aria-label="지시·메모 입력"></textarea>'
       +   '<button type="submit">남기기</button>'
       + '</form>'
-      + '<p class="memo-keys"><kbd>Enter</kbd> 등록<span class="sep">·</span><kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Enter</kbd> 또는 <kbd>Shift</kbd>+<kbd>Enter</kbd> 줄바꿈</p>'
+      + '<p class="memo-keys" data-memo-keys>' + memoKeysHtml() + '</p>'
       + '<p class="memo-hint">' + (linked
           ? '작업함에 <b>[오피스-' + esc(r.name) + ']</b> 로 등록되고 5분 안에 처리돼요'
           : '이 브라우저에만 저장돼요 · 설정에서 연동하면 작업함으로 바로 갑니다') + '</p>';
@@ -2200,9 +2200,59 @@ a{color:var(--green-dark)}
 
   /* ---------------------------------------------------------
      메모 입력창 — 모든 방 공통 키보드 규칙
-     Enter 등록 / Ctrl(⌘)+Enter · Shift+Enter = 커서 위치 줄바꿈
+     PC      : Enter 등록 / Ctrl(⌘)+Enter · Shift+Enter = 커서 위치 줄바꿈
+     모바일  : Enter = 커서 위치 줄바꿈 / '남기기' 버튼 = 등록
      --------------------------------------------------------- */
   var MEMO_INPUT_IDS = { memoInput: 1, sheetMemoInput: 1 };
+
+  /* 모바일(소프트 키보드) 판별 — 기본 입력 장치가 터치인지(pointer: coarse) 보고,
+     터치 지원 기기(ontouchstart + maxTouchPoints)도 함께 본다.
+     디버그·검증용: window.__JK_FORCE_MEMO_MODE__ = 'mobile' | 'desktop'
+     또는 주소 끝에 ?memo=mobile / ?memo=desktop */
+  function memoModeOverride(){
+    var forced = window.__JK_FORCE_MEMO_MODE__;
+    if(forced === 'mobile' || forced === 'desktop') return forced;
+    try{
+      var q = (window.location.search || '').replace(/^\?/, '').split('&');
+      for(var i = 0; i < q.length; i++){
+        var kv = q[i].split('=');
+        if(decodeURIComponent(kv[0] || '') === 'memo'){
+          var v = decodeURIComponent(kv[1] || '');
+          if(v === 'mobile' || v === 'desktop') return v;
+        }
+      }
+    }catch(err){}
+    return null;
+  }
+  function isMobileTouch(){
+    var forced = memoModeOverride();
+    if(forced === 'mobile') return true;
+    if(forced === 'desktop') return false;
+    try{
+      if(window.matchMedia && window.matchMedia('(pointer: coarse)').matches) return true;
+    }catch(err){}
+    return !!('ontouchstart' in window) && Number(navigator.maxTouchPoints || 0) > 0;
+  }
+  function memoKeysHtml(){
+    if(isMobileTouch()){
+      return '<kbd>Enter</kbd> 줄바꿈<span class="sep">·</span>남기기 버튼으로 등록';
+    }
+    return '<kbd>Enter</kbd> 등록<span class="sep">·</span><kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Enter</kbd> 또는 <kbd>Shift</kbd>+<kbd>Enter</kbd> 줄바꿈';
+  }
+  function applyMemoHints(){
+    var nodes = document.querySelectorAll('[data-memo-keys]');
+    var html = memoKeysHtml();
+    for(var i = 0; i < nodes.length; i++) nodes[i].innerHTML = html;
+  }
+  function watchMemoMode(){
+    if(!window.matchMedia) return;
+    try{
+      var mq = window.matchMedia('(pointer: coarse)');
+      var onChange = function(){ applyMemoHints(); };
+      if(mq.addEventListener) mq.addEventListener('change', onChange);
+      else if(mq.addListener) mq.addListener(onChange);
+    }catch(err){}
+  }
 
   function autoGrowMemo(el){
     if(!el || el.tagName !== 'TEXTAREA') return;
@@ -2258,6 +2308,12 @@ a{color:var(--green-dark)}
         return;
       }
       if(e.altKey) return;
+      /* 모바일 소프트 키보드: Enter는 등록하지 않고 줄바꿈만 (등록은 '남기기' 버튼) */
+      if(isMobileTouch()){
+        e.preventDefault();
+        insertMemoNewline(el);
+        return;
+      }
       e.preventDefault();
       submitMemoInput(el);
     }, true);
@@ -2265,6 +2321,8 @@ a{color:var(--green-dark)}
       var el = e.target;
       if(el && MEMO_INPUT_IDS[el.id]) autoGrowMemo(el);
     }, true);
+    watchMemoMode();
+    applyMemoHints();
   }
 
   /* =========================================================
@@ -3443,7 +3501,7 @@ a{color:var(--green-dark)}
     if(!total) rows = '<tr class="pr-empty"><td colspan="5">이 기간에는 등록된 일정이 없습니다.</td></tr>';
     var html = '<div class="pr-doc">'
       + '<div class="pr-top"><h1>일정표</h1><span class="pr-sub">' + esc(title) + '</span></div>'
-      + '<div class="pr-meta">출력 ' + nowLabel().full + ' · 총 ' + total + '건 · JK\'s AI 오피스 v3.2</div>'
+      + '<div class="pr-meta">출력 ' + nowLabel().full + ' · 총 ' + total + '건 · JK\'s AI 오피스 v3.3</div>'
       + '<table class="pr-table"><thead><tr><th>날짜</th><th>시간</th><th>일정</th><th>장소</th><th>캘린더</th></tr></thead><tbody>' + rows + '</tbody></table>'
       + '<div class="pr-foot"><span>프라임에셋 · 센텀마크 양양 관리단</span><span>JK\'s AI 오피스</span></div>'
       + '</div>';
@@ -4038,7 +4096,12 @@ a{color:var(--green-dark)}
 
   /* 배포 자동 검증용 훅 (화면에는 아무 영향 없음 · 비밀 정보 없음) */
   window.__hennyTest = {
-    version: '3.2',
+    version: '3.3',
+    isMobileTouch: isMobileTouch,
+    memoKeysHtml: memoKeysHtml,
+    insertMemoNewline: insertMemoNewline,
+    autoGrowMemo: autoGrowMemo,
+    setMemoMode: function(mode){ window.__JK_FORCE_MEMO_MODE__ = mode; applyMemoHints(); return isMobileTouch(); },
     normKo: normKo,
     qTokens: qTokens,
     bigrams: bigrams,
