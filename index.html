@@ -4120,6 +4120,13 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     };
   }
   function crmKey(c){ return c.recordId || ('row-' + c.rowIndex); }
+  function crmStatusLabel(s){
+    var v = String(s || '').trim();
+    if(v === 'pending') return '대기';
+    if(v === '완료') return '완료';
+    if(!v) return '진행중';
+    return v;
+  }
   function crmById(id){
     var list = live.crm || [];
     for(var i = 0; i < list.length; i++){ if(crmKey(list[i]) === id) return list[i]; }
@@ -4198,7 +4205,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
       +   '<span class="crm-date">' + esc(c.date) + '</span>'
       +   (c.category ? '<span class="crm-tag">' + esc(c.category) + '</span>' : '')
       +   '<span class="crm-pri ' + pri.cls + '">' + esc(pri.label) + '</span>'
-      +   (c.done ? '<span class="crm-tag">완료</span>' : (c.status && c.status !== '진행중' ? '<span class="crm-tag">' + esc(c.status) + '</span>' : ''))
+      +   (c.done ? '<span class="crm-tag">완료</span>' : (c.status && c.status !== '진행중' ? '<span class="crm-tag">' + esc(crmStatusLabel(c.status)) + '</span>' : ''))
       + '</div>'
       + (c.summary ? '<div class="crm-sum">' + highlight(c.summary, q) + '</div>' : '')
       + (c.todo ? '<div class="crm-todo"><b>할 일</b>' + highlight(c.todo, q) + '</div>' : '')
@@ -4612,7 +4619,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
         body: [c.customer, c.category, c.priority, c.keywords, c.summary, c.todo, c.status].filter(Boolean).join('\n'),
         whenText: c.date || '',
         whenSort: Date.parse(String(c.date || '').replace(' ', 'T')) || 0,
-        meta: [c.category, c.done ? '완료' : (c.status || '진행중')].filter(Boolean).join(' · ')
+        meta: [c.category, c.done ? '완료' : crmStatusLabel(c.status)].filter(Boolean).join(' · ')
       });
     });
     ROUTINES.forEach(function(r){
