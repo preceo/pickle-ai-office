@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>JK's AI 오피스 v3.0.1</title>
+<title>JK's AI 오피스 v3.2</title>
 <meta name="description" content="프라임에셋 지사장 정진규 대표님의 비주얼 AI 오피스 — 통합 스마트 검색, 월·주·일 캘린더(등록/수정/삭제·PDF), 노션 업무 매뉴얼, 4개 방과 5개 루틴." />
 <meta name="theme-color" content="#FAF7F2" />
 <meta name="color-scheme" content="light" />
@@ -218,19 +218,29 @@ a{color:var(--green-dark)}
 .memo-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
 .memo-head h4{font-size:14px;color:#3B3128}
 .memo-count{font-size:11px;color:#9E9184;background:#F7F3EC;border-radius:999px;padding:2px 8px}
-.memo-form{display:flex;gap:7px}
-.memo-form input{
-  flex:1;min-width:0;font:inherit;font-size:13.5px;color:var(--text);
-  background:#FCFAF6;border:1px solid var(--line);border-radius:12px;padding:10px 12px;outline:none;
+.memo-form{display:flex;gap:7px;align-items:stretch}
+.memo-form input,.memo-form textarea{
+  flex:1;min-width:0;font:inherit;font-size:13.5px;color:var(--text);line-height:1.55;
+  background:#FCFAF6;border:1px solid var(--line);border-radius:12px;padding:9px 12px;outline:none;
   transition:border-color .16s,box-shadow .16s;
 }
-.memo-form input::placeholder{color:#B4A899}
-.memo-form input:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(104,163,87,.13);background:#fff}
+.memo-form textarea{
+  display:block;resize:none;min-height:52px;max-height:200px;overflow-y:hidden;
+  white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;
+}
+.memo-form input::placeholder,.memo-form textarea::placeholder{color:#B4A899}
+.memo-form input:focus,.memo-form textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(104,163,87,.13);background:#fff}
 .memo-form button{
-  flex:0 0 auto;border:0;border-radius:12px;padding:0 15px;font-size:13px;
+  flex:0 0 auto;align-self:flex-start;border:0;border-radius:12px;padding:10px 15px;font-size:13px;
   background:var(--green);color:#fff;cursor:pointer;box-shadow:0 4px 12px rgba(104,163,87,.26);
 }
 .memo-form button:active{transform:scale(.97)}
+.memo-keys{margin-top:6px;font-size:10.5px;color:#A99C8D;line-height:1.7;text-align:left}
+.memo-keys kbd{
+  font:inherit;font-size:10px;color:#7E7266;background:#F7F3EC;border:1px solid #E9E1D3;
+  border-bottom-width:2px;border-radius:5px;padding:1px 5px;margin:0 1px;
+}
+.memo-keys .sep{color:#C6B9A8;margin:0 3px}
 .memo-list{margin-top:10px;display:grid;gap:6px}
 .memo{
   display:flex;align-items:flex-start;gap:9px;
@@ -349,6 +359,8 @@ a{color:var(--green-dark)}
 .sheet-list li{display:flex;gap:8px;font-size:12.5px;color:#5C5147}
 .sheet-list li::before{content:'';width:6px;height:6px;border-radius:2px;background:#CFE0C2;margin-top:7px;flex:0 0 auto}
 .sheet-actions{display:flex;gap:8px;margin-top:14px}
+.sheet-memo{margin-top:14px;padding-top:12px;border-top:1px solid var(--line-soft)}
+.sheet-memo .memo-form textarea{min-height:48px;max-height:150px}
 .sheet-feed:empty{display:none}
 .sheet-feed{max-height:38vh;overflow:auto;-webkit-overflow-scrolling:touch;margin-top:2px;padding-right:2px}
 .sheet-feed .feed-head{margin-top:12px}
@@ -513,8 +525,8 @@ a{color:var(--green-dark)}
 .sr-badge.memo{background:#FCF6E7;color:#A9812F;border-color:#F0E3C2}
 .sr-badge.routine{background:#EFF6F5;color:#4E8A86;border-color:#D8EAE8}
 .sr-body{flex:1;min-width:0}
-.sr-title{font-size:13px;color:#3B3128;font-weight:700;line-height:1.45;word-break:break-word;display:block}
-.sr-snip{font-size:11.5px;color:#8D8175;line-height:1.5;margin-top:2px;word-break:break-word;display:block}
+.sr-title{font-size:13px;color:#3B3128;font-weight:700;line-height:1.45;word-break:break-word;white-space:pre-wrap;display:block}
+.sr-snip{font-size:11.5px;color:#8D8175;line-height:1.5;margin-top:2px;word-break:break-word;white-space:pre-wrap;display:block}
 .sr-meta{font-size:10px;color:#B3A698;margin-top:3px;display:flex;gap:6px;flex-wrap:wrap}
 .sr-meta b{font-weight:400;color:#9A8D80}
 .sr mark{background:#FFF0B8;color:#4A3C22;border-radius:3px;padding:0 1px}
@@ -999,7 +1011,7 @@ a{color:var(--green-dark)}
       </div>
 
       <div class="about">
-        JK's AI 오피스 · v3.0.1<br />
+        JK's AI 오피스 · v3.2<br />
         <a href="https://github.com/preceo/pickle-ai-office" target="_blank" rel="noopener">github.com/preceo/pickle-ai-office</a>
       </div>
     </section>
@@ -1021,6 +1033,13 @@ a{color:var(--green-dark)}
   <div class="sheet-now"><span class="dot" style="width:6px;height:6px;border-radius:50%;background:#68A357"></span><span id="sheetNow"></span></div>
   <ul class="sheet-list" id="sheetList"></ul>
   <div class="sheet-feed" id="sheetFeed"></div>
+  <div class="sheet-memo">
+    <form class="memo-form" id="sheetMemoForm" autocomplete="off">
+      <textarea id="sheetMemoInput" rows="2" maxlength="4000" enterkeyhint="enter" placeholder="이 방에 지시·메모 남기기" aria-label="이 방 지시·메모 입력"></textarea>
+      <button type="submit">남기기</button>
+    </form>
+    <p class="memo-keys"><kbd>Enter</kbd> 등록<span class="sep">·</span><kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Enter</kbd> 또는 <kbd>Shift</kbd>+<kbd>Enter</kbd> 줄바꿈</p>
+  </div>
   <div class="sheet-actions">
     <button class="btn primary" id="sheetEnter">메모 보드 열기 →</button>
     <button class="btn" id="sheetClose2">닫기</button>
@@ -1931,9 +1950,10 @@ a{color:var(--green-dark)}
       +   (linked ? '작업함 ' + tasks.length + ' · 처리중 ' + pending + (doneTasks.length ? ' · 완료 ' + doneTasks.length : '') : '로컬 ' + localMemos.length)
       + '</span></div>'
       + '<form class="memo-form" id="memoForm" autocomplete="off">'
-      +   '<input id="memoInput" type="text" maxlength="140" placeholder="' + (r.id === 'hq' ? '예) 내일 10시 고객 미팅 자료 준비' : '예) 이번 주에 처리할 일') + '" aria-label="메모 입력" />'
+      +   '<textarea id="memoInput" rows="2" maxlength="4000" enterkeyhint="enter" placeholder="' + (r.id === 'hq' ? '예) 내일 10시 고객 미팅 자료 준비' : '예) 이번 주에 처리할 일') + '" aria-label="지시·메모 입력"></textarea>'
       +   '<button type="submit">남기기</button>'
       + '</form>'
+      + '<p class="memo-keys"><kbd>Enter</kbd> 등록<span class="sep">·</span><kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Enter</kbd> 또는 <kbd>Shift</kbd>+<kbd>Enter</kbd> 줄바꿈</p>'
       + '<p class="memo-hint">' + (linked
           ? '작업함에 <b>[오피스-' + esc(r.name) + ']</b> 로 등록되고 5분 안에 처리돼요'
           : '이 브라우저에만 저장돼요 · 설정에서 연동하면 작업함으로 바로 갑니다') + '</p>';
@@ -2044,6 +2064,8 @@ a{color:var(--green-dark)}
     $('#sheetNow').textContent = r.now;
     $('#sheetList').innerHTML = r.lines.map(function(l){ return '<li>' + esc(l) + '</li>'; }).join('');
     renderSheetFeed();
+    var sheetInput = $('#sheetMemoInput');
+    if(sheetInput){ sheetInput.value = ''; autoGrowMemo(sheetInput); }
     $('#roomSheet').classList.add('open');
     $('#sheetBackdrop').classList.add('open');
   }
@@ -2112,27 +2134,29 @@ a{color:var(--green-dark)}
     switchTab('rooms');
     closeSheet();
     var input = $('#memoInput');
-    if(input && window.innerWidth > 760) input.focus();
+    if(input && window.innerWidth > 760){ input.focus(); autoGrowMemo(input); }
   }
 
   /* =========================================================
      8. 메모 동작
      ========================================================= */
-  function addMemo(text){
+  function addMemo(text, roomId){
     var t = String(text || '').trim();
     if(!t) return;
-    if(!state.memos[activeRoom]) state.memos[activeRoom] = [];
+    var rid = roomId || activeRoom;
+    if(!state.memos[rid]) state.memos[rid] = [];
     var memo = { id: uid(), text: t, done: false, ts: Date.now() };
     if(hasConn()) memo.taskSync = 'pending';
-    state.memos[activeRoom].unshift(memo);
+    state.memos[rid].unshift(memo);
     saveState();
     renderRoomPanel();
-    if(hasConn()) sendMemo(memo);
+    if(hasConn()) sendMemo(memo, rid);
     else toast('메모를 남겼어요');
   }
 
-  function sendMemo(memo){
-    var room = roomById(activeRoom);
+  function sendMemo(memo, roomId){
+    var rid = roomId || activeRoom;
+    var room = roomById(rid);
     apiCall('add_task', { task: '[오피스-' + room.name + '] ' + memo.text }).then(function(d){
       memo.taskSync = 'sent';
       memo.sheetId = String(d.id || '');
@@ -2155,7 +2179,7 @@ a{color:var(--green-dark)}
         arr[i].taskSync = 'pending';
         saveState();
         renderRoomPanel();
-        sendMemo(arr[i]);
+        sendMemo(arr[i], activeRoom);
         return;
       }
     }
@@ -2172,6 +2196,75 @@ a{color:var(--green-dark)}
     state.memos[activeRoom] = (state.memos[activeRoom] || []).filter(function(m){ return m.id !== id; });
     saveState();
     renderRoomPanel();
+  }
+
+  /* ---------------------------------------------------------
+     메모 입력창 — 모든 방 공통 키보드 규칙
+     Enter 등록 / Ctrl(⌘)+Enter · Shift+Enter = 커서 위치 줄바꿈
+     --------------------------------------------------------- */
+  var MEMO_INPUT_IDS = { memoInput: 1, sheetMemoInput: 1 };
+
+  function autoGrowMemo(el){
+    if(!el || el.tagName !== 'TEXTAREA') return;
+    var maxH = el.id === 'sheetMemoInput' ? 150 : 200;
+    el.style.height = 'auto';
+    var h = el.scrollHeight || 0;
+    var next = Math.max(52, Math.min(h, maxH));
+    el.style.height = next + 'px';
+    el.style.overflowY = h > maxH ? 'auto' : 'hidden';
+  }
+
+  function insertMemoNewline(el){
+    var val = String(el.value || '');
+    var max = Number(el.getAttribute('maxlength')) || 0;
+    var start = (typeof el.selectionStart === 'number') ? el.selectionStart : val.length;
+    var end = (typeof el.selectionEnd === 'number') ? el.selectionEnd : start;
+    if(max && val.length + 1 > max) return;
+    el.value = val.slice(0, start) + '\n' + val.slice(end);
+    var pos = start + 1;
+    try{ el.selectionStart = el.selectionEnd = pos; }catch(err){}
+    autoGrowMemo(el);
+    try{ el.dispatchEvent(new Event('input', { bubbles: true })); }catch(err){}
+  }
+
+  function submitMemoInput(el){
+    if(!el) return;
+    var text = String(el.value || '');
+    if(el.id === 'sheetMemoInput'){
+      var rid = sheetRoom;
+      if(!rid) return;
+      if(!text.trim()) return;
+      addMemo(text, rid);
+      el.value = '';
+      autoGrowMemo(el);
+      try{ el.focus(); }catch(err){}
+      return;
+    }
+    if(!text.trim()) return;
+    addMemo(text, activeRoom);
+    var fresh = $('#memoInput');
+    if(fresh){ fresh.value = ''; autoGrowMemo(fresh); fresh.focus(); }
+  }
+
+  function bindMemoKeyboard(){
+    document.addEventListener('keydown', function(e){
+      var el = e.target;
+      if(!el || !MEMO_INPUT_IDS[el.id]) return;
+      if(e.isComposing || e.keyCode === 229) return;
+      if(e.key !== 'Enter' && e.keyCode !== 13) return;
+      if(e.ctrlKey || e.metaKey || e.shiftKey){
+        e.preventDefault();
+        insertMemoNewline(el);
+        return;
+      }
+      if(e.altKey) return;
+      e.preventDefault();
+      submitMemoInput(el);
+    }, true);
+    document.addEventListener('input', function(e){
+      var el = e.target;
+      if(el && MEMO_INPUT_IDS[el.id]) autoGrowMemo(el);
+    }, true);
   }
 
   /* =========================================================
@@ -2263,6 +2356,16 @@ a{color:var(--green-dark)}
     $('#sheetBackdrop').addEventListener('click', closeSheet);
     $('#sheetEnter').addEventListener('click', function(){ if(sheetRoom) enterRoom(sheetRoom); });
 
+    /* 방 상세 시트 입력창 — Enter 등록 (키보드는 bindMemoKeyboard가 공통 처리) */
+    var sheetForm = $('#sheetMemoForm');
+    if(sheetForm){
+      sheetForm.addEventListener('submit', function(e){
+        e.preventDefault();
+        submitMemoInput($('#sheetMemoInput'));
+      });
+    }
+    bindMemoKeyboard();
+
     /* 완료된 업무·메모 펼치기 토글 (방별 소통 · 맵 방 상세 공통) */
     document.addEventListener('click', function(e){
       var btn = e.target.closest('[data-done-toggle]');
@@ -2288,10 +2391,7 @@ a{color:var(--green-dark)}
     $('#roomPanel').addEventListener('submit', function(e){
       if(e.target && e.target.id === 'memoForm'){
         e.preventDefault();
-        var input = $('#memoInput');
-        addMemo(input ? input.value : '');
-        var fresh = $('#memoInput');
-        if(fresh){ fresh.value = ''; fresh.focus(); }
+        submitMemoInput($('#memoInput'));
       }
     });
     $('#roomPanel').addEventListener('click', function(e){
@@ -3343,7 +3443,7 @@ a{color:var(--green-dark)}
     if(!total) rows = '<tr class="pr-empty"><td colspan="5">이 기간에는 등록된 일정이 없습니다.</td></tr>';
     var html = '<div class="pr-doc">'
       + '<div class="pr-top"><h1>일정표</h1><span class="pr-sub">' + esc(title) + '</span></div>'
-      + '<div class="pr-meta">출력 ' + nowLabel().full + ' · 총 ' + total + '건 · JK\'s AI 오피스 v3.0.1</div>'
+      + '<div class="pr-meta">출력 ' + nowLabel().full + ' · 총 ' + total + '건 · JK\'s AI 오피스 v3.2</div>'
       + '<table class="pr-table"><thead><tr><th>날짜</th><th>시간</th><th>일정</th><th>장소</th><th>캘린더</th></tr></thead><tbody>' + rows + '</tbody></table>'
       + '<div class="pr-foot"><span>프라임에셋 · 센텀마크 양양 관리단</span><span>JK\'s AI 오피스</span></div>'
       + '</div>';
@@ -3938,7 +4038,7 @@ a{color:var(--green-dark)}
 
   /* 배포 자동 검증용 훅 (화면에는 아무 영향 없음 · 비밀 정보 없음) */
   window.__hennyTest = {
-    version: '3.0.1',
+    version: '3.2',
     normKo: normKo,
     qTokens: qTokens,
     bigrams: bigrams,
@@ -3984,6 +4084,9 @@ a{color:var(--green-dark)}
     },
     openRoomSheet: function(id){ openSheet(id); return sheetRoom; },
     closeRoomSheet: closeSheet,
+    enterRoom: enterRoom,
+    memoState: function(roomId){ return (state.memos[roomId || activeRoom] || []).map(function(m){ return { text: m.text, done: !!m.done, taskSync: m.taskSync || '' }; }); },
+    autoGrowMemo: autoGrowMemo,
     switchTab: switchTab,
     searchNow: function(q){
       var input = $('#searchInput');
