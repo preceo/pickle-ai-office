@@ -852,7 +852,7 @@ a{color:var(--green-dark)}
         <form id="mnFormEl" autocomplete="off">
           <label class="fld"><span>제목 *</span><input id="mnTitle" type="text" maxlength="120" placeholder="예) 자동이체 계좌 변경 절차" /></label>
           <label class="fld"><span>주제 · 카테고리</span><input id="mnCategory" type="text" maxlength="40" placeholder="예) 계약변경 · 청구 · 자보 · 관리단" /></label>
-          <label class="fld"><span>본문 내용</span><textarea id="mnBody" maxlength="6000" placeholder="순서대로 적으면 노션에 문단으로 들어갑니다.&#10;1) 계약조회 → 증권번호 클릭&#10;2) 계좌·카드 변경 선택"></textarea></label>
+          <label class="fld"><span>본문 내용</span><textarea id="mnBodyText" maxlength="6000" placeholder="순서대로 적으면 노션에 문단으로 들어갑니다.&#10;1) 계약조회 → 증권번호 클릭&#10;2) 계좌·카드 변경 선택"></textarea></label>
           <div class="md-foot">
             <button class="btn primary" type="submit" id="mnSubmit">노션에 등록</button>
             <button class="btn" type="button" id="mnCancel">취소</button>
@@ -3719,7 +3719,7 @@ a{color:var(--green-dark)}
     if(!hasConn()){ switchTab('settings'); toast('먼저 설정에서 연동해 주세요'); return; }
     var title = $('#mnTitle').value.trim();
     var category = $('#mnCategory').value.trim();
-    var bodyText = $('#mnBody').value.trim();
+    var bodyText = $('#mnBodyText').value.trim();
     if(!title){ toast('제목을 적어 주세요'); return; }
     var btn = $('#mnSubmit');
     if(btn){ btn.disabled = true; btn.textContent = '등록 중…'; }
@@ -3727,7 +3727,7 @@ a{color:var(--green-dark)}
       if(btn){ btn.disabled = false; btn.textContent = '노션에 등록'; }
       $('#mnTitle').value = '';
       $('#mnCategory').value = '';
-      $('#mnBody').value = '';
+      $('#mnBodyText').value = '';
       var f = $('#mnForm');
       if(f) f.hidden = true;
       toast(d && d.mode === 'notion' ? '노션에 바로 등록했어요' : '작업함에 [매뉴얼등록]으로 넘겼어요 · 5분 안에 노션에 올라가요');
