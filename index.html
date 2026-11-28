@@ -358,6 +358,111 @@ a{color:var(--green-dark)}
 }
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
+/* ---------- 연동 상태 ---------- */
+.status{cursor:pointer;transition:background .2s,border-color .2s,color .2s}
+.status.demo .dot{background:#C6B9A8;animation:none}
+.status.wait .dot{background:#E0B25C;animation:none}
+.status.warn{background:#FDF6F0;border-color:#F0DCCB;color:#B07A4A}
+.status.warn .dot{background:#D08A55;animation:none}
+.status.live{background:#F5FAEF;border-color:#D3E6C6;color:#4C7C3E}
+.status.live .dot{background:var(--green)}
+.chip[hidden]{display:none}
+.chip b{font-weight:600;color:#5E8A4B}
+.chip.live{border-color:#D9E8CB;background:#F7FBF2}
+
+/* ---------- 캘린더 ---------- */
+.cal-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.cal-range{display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px;box-shadow:0 2px 8px rgba(107,79,53,.05)}
+.cal-range button{border:0;background:transparent;border-radius:999px;padding:6px 13px;font-size:12.5px;color:#8B7F73;cursor:pointer;transition:.16s}
+.cal-range button.active{background:var(--green-soft);color:var(--green-dark);font-weight:700}
+.cal-meta{display:flex;align-items:center;gap:8px;font-size:11.5px;color:#A09383}
+.cal-day{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 3px 12px rgba(107,79,53,.045);margin-bottom:9px;overflow:hidden}
+.cal-dayhead{display:flex;align-items:center;gap:7px;padding:10px 13px;background:#FCFAF6;border-bottom:1px solid var(--line-soft)}
+.cal-dayhead .dd{font-family:var(--display);font-size:14px;color:#3B3128}
+.cal-dayhead .dt{font-size:11.5px;color:#9A8D80}
+.cal-dayhead .dn{margin-left:auto;font-size:10.5px;color:#7E9A6C;background:#F1F7EA;border:1px solid #E1EDD6;border-radius:999px;padding:1px 8px}
+.cal-day.today .cal-dayhead{background:#F6FAF0}
+.cal-day.today .cal-dayhead .dd{color:var(--green-dark)}
+.ev-list{padding:7px 9px;display:grid;gap:5px}
+.ev{display:flex;gap:9px;align-items:flex-start;padding:7px 8px;border-radius:12px;border:1px solid transparent}
+.ev.mine{background:#F7FBF2;border-color:#E2EEDA}
+.ev-time{flex:0 0 44px;font-size:11.5px;color:#7E7266;font-variant-numeric:tabular-nums;padding-top:1px}
+.ev.allDay .ev-time{color:#9A8D80}
+.ev-body{flex:1;min-width:0}
+.ev-title{font-size:13px;color:#3B3128;display:block;word-break:break-word;line-height:1.45}
+.ev.mine .ev-title{font-weight:600}
+.ev-meta{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin-top:3px}
+.ev-cal{font-size:10px;color:#9A8D80;background:#F7F3EC;border:1px solid #EFE7DA;border-radius:999px;padding:1px 7px}
+.ev-who{font-size:10px;color:#5E8A4B;background:#F1F7EA;border:1px solid #E1EDD6;border-radius:999px;padding:1px 7px}
+.ev-loc{font-size:10.5px;color:#A09383;margin-top:2px}
+.cal-empty{padding:12px 13px;font-size:11.5px;color:#B3A698;line-height:1.6}
+.cal-lock{padding:20px 16px;text-align:center;background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.cal-lock .lk{font-size:26px;line-height:1}
+.cal-lock h3{font-size:15px;margin-top:7px}
+.cal-lock p{font-size:12px;color:#8D8175;margin-top:6px;line-height:1.65}
+.cal-lock .btn{margin-top:12px}
+.cal-preview{margin-top:14px;text-align:left;border:1px dashed #E7DFD2;border-radius:14px;padding:9px 10px;background:#FCFAF6}
+.prev-tag{display:inline-block;font-size:10px;color:#A09383;background:#F3EEE5;border-radius:999px;padding:1px 8px;margin-bottom:6px}
+.cal-preview .pv{display:flex;gap:8px;font-size:12px;color:#8D8175;padding:3px 0}
+.cal-preview .pv b{flex:0 0 40px;font-weight:400;color:#B0A496;font-variant-numeric:tabular-nums}
+.cal-retry{margin-top:8px}
+.cal-foot{font-size:10.5px;color:#B0A496;margin-top:10px;text-align:right}
+
+/* ---------- 작업함 피드 ---------- */
+.feed-head{display:flex;align-items:center;gap:8px;margin:14px 0 8px}
+.feed-head h4{font-size:13.5px;color:#3B3128}
+.feed-head .sync-meta{margin-left:auto;font-size:10.5px;color:#B0A496}
+.feed-head .btn.tiny{padding:4px 9px;font-size:11px;border-radius:9px}
+.feed{display:grid;gap:7px}
+.tk{background:#FCFAF6;border:1px solid #F0E9DE;border-radius:14px;padding:10px 11px}
+.tk.done{background:#FBFDF8;border-color:#E4EED9}
+.tk.bad{background:#FDF8F6;border-color:#F0DED7}
+.tk-top{display:flex;align-items:center;gap:6px;margin-bottom:5px}
+.tk-state{font-size:10px;border-radius:999px;padding:1px 8px;border:1px solid #E7DFD2;color:#8D8175;background:#F7F3EC}
+.tk-state.wait{color:#A9812F;background:#FCF6E7;border-color:#F0E3C2}
+.tk-state.run{color:#4E7FA8;background:#EDF4FA;border-color:#D6E5F1}
+.tk-state.done{color:#5E8A4B;background:#F1F7EA;border-color:#E1EDD6}
+.tk-state.bad{color:#B4644F;background:#FDF1ED;border-color:#F0D9D1}
+.tk-time{margin-left:auto;font-size:10.5px;color:#B3A698}
+.tk-text{font-size:13px;color:#4A4038;line-height:1.5;word-break:break-word;white-space:pre-wrap}
+.tk-reply{margin-top:6px;font-size:12.5px;color:#4F6444;background:#F5FAEF;border:1px solid #E4EED9;border-radius:10px;padding:7px 9px;line-height:1.55;word-break:break-word;white-space:pre-wrap}
+.tk-who{display:inline-block;font-size:10px;color:#4C7C3E;background:#EAF3E2;border-radius:6px;padding:0 5px;margin-right:5px;vertical-align:1px}
+.tk-more{margin-top:6px}
+.tk-more summary{font-size:11px;color:#8A9B7C;cursor:pointer;list-style:none}
+.tk-more summary::-webkit-details-marker{display:none}
+.tk-more summary::before{content:'▸ '}
+.tk-more[open] summary::before{content:'▾ '}
+.tk-result{margin-top:6px;font-size:11.5px;color:#6C6156;background:#fff;border:1px solid var(--line-soft);border-radius:10px;padding:8px 10px;line-height:1.6;white-space:pre-wrap;word-break:break-word;max-height:260px;overflow:auto}
+.feed-empty{font-size:11.5px;color:#AEA396;background:#FCFAF6;border:1px dashed var(--line);border-radius:13px;padding:14px 12px;text-align:center;line-height:1.6}
+.memo-text .mb{display:inline-block;font-size:9.5px;border-radius:6px;padding:0 5px;margin-left:5px;background:#F3EEE5;color:#9A8D80;vertical-align:1px}
+.memo-text .mb.bad{background:#FDF1ED;color:#B4644F}
+.memo-text .mb.wait{background:#FCF6E7;color:#A9812F}
+.rp-live.local{color:#9A8D80;background:#F7F3EC;border-color:#EDE6DA}
+.rp-live.local i{background:#C6B9A8;animation:none}
+.tab-dot{margin-left:2px;min-width:15px;height:15px;border-radius:999px;background:#D9825E;color:#fff;font-size:9.5px;line-height:15px;text-align:center;padding:0 4px;font-weight:700}
+
+/* ---------- 연동 설정 ---------- */
+.conn-state{display:flex;align-items:center;gap:7px;font-size:12.5px;color:#7E7266;padding:11px 0 2px}
+.conn-state .dot{width:8px;height:8px;border-radius:50%;background:#C6B9A8;flex:0 0 auto}
+.conn-state.on{color:#4C7C3E}
+.conn-state.on .dot{background:var(--green);animation:pulse 2.4s infinite}
+.conn-state .csub{margin-left:auto;font-size:10.5px;color:#B0A496}
+.conn-field{display:block;padding:9px 0 0}
+.conn-field > span{display:block;font-size:11.5px;color:#9A8D80;margin-bottom:5px}
+.conn-field input{
+  width:100%;font:inherit;font-size:13px;color:var(--text);background:#FCFAF6;
+  border:1px solid var(--line);border-radius:11px;padding:9px 11px;outline:none;
+  transition:border-color .16s,box-shadow .16s;
+}
+.conn-field input:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(104,163,87,.13);background:#fff}
+.conn-actions{display:flex;gap:7px;flex-wrap:wrap;padding:12px 0 4px}
+.conn-hint{font-size:11px;color:#A09383;line-height:1.55}
+.conn-steps{padding:10px 0 4px;border-top:1px solid var(--line-soft);margin-top:6px}
+.conn-steps summary{font-size:12px;color:#7E8F6F;cursor:pointer}
+.conn-steps ol{margin:8px 0 0;padding-left:18px;display:grid;gap:4px}
+.conn-steps li{font-size:11.5px;color:#8D8175;line-height:1.55}
+.conn-steps b{color:#6B5B45}
+
 /* ---------- 반응형 ---------- */
 @media(min-width:760px){
   .app{padding:0 22px 52px}
@@ -377,6 +482,7 @@ a{color:var(--green-dark)}
 }
 @media(max-width:420px){
   .tab-sub{display:none}
+  .tab{padding:9px 7px;font-size:12.5px;gap:4px}
   .brand h1{font-size:17px}
   .mascot{width:40px;height:40px;border-radius:13px}
   .status{font-size:10.5px;padding:5px 9px}
@@ -409,12 +515,13 @@ a{color:var(--green-dark)}
           <p class="sub">프라임에셋 · 센텀마크 양양 관리단</p>
         </div>
       </div>
-      <div class="status" id="statusBadge"><span class="dot"></span><span id="statusText">4개 방 가동 · 5개 루틴 ON</span></div>
+      <div class="status demo" id="statusBadge" role="button" tabindex="0" title="설정에서 실시간 연동을 켤 수 있어요"><span class="dot"></span><span id="statusText">데모 모드</span></div>
     </header>
 
     <nav class="tabs" role="tablist" aria-label="오피스 탭">
       <button class="tab active" role="tab" data-tab="map" aria-selected="true"><span class="ti">🗺️</span>맵<span class="tab-sub">(오피스)</span></button>
       <button class="tab" role="tab" data-tab="rooms" aria-selected="false"><span class="ti">💬</span>방별 소통</button>
+      <button class="tab" role="tab" data-tab="calendar" aria-selected="false"><span class="ti">📅</span>캘린더</button>
       <button class="tab" role="tab" data-tab="routines" aria-selected="false"><span class="ti">📋</span>루틴·일정</button>
       <button class="tab" role="tab" data-tab="settings" aria-selected="false"><span class="ti">⚙️</span>설정</button>
     </nav>
@@ -432,7 +539,9 @@ a{color:var(--green-dark)}
           <div class="map-card">
             <div class="map-toolbar">
               <div class="chips">
-                <span class="chip"><i></i>4개 방 가동</span>
+                <span class="chip"><i></i><span id="roomChip">4개 방 가동 · 5개 루틴 ON</span></span>
+                <span class="chip live" id="chipToday" hidden>📅 오늘 일정 <b>0</b></span>
+                <span class="chip live" id="chipPending" hidden>📥 대기 <b>0</b></span>
                 <span class="chip">🕒 <span id="clockChip">--:--</span></span>
               </div>
               <button class="switch" id="motionBtn" aria-pressed="true" title="캐릭터 움직임 켜기/끄기">
@@ -474,6 +583,27 @@ a{color:var(--green-dark)}
       <div class="card room-panel" id="roomPanel"></div>
     </section>
 
+    <!-- ================= 캘린더 ================= -->
+    <section class="view" id="view-calendar" data-view="calendar">
+      <div class="section-head">
+        <h2>구글 캘린더</h2>
+        <p>오늘 · 내일 · 이번 주</p>
+      </div>
+      <div class="cal-bar">
+        <div class="cal-range" role="group" aria-label="기간 선택">
+          <button type="button" data-range="today" aria-pressed="false">오늘</button>
+          <button type="button" data-range="tomorrow" aria-pressed="false">내일</button>
+          <button type="button" data-range="week" class="active" aria-pressed="true">이번 주</button>
+        </div>
+        <div class="cal-meta">
+          <span id="calSync">연결 전</span>
+          <button class="btn small" id="calRefresh" type="button">새로고침</button>
+        </div>
+      </div>
+      <div id="calBody"></div>
+      <p class="cal-foot">구글 캘린더에서 그대로 읽어와요 · 여기서 일정이 바뀌지는 않아요</p>
+    </section>
+
     <!-- ================= 루틴·일정 ================= -->
     <section class="view" id="view-routines" data-view="routines">
       <div class="section-head">
@@ -492,6 +622,34 @@ a{color:var(--green-dark)}
     <!-- ================= 설정 ================= -->
     <section class="view" id="view-settings" data-view="settings">
       <div class="section-head"><h2>설정</h2></div>
+
+      <div class="set-card" id="connCard">
+        <div class="set-title">실시간 연동 · Google Apps Script</div>
+        <div class="conn-state" id="connState"><span class="dot"></span><span>연결 안 됨 · 데모 모드로 동작 중</span></div>
+        <label class="conn-field">
+          <span>웹앱 URL</span>
+          <input id="connUrl" type="url" inputmode="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" spellcheck="false" />
+        </label>
+        <label class="conn-field">
+          <span>접속 비밀번호 (Passcode)</span>
+          <input id="connPass" type="password" placeholder="Apps Script에 넣은 비밀번호" autocomplete="off" />
+        </label>
+        <div class="conn-actions">
+          <button class="btn primary" id="connTest" type="button">연결 테스트</button>
+          <button class="btn" id="connSave" type="button">저장</button>
+          <button class="btn danger" id="connClear" type="button">연결 해제</button>
+        </div>
+        <p class="conn-hint">URL과 비밀번호는 <b>이 브라우저(localStorage)</b>에만 저장되고 GitHub에는 올라가지 않아요.</p>
+        <details class="conn-steps">
+          <summary>처음 한 번만 하면 되는 설치 4단계</summary>
+          <ol>
+            <li>script.google.com → 새 프로젝트 → 내려받은 <b>pickle_office_apps_script.txt</b> 전체를 붙여넣기</li>
+            <li>맨 위 <b>PASSCODE</b>를 원하는 비밀번호로 바꾸고 저장</li>
+            <li>배포 → 새 배포 → 유형 <b>웹 앱</b> / 실행 <b>나</b> / 액세스 <b>모든 사용자</b> → 배포</li>
+            <li>나온 <b>웹 앱 URL</b>을 위에 붙여넣고 [연결 테스트]</li>
+          </ol>
+        </details>
+      </div>
 
       <div class="set-card">
         <div class="set-title">화면</div>
@@ -540,15 +698,16 @@ a{color:var(--green-dark)}
         <div class="set-row">
           <div class="set-body">
             <div class="notice">
-              <b>이 앱은 서버가 없습니다.</b> 방마다 남긴 메모는 <b>이 브라우저(localStorage)</b>에만 저장되고 어디에도 전송되지 않아요.
-              공개 페이지라서 <b>고객 실명·연락처·증권번호·계좌·금액·비밀번호</b> 같은 민감정보는 적지 마세요.
+              <b>연동을 켜기 전에는 서버가 없습니다.</b> 메모는 <b>이 브라우저(localStorage)</b>에만 저장돼요.
+              연동을 켜면 방에 남긴 지시가 <b>대표님의 Pickle Desk 작업함 시트</b>로만 전송되고, 웹앱 URL·비밀번호는 이 브라우저에만 저장됩니다.
+              이 페이지는 공개 주소이므로 <b>고객 실명·연락처·증권번호·계좌·금액·비밀번호</b>를 코드나 메모에 적지 마세요.
             </div>
           </div>
         </div>
       </div>
 
       <div class="about">
-        헤니 AI 오피스 · v1.0.0<br />
+        헤니 AI 오피스 · v2.0.0<br />
         <a href="https://github.com/preceo/pickle-ai-office" target="_blank" rel="noopener">github.com/preceo/pickle-ai-office</a>
       </div>
     </section>
@@ -1269,18 +1428,35 @@ a{color:var(--green-dark)}
     return ROUTINES.filter(function(r){ return state.routines[r.id] !== false; }).length;
   }
   function renderBadge(){
-    $('#statusText').textContent = '4개 방 가동 · ' + routineOn() + '개 루틴 ON';
+    var chip = $('#roomChip');
+    if(chip) chip.textContent = '4개 방 가동 · ' + routineOn() + '개 루틴 ON';
+    var badge = $('#statusBadge'), txt = $('#statusText');
+    if(!badge || !txt) return;
+    var cls = !hasConn() ? 'demo' : (isLive() ? 'live' : (live.connecting ? 'wait' : 'warn'));
+    badge.className = 'status ' + cls;
+    txt.textContent = isLive() ? '실시간 연동 ON' : (hasConn() ? (live.connecting ? '연결 확인 중' : '연결 오류') : '데모 모드');
+    badge.title = isLive()
+      ? ('마지막 동기화 ' + (live.lastTasks ? hm(live.lastTasks) : '—') + ' · 눌러서 설정')
+      : '설정에서 실시간 연동을 켤 수 있어요';
   }
 
   function renderCards(){
     var host = $('#roomCards');
     host.innerHTML = ROOMS.map(function(r){
+      var now = r.now;
+      if(isLive()){
+        if(r.id === 'hq') now = '오늘 일정 ' + todayEventCount() + '건 · 대기 작업 ' + pendingCount() + '건';
+        else {
+          var p = pendingCount(r.id);
+          now = p ? ('대기 작업 ' + p + '건') : '대기 작업 없음';
+        }
+      }
       return '<button class="room-card" data-room="' + r.id + '">'
         + '<span class="rc-emoji" aria-hidden="true">' + r.emoji + '</span>'
         + '<span class="rc-body">'
         +   '<span class="rc-name">' + esc(r.name) + '</span>'
         +   '<span class="rc-tag">' + esc(r.tag) + '</span>'
-        +   '<span class="rc-now"><i></i>' + esc(r.now) + '</span>'
+        +   '<span class="rc-now"><i></i>' + esc(now) + '</span>'
         + '</span>'
         + '<span class="rc-enter">입장 →</span>'
         + '</button>';
@@ -1288,44 +1464,116 @@ a{color:var(--green-dark)}
   }
 
   function renderRoomTabs(){
+    var unread = unreadByRoom();
+    var total = 0;
+    Object.keys(unread).forEach(function(k){ total += unread[k]; });
     $('#roomTabs').innerHTML = ROOMS.map(function(r){
+      var n = unread[r.id] || 0;
       return '<button class="room-tab' + (r.id === activeRoom ? ' active' : '') + '" data-room="' + r.id + '" role="tab" aria-selected="' + (r.id === activeRoom) + '">'
         + '<span aria-hidden="true">' + r.emoji + '</span>' + esc(r.name)
+        + (n ? '<span class="tab-dot">' + n + '</span>' : '')
         + '</button>';
     }).join('');
+
+    var roomsTab = $('.tab[data-tab="rooms"]');
+    if(roomsTab){
+      var old = roomsTab.querySelector('.tab-dot');
+      if(old && old.parentNode) old.parentNode.removeChild(old);
+      if(total){
+        var s = document.createElement('span');
+        s.className = 'tab-dot';
+        s.textContent = String(total);
+        roomsTab.appendChild(s);
+      }
+    }
+  }
+
+  var TASK_STATE = {
+    pending: { label:'대기', cls:'wait' },
+    running: { label:'처리 중', cls:'run' },
+    done:    { label:'완료', cls:'done' },
+    failed:  { label:'실패', cls:'bad' }
+  };
+  function shortStamp(s){
+    var m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+    if(m) return Number(m[2]) + '/' + Number(m[3]) + ' ' + m[4] + ':' + m[5];
+    return String(s || '');
+  }
+  function memoItem(m){
+    var badge = '';
+    if(m.taskSync === 'failed') badge = '<span class="mb bad">전송 실패</span>';
+    else if(m.taskSync === 'pending') badge = '<span class="mb wait">전송 중</span>';
+    else if(hasConn()) badge = '<span class="mb">로컬</span>';
+    var retry = (m.taskSync === 'failed' || (!m.taskSync && live.on))
+      ? '<button class="del" data-act="resend" aria-label="작업함에 보내기" title="작업함에 보내기">↻</button>' : '';
+    return '<li class="memo' + (m.done ? ' done' : '') + '" data-id="' + m.id + '">'
+      + '<button class="check" data-act="toggle" aria-pressed="' + (!!m.done) + '" aria-label="완료 표시">' + (m.done ? '✓' : '') + '</button>'
+      + '<div class="memo-text">' + esc(m.text) + badge + '<span class="when">' + friendlyTime(null, m.ts) + '</span></div>'
+      + retry
+      + '<button class="del" data-act="del" aria-label="삭제">✕</button>'
+      + '</li>';
+  }
+  function taskCard(t){
+    var st = TASK_STATE[t.status] || { label: t.status || '상태 없음', cls: '' };
+    return '<li class="tk ' + st.cls + '">'
+      + '<div class="tk-top">'
+      +   '<span class="tk-state ' + st.cls + '">' + esc(st.label) + '</span>'
+      +   '<span class="tk-time">' + esc(shortStamp(t.createdAt || t.updatedAt)) + '</span>'
+      + '</div>'
+      + '<p class="tk-text">' + esc(t.text) + '</p>'
+      + (t.reply ? '<p class="tk-reply"><span class="tk-who">헤니</span>' + esc(t.reply) + '</p>' : '')
+      + (t.result ? '<details class="tk-more"><summary>상세 결과 보기</summary><div class="tk-result">' + esc(t.result) + '</div></details>' : '')
+      + '</li>';
   }
 
   function renderRoomPanel(){
     var r = roomById(activeRoom);
     var memos = state.memos[r.id] || [];
-    var open = memos.filter(function(m){ return !m.done; }).length;
+    var localMemos = memos.filter(function(m){ return m.taskSync !== 'sent'; });
+    var openLocal = localMemos.filter(function(m){ return !m.done; }).length;
+    var linked = hasConn();
+    var tasks = linked ? live.tasks.filter(function(t){ return t.room === r.id; }) : [];
+    var pending = 0;
+    tasks.forEach(function(t){ if(t.status === 'pending' || t.status === 'running') pending++; });
 
-    var list = memos.length
-      ? memos.map(function(m){
-          return '<li class="memo' + (m.done ? ' done' : '') + '" data-id="' + m.id + '">'
-            + '<button class="check" data-act="toggle" aria-pressed="' + (!!m.done) + '" aria-label="완료 표시">' + (m.done ? '✓' : '') + '</button>'
-            + '<div class="memo-text">' + esc(m.text) + '<span class="when">' + friendlyTime(null, m.ts) + '</span></div>'
-            + '<button class="del" data-act="del" aria-label="삭제">✕</button>'
-            + '</li>';
-        }).join('')
-      : '<li class="memo-empty">아직 메모가 없어요.<br />이 방에서 처리할 일·지시를 적어 두세요.</li>';
-
-    $('#roomPanel').innerHTML = ''
-      + '<div class="rp-head">'
+    var html = '';
+    html += '<div class="rp-head">'
       +   '<span class="rp-emoji" aria-hidden="true">' + r.emoji + '</span>'
       +   '<div class="rp-title"><h3>' + esc(r.name) + '</h3><p>' + esc(r.tag) + '</p></div>'
-      +   '<span class="rp-live"><i></i>가동 중</span>'
+      +   (linked ? '<span class="rp-live"><i></i>연동 중</span>' : '<span class="rp-live local"><i></i>로컬</span>')
       + '</div>'
       + '<div class="rp-note">' + esc(r.note) + '</div>'
       + '<ul class="rp-lines">' + r.lines.map(function(l){ return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>'
       + '<div class="rp-divider"></div>'
-      + '<div class="memo-head"><h4>지시·메모</h4><span class="memo-count">남은 일 ' + open + ' / 전체 ' + memos.length + '</span></div>'
+      + '<div class="memo-head"><h4>지시·메모</h4><span class="memo-count">'
+      +   (linked ? '작업함 ' + tasks.length + ' · 처리중 ' + pending : '로컬 ' + localMemos.length)
+      + '</span></div>'
       + '<form class="memo-form" id="memoForm" autocomplete="off">'
-      +   '<input id="memoInput" type="text" maxlength="140" placeholder="예) 내일 10시 고객 미팅 자료 준비" aria-label="메모 입력" />'
+      +   '<input id="memoInput" type="text" maxlength="140" placeholder="' + (r.id === 'hq' ? '예) 내일 10시 고객 미팅 자료 준비' : '예) 이번 주에 처리할 일') + '" aria-label="메모 입력" />'
       +   '<button type="submit">남기기</button>'
       + '</form>'
-      + '<ul class="memo-list" id="memoList">' + list + '</ul>'
-      + '<p class="memo-hint">메모는 이 브라우저에만 저장돼요 · 내보내기는 설정에서</p>';
+      + '<p class="memo-hint">' + (linked
+          ? '작업함에 <b>[오피스-' + esc(r.name) + ']</b> 로 등록되고 5분 안에 처리돼요'
+          : '이 브라우저에만 저장돼요 · 설정에서 연동하면 작업함으로 바로 갑니다') + '</p>';
+
+    if(linked){
+      html += '<div class="feed-head"><h4>작업함 피드</h4>'
+        + '<span class="sync-meta">' + (live.error ? '연결 오류' : (live.lastTasks ? '동기화 ' + hm(live.lastTasks) : '동기화 전')) + '</span>'
+        + '<button class="btn tiny" type="button" data-act="sync-tasks">새로고침</button></div>';
+      html += tasks.length
+        ? '<ul class="feed">' + tasks.map(taskCard).join('') + '</ul>'
+        : '<p class="feed-empty">이 방으로 보낸 작업이 아직 없어요.<br />위에 적으면 작업함에 등록되고, 헤니가 처리한 답변이 여기에 쌓여요.</p>';
+    }
+
+    if(localMemos.length){
+      html += '<div class="feed-head sub"><h4>' + (linked ? '전송 전·실패 메모' : '메모') + '</h4>'
+        + '<span class="memo-count">남은 일 ' + openLocal + ' / 전체 ' + localMemos.length + '</span></div>'
+        + '<ul class="memo-list" id="memoList">' + localMemos.map(memoItem).join('') + '</ul>';
+    } else if(!linked){
+      html += '<ul class="memo-list" id="memoList"><li class="memo-empty">아직 메모가 없어요.<br />이 방에서 처리할 일·지시를 적어 두세요.</li></ul>';
+    }
+
+    $('#roomPanel').innerHTML = html;
   }
 
   function renderTimeline(){
@@ -1414,7 +1662,15 @@ a{color:var(--green-dark)}
     $$('.view').forEach(function(v){
       v.classList.toggle('active', v.getAttribute('data-view') === name);
     });
-    if(name === 'rooms') renderRoomPanel();
+    if(name === 'rooms'){
+      renderRoomPanel();
+      markSeen(activeRoom);
+      refreshIfStale('tasks');
+    }
+    if(name === 'calendar'){
+      renderCalendar();
+      refreshIfStale('cal');
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -1432,13 +1688,46 @@ a{color:var(--green-dark)}
      8. 메모 동작
      ========================================================= */
   function addMemo(text){
-    var t = text.trim();
+    var t = String(text || '').trim();
     if(!t) return;
     if(!state.memos[activeRoom]) state.memos[activeRoom] = [];
-    state.memos[activeRoom].unshift({ id: uid(), text: t, done: false, ts: Date.now() });
+    var memo = { id: uid(), text: t, done: false, ts: Date.now() };
+    if(hasConn()) memo.taskSync = 'pending';
+    state.memos[activeRoom].unshift(memo);
     saveState();
     renderRoomPanel();
-    toast('메모를 남겼어요');
+    if(hasConn()) sendMemo(memo);
+    else toast('메모를 남겼어요');
+  }
+
+  function sendMemo(memo){
+    var room = roomById(activeRoom);
+    apiCall('add_task', { task: '[오피스-' + room.name + '] ' + memo.text }).then(function(d){
+      memo.taskSync = 'sent';
+      memo.sheetId = String(d.id || '');
+      saveState();
+      if(activeRoom === room.id) renderRoomPanel();
+      toast('작업함에 등록했어요 · 5분 안에 처리돼요');
+      setTimeout(function(){ syncTasks(true); }, 2500);
+    }).catch(function(err){
+      memo.taskSync = 'failed';
+      saveState();
+      if(activeRoom === room.id) renderRoomPanel();
+      toast('작업함 등록 실패 · ' + ((err && err.message) || '연결을 확인해 주세요') + ' — 메모는 저장됐어요');
+    });
+  }
+
+  function resendMemo(id){
+    var arr = state.memos[activeRoom] || [];
+    for(var i = 0; i < arr.length; i++){
+      if(arr[i].id === id){
+        arr[i].taskSync = 'pending';
+        saveState();
+        renderRoomPanel();
+        sendMemo(arr[i]);
+        return;
+      }
+    }
   }
   function toggleMemo(id){
     var arr = state.memos[activeRoom] || [];
@@ -1567,13 +1856,17 @@ a{color:var(--green-dark)}
       }
     });
     $('#roomPanel').addEventListener('click', function(e){
-      var btn = e.target.closest('[data-act]');
-      if(!btn) return;
-      var li = btn.closest('.memo');
+      var act = e.target.closest('[data-act]');
+      if(!act) return;
+      var a = act.getAttribute('data-act');
+      if(a === 'sync-tasks'){ syncTasks(false); return; }
+      if(a === 'go-conn'){ switchTab('settings'); return; }
+      var li = act.closest('.memo');
       if(!li) return;
       var id = li.getAttribute('data-id');
-      if(btn.getAttribute('data-act') === 'toggle') toggleMemo(id);
-      else if(btn.getAttribute('data-act') === 'del') deleteMemo(id);
+      if(a === 'toggle') toggleMemo(id);
+      else if(a === 'del') deleteMemo(id);
+      else if(a === 'resend') resendMemo(id);
     });
 
     document.addEventListener('click', function(e){
@@ -1590,13 +1883,564 @@ a{color:var(--green-dark)}
     });
     $('#btnReset').addEventListener('click', resetAll);
 
+    var badgeEl = $('#statusBadge');
+    if(badgeEl){
+      badgeEl.addEventListener('click', function(){ switchTab('settings'); });
+      badgeEl.addEventListener('keydown', function(e){
+        if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); switchTab('settings'); }
+      });
+    }
+
+    var calRefresh = $('#calRefresh');
+    if(calRefresh) calRefresh.addEventListener('click', function(){
+      if(!hasConn()){ switchTab('settings'); toast('먼저 설정에서 연동해 주세요'); return; }
+      syncCalendar(false);
+    });
+    var calBody = $('#calBody');
+    if(calBody) calBody.addEventListener('click', function(e){
+      var b = e.target.closest('[data-act]');
+      if(!b) return;
+      var a = b.getAttribute('data-act');
+      if(a === 'sync-cal') syncCalendar(false);
+      else if(a === 'go-conn') switchTab('settings');
+    });
+    $$('.cal-range button').forEach(function(b){
+      b.addEventListener('click', function(){
+        calRange = b.getAttribute('data-range');
+        $$('.cal-range button').forEach(function(x){
+          var on = x === b;
+          x.classList.toggle('active', on);
+          x.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        renderCalendar();
+        if(hasConn() && Date.now() - live.lastCal > CAL_STALE) syncCalendar(true);
+      });
+    });
+
+    function readConnInputs(){
+      conn.url = cleanUrl($('#connUrl').value);
+      conn.passcode = String($('#connPass').value || '').trim();
+    }
+    var connTestBtn = $('#connTest');
+    if(connTestBtn) connTestBtn.addEventListener('click', function(){
+      readConnInputs();
+      $('#connUrl').value = conn.url;
+      if(!conn.url || !conn.passcode){ toast('웹앱 URL과 비밀번호를 모두 넣어 주세요'); return; }
+      connectTest();
+    });
+    var connSaveBtn = $('#connSave');
+    if(connSaveBtn) connSaveBtn.addEventListener('click', function(){
+      readConnInputs();
+      saveConn();
+      $('#connUrl').value = conn.url;
+      renderConnUI();
+      refreshLiveUI();
+      toast(hasConn() ? '저장했어요 · [연결 테스트]로 확인해 보세요' : '저장했어요 · 아직 연결 정보가 비어 있어요');
+    });
+    var connClearBtn = $('#connClear');
+    if(connClearBtn) connClearBtn.addEventListener('click', function(){
+      if(!confirm('연동을 끊고 저장된 URL·비밀번호를 지울까요? (메모는 그대로 남아요)')) return;
+      conn = { url:'', passcode:'' };
+      saveConn();
+      live = {
+        on:false, connecting:false, error:'',
+        lastOk:0, lastErr:0, lastPing:0, lastCal:0, lastTasks:0,
+        cal:[], tasks:[], calBusy:false, taskBusy:false
+      };
+      if($('#connUrl')) $('#connUrl').value = '';
+      if($('#connPass')) $('#connPass').value = '';
+      refreshLiveUI();
+      renderCalendar();
+      renderRoomTabs();
+      renderRoomPanel();
+      toast('연동을 해제했어요');
+    });
+
     document.addEventListener('keydown', function(e){
       if(e.key === 'Escape') closeSheet();
     });
   }
 
   /* =========================================================
-     11. 시계 / 시작
+     11. 실시간 연동 (Google Apps Script)
+     ========================================================= */
+  var CONN_KEY = 'henny-office-conn.v1';
+  var SEEN_KEY = 'henny-office-seen.v1';
+  var TASK_STALE = 60000;
+  var CAL_STALE = 300000;
+
+  var conn = loadConn();
+  var seen = loadSeen();
+  var calRange = 'week';
+  var live = {
+    on: false, connecting: false, error: '',
+    lastOk: 0, lastErr: 0, lastPing: 0, lastCal: 0, lastTasks: 0,
+    cal: [], tasks: [], calBusy: false, taskBusy: false
+  };
+
+  function loadConn(){
+    try{
+      var o = JSON.parse(localStorage.getItem(CONN_KEY) || '{}') || {};
+      return { url: typeof o.url === 'string' ? o.url : '', passcode: typeof o.passcode === 'string' ? o.passcode : '' };
+    }catch(e){ return { url:'', passcode:'' }; }
+  }
+  function saveConn(){ try{ localStorage.setItem(CONN_KEY, JSON.stringify(conn)); }catch(e){} }
+  function loadSeen(){ try{ return JSON.parse(localStorage.getItem(SEEN_KEY) || '{}') || {}; }catch(e){ return {}; } }
+  function saveSeen(){ try{ localStorage.setItem(SEEN_KEY, JSON.stringify(seen)); }catch(e){} }
+  function hasConn(){ return !!(conn.url && conn.passcode); }
+  function isLive(){ return hasConn() && live.on; }
+  function cleanUrl(u){
+    var s = String(u || '').trim();
+    if(!s) return '';
+    if(s.indexOf('http://') !== 0 && s.indexOf('https://') !== 0) s = 'https://' + s;
+    return s;
+  }
+  function markResult(ok, msg){
+    if(ok){ live.lastOk = Date.now(); live.error = ''; }
+    else { live.lastErr = Date.now(); live.error = msg || '연결 오류'; }
+    live.on = live.lastOk > live.lastErr;
+  }
+
+  /* ---------- 통신 ---------- */
+  function apiUrl(action, extra){
+    var q = ['action=' + encodeURIComponent(action), 'passcode=' + encodeURIComponent(conn.passcode)];
+    if(extra){
+      for(var k in extra){
+        if(!Object.prototype.hasOwnProperty.call(extra, k)) continue;
+        if(extra[k] === undefined || extra[k] === null) continue;
+        q.push(encodeURIComponent(k) + '=' + encodeURIComponent(extra[k]));
+      }
+    }
+    return conn.url + (conn.url.indexOf('?') > -1 ? '&' : '?') + q.join('&');
+  }
+
+  function withTimeout(url, opts, ms){
+    return new Promise(function(resolve, reject){
+      var finished = false;
+      var ctrl = null;
+      try{ if(typeof AbortController !== 'undefined') ctrl = new AbortController(); }catch(e){ ctrl = null; }
+      var timer = setTimeout(function(){
+        if(finished) return;
+        finished = true;
+        if(ctrl){ try{ ctrl.abort(); }catch(e){} }
+        reject(new Error('응답이 없어요 (시간 초과)'));
+      }, ms || 18000);
+      var opt = {};
+      if(opts){ for(var k in opts){ if(Object.prototype.hasOwnProperty.call(opts, k)) opt[k] = opts[k]; } }
+      opt.cache = 'no-store';
+      if(ctrl) opt.signal = ctrl.signal;
+      fetch(url, opt).then(function(res){
+        return res.text();
+      }).then(function(text){
+        if(finished) return;
+        finished = true;
+        clearTimeout(timer);
+        var data = null;
+        try{ data = JSON.parse(text); }catch(e){ data = null; }
+        if(!data) reject(new Error('응답을 해석하지 못했어요 · 배포 액세스를 "모든 사용자"로 확인해 주세요'));
+        else resolve(data);
+      }).catch(function(err){
+        if(finished) return;
+        finished = true;
+        clearTimeout(timer);
+        reject(new Error((err && err.message) || '네트워크 오류'));
+      });
+    });
+  }
+
+  /* POST(text/plain)는 preflight가 없어 안전하고, 막히면 GET으로 한 번 더 시도합니다. */
+  function apiCall(action, extra){
+    if(!hasConn()) return Promise.reject(new Error('연결 안 됨'));
+    if(typeof fetch === 'undefined') return Promise.reject(new Error('이 브라우저는 연동을 지원하지 않아요'));
+    var payload = { action: action, passcode: conn.passcode };
+    if(extra){
+      for(var k in extra){ if(Object.prototype.hasOwnProperty.call(extra, k)) payload[k] = extra[k]; }
+    }
+    return withTimeout(conn.url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    }, 18000).catch(function(){
+      return withTimeout(apiUrl(action, extra), { method: 'GET' }, 18000);
+    }).then(function(data){
+      if(!data || data.ok !== true){
+        var code = (data && data.error) ? String(data.error) : 'unknown';
+        var msg = code === 'unauthorized' ? '비밀번호가 맞지 않아요'
+          : code === 'server_error' ? ('서버 오류 · ' + String((data && data.message) || '').slice(0, 120))
+          : ('연동 오류 (' + code + ')');
+        var err = new Error(msg);
+        err.code = code;
+        throw err;
+      }
+      return data;
+    });
+  }
+
+  /* ---------- 동기화 ---------- */
+  function syncAll(){
+    if(!hasConn()) return;
+    syncCalendar(true);
+    syncTasks(true);
+  }
+
+  function syncCalendar(silent){
+    if(!hasConn() || live.calBusy) return Promise.resolve(false);
+    live.calBusy = true;
+    renderCalMeta();
+    if(!live.lastCal) renderCalendar();
+    return apiCall('calendar').then(function(d){
+      live.cal = (d.events || []).map(normEvent);
+      live.lastCal = Date.now();
+      live.calBusy = false;
+      markResult(true);
+      renderCalendar();
+      refreshLiveUI();
+      pushLiveBubble();
+      return true;
+    }).catch(function(err){
+      live.calBusy = false;
+      markResult(false, (err && err.message) || '캘린더를 불러오지 못했어요');
+      renderCalendar();
+      refreshLiveUI();
+      if(!silent) toast('캘린더 · ' + live.error);
+      return false;
+    });
+  }
+
+  function syncTasks(silent){
+    if(!hasConn() || live.taskBusy) return Promise.resolve(false);
+    live.taskBusy = true;
+    return apiCall('tasks', { limit: 20 }).then(function(d){
+      live.tasks = (d.tasks || []).map(normTask);
+      live.lastTasks = Date.now();
+      live.taskBusy = false;
+      markResult(true);
+      refreshLiveUI();
+      renderRoomTabs();
+      renderRoomPanel();
+      pushLiveBubble();
+      return true;
+    }).catch(function(err){
+      live.taskBusy = false;
+      markResult(false, (err && err.message) || '작업함을 불러오지 못했어요');
+      refreshLiveUI();
+      renderRoomPanel();
+      if(!silent) toast('작업함 · ' + live.error);
+      return false;
+    });
+  }
+
+  function refreshIfStale(kind){
+    if(!hasConn()) return;
+    if(kind === 'tasks' && Date.now() - live.lastTasks > TASK_STALE) syncTasks(true);
+    if(kind === 'cal' && Date.now() - live.lastCal > CAL_STALE) syncCalendar(true);
+  }
+
+  function connectTest(){
+    live.connecting = true;
+    live.error = '';
+    renderConnUI();
+    renderBadge();
+    apiCall('ping').then(function(){
+      saveConn();
+      live.connecting = false;
+      markResult(true);
+      live.lastPing = Date.now();
+      renderConnUI();
+      refreshLiveUI();
+      toast('연결됐어요 · 실시간 연동 ON');
+      syncAll();
+    }).catch(function(err){
+      live.connecting = false;
+      markResult(false, (err && err.message) || '연결 실패');
+      renderConnUI();
+      refreshLiveUI();
+      toast('연결하지 못했어요 · ' + live.error);
+    });
+  }
+
+  /* ---------- 데이터 정리 ---------- */
+  function normEvent(e){
+    e = e || {};
+    return {
+      title: String(e.title || '(제목 없음)'),
+      allDay: !!e.allDay,
+      startMs: Number(e.startMs || 0),
+      endMs: Number(e.endMs || 0),
+      startDate: String(e.startDate || ''),
+      endDate: String(e.endDate || ''),
+      calendar: String(e.calendar || ''),
+      location: String(e.location || '')
+    };
+  }
+
+  function normTask(t){
+    t = t || {};
+    var raw = String(t.task || '');
+    var m = raw.match(/^\[오피스-([^\]]{1,24})\]\s*/);
+    return {
+      row: t.row, id: String(t.id || ''), raw: raw,
+      text: m ? raw.slice(m[0].length) : raw,
+      status: String(t.status || '').toLowerCase(),
+      category: String(t.category || ''),
+      reply: String(t.reply || ''),
+      result: String(t.result || ''),
+      createdAt: String(t.createdAt || ''),
+      updatedAt: String(t.updatedAt || ''),
+      room: m ? roomByName(m[1]) : 'hq'
+    };
+  }
+
+  function roomByName(name){
+    var n = String(name || '').replace(/\s+/g, '');
+    for(var i = 0; i < ROOMS.length; i++){
+      if(n === ROOMS[i].name.replace(/\s+/g, '') || n === ROOMS[i].id) return ROOMS[i].id;
+    }
+    if(/지휘|비서|총괄|hq/i.test(n)) return 'hq';
+    if(/보험|영업|세일즈|sales/i.test(n)) return 'sales';
+    if(/양양|호텔|관리단|hotel/i.test(n)) return 'hotel';
+    if(/자동화|라운지|auto/i.test(n)) return 'auto';
+    return 'hq';
+  }
+
+  function taskKey(t){ return t.id || String(t.row); }
+
+  function unreadByRoom(){
+    var out = {};
+    if(!hasConn()) return out;
+    live.tasks.forEach(function(t){
+      if(!t.reply) return;
+      if(seen[taskKey(t)]) return;
+      out[t.room] = (out[t.room] || 0) + 1;
+    });
+    return out;
+  }
+
+  function markSeen(roomId){
+    if(!hasConn() || !live.tasks.length) return;
+    var changed = false;
+    live.tasks.forEach(function(t){
+      if(t.room !== roomId || !t.reply) return;
+      var k = taskKey(t);
+      if(!seen[k]){ seen[k] = Date.now(); changed = true; }
+    });
+    if(changed){ saveSeen(); renderRoomTabs(); }
+  }
+
+  /* ---------- 날짜 도우미 ---------- */
+  var WEEKDAY = ['일','월','화','수','목','금','토'];
+  function dkey(d){ return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function parseKey(k){
+    var p = String(k || '').split('-');
+    return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+  }
+  function startOfDay(d){ var x = new Date(d.getTime()); x.setHours(0, 0, 0, 0); return x; }
+  function hm(ms){ var d = new Date(ms); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+  function md(d){ return (d.getMonth() + 1) + '/' + d.getDate(); }
+  function dayLabel(d){
+    var t = startOfDay(new Date());
+    var t1 = new Date(t.getTime()); t1.setDate(t1.getDate() + 1);
+    if(dkey(d) === dkey(t)) return '오늘';
+    if(dkey(d) === dkey(t1)) return '내일';
+    return WEEKDAY[d.getDay()] + '요일';
+  }
+  function rangeDays(range){
+    var t = startOfDay(new Date());
+    var out = [];
+    if(range === 'today'){ out.push(t); }
+    else if(range === 'tomorrow'){ var d1 = new Date(t.getTime()); d1.setDate(d1.getDate() + 1); out.push(d1); }
+    else { for(var i = 0; i < 7; i++){ var d = new Date(t.getTime()); d.setDate(d.getDate() + i); out.push(d); } }
+    return out;
+  }
+  function eventKeys(ev){
+    var res = [];
+    var limit = 10;
+    if(ev.allDay && ev.startDate){
+      var s = parseKey(ev.startDate), e = parseKey(ev.endDate || ev.startDate);
+      if(isNaN(s.getTime())) return res;
+      if(isNaN(e.getTime()) || e < s) e = new Date(s.getTime());
+      for(var d = new Date(s.getTime()); d <= e && res.length < limit; d.setDate(d.getDate() + 1)) res.push(dkey(d));
+      return res;
+    }
+    var s2 = new Date(ev.startMs), e2 = new Date(ev.endMs || ev.startMs);
+    if(!ev.startMs || isNaN(s2.getTime())) return res;
+    if(isNaN(e2.getTime()) || e2.getTime() - s2.getTime() < 60000) return [dkey(s2)];
+    var cur = startOfDay(s2);
+    while(cur <= e2 && res.length < limit){ res.push(dkey(cur)); cur = new Date(cur.getTime()); cur.setDate(cur.getDate() + 1); }
+    return res;
+  }
+  /* K·부·박 이니셜이 붙으면 팀원 일정, (J)나 이니셜이 없으면 본인 일정 */
+  function isTeamTitle(t){
+    if(/(^|[\s\[\(（])(K|부|박)([\s\]\)）:：\-~\/]|$)/.test(t)) return true;
+    var m = t.match(/(^|[\s\[\(（])[\(\[]?(K|부|박)[\)\]]?([가-힣]{1,3})/);
+    if(m && !/^(동산|산|람회|물관|산역)/.test(m[3])) return true;
+    return false;
+  }
+  function isMine(title){
+    var t = String(title || '');
+    if(/[\[\（\(]\s*J\s*[\]\）\)]/.test(t)) return true;
+    return !isTeamTitle(t);
+  }
+
+  /* ---------- 화면 ---------- */
+  function todayEventCount(){
+    var k = dkey(new Date());
+    var n = 0;
+    live.cal.forEach(function(ev){ if(eventKeys(ev).indexOf(k) >= 0) n++; });
+    return n;
+  }
+  function pendingCount(roomId){
+    var n = 0;
+    live.tasks.forEach(function(t){
+      if(roomId && t.room !== roomId) return;
+      if(t.status === 'pending' || t.status === 'running') n++;
+    });
+    return n;
+  }
+
+  function renderChips(){
+    var c1 = $('#chipToday'), c2 = $('#chipPending');
+    if(c1){ c1.hidden = !isLive(); c1.innerHTML = '📅 오늘 일정 <b>' + todayEventCount() + '</b>'; }
+    if(c2){ c2.hidden = !isLive(); c2.innerHTML = '📥 대기 <b>' + pendingCount() + '</b>'; }
+  }
+  function refreshLiveUI(){
+    renderBadge();
+    renderCards();
+    renderChips();
+    renderCalMeta();
+    renderConnUI();
+  }
+
+  function renderConnUI(){
+    var host = $('#connState');
+    if(!host) return;
+    var cls = 'conn-state';
+    var txt = '';
+    var sub = '';
+    if(live.connecting){ cls += ' on'; txt = '연결 확인 중…'; }
+    else if(isLive()){ cls += ' on'; txt = '연결됨 · 실시간 연동 ON'; sub = live.lastTasks ? ('마지막 동기화 ' + hm(live.lastTasks)) : '일정·작업함 불러오는 중'; }
+    else if(hasConn()){ txt = '연결 안 됨 · ' + (live.error || '연결 테스트를 해 주세요'); sub = 'URL·비밀번호 확인'; }
+    else { txt = '연결 안 됨 · 데모 모드로 동작 중'; }
+    host.className = cls;
+    host.innerHTML = '<span class="dot"></span><span>' + esc(txt) + '</span>' + (sub ? '<span class="csub">' + esc(sub) + '</span>' : '');
+  }
+
+  function renderCalMeta(){
+    var el = $('#calSync');
+    if(!el) return;
+    if(!hasConn()){ el.textContent = '연결 전'; return; }
+    if(live.calBusy){ el.textContent = '불러오는 중…'; return; }
+    if(live.lastCal) el.textContent = '동기화 ' + hm(live.lastCal) + (live.error ? ' · 오류' : '');
+    else el.textContent = '아직 동기화 전';
+  }
+
+  function calLockHtml(){
+    return '<div class="cal-lock">'
+      + '<div class="lk">📅</div>'
+      + '<h3>구글 캘린더를 연결해 주세요</h3>'
+      + '<p>설정에서 <b>Apps Script 웹앱 URL</b>과 <b>비밀번호</b>를 넣으면<br />오늘·내일·이번 주 일정이 여기에 실시간으로 떠요.</p>'
+      + '<button class="btn primary" type="button" data-act="go-conn">설정에서 연결하기 →</button>'
+      + '<div class="cal-preview">'
+      +   '<span class="prev-tag">연결하면 이렇게 보여요 (예시)</span>'
+      +   '<div class="pv"><b>종일</b><span>팀 워크숍</span></div>'
+      +   '<div class="pv"><b>09:30</b><span>보험 밴드 브리핑 · 회사업무</span></div>'
+      +   '<div class="pv"><b>14:00</b><span>현장 미팅 · 내 일정</span></div>'
+      + '</div>'
+      + '</div>';
+  }
+
+  function evItem(ev){
+    var mine = isMine(ev.title);
+    var title = String(ev.title || '').replace(/^\s*[\(\[]\s*J\s*[\)\]]\s*/, '');
+    var time = ev.allDay ? '종일' : (ev.startMs ? hm(ev.startMs) : '—');
+    var span = '';
+    if(ev.allDay && ev.endDate && ev.startDate && ev.endDate !== ev.startDate) span = ' ~ ' + md(parseKey(ev.endDate));
+    var tip = ev.allDay ? (ev.startDate + (ev.endDate && ev.endDate !== ev.startDate ? ' ~ ' + ev.endDate : ''))
+      : (hm(ev.startMs) + ' ~ ' + hm(ev.endMs));
+    return '<li class="ev' + (mine ? ' mine' : '') + (ev.allDay ? ' allDay' : '') + '" title="' + esc(tip) + '">'
+      + '<span class="ev-time">' + time + '</span>'
+      + '<div class="ev-body">'
+      +   '<span class="ev-title">' + esc(title) + esc(span) + '</span>'
+      +   '<span class="ev-meta">'
+      +     (ev.calendar ? '<span class="ev-cal">' + esc(ev.calendar) + '</span>' : '')
+      +     (mine ? '<span class="ev-who">내 일정</span>' : '')
+      +   '</span>'
+      +   (ev.location ? '<div class="ev-loc">📍 ' + esc(ev.location) + '</div>' : '')
+      + '</div></li>';
+  }
+
+  function renderCalendar(){
+    var host = $('#calBody');
+    if(!host) return;
+    if(!hasConn()){ host.innerHTML = calLockHtml(); renderCalMeta(); return; }
+    if(!live.lastCal){
+      host.innerHTML = '<div class="cal-day"><div class="cal-empty">'
+        + (live.calBusy ? '구글 캘린더에서 일정을 불러오는 중…'
+          : '일정을 불러오지 못했어요' + (live.error ? ' · ' + esc(live.error) : '') + '<br /><button class="btn small cal-retry" type="button" data-act="sync-cal">다시 시도</button>')
+        + '</div></div>';
+      renderCalMeta();
+      return;
+    }
+
+    var days = rangeDays(calRange);
+    var byDay = {};
+    live.cal.forEach(function(ev){
+      eventKeys(ev).forEach(function(k){
+        if(!byDay[k]) byDay[k] = [];
+        if(byDay[k].indexOf(ev) < 0) byDay[k].push(ev);
+      });
+    });
+
+    var html = '';
+    var shown = 0;
+    var todayK = dkey(new Date());
+    days.forEach(function(d){
+      var k = dkey(d);
+      var evs = (byDay[k] || []).slice();
+      evs.sort(function(a, b){
+        if(a.allDay !== b.allDay) return a.allDay ? -1 : 1;
+        return (a.startMs || 0) - (b.startMs || 0);
+      });
+      shown += evs.length;
+      var isToday = k === todayK;
+      var lbl = dayLabel(d);
+      var near = (lbl === '오늘' || lbl === '내일');
+      html += '<div class="cal-day' + (isToday ? ' today' : '') + '">'
+        + '<div class="cal-dayhead' + (isToday ? ' today' : '') + '">'
+        +   '<span class="dd">' + lbl + '</span>'
+        +   '<span class="dt">' + md(d) + (near ? ' (' + WEEKDAY[d.getDay()] + ')' : '') + '</span>'
+        +   '<span class="dn">' + evs.length + '건</span>'
+        + '</div>'
+        + (evs.length ? '<ul class="ev-list">' + evs.map(evItem).join('') + '</ul>' : '<div class="cal-empty">일정 없음</div>')
+        + '</div>';
+    });
+    if(!shown) html += '<p class="feed-empty">이 기간에는 등록된 일정이 없어요.</p>';
+    host.innerHTML = html;
+    renderCalMeta();
+  }
+
+  function pushLiveBubble(){
+    if(!isLive() || !chars.length) return;
+    var line = '오늘 일정 ' + todayEventCount() + '건 · 대기 ' + pendingCount() + '건';
+    chars.forEach(function(ch){
+      if(!(ch.room && ch.room.id === 'hq') || ch.type !== 'henny') return;
+      if(ch.lines.indexOf(line) < 0) ch.lines.unshift(line);
+      if(ch.lines.length > 6) ch.lines.length = 6;
+      ch.bubbleText.textContent = line;
+      var rect = ch.bubbleEl.querySelector('rect');
+      if(rect){
+        var w = Math.max(76, line.length * 9.6 + 18);
+        rect.setAttribute('x', (-w / 2).toFixed(1));
+        rect.setAttribute('width', w.toFixed(1));
+      }
+      ch.bubbleEl.classList.add('show');
+      ch.nextBubble = (typeof performance !== 'undefined' ? performance.now() : Date.now()) + 16000;
+      setTimeout(function(){ ch.bubbleEl.classList.remove('show'); }, 5200);
+    });
+  }
+
+  /* =========================================================
+     12. 시계 / 시작
      ========================================================= */
   function tickClock(){
     var n = nowLabel();
@@ -1617,6 +2461,28 @@ a{color:var(--green-dark)}
     setMotion(state.motion, false);
     tickClock();
     setInterval(tickClock, 20000);
+
+    if($('#connUrl')) $('#connUrl').value = conn.url;
+    if($('#connPass')) $('#connPass').value = conn.passcode;
+    renderConnUI();
+    renderCalMeta();
+    renderCalendar();
+    refreshLiveUI();
+
+    setInterval(function(){
+      if(!hasConn() || document.hidden) return;
+      syncTasks(true);
+    }, TASK_STALE);
+    setInterval(function(){
+      if(!hasConn() || document.hidden) return;
+      syncCalendar(true);
+    }, CAL_STALE);
+    document.addEventListener('visibilitychange', function(){
+      if(document.hidden || !hasConn()) return;
+      refreshIfStale('tasks');
+      refreshIfStale('cal');
+    });
+    if(hasConn()) setTimeout(syncAll, 500);
 
     if('serviceWorker' in navigator && location.protocol.indexOf('http') === 0){
       window.addEventListener('load', function(){

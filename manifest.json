@@ -1,17 +1,23 @@
 {
   "name": "헤니 AI 오피스",
   "short_name": "헤니 오피스",
-  "description": "프라임에셋 지사장 정진규 대표님의 비주얼 AI 오피스 — 4개 방, 5개 루틴, 방별 지시 메모.",
+  "description": "프라임에셋 지사장 정진규 대표님의 비주얼 AI 오피스 — 4개 방, 5개 루틴, 구글 캘린더·Pickle Desk 작업함 실시간 연동.",
   "lang": "ko",
   "dir": "ltr",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "display_override": ["standalone", "minimal-ui"],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "orientation": "portrait-primary",
   "background_color": "#FAF7F2",
   "theme_color": "#FAF7F2",
-  "categories": ["productivity", "business"],
+  "categories": [
+    "productivity",
+    "business"
+  ],
   "icons": [
     {
       "src": "icon.svg",
