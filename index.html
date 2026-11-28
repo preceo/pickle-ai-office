@@ -2329,6 +2329,7 @@ a{color:var(--green-dark)}
     lastOk: 0, lastErr: 0, lastPing: 0, lastCal: 0, lastTasks: 0,
     cal: [], tasks: [], tasksAll: [], calBusy: false, taskBusy: false,
     calRange: '', lastTasksAll: 0, lastSearchCal: 0,
+    serverVersion: '',
     manuals: [], notionConfigured: null, lastManuals: 0, mnBusy: false, mnError: ''
   };
 
@@ -2421,6 +2422,11 @@ a{color:var(--green-dark)}
         var code = (data && data.error) ? String(data.error) : 'unknown';
         var msg = code === 'unauthorized' ? '비밀번호가 맞지 않아요'
           : code === 'server_error' ? ('서버 오류 · ' + String((data && data.message) || '').slice(0, 120))
+          : code === 'unknown_action' ? '서버가 아직 v3.0이 아니에요 · Apps Script를 새 버전으로 재배포해 주세요'
+          : code === 'not_editable' ? String((data && data.message) || '이 일정은 수정할 수 없어요')
+          : code === 'not_deletable' ? String((data && data.message) || '이 일정은 삭제할 수 없어요')
+          : code === 'event_not_found' ? '일정을 찾지 못했어요 · 새로고침 후 다시 시도해 주세요'
+          : code === 'notion_error' ? ('노션 연동 오류 · ' + String((data && data.message) || '').slice(0, 140))
           : ('연동 오류 (' + code + ')');
         var err = new Error(msg);
         err.code = code;
@@ -2510,14 +2516,17 @@ a{color:var(--green-dark)}
     live.error = '';
     renderConnUI();
     renderBadge();
-    apiCall('ping').then(function(){
+    apiCall('ping').then(function(d){
       saveConn();
       live.connecting = false;
+      live.serverVersion = String((d && d.version) || '');
       markResult(true);
       live.lastPing = Date.now();
       renderConnUI();
       refreshLiveUI();
-      toast('연결됐어요 · 실시간 연동 ON');
+      toast(live.serverVersion && live.serverVersion !== '3.0'
+        ? ('연결됐어요 · 서버가 v' + live.serverVersion + ' 이에요. 새 스크립트(v3.0)로 재배포해 주세요')
+        : '연결됐어요 · 실시간 연동 ON');
       syncAll();
     }).catch(function(err){
       live.connecting = false;
@@ -2694,7 +2703,7 @@ a{color:var(--green-dark)}
     var txt = '';
     var sub = '';
     if(live.connecting){ cls += ' on'; txt = '연결 확인 중…'; }
-    else if(isLive()){ cls += ' on'; txt = '연결됨 · 실시간 연동 ON'; sub = live.lastTasks ? ('마지막 동기화 ' + hm(live.lastTasks)) : '일정·작업함 불러오는 중'; }
+    else if(isLive()){ cls += ' on'; txt = '연결됨 · 실시간 연동 ON'; sub = live.lastTasks ? ('마지막 동기화 ' + hm(live.lastTasks)) : '일정·작업함 불러오는 중'; if(live.serverVersion){ sub = (live.serverVersion === '3.0' ? '서버 v3.0' : ('서버 v' + live.serverVersion + ' · 재배포 필요')) + (live.lastTasks ? ' · ' + hm(live.lastTasks) : ''); } }
     else if(hasConn()){ txt = '연결 안 됨 · ' + (live.error || '연결 테스트를 해 주세요'); sub = 'URL·비밀번호 확인'; }
     else { txt = '연결 안 됨 · 데모 모드로 동작 중'; }
     host.className = cls;
