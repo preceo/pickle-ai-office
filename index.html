@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>헤니 AI 오피스 v3.0</title>
+<title>JK's AI 오피스 v3.0.1</title>
 <meta name="description" content="프라임에셋 지사장 정진규 대표님의 비주얼 AI 오피스 — 통합 스마트 검색, 월·주·일 캘린더(등록/수정/삭제·PDF), 노션 업무 매뉴얼, 4개 방과 5개 루틴." />
 <meta name="theme-color" content="#FAF7F2" />
 <meta name="color-scheme" content="light" />
@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="icon.svg" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-title" content="헤니 AI 오피스" />
+<meta name="apple-mobile-web-app-title" content="JK's AI 오피스" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -349,6 +349,9 @@ a{color:var(--green-dark)}
 .sheet-list li{display:flex;gap:8px;font-size:12.5px;color:#5C5147}
 .sheet-list li::before{content:'';width:6px;height:6px;border-radius:2px;background:#CFE0C2;margin-top:7px;flex:0 0 auto}
 .sheet-actions{display:flex;gap:8px;margin-top:14px}
+.sheet-feed:empty{display:none}
+.sheet-feed{max-height:38vh;overflow:auto;-webkit-overflow-scrolling:touch;margin-top:2px;padding-right:2px}
+.sheet-feed .feed-head{margin-top:12px}
 .sheet-actions .btn{flex:1}
 
 /* ---------- 토스트 ---------- */
@@ -435,6 +438,17 @@ a{color:var(--green-dark)}
 .tk-more[open] summary::before{content:'▾ '}
 .tk-result{margin-top:6px;font-size:11.5px;color:#6C6156;background:#fff;border:1px solid var(--line-soft);border-radius:10px;padding:8px 10px;line-height:1.6;white-space:pre-wrap;word-break:break-word;max-height:260px;overflow:auto}
 .feed-empty{font-size:11.5px;color:#AEA396;background:#FCFAF6;border:1px dashed var(--line);border-radius:13px;padding:14px 12px;text-align:center;line-height:1.6}
+/* 완료 항목 접기 토글 */
+.done-toggle{display:flex;align-items:center;gap:7px;width:100%;margin:9px 0 0;padding:9px 12px;font:inherit;font-size:11.5px;color:#8A7D6E;background:#FCFAF6;border:1px dashed #E2D8C8;border-radius:12px;cursor:pointer;text-align:left;line-height:1.4}
+.done-toggle:hover{background:#F7F2E9;color:#6C6156}
+.done-toggle:focus-visible{outline:2px solid #C9D9BD;outline-offset:2px}
+.done-toggle .dt-chev{display:inline-block;font-size:10px;color:#B0A496;transition:transform .18s ease}
+.done-toggle[aria-expanded="true"] .dt-chev{transform:rotate(90deg)}
+.done-toggle .dt-n{color:#A09383;font-variant-numeric:tabular-nums}
+.done-toggle .dt-act{margin-left:auto;font-size:10.5px;color:#B0A496}
+.done-wrap{margin-top:8px}
+.done-wrap[hidden]{display:none !important}
+.feed-head .feed-sub-note{margin-left:auto;font-size:10.5px;color:#AEA396}
 .memo-text .mb{display:inline-block;font-size:9.5px;border-radius:6px;padding:0 5px;margin-left:5px;background:#F3EEE5;color:#9A8D80;vertical-align:1px}
 .memo-text .mb.bad{background:#FDF1ED;color:#B4644F}
 .memo-text .mb.wait{background:#FCF6E7;color:#A9812F}
@@ -723,7 +737,7 @@ a{color:var(--green-dark)}
           </svg>
         </span>
         <div>
-          <h1>헤니 AI 오피스</h1>
+          <h1>JK's AI 오피스</h1>
           <p class="sub">프라임에셋 · 센텀마크 양양 관리단</p>
         </div>
       </div>
@@ -770,8 +784,8 @@ a{color:var(--green-dark)}
               </button>
             </div>
             <div class="map-wrap">
-              <svg id="officeMap" viewBox="-690 -78 1380 828" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="헤니 AI 오피스 3D 약도">
-                <title>헤니 AI 오피스 — 지휘실, 보험·영업실, 양양 관리단실, 자동화·라운지</title>
+              <svg id="officeMap" viewBox="-690 -78 1380 828" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="JK's AI 오피스 3D 약도">
+                <title>JK's AI 오피스 — 지휘실, 보험·영업실, 양양 관리단실, 자동화·라운지</title>
               </svg>
             </div>
             <div class="map-foot">
@@ -985,7 +999,7 @@ a{color:var(--green-dark)}
       </div>
 
       <div class="about">
-        헤니 AI 오피스 · v3.0.0<br />
+        JK's AI 오피스 · v3.0.1<br />
         <a href="https://github.com/preceo/pickle-ai-office" target="_blank" rel="noopener">github.com/preceo/pickle-ai-office</a>
       </div>
     </section>
@@ -1006,6 +1020,7 @@ a{color:var(--green-dark)}
   </div>
   <div class="sheet-now"><span class="dot" style="width:6px;height:6px;border-radius:50%;background:#68A357"></span><span id="sheetNow"></span></div>
   <ul class="sheet-list" id="sheetList"></ul>
+  <div class="sheet-feed" id="sheetFeed"></div>
   <div class="sheet-actions">
     <button class="btn primary" id="sheetEnter">메모 보드 열기 →</button>
     <button class="btn" id="sheetClose2">닫기</button>
@@ -1843,6 +1858,39 @@ a{color:var(--green-dark)}
       + '<button class="del" data-act="del" aria-label="삭제">✕</button>'
       + '</li>';
   }
+  /* 완료 항목 기본 숨김 — 방별로 펼침 상태를 기억합니다 */
+  var doneOpen = { panel:{}, sheet:{}, memo:{} };
+  function isDoneTask(t){ return String((t && t.status) || '') === 'done'; }
+  function roomTasksOf(roomId){
+    if(!hasConn()) return [];
+    return (live.tasks || []).filter(function(t){ return t.room === roomId; });
+  }
+  function doneToggleHtml(opts){
+    var n = opts.count || 0;
+    if(!n) return '';
+    return '<button type="button" class="done-toggle" data-done-toggle="' + opts.kind + '" data-done-scope="' + opts.scope
+      + '" data-done-room="' + esc(opts.room) + '" data-done-target="' + esc(opts.target) + '"'
+      + ' aria-expanded="' + (opts.open ? 'true' : 'false') + '" aria-controls="' + esc(opts.target) + '">'
+      + '<span class="dt-chev" aria-hidden="true">▶</span>'
+      + '<span>' + esc(opts.label) + ' 보기 <span class="dt-n">(' + n + '건)</span></span>'
+      + '<span class="dt-act">' + (opts.open ? '접기' : '펼치기') + '</span>'
+      + '</button>';
+  }
+  function handleDoneToggle(btn){
+    var kind = btn.getAttribute('data-done-toggle');
+    var scope = btn.getAttribute('data-done-scope') || 'panel';
+    var room = btn.getAttribute('data-done-room') || '';
+    var wrap = document.getElementById(btn.getAttribute('data-done-target') || '');
+    if(!wrap) return;
+    var open = btn.getAttribute('aria-expanded') !== 'true';
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    wrap.hidden = !open;
+    var act = btn.querySelector('.dt-act');
+    if(act) act.textContent = open ? '접기' : '펼치기';
+    var bucket = kind === 'memo' ? doneOpen.memo : (doneOpen[scope] || doneOpen.panel);
+    if(room){ bucket[room] = open; }
+  }
+
   function taskCard(t){
     var st = TASK_STATE[t.status] || { label: t.status || '상태 없음', cls: '' };
     return '<li class="tk ' + st.cls + '" data-tkey="' + esc(taskKey(t)) + '">'
@@ -1863,6 +1911,10 @@ a{color:var(--green-dark)}
     var openLocal = localMemos.filter(function(m){ return !m.done; }).length;
     var linked = hasConn();
     var tasks = linked ? live.tasks.filter(function(t){ return t.room === r.id; }) : [];
+    var activeTasks = tasks.filter(function(t){ return !isDoneTask(t); });
+    var doneTasks = tasks.filter(isDoneTask);
+    var openMemos = localMemos.filter(function(m){ return !m.done; });
+    var doneMemos = localMemos.filter(function(m){ return !!m.done; });
     var pending = 0;
     tasks.forEach(function(t){ if(t.status === 'pending' || t.status === 'running') pending++; });
 
@@ -1876,7 +1928,7 @@ a{color:var(--green-dark)}
       + '<ul class="rp-lines">' + r.lines.map(function(l){ return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>'
       + '<div class="rp-divider"></div>'
       + '<div class="memo-head"><h4>지시·메모</h4><span class="memo-count">'
-      +   (linked ? '작업함 ' + tasks.length + ' · 처리중 ' + pending : '로컬 ' + localMemos.length)
+      +   (linked ? '작업함 ' + tasks.length + ' · 처리중 ' + pending + (doneTasks.length ? ' · 완료 ' + doneTasks.length : '') : '로컬 ' + localMemos.length)
       + '</span></div>'
       + '<form class="memo-form" id="memoForm" autocomplete="off">'
       +   '<input id="memoInput" type="text" maxlength="140" placeholder="' + (r.id === 'hq' ? '예) 내일 10시 고객 미팅 자료 준비' : '예) 이번 주에 처리할 일') + '" aria-label="메모 입력" />'
@@ -1890,20 +1942,39 @@ a{color:var(--green-dark)}
       html += '<div class="feed-head"><h4>작업함 피드</h4>'
         + '<span class="sync-meta">' + (live.error ? '연결 오류' : (live.lastTasks ? '동기화 ' + hm(live.lastTasks) : '동기화 전')) + '</span>'
         + '<button class="btn tiny" type="button" data-act="sync-tasks">새로고침</button></div>';
-      html += tasks.length
-        ? '<ul class="feed">' + tasks.map(taskCard).join('') + '</ul>'
-        : '<p class="feed-empty">이 방으로 보낸 작업이 아직 없어요.<br />위에 적으면 작업함에 등록되고, 헤니가 처리한 답변이 여기에 쌓여요.</p>';
+      if(activeTasks.length){
+        html += '<ul class="feed">' + activeTasks.map(taskCard).join('') + '</ul>';
+      } else {
+        html += '<p class="feed-empty">' + (doneTasks.length
+          ? '지금 진행 중인 업무는 없어요.<br />완료된 업무 ' + doneTasks.length + '건은 아래에서 펼쳐 볼 수 있어요.'
+          : '이 방으로 보낸 작업이 아직 없어요.<br />위에 적으면 작업함에 등록되고, 헤니가 처리한 답변이 여기에 쌓여요.') + '</p>';
+      }
+      if(doneTasks.length){
+        var fOpen = !!doneOpen.panel[r.id];
+        var fTarget = 'doneTasks-' + r.id;
+        html += doneToggleHtml({ kind:'task', scope:'panel', room:r.id, target:fTarget, count:doneTasks.length, label:'완료된 업무', open:fOpen });
+        html += '<ul class="feed done-wrap" id="' + fTarget + '"' + (fOpen ? '' : ' hidden') + '>' + doneTasks.map(taskCard).join('') + '</ul>';
+      }
     }
 
     if(localMemos.length){
       html += '<div class="feed-head sub"><h4>' + (linked ? '전송 전·실패 메모' : '메모') + '</h4>'
-        + '<span class="memo-count">남은 일 ' + openLocal + ' / 전체 ' + localMemos.length + '</span></div>'
-        + '<ul class="memo-list" id="memoList">' + localMemos.map(memoItem).join('') + '</ul>';
+        + '<span class="memo-count">남은 일 ' + openLocal + ' / 전체 ' + localMemos.length + '</span></div>';
+      html += openMemos.length
+        ? '<ul class="memo-list" id="memoList">' + openMemos.map(memoItem).join('') + '</ul>'
+        : '<p class="feed-empty">남은 메모가 없어요.' + (doneMemos.length ? '<br />완료한 메모 ' + doneMemos.length + '건은 아래에서 볼 수 있어요.' : '') + '</p>';
+      if(doneMemos.length){
+        var mOpen = !!doneOpen.memo[r.name + '|' + r.id];
+        var mTarget = 'doneMemos-' + r.id;
+        html += doneToggleHtml({ kind:'memo', scope:'panel', room:r.name + '|' + r.id, target:mTarget, count:doneMemos.length, label:'완료된 메모', open:mOpen });
+        html += '<ul class="memo-list done-wrap" id="' + mTarget + '"' + (mOpen ? '' : ' hidden') + '>' + doneMemos.map(memoItem).join('') + '</ul>';
+      }
     } else if(!linked){
       html += '<ul class="memo-list" id="memoList"><li class="memo-empty">아직 메모가 없어요.<br />이 방에서 처리할 일·지시를 적어 두세요.</li></ul>';
     }
 
     $('#roomPanel').innerHTML = html;
+    renderSheetFeed();
   }
 
   function renderTimeline(){
@@ -1972,8 +2043,34 @@ a{color:var(--green-dark)}
     $('#sheetTag').textContent = r.tag;
     $('#sheetNow').textContent = r.now;
     $('#sheetList').innerHTML = r.lines.map(function(l){ return '<li>' + esc(l) + '</li>'; }).join('');
+    renderSheetFeed();
     $('#roomSheet').classList.add('open');
     $('#sheetBackdrop').classList.add('open');
+  }
+  function renderSheetFeed(){
+    var host = $('#sheetFeed');
+    if(!host) return;
+    if(!sheetRoom || !hasConn()){ host.innerHTML = ''; return; }
+    var roomId = sheetRoom;
+    var tasks = roomTasksOf(roomId);
+    var active = tasks.filter(function(t){ return !isDoneTask(t); });
+    var done = tasks.filter(isDoneTask);
+    var open = !!doneOpen.sheet[roomId];
+    var html = '<div class="feed-head"><h4>작업함 피드</h4>'
+      + '<span class="sync-meta">' + (live.error ? '연결 오류' : (live.lastTasks ? '동기화 ' + hm(live.lastTasks) : '동기화 전')) + '</span></div>';
+    if(active.length){
+      html += '<ul class="feed">' + active.map(taskCard).join('') + '</ul>';
+    } else {
+      html += '<p class="feed-empty">' + (done.length
+        ? '지금 진행 중인 업무는 없어요.<br />완료된 업무 ' + done.length + '건은 아래에서 펼쳐 볼 수 있어요.'
+        : '이 방으로 보낸 작업이 아직 없어요.') + '</p>';
+    }
+    if(done.length){
+      var target = 'sheetDoneTasks';
+      html += doneToggleHtml({ kind:'task', scope:'sheet', room:roomId, target:target, count:done.length, label:'완료된 업무', open:open });
+      html += '<ul class="feed done-wrap" id="' + target + '"' + (open ? '' : ' hidden') + '>' + done.map(taskCard).join('') + '</ul>';
+    }
+    host.innerHTML = html;
   }
   function closeSheet(){
     $('#roomSheet').classList.remove('open');
@@ -2165,6 +2262,14 @@ a{color:var(--green-dark)}
     $('#sheetClose2').addEventListener('click', closeSheet);
     $('#sheetBackdrop').addEventListener('click', closeSheet);
     $('#sheetEnter').addEventListener('click', function(){ if(sheetRoom) enterRoom(sheetRoom); });
+
+    /* 완료된 업무·메모 펼치기 토글 (방별 소통 · 맵 방 상세 공통) */
+    document.addEventListener('click', function(e){
+      var btn = e.target.closest('[data-done-toggle]');
+      if(!btn) return;
+      e.preventDefault();
+      handleDoneToggle(btn);
+    });
 
     $('#motionBtn').addEventListener('click', function(){
       setMotion(!motionOn);
@@ -3238,9 +3343,9 @@ a{color:var(--green-dark)}
     if(!total) rows = '<tr class="pr-empty"><td colspan="5">이 기간에는 등록된 일정이 없습니다.</td></tr>';
     var html = '<div class="pr-doc">'
       + '<div class="pr-top"><h1>일정표</h1><span class="pr-sub">' + esc(title) + '</span></div>'
-      + '<div class="pr-meta">출력 ' + nowLabel().full + ' · 총 ' + total + '건 · 헤니 AI 오피스 v3.0</div>'
+      + '<div class="pr-meta">출력 ' + nowLabel().full + ' · 총 ' + total + '건 · JK\'s AI 오피스 v3.0.1</div>'
       + '<table class="pr-table"><thead><tr><th>날짜</th><th>시간</th><th>일정</th><th>장소</th><th>캘린더</th></tr></thead><tbody>' + rows + '</tbody></table>'
-      + '<div class="pr-foot"><span>프라임에셋 · 센텀마크 양양 관리단</span><span>헤니 AI 오피스</span></div>'
+      + '<div class="pr-foot"><span>프라임에셋 · 센텀마크 양양 관리단</span><span>JK\'s AI 오피스</span></div>'
       + '</div>';
     return { html: html, total: total };
   }
@@ -3833,7 +3938,7 @@ a{color:var(--green-dark)}
 
   /* 배포 자동 검증용 훅 (화면에는 아무 영향 없음 · 비밀 정보 없음) */
   window.__hennyTest = {
-    version: '3.0.0',
+    version: '3.0.1',
     normKo: normKo,
     qTokens: qTokens,
     bigrams: bigrams,
@@ -3863,7 +3968,31 @@ a{color:var(--green-dark)}
     renderDayView: renderDayView,
     printDocHtml: printDocHtml,
     eventsByDay: eventsByDay,
-    evItem: evItem
+    evItem: evItem,
+    /* 배포 검증용 — 완료 업무 기본 숨김·토글·검색 확인 */
+    tasksPreview: function(items, room){
+      conn = { url:'https://preview.local/exec', passcode:'preview' };
+      live.on = true; live.error = ''; live.lastTasks = Date.now();
+      var list = (items || []).map(normTask);
+      live.tasks = list;
+      live.tasksAll = list;
+      if(room) activeRoom = room;
+      renderRoomTabs();
+      renderRoomPanel();
+      renderSheetFeed();
+      return list.length;
+    },
+    openRoomSheet: function(id){ openSheet(id); return sheetRoom; },
+    closeRoomSheet: closeSheet,
+    switchTab: switchTab,
+    searchNow: function(q){
+      var input = $('#searchInput');
+      if(input) input.value = String(q || '');
+      searchState.q = String(q || '');
+      openSearch();
+      runSearch();
+      return { total: searchState.total, results: searchState.results.map(function(r){ return { kind:r.kind, title:r.title, meta:r.meta }; }) };
+    }
   };
 
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
