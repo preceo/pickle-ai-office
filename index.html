@@ -5075,6 +5075,9 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
         /(보내|전화|연락|방문|선물|전달|준비|축하|조의)/.test(t) && !/문의|가입/.test(t)) return 'action';
     if (qiEventWord(t) && /승진|생일|결혼|출산|돌잔치|개업|취업|합격|은퇴|부고|별세|장례|이사/.test(t)) return 'news';
     if (/우선\s*순위|우선은|먼저|부터\s*(?:하|진행|시작)|순서/.test(t)) return 'priority';
+    /* '12월 4일까지 설계안 전달'처럼 마감이 붙은 행동은 할 일로 */
+    if (/(?:까지|마감|기한|안에|내로)/.test(t) &&
+        /(?:전달|보내|발송|작성|준비|접수|연락|안내|제출|방문|회신)/.test(t)) return 'action';
     if (/(?:제안|추천|설계안|설계\s*예정|가입\s*제안|보장\s*분석)/.test(f)) return 'offer';
     if (/(?:청구|보험금|진단서|검사결과지|조직검사|용종|보험금\s*지급)/.test(f)) return 'hold';
     if (/(?:정리\s*예정|해지|감액|전환|보유|가입했|기존|만기|환급|납입|보장\s*내용|계약\s*현황)/.test(f) &&
@@ -5194,7 +5197,10 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
   /* 한 줄 제목 — '무슨 상담인지' 한눈에 */
   function qiHeadline(st, ctx){
     var i, lists = { offer: [], priority: [] }, f;
-    for (i = 0; i < st.offer.length; i++) lists.offer = lists.offer.concat(qiListOf(st.offer[i].text));
+    for (i = 0; i < st.offer.length; i++){
+      var ol = qiListOf(st.offer[i].text);
+      for (var oi = 0; oi < ol.length; oi++){ if (!/까지|마감|기한/.test(ol[oi])) lists.offer.push(ol[oi]); }
+    }
     for (i = 0; i < st.priority.length; i++){
       var pl = qiListOf(st.priority[i].text);
       for (var j = 0; j < pl.length; j++) lists.priority.push(pl[j]);
@@ -5295,7 +5301,10 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     for (i = 0; i < st.hold.length; i++) holdAll.push(qiItemText(st.hold[i]));
     var holdText = holdAll.join(' / ');
     var offerList = [], priList = [];
-    for (i = 0; i < st.offer.length; i++) offerList = offerList.concat(qiListOf(st.offer[i].text));
+    for (i = 0; i < st.offer.length; i++){
+      var ol2 = qiListOf(st.offer[i].text);
+      for (j = 0; j < ol2.length; j++){ if (!/까지|마감|기한/.test(ol2[j])) offerList.push(ol2[j]); }
+    }
     for (i = 0; i < st.priority.length; i++) priList = priList.concat(qiListOf(st.priority[i].text));
 
     /* 1) 보유 계약 정리·환급 확인 */
@@ -5531,6 +5540,15 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     if (t) t.value = '';
     qiStatus('');
   }
+  /* 글자 수에 맞춰 칸 높이를 늘립니다 (빈 양식은 그대로 작게 — 저장 버튼이 보이도록) */
+  function qiFitTextarea(el, maxPx){
+    if (!el) return;
+    try{
+      el.style.height = 'auto';
+      var h = el.scrollHeight || 0;
+      el.style.height = Math.max(58, Math.min(maxPx || 160, h)) + 'px';
+    }catch(e){}
+  }
   /* 분석 결과를 폼에 반영 — 직접 고친 항목은 그대로 둡니다 */
   function qiApply(parsed){
     var map = {
@@ -5562,6 +5580,8 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
       filled.push(QI_FIELD_LABEL[id]);
       values[id] = want;
     }
+    qiFitTextarea(qiFieldEl('crmSummary'), 168);
+    qiFitTextarea(qiFieldEl('crmTodo'), 124);
     if (!parsed.dueDate) empty.push('마감일');
     if (!parsed.name) empty.push('고객명');
     return { filled: filled, kept: kept, empty: empty, values: values, parsed: parsed };
@@ -5612,6 +5632,9 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     if (cal) cal.checked = qiCalPref();
     var tRow = $('#crmQuickTickRow');
     if (tRow) tRow.hidden = false;
+    var sumEl = $('#crmSummary'), todoEl = $('#crmTodo');
+    if (sumEl) sumEl.style.height = '';
+    if (todoEl) todoEl.style.height = '';
     var tick = $('#crmQuickTick');
     var ready = tickReady();
     if (tick){ tick.disabled = !ready; tick.checked = ready ? qiTickPref() : false; }
