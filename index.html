@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>JK's AI 오피스 v3.8.1</title>
+<title>JK's AI 오피스 v3.8.2</title>
 <meta name="description" content="프라임에셋 지사장 정진규 대표님의 비주얼 AI 오피스 — 통합 스마트 검색, 월·주·일 캘린더(등록/수정/삭제·PDF), 고객 CRM·계약진행, 노션 업무 매뉴얼, 4개 방과 5개 루틴." />
 <meta name="theme-color" content="#FAF7F2" />
 <meta name="color-scheme" content="light" />
@@ -790,6 +790,20 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
 .ct-chips{flex:0 0 auto;flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none;-ms-overflow-style:none}
 .ct-chips::-webkit-scrollbar{display:none}
 .ct-chips button{display:inline-flex;align-items:center;gap:4px}
+/* v3.8.2 — 상품명/보종 다중 선택 칩 + 직접 입력 */
+.ct-prodfld > span{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ct-prodfld > span em{font-style:normal;font-weight:600;font-size:10px;color:#8FA97D;background:#F2F7EC;border:1px solid #E2ECD8;border-radius:999px;padding:1px 7px}
+.ct-ptypes{display:flex;flex-wrap:wrap;gap:5px;margin:3px 0 7px}
+.ct-ptypes button{border:1px solid var(--line);background:#FCFAF6;color:#8B7F73;font-family:inherit;font-size:12px;font-weight:600;padding:6px 11px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:background .14s,border-color .14s,color .14s,box-shadow .14s}
+.ct-ptypes button:hover{background:#F7F2E9;border-color:#DFD3BF}
+.ct-ptypes button:active{transform:translateY(.5px)}
+.ct-ptypes button.on{background:var(--green-soft);border-color:#BEDAAC;color:var(--green-dark);box-shadow:0 0 0 2px rgba(104,163,87,.10)}
+.ct-ptypes button.oth{color:#9A7B48}
+.ct-ptypes button.oth.on{background:#FBF1E2;border-color:#EBD6B6;color:#8A6432;box-shadow:0 0 0 2px rgba(192,138,62,.10)}
+.ct-ptypes button:focus-visible{outline:2px solid #C9D9BD;outline-offset:1px}
+.ct-pprev{font-size:11.5px;color:#A09383;line-height:1.5;margin-top:6px;word-break:break-word}
+.ct-pprev b{color:var(--green-dark);font-weight:700}
+.ct-pprev .keep{color:#A09383}
 .ct-tools{display:inline-flex;gap:6px;flex-wrap:wrap;min-width:0}
 .ct-pick{position:relative;display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:0 8px 0 10px;box-shadow:var(--shadow);min-width:0;overflow:hidden;transition:border-color .16s,box-shadow .16s,background .16s}
 .ct-pick .ic{font-size:11px;line-height:1;opacity:.72;flex:0 0 auto}
@@ -1350,7 +1364,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
       </div>
 
       <div class="about">
-        JK's AI 오피스 · v3.8.1<br />
+        JK's AI 오피스 · v3.8.2<br />
         <a href="https://github.com/preceo/pickle-ai-office" target="_blank" rel="noopener">github.com/preceo/pickle-ai-office</a>
       </div>
     </section>
@@ -1543,7 +1557,12 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
         </select>
       </label>
     </div>
-    <label class="fld"><span>상품명 / 보종</span><input id="ctProduct" type="text" maxlength="200" placeholder="예) 무배당 종합보험 · 암보험" /></label>
+    <div class="fld ct-prodfld">
+      <span>상품명 / 보종 <em>여러 개 선택</em></span>
+      <div class="ct-ptypes" id="ctPtypes" role="group" aria-label="보종 선택 (여러 개 가능)"></div>
+      <input id="ctProduct" type="text" maxlength="200" placeholder="기타 내용 / 세부 상품명 (예: KB 5.10.10, 펫보험 등)" />
+      <p class="ct-pprev" id="ctPPrev" aria-live="polite"></p>
+    </div>
     <div class="fld-row">
       <label class="fld"><span>예상 월납보험료(원)</span><input id="ctPremium" type="number" inputmode="numeric" min="0" step="1000" placeholder="예) 120000" /></label>
       <label class="fld"><span>계약예정일</span><input id="ctExpectDate" type="date" /></label>
@@ -4316,7 +4335,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     if(!total) rows = '<tr class="pr-empty"><td colspan="5">이 기간에는 등록된 일정이 없습니다.</td></tr>';
     var html = '<div class="pr-doc">'
       + '<div class="pr-top"><h1>일정표</h1><span class="pr-sub">' + esc(title) + '</span></div>'
-      + '<div class="pr-meta">출력 ' + nowLabel().full + ' · 총 ' + total + '건 · JK\'s AI 오피스 v3.8.1</div>'
+      + '<div class="pr-meta">출력 ' + nowLabel().full + ' · 총 ' + total + '건 · JK\'s AI 오피스 v3.8.2</div>'
       + '<table class="pr-table"><thead><tr><th>날짜</th><th>시간</th><th>일정</th><th>장소</th><th>캘린더</th></tr></thead><tbody>' + rows + '</tbody></table>'
       + '<div class="pr-foot"><span>프라임에셋 · 센텀마크 양양 관리단</span><span>JK\'s AI 오피스</span></div>'
       + '</div>';
@@ -4832,7 +4851,27 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     { key: '보류·취소', cls: 's6' }
   ];
   var CT_FUTURE_MONTHS = 4;   /* 이번 달부터 4개월(이번 달 + 3개월)은 데이터가 없어도 월 목록에 올립니다 */
-  var ctState = { filter: 'all', q: '', month: 'all', sort: 'sheet', mode: '', editing: '', expect: '' };
+  /* v3.8.2 — 상품명/보종 11종. 시트 계약진행!D열 드롭다운과 같은 목록·같은 순서 */
+  var CT_PTYPES = ['암', '혈관질환', '간병', '실손', '운전자', '자동차', '상해', '화재', '연금', '종신(정기)', '기타'];
+  /* 기존 행의 글자를 칩으로 되살릴 때 쓰는 낱말 — 앞에 있는 것부터 확인합니다 ('운전자상해'가 '상해'로 새지 않게) */
+  var CT_PMATCH = [
+    { type: '혈관질환', key: '혈관질환' }, { type: '혈관질환', key: '혈관' },
+    { type: '종신(정기)', key: '종신' },
+    { type: '운전자', key: '운전자' }, { type: '운전자', key: '운전' },
+    { type: '자동차', key: '자동차' }, { type: '자동차', key: '자보' },
+    { type: '간병', key: '간병' },
+    { type: '실손', key: '실손' }, { type: '실손', key: '실비' },
+    { type: '연금', key: '연금' },
+    { type: '화재', key: '화재' },
+    { type: '상해', key: '상해' },
+    { type: '암', key: '암' },
+    { type: '기타', key: '기타' }
+  ];
+  /* 보종 이름에 딸려 오는 채움말 — 되살릴 때 세부 내용으로 남기지 않습니다 */
+  var CT_PFILL = { '보험': 1, '특약': 1, '담보': 1, '설계': 1, '상담': 1, '진행': 1, '중심': 1, '위주': 1, '대비': 1, '준비': 1, '검토': 1, '보장': 1, '보험료': 1, '상해': 1 };
+  /* 칩 이름 안의 괄호 내용이지 세부 상품명이 아닌 것 */
+  var CT_PMUTE = { '종신(정기)': { '정기': 1, '종신': 1 }, '운전자': { '상해': 1, '운전': 1 } };
+  var ctState = { filter: 'all', q: '', month: 'all', sort: 'sheet', mode: '', editing: '', expect: '', ptypes: [], prodTouched: false, origProduct: '' };
 
   function ctStageInfo(v){
     var s = String(v || '').trim();
@@ -5154,6 +5193,126 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     });
   }
 
+  /* ---------- v3.8.2 · 상품명/보종 다중 선택 칩 + 직접 입력 ---------- */
+  /* 쉼표·가운뎃점·슬래시·' ∼및 ∼' 으로 나누되, 괄호 안의 글자는 나누지 않습니다 */
+  function ctProdSplit(s){
+    var raw = String(s || ''), out = [], buf = '', depth = 0, i, ch;
+    for(i = 0; i < raw.length; i++){
+      ch = raw.charAt(i);
+      if(ch === '(' || ch === '（'){ depth++; buf += ch; continue; }
+      if(ch === ')' || ch === '）'){ if(depth > 0) depth--; buf += ch; continue; }
+      if(depth === 0 && (ch === ',' || ch === '，' || ch === '·' || ch === 'ㆍ' || ch === '、' || ch === '/' || ch === '|' || ch === '\n')){
+        out.push(buf); buf = ''; continue;
+      }
+      buf += ch;
+    }
+    out.push(buf);
+    var res = [];
+    out.forEach(function(x){
+      String(x).split(/\s+및\s+/).forEach(function(y){ res.push(String(y).trim()); });
+    });
+    return res.filter(function(x){ return !!x; });
+  }
+  function ctProdHit(base){
+    var s = String(base || '');
+    for(var i = 0; i < CT_PMATCH.length; i++){
+      if(s.indexOf(CT_PMATCH[i].key) >= 0) return CT_PMATCH[i];
+    }
+    return null;
+  }
+  /* 걸린 낱말과 '보험·특약' 같은 채움말을 빼고 남은 글자 — 예: '자동차보험' → '' , '운전자보험' → '' */
+  function ctProdStrip(base, key){
+    var s = String(base || '');
+    var at = s.indexOf(key);
+    if(at >= 0) s = s.slice(0, at) + ' ' + s.slice(at + key.length);
+    var out = [];
+    s.replace(/[()（）\[\]]/g, ' ').split(/\s+/).forEach(function(w){
+      var x = String(w || '').replace(/^[-–—·ㆍ,、]+/, '').replace(/[-–—·ㆍ,、]+$/, '');
+      if(!x) return;
+      if(CT_PFILL[x]) return;
+      out.push(x);
+    });
+    return out.join(' ').trim();
+  }
+  /* 기존 시트 값을 { 칩들, 남은 글자 } 로 나눕니다 — 글자는 버리지 않습니다 */
+  function ctProdParse(raw){
+    var s = String(raw == null ? '' : raw).trim();
+    if(!s) return { types: [], extra: '' };
+    var types = [], rest = [];
+    ctProdSplit(s).forEach(function(tok){
+      var t = String(tok).trim();
+      if(!t) return;
+      var details = [];
+      var base = t.replace(/\(([^)]*)\)/g, function(m, inner){
+        if(inner && String(inner).trim()) details.push(String(inner).trim());
+        return ' ';
+      }).replace(/\s+/g, ' ').trim();
+      var hit = ctProdHit(base);
+      if(!hit){ rest.push(t); return; }
+      if(types.indexOf(hit.type) < 0) types.push(hit.type);
+      var mute = CT_PMUTE[hit.type] || {};
+      var left = ctProdStrip(base, hit.key);
+      if(left) rest.push(left);
+      details.forEach(function(d){ if(!mute[d]) rest.push(d); });
+    });
+    return { types: types, extra: rest.join(', ') };
+  }
+  /* 칩 + 직접 입력값 → 시트에 넣을 한 줄. 예: 암, 실손 (미니암) */
+  function ctProdCompose(){
+    var sel = CT_PTYPES.filter(function(t){ return ctState.ptypes.indexOf(t) >= 0; });
+    var inp = $('#ctProduct');
+    var extra = inp ? String(inp.value || '').replace(/\s+/g, ' ').trim() : '';
+    var parts = sel.filter(function(t){ return t !== '기타'; });
+    if(!extra && sel.indexOf('기타') >= 0) parts.push('기타');
+    var head = parts.join(', ');
+    if(extra) return head ? (head + ' (' + extra + ')') : extra;
+    return head;
+  }
+  /* 수정 모달을 열었을 뿐 상품명을 건드리지 않았다면 시트 원래 글자를 그대로 저장합니다 */
+  function ctProductSave(){
+    if(ctState.mode === 'edit' && !ctState.prodTouched) return ctState.origProduct || '';
+    return ctProdCompose();
+  }
+  function ctRenderPtypes(){
+    var host = $('#ctPtypes');
+    if(!host) return;
+    var html = [];
+    CT_PTYPES.forEach(function(t){
+      var on = ctState.ptypes.indexOf(t) >= 0;
+      html.push('<button type="button" class="' + (t === '기타' ? 'oth' : '') + (on ? ' on' : '')
+        + '" data-ctp="' + attrEsc(t) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(t) + '</button>');
+    });
+    host.innerHTML = html.join('');
+  }
+  function ctProdPreview(){
+    var el = $('#ctPPrev');
+    if(!el) return;
+    var val = ctProductSave();
+    if(!val){ el.innerHTML = ''; el.hidden = true; return; }
+    el.hidden = false;
+    var keep = (ctState.mode === 'edit' && !ctState.prodTouched) ? ' <span class="keep">· 원래 값 그대로 저장</span>' : '';
+    el.innerHTML = '저장될 값 · <b>' + esc(val) + '</b>' + keep;
+  }
+  function ctProdFill(product){
+    var p = ctProdParse(product);
+    ctState.ptypes = p.types.slice();
+    ctState.origProduct = String(product == null ? '' : product);
+    ctState.prodTouched = false;
+    var inp = $('#ctProduct');
+    if(inp) inp.value = p.extra || '';
+    ctRenderPtypes();
+    ctProdPreview();
+  }
+  function ctProdReset(){
+    ctState.ptypes = [];
+    ctState.origProduct = '';
+    ctState.prodTouched = false;
+    var inp = $('#ctProduct');
+    if(inp) inp.value = '';
+    ctRenderPtypes();
+    ctProdPreview();
+  }
+
   function openCtModal(){
     var m = $('#ctModal');
     if(m) m.classList.add('open');
@@ -5178,7 +5337,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     $('#ctName').value = '';
     $('#ctDate').value = dkey(new Date());
     $('#ctInsurer').value = '';
-    $('#ctProduct').value = '';
+    ctProdReset();
     $('#ctStage').value = '상담중';
     $('#ctPremium').value = '';
     $('#ctExpectDate').value = '';
@@ -5204,7 +5363,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     $('#ctName').value = c.customer;
     $('#ctDate').value = c.date || '';
     $('#ctInsurer').value = c.insurer;
-    $('#ctProduct').value = c.product;
+    ctProdFill(c.product);
     $('#ctStage').value = ctStageInfo(c.stage).key;
     $('#ctPremium').value = c.premium ? String(c.premium) : '';
     $('#ctExpectDate').value = c.expectDate || '';
@@ -5233,7 +5392,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
       customer: name,
       date: $('#ctDate').value || '',
       insurer: String($('#ctInsurer').value || '').trim(),
-      product: String($('#ctProduct').value || '').trim(),
+      product: String(ctProductSave() || '').trim(),
       stage: stage,
       premium: String($('#ctPremium').value || '').trim(),
       expectDate: $('#ctExpectDate').value || '',
@@ -5356,6 +5515,29 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
       var d = $('#ctDoneDate');
       if(stageSel.value === '계약완료' && d && !d.value) d.value = dkey(new Date());
     });
+    var ptypes = $('#ctPtypes');
+    if(ptypes) ptypes.addEventListener('click', function(e){
+      var b = e.target.closest('[data-ctp]');
+      if(!b) return;
+      e.preventDefault();
+      var t = b.getAttribute('data-ctp');
+      var i = ctState.ptypes.indexOf(t);
+      if(i >= 0) ctState.ptypes.splice(i, 1); else ctState.ptypes.push(t);
+      ctState.prodTouched = true;
+      ctRenderPtypes();
+      ctProdPreview();
+      if(t === '기타' && i < 0){
+        var pin = $('#ctProduct');
+        if(pin){ try{ pin.focus(); }catch(err){} }
+      }
+    });
+    var prodIn = $('#ctProduct');
+    if(prodIn) prodIn.addEventListener('input', function(){
+      ctState.prodTouched = true;
+      ctProdPreview();
+    });
+    ctRenderPtypes();
+    ctProdPreview();
   }
 
   /* =========================================================
@@ -7135,7 +7317,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
 
   /* 배포 자동 검증용 훅 (화면에는 아무 영향 없음 · 비밀 정보 없음) */
   window.__hennyTest = {
-    version: '3.8.1',
+    version: '3.8.2',
     isMobileTouch: isMobileTouch,
     memoKeysHtml: memoKeysHtml,
     insertMemoNewline: insertMemoNewline,
@@ -7279,6 +7461,23 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
         },
         filter: function(f){ ctState.filter = f || 'all'; renderContracts(); return ctFiltered().length; },
         search: function(q){ ctState.q = String(q || ''); renderContracts(); return ctFiltered().length; },
+        /* v3.8.2 — 상품명/보종 11종 다중 선택 칩 + 직접 입력 */
+        ptypes: function(){ return ctState.ptypes.slice(); },
+        togglePtype: function(t){
+          var i = ctState.ptypes.indexOf(t);
+          if(i >= 0) ctState.ptypes.splice(i, 1); else ctState.ptypes.push(t);
+          ctState.prodTouched = true; ctRenderPtypes(); ctProdPreview(); return ctState.ptypes.slice();
+        },
+        productValue: function(v){
+          var inp = $('#ctProduct');
+          if(inp) inp.value = String(v == null ? '' : v);
+          ctState.prodTouched = true; ctProdPreview(); return ctProdCompose();
+        },
+        productCompose: ctProdCompose,
+        productParse: function(v){ return ctProdParse(v); },
+        productPreview: function(){ var el = $('#ctPPrev'); return el ? el.textContent : ''; },
+        productSave: ctProductSave,
+        productTouched: function(){ return !!ctState.prodTouched; },
         /* v3.8.1 — 계약예정월 필터·예정일 정렬 */
         setMonth: function(v){ ctState.month = v || 'all'; renderContracts(); return ctFiltered().length; },
         setSort: function(v){ ctState.sort = v || 'sheet'; renderContracts(); return ctFiltered().length; },
