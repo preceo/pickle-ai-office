@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>JK's AI 오피스 v3.8</title>
+<title>JK's AI 오피스 v3.8.1</title>
 <meta name="description" content="프라임에셋 지사장 정진규 대표님의 비주얼 AI 오피스 — 통합 스마트 검색, 월·주·일 캘린더(등록/수정/삭제·PDF), 고객 CRM·계약진행, 노션 업무 매뉴얼, 4개 방과 5개 루틴." />
 <meta name="theme-color" content="#FAF7F2" />
 <meta name="color-scheme" content="light" />
@@ -787,9 +787,19 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
 .crm-notice li{margin:2px 0}
 
 /* ---------- 📝 계약진행 (v3.8) ---------- */
-.ct-chips{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none;-ms-overflow-style:none}
+.ct-chips{flex:0 0 auto;flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none;-ms-overflow-style:none}
 .ct-chips::-webkit-scrollbar{display:none}
 .ct-chips button{display:inline-flex;align-items:center;gap:4px}
+.ct-tools{display:inline-flex;gap:6px;flex-wrap:wrap;min-width:0}
+.ct-pick{position:relative;display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:0 8px 0 10px;box-shadow:var(--shadow);min-width:0;overflow:hidden;transition:border-color .16s,box-shadow .16s,background .16s}
+.ct-pick .ic{font-size:11px;line-height:1;opacity:.72;flex:0 0 auto}
+.ct-pick .car{font-size:8px;line-height:1;color:#A09383;flex:0 0 auto;transform:translateY(1px)}
+.ct-pick select{flex:1 1 auto;min-width:0;max-width:200px;border:0;background:transparent;font:inherit;font-size:12px;font-weight:600;color:#6C6156;padding:7px 0;outline:none;cursor:pointer;text-overflow:ellipsis;appearance:none;-webkit-appearance:none;text-align:left;text-align-last:left}
+.ct-pick:hover{border-color:#D9CDBA}
+.ct-pick:focus-within{border-color:var(--green);box-shadow:0 0 0 3px rgba(104,163,87,.13)}
+.ct-pick.on{background:#F7FAF2;border-color:#DFEBD4}
+.ct-pick.on select{color:var(--green-dark)}
+.ct-pick.on .ic{opacity:1}
 .ct-sum{display:flex;gap:6px;flex-wrap:wrap}
 .ct-badge{display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:5px 10px;font-size:11.5px;color:#8B7F73;box-shadow:var(--shadow);white-space:nowrap}
 .ct-badge b{font-size:12.5px;color:#3B3128;font-variant-numeric:tabular-nums}
@@ -927,10 +937,13 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
   .crm-count{order:3;margin-left:2px;font-size:11px}
   .crm-acts{order:3;margin-left:auto}
   .ct-chips{order:1;flex:1 1 100%}
-  .ct-sum{order:2}
-  .crm-search.ct{order:3;flex:1 1 100%}
-  .ct-count{order:3;margin-left:2px;font-size:11px}
-  .ct-acts{order:4;margin-left:auto}
+  .ct-tools{order:2;flex:1 1 100%;display:flex;flex-wrap:wrap}
+  .ct-pick{flex:0 1 auto;min-width:0}
+  .ct-pick select{max-width:none;width:auto;font-size:12px}
+  .ct-sum{order:3}
+  .crm-search.ct{order:4;flex:1 1 100%}
+  .ct-count{order:5;margin-left:2px;font-size:11px}
+  .ct-acts{order:5;margin-left:auto}
   .ct-prem{margin-left:0;flex:1 1 100%;text-align:right;margin-top:2px}
 }
 
@@ -1126,6 +1139,24 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
           <button type="button" data-ctf="계약완료">계약완료 <b>0</b></button>
           <button type="button" data-ctf="보류·취소">보류·취소 <b>0</b></button>
         </div>
+        <div class="ct-tools" id="ctTools" role="group" aria-label="계약예정월·정렬">
+          <label class="ct-pick" id="ctMonthWrap" title="계약예정월로 거르기">
+            <span class="ic" aria-hidden="true">📅</span>
+            <select id="ctMonth" aria-label="계약예정월 필터">
+              <option value="all">전체 월</option>
+            </select>
+            <span class="car" aria-hidden="true">▼</span>
+          </label>
+          <label class="ct-pick" id="ctSortWrap" title="정렬 기준">
+            <span class="ic" aria-hidden="true">↕</span>
+            <select id="ctSort" aria-label="계약 정렬 기준">
+              <option value="sheet">기본순 (시트순)</option>
+              <option value="due-asc">예정일 빠른순 (가까운 순)</option>
+              <option value="due-desc">예정일 늦은순 (먼 순)</option>
+            </select>
+            <span class="car" aria-hidden="true">▼</span>
+          </label>
+        </div>
         <div class="ct-sum" id="ctSum">
           <span class="ct-badge prem">💰 월납 합계 <b id="ctSumPremium">0원</b></span>
           <span class="ct-badge">📄 <b id="ctSumCount">0건</b></span>
@@ -1319,7 +1350,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
       </div>
 
       <div class="about">
-        JK's AI 오피스 · v3.8<br />
+        JK's AI 오피스 · v3.8.1<br />
         <a href="https://github.com/preceo/pickle-ai-office" target="_blank" rel="noopener">github.com/preceo/pickle-ai-office</a>
       </div>
     </section>
@@ -4285,7 +4316,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     if(!total) rows = '<tr class="pr-empty"><td colspan="5">이 기간에는 등록된 일정이 없습니다.</td></tr>';
     var html = '<div class="pr-doc">'
       + '<div class="pr-top"><h1>일정표</h1><span class="pr-sub">' + esc(title) + '</span></div>'
-      + '<div class="pr-meta">출력 ' + nowLabel().full + ' · 총 ' + total + '건 · JK\'s AI 오피스 v3.8</div>'
+      + '<div class="pr-meta">출력 ' + nowLabel().full + ' · 총 ' + total + '건 · JK\'s AI 오피스 v3.8.1</div>'
       + '<table class="pr-table"><thead><tr><th>날짜</th><th>시간</th><th>일정</th><th>장소</th><th>캘린더</th></tr></thead><tbody>' + rows + '</tbody></table>'
       + '<div class="pr-foot"><span>프라임에셋 · 센텀마크 양양 관리단</span><span>JK\'s AI 오피스</span></div>'
       + '</div>';
@@ -4800,7 +4831,8 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     { key: '계약완료', cls: 's5' },
     { key: '보류·취소', cls: 's6' }
   ];
-  var ctState = { filter: 'all', q: '', mode: '', editing: '', expect: '' };
+  var CT_FUTURE_MONTHS = 4;   /* 이번 달부터 4개월(이번 달 + 3개월)은 데이터가 없어도 월 목록에 올립니다 */
+  var ctState = { filter: 'all', q: '', month: 'all', sort: 'sheet', mode: '', editing: '', expect: '' };
 
   function ctStageInfo(v){
     var s = String(v || '').trim();
@@ -4840,21 +4872,132 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     live.contracts.unshift(it);
   }
   function ctWon(n){ return Number(n || 0).toLocaleString('ko-KR'); }
+  function ctPad2(n){ return (n < 10 ? '0' : '') + n; }
+  /* 계약예정일 → 'YYYY-MM-DD' (비었거나 못 읽으면 '') · 시트는 'YYYY-MM-DD' 로 내려오지만
+     '2026.12.4' 같은 값도 같은 순서로 서도록 맞춥니다 */
+  function ctDueKey(c){
+    var s = String((c && c.expectDate) || '').trim();
+    var m = s.match(/^(\d{4})\s*[-.\/]\s*(\d{1,2})\s*[-.\/]\s*(\d{1,2})/);
+    if(!m) return '';
+    var mo = Number(m[2]), dd = Number(m[3]);
+    if(!mo || mo > 12 || !dd || dd > 31) return '';
+    return m[1] + '-' + ctPad2(mo) + '-' + ctPad2(dd);
+  }
+  function ctMonthKey(c){
+    var k = ctDueKey(c);
+    return k ? k.slice(0, 7) : '';
+  }
+  function ctMonthText(k){
+    var p = String(k || '').split('-');
+    if(p.length !== 2) return String(k || '');
+    return p[0] + '년 ' + Number(p[1]) + '월';
+  }
+  /* 지금 조건에서 한 계약이 통과하는지 — useStage/useMonth 로 어느 필터를 적용할지 고릅니다.
+     (단계 칩 숫자는 ‘월+검색’만, 월 목록 숫자는 ‘단계+검색’만 반영해 서로를 좁힙니다) */
+  function ctPass(c, useStage, useMonth, useQ){
+    if(useStage && ctState.filter !== 'all' && String(c.stage || '') !== ctState.filter) return false;
+    if(useMonth && ctState.month !== 'all'){
+      var mk = ctMonthKey(c);
+      if(ctState.month === 'none'){ if(mk) return false; }
+      else if(mk !== ctState.month) return false;
+    }
+    if(useQ){
+      var q = String(ctState.q || '').trim();
+      if(q && !(matchScore([c.customer, c.insurer, c.product, c.stage, c.nextAction, c.memo].join('\n'), q) > 0)) return false;
+    }
+    return true;
+  }
   function ctCounts(){
-    var out = { all: (live.contracts || []).length, stage: {} };
-    (live.contracts || []).forEach(function(c){
+    var all = live.contracts || [];
+    var out = { total: all.length, all: 0, stage: {} };
+    all.forEach(function(c){
+      if(!ctPass(c, false, true, true)) return;
+      out.all++;
       var k = String(c.stage || '상담중');
       out.stage[k] = (out.stage[k] || 0) + 1;
     });
     return out;
   }
-  function ctFiltered(){
-    var q = String(ctState.q || '').trim();
-    return (live.contracts || []).filter(function(c){
-      if(ctState.filter !== 'all' && String(c.stage || '') !== ctState.filter) return false;
-      if(!q) return true;
-      return matchScore([c.customer, c.insurer, c.product, c.stage, c.nextAction, c.memo].join('\n'), q) > 0;
+  /* 월 목록 — 데이터에 있는 달 + 앞으로의 달, 오름차순. 건수는 지금 단계·검색 조건 기준 */
+  function ctMonthMap(){
+    var keys = {}, counts = {}, none = 0;
+    (live.contracts || []).forEach(function(c){
+      var k = ctMonthKey(c);
+      if(!k){ return; }
+      keys[k] = true;
     });
+    var now = new Date();
+    for(var i = 0; i < CT_FUTURE_MONTHS; i++){
+      var d = new Date(now.getFullYear(), now.getMonth() + i, 1);
+      keys[d.getFullYear() + '-' + ctPad2(d.getMonth() + 1)] = true;
+    }
+    var list = Object.keys(keys).sort();
+    list.forEach(function(k){ counts[k] = 0; });
+    (live.contracts || []).forEach(function(c){
+      if(!ctPass(c, true, false, true)) return;
+      var k = ctMonthKey(c);
+      if(!k){ none++; return; }
+      if(counts[k] === undefined) counts[k] = 0;
+      counts[k]++;
+    });
+    return { list: list, counts: counts, none: none };
+  }
+  function ctMonthList(){
+    var m = ctMonthMap();
+    var out = [{ value: 'all', label: '전체 월' }];
+    m.list.forEach(function(k){
+      out.push({ value: k, label: ctMonthText(k) + ' (' + (m.counts[k] || 0) + ')' });
+    });
+    out.push({ value: 'none', label: '예정일 미정 (' + m.none + ')' });
+    return out;
+  }
+  /* 예정일순 정렬 — 예정일이 비어 있는 항목은 어느 쪽이든 항상 맨 아래로 */
+  function ctSorted(list){
+    var mode = ctState.sort;
+    var arr = list.map(function(c, i){ return { c: c, i: i, k: ctDueKey(c) }; });
+    if(mode === 'due-asc' || mode === 'due-desc'){
+      var dir = mode === 'due-asc' ? 1 : -1;
+      arr.sort(function(a, b){
+        var ae = !a.k, be = !b.k;
+        if(ae && be) return a.i - b.i;
+        if(ae) return 1;
+        if(be) return -1;
+        if(a.k !== b.k) return a.k < b.k ? -dir : dir;
+        return a.i - b.i;
+      });
+    } else {
+      arr.sort(function(a, b){ return a.i - b.i; });   /* 기본순 = 시트 순서 그대로 */
+    }
+    return arr.map(function(x){ return x.c; });
+  }
+  function ctFiltered(){
+    return ctSorted((live.contracts || []).filter(function(c){ return ctPass(c, true, true, true); }));
+  }
+  var ctMonthSig = '';
+  function ctRenderFilters(){
+    var sel = $('#ctMonth');
+    if(sel){
+      var list = ctMonthList();
+      var has = false;
+      list.forEach(function(o){ if(o.value === ctState.month) has = true; });
+      if(!has) ctState.month = 'all';
+      var sig = list.map(function(o){ return o.value + ':' + o.label; }).join('|');
+      if(sig !== ctMonthSig){
+        ctMonthSig = sig;
+        sel.innerHTML = list.map(function(o){
+          return '<option value="' + attrEsc(o.value) + '">' + esc(o.label) + '</option>';
+        }).join('');
+      }
+      if(sel.value !== ctState.month) sel.value = ctState.month;
+      var wrapM = $('#ctMonthWrap');
+      if(wrapM) wrapM.classList.toggle('on', ctState.month !== 'all');
+    }
+    var srt = $('#ctSort');
+    if(srt){
+      if(srt.value !== ctState.sort) srt.value = ctState.sort;
+      var wrapS = $('#ctSortWrap');
+      if(wrapS) wrapS.classList.toggle('on', ctState.sort !== 'sheet');
+    }
   }
   function ctServerOld(){
     var v = String(live.serverVersion || '');
@@ -4903,6 +5046,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
   function renderContracts(){
     var host = $('#ctBody');
     if(!host) return;
+    ctRenderFilters();
     var cnt = ctCounts();
     $$('#ctChips button').forEach(function(b){
       var k = b.getAttribute('data-ctf');
@@ -4923,7 +5067,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
         : (ctServerOld() || live.ctOld ? 'v3.8 재배포 필요'
         : (live.ctBusy ? '불러오는 중…'
         : (live.ctError ? '오류 · ' + live.ctError
-        : (live.lastCt ? ('동기화 ' + hm(live.lastCt) + ' · ' + cnt.all + '건') : ''))));
+        : (live.lastCt ? ('동기화 ' + hm(live.lastCt) + ' · ' + cnt.total + '건') : ''))));
     }
     if(!hasConn()){
       host.innerHTML = '<div class="crm-lock"><div class="lk">📝</div><h3>계약진행을 보려면 연동이 필요해요</h3>'
@@ -4950,8 +5094,8 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     }
     if(!shown.length){
       host.innerHTML = '<div class="crm-empty">'
-        + ((ctState.q || ctState.filter !== 'all')
-          ? '조건에 맞는 계약이 없어요.<br />필터를 <b>전체</b>로 바꾸거나 다른 낱말로 찾아보세요.'
+        + ((ctState.q || ctState.filter !== 'all' || ctState.month !== 'all')
+          ? '조건에 맞는 계약이 없어요.<br />진행단계를 <b>전체</b>로, 계약예정월을 <b>전체 월</b>로 바꾸거나 다른 낱말로 찾아보세요.'
           : '아직 등록된 계약이 없어요.<br />[＋ 계약 등록]으로 첫 계약을 적어 보세요.')
         + '</div>';
       return;
@@ -5150,6 +5294,16 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     });
     var inp = $('#ctSearch');
     if(inp) inp.addEventListener('input', function(){ ctState.q = inp.value; renderContracts(); });
+    var monthSel = $('#ctMonth');
+    if(monthSel) monthSel.addEventListener('change', function(){
+      ctState.month = monthSel.value || 'all';
+      renderContracts();
+    });
+    var sortSel = $('#ctSort');
+    if(sortSel) sortSel.addEventListener('change', function(){
+      ctState.sort = sortSel.value || 'sheet';
+      renderContracts();
+    });
     var rf = $('#ctRefresh');
     if(rf) rf.addEventListener('click', function(){
       if(!hasConn()){ switchTab('settings'); toast('먼저 설정에서 연동해 주세요'); return; }
@@ -6981,7 +7135,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
 
   /* 배포 자동 검증용 훅 (화면에는 아무 영향 없음 · 비밀 정보 없음) */
   window.__hennyTest = {
-    version: '3.8',
+    version: '3.8.1',
     isMobileTouch: isMobileTouch,
     memoKeysHtml: memoKeysHtml,
     insertMemoNewline: insertMemoNewline,
@@ -7125,7 +7279,12 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
         },
         filter: function(f){ ctState.filter = f || 'all'; renderContracts(); return ctFiltered().length; },
         search: function(q){ ctState.q = String(q || ''); renderContracts(); return ctFiltered().length; },
-        state: function(){ return { filter: ctState.filter, q: ctState.q, mode: ctState.mode, editing: ctState.editing }; },
+        /* v3.8.1 — 계약예정월 필터·예정일 정렬 */
+        setMonth: function(v){ ctState.month = v || 'all'; renderContracts(); return ctFiltered().length; },
+        setSort: function(v){ ctState.sort = v || 'sheet'; renderContracts(); return ctFiltered().length; },
+        months: function(){ return ctMonthList(); },
+        shown: function(){ return ctFiltered().map(function(c){ return { rowIndex: c.rowIndex, customer: c.customer, stage: c.stage, expectDate: c.expectDate, premium: c.premium }; }); },
+        state: function(){ return { filter: ctState.filter, q: ctState.q, month: ctState.month, sort: ctState.sort, mode: ctState.mode, editing: ctState.editing }; },
         summary: function(){
           return { premium: ($('#ctSumPremium') || {}).textContent || '', count: ($('#ctSumCount') || {}).textContent || '' };
         },
