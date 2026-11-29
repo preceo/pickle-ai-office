@@ -5198,12 +5198,6 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     var amt = m[2].replace(/\s+/g, '').replace(/([0-9억만])(원)$/, '$1 $2');
     return { product: prod, amount: amt };
   }
-  function qiSection(of, buckets){
-    var arr = [];
-    for (var i = 0; i < buckets.length; i++){ if (of[buckets[i]]) arr = arr.concat(of[buckets[i]]); }
-    return arr;
-  }
-
   /* 한 줄 제목 — '무슨 상담인지' 한눈에 */
   function qiHeadline(st, ctx){
     var i, lists = { offer: [], priority: [] }, f;
