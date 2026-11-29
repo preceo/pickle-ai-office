@@ -4446,18 +4446,34 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     openCrmModal();
     return true;
   }
+  /* 문장 끝의 '(12월 4일까지)' 같은 마감 표시는 제목에 두 번 들어가지 않게 뺍니다 */
+  function qiStripDueTail(s){
+    return String(s == null ? '' : s)
+      .replace(/\s*\(\s*\d{4}-\d{2}-\d{2}\s*까지\s*\)\s*$/, '')
+      .replace(/\s*\(\s*\d{1,2}월\s*\d{1,2}일\s*까지\s*\)\s*$/, '')
+      .replace(/\s*\(\s*(?:오늘|내일|모레)\s*까지\s*\)\s*$/, '')
+      .trim();
+  }
+  /* 긴 제목은 낱말 경계에서 자르고 … 붙이기 */
+  function qiClip(s, n){
+    var t = String(s == null ? '' : s).trim();
+    if (t.length <= n) return t;
+    var cut = t.slice(0, n);
+    var sp = cut.search(/[\s,;:·~\-][^\s,;:·~\-]*$/);
+    if (sp > n * 0.6) cut = cut.slice(0, sp);
+    return cut.replace(/[\s,;:·~\-]+$/, '') + '…';
+  }
   /* 틱틱 할 일 제목 : '고객명 : 핵심 할 일 (YYYY-MM-DD)' — Date: 접미사·[ ] 접두어 금지 */
   function qiTickTopic(todo, summary, category){
     var lines = String(todo || '').split('\n').map(function(s){
       return s.replace(/^\s*[-*•·◦>→]\s*/, '').trim();
     }).filter(Boolean);
-    var pick = lines.length ? lines[0] : '';
+    var pick = lines.length ? qiStripDueTail(lines[0]) : '';
     if (!pick){
       pick = String(summary || '').split('\n')[0].replace(/^[■▶•\-\s]+/, '').trim();
     }
     if (!pick) pick = category || '상담 후속';
-    if (pick.length > 80) pick = pick.slice(0, 79).replace(/[\s,;:·~\-]+$/, '') + '…';
-    return pick;
+    return qiClip(pick, 80);
   }
   function qiTickPayload(name, summary, todo, dueDate){
     var due = /^\d{4}-\d{2}-\d{2}$/.test(String(dueDate || '')) ? String(dueDate) : qiKey(new Date());
@@ -5657,9 +5673,9 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
       return s.replace(/^\s*[-*•·]\s*/, '').trim();
     }).filter(Boolean);
     for (var i = 0; i < lines.length; i++){
-      if (qiKeywords(qiFlat(lines[i]), 1)) return lines[i].slice(0, 60);
+      if (qiKeywords(qiFlat(lines[i]), 1)) return qiClip(qiStripDueTail(lines[i]), 60);
     }
-    if (lines.length) return lines[0].slice(0, 60);
+    if (lines.length) return qiClip(qiStripDueTail(lines[0]), 60);
     var cat = qiFieldVal('crmCategory');
     return cat ? cat.slice(0, 40) : '상담';
   }
