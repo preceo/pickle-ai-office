@@ -5074,12 +5074,6 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     for (var i = 0; i < words.length; i++){ if (t.indexOf(words[i]) > -1) return words[i]; }
     return '';
   }
-  /* 상품 낱말이 있는지 (조사·문의가 붙어도) */
-  function quiHasProduct(text){
-    var t = qiFlat(text);
-    if (qiProductWord(t)) return true;
-    return /(보험|보장|특약)/.test(t);
-  }
   /* 줄 분류 */
   function qiClassify(text, label){
     var t = String(text || '');
