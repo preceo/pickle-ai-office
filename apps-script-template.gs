@@ -1,5 +1,5 @@
 /**
- * 헤니 AI 오피스 v3.5 — Google Apps Script 백엔드 (공개 템플릿)
+ * 헤니 AI 오피스 v3.7 — Google Apps Script 백엔드 (공개 템플릿)
  * ------------------------------------------------------------------
  * 이 파일은 공개 저장소(preceo/pickle-ai-office)에 올라가는 "빈 템플릿"입니다.
  * 실제 시트 ID·비밀번호·노션 토큰은 아래 상수에 직접 채워 넣으세요.
@@ -26,6 +26,14 @@
  *  3) [저장] → [배포] → [배포 관리] → 연필(수정) → 버전: "새 버전" → [배포]
  *     ← 이 단계를 빠뜨리면 앱은 계속 옛 버전을 봅니다.
  *  4) 앱에서 [연결 테스트] → 설정에 "v3.5" 가 보이면 완료
+ *
+ * v3.6 → v3.7 업데이트 (고객 CRM 캘린더·틱틱 자동 등록)
+ *  1) Code.gs 전체를 이 파일로 교체 (상수는 그대로 유지)
+ *  2) [저장] → [배포] → [배포 관리] → 연필(수정) → 버전: "새 버전" → [배포]
+ *  3) 이번 버전은 MailApp(메일 발송) 권한을 새로 씁니다 → 배포·실행 시 권한 승인 화면에서 "허용"
+ *  4) 앱에서 [연결 테스트] → "v3.7" 이 보이면 완료
+ *  ※ 바뀐 점: 종일 일정이 하루짜리(end=start)여도 실제로 만들어지도록 수정,
+ *            action=add_ticktick 추가 (틱틱 메일 주소로 할 일 즉시 등록)
  *
  * 고객 CRM 연동 (선택 · v3.5에서 추가)
  *  · CRM_SHEET_ID 는 'AI BRIEF CRM 고객상담-V2' 스프레드시트의 ID 입니다.
@@ -56,6 +64,8 @@
  *   action=crm_add       상담기록에 새 상담 1행 추가
  *   action=crm_toggle    recordId 로 찾아 체크·완료·상태·수정시간 토글
  *   action=crm_update    recordId 로 찾아 상담요약·해야할일·마감일·중요도·카테고리·상태 수정
+ *   action=add_ticktick  틱틱 메일(todo+…@mail.ticktick.com)로 할 일 즉시 등록
+ *                        (subject/customer+task+dueDate/body 또는 summary+todo)
  *
  * 참고: 브라우저에서 POST application/json 을 보내면 preflight(OPTIONS)가 막혀
  *       CORS 오류가 납니다. 그래서 오피스 앱은 text/plain POST 를 먼저 시도하고
@@ -109,7 +119,7 @@ function handle(p) {
       return out({ ok: false, error: 'unauthorized' });
     }
     if (action === 'ping') {
-      return out({ ok: true, time: now(), tz: tz(), version: '3.5', notionConfigured: notionOn(), crmConfigured: crmOn() });
+      return out({ ok: true, time: now(), tz: tz(), version: '3.7', notionConfigured: notionOn(), crmConfigured: crmOn() });
     }
     if (action === 'calendar') {
       return out({ ok: true, time: now(), events: readCalendar(p.start, p.end, Number(p.days || DEFAULT_DAYS)) });
@@ -146,6 +156,9 @@ function handle(p) {
     }
     if (action === 'crm_update') {
       return out(crmUpdate(p));
+    }
+    if (action === 'add_ticktick') {
+      return out(addTickTick(p));
     }
     return out({ ok: false, error: 'unknown_action' });
   } catch (err) {
@@ -263,7 +276,7 @@ function createEvent(p) {
   var s = parseWhen(p.start);
   if (!s) return { ok: false, error: 'bad_start', message: '시작 일시를 확인해 주세요' };
   var e = parseWhen(p.end);
-  if (!e || e < s) e = new Date(s.getTime() + (allDay ? 0 : 3600000));
+  if (!e) e = new Date(s.getTime() + (allDay ? 0 : 3600000));
 
   var opts = {
     description: String(p.description || ''),
@@ -273,13 +286,39 @@ function createEvent(p) {
   var cal = CalendarApp.getDefaultCalendar();
   var ev;
   try {
-    ev = allDay
-      ? cal.createAllDayEvent(title, s, e, opts)
-      : cal.createEvent(title, s, e, opts);
+    if (allDay) {
+      /* 종일 일정은 '마지막 날'을 포함해서 주고받습니다 → 구글은 마지막 날을 포함하지 않음 */
+      var span = allDaySpan(s, e);
+      ev = span.days === 1
+        ? cal.createAllDayEvent(title, span.start, opts)
+        : cal.createAllDayEvent(title, span.start, span.end, opts);
+    } else {
+      if (e < s) e = new Date(s.getTime() + 3600000);
+      ev = cal.createEvent(title, s, e, opts);
+    }
   } catch (err) {
     return { ok: false, error: 'create_failed', message: '일정을 만들지 못했습니다: ' + String(err) };
   }
   return { ok: true, time: now(), event: rowOf(ev, cal) };
+}
+
+/* 종일 일정 범위를 구합니다.
+   앱은 마지막 날을 포함(inclusive)한 날짜를 주고받지만,
+   Apps Script 의 createAllDayEvent / setAllDayDates 는 마지막 날을 포함하지 않습니다(exclusive).
+   → 넘길 때는 마지막 날 + 1일을 넘깁니다. (start === end 이면 하루짜리)
+   이렇게 해야 end=start 인 하루 종일 일정이 '시작일과 종료일이 같다'는 오류로 실패하지 않습니다. */
+function allDaySpan(start, end) {
+  var s = new Date(start.getFullYear(), start.getMonth(), start.getDate(), 0, 0, 0);
+  var last = (end && end.getTime() > s.getTime())
+    ? new Date(end.getFullYear(), end.getMonth(), end.getDate(), 0, 0, 0)
+    : new Date(s.getTime());
+  var ex = new Date(last.getFullYear(), last.getMonth(), last.getDate() + 1, 0, 0, 0);
+  var days = Math.round((ex.getTime() - s.getTime()) / 86400000);
+  if (!(days >= 1)) {
+    ex = new Date(s.getFullYear(), s.getMonth(), s.getDate() + 1, 0, 0, 0);
+    days = 1;
+  }
+  return { start: s, end: ex, days: days };
 }
 
 function updateEvent(p) {
@@ -302,9 +341,13 @@ function updateEvent(p) {
     var s = parseWhen(p.start);
     var e = parseWhen(p.end);
     if (s) {
-      if (!e || e < s) e = new Date(s.getTime() + (allDay ? 0 : 3600000));
-      if (allDay) ev.setAllDayDates(s, e);
-      else ev.setTime(s, e);
+      if (allDay) {
+        var span = allDaySpan(s, e || s);
+        ev.setAllDayDates(span.start, span.end);
+      } else {
+        if (!e || e < s) e = new Date(s.getTime() + 3600000);
+        ev.setTime(s, e);
+      }
     }
   } catch (err) {
     return {
@@ -349,6 +392,97 @@ function locateEvent(calendarId, eventId) {
   try { ev = cal.getEventById(id); } catch (e2) { ev = null; }
   if (!ev) return null;
   return { ev: ev, cal: cal };
+}
+
+/* ===================== 틱틱 할 일 ===================== */
+/* 틱틱은 '메일로 할 일 추가' 주소로 메일을 보내면 제목을 할 일로, 본문을 메모로 등록합니다.
+   앱 v3.7 의 고객 CRM '저장 후 틱틱 자동 등록'이 이 action 을 부릅니다. */
+var TICKTICK_MAIL = 'todo+w60ygvurju4b@mail.ticktick.com';
+
+function pad2(n) {
+  var v = Number(n);
+  return (v < 10 ? '0' : '') + v;
+}
+
+/* 제목 정리 — [ ] 대괄호 접두어·'Date:'/'마감일:' 접미사를 남기지 않습니다 */
+function cleanTickTitle(s) {
+  var t = String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+  t = t.replace(/^(?:\[[^\]]{0,30}\]\s*)+/, '');
+  t = t.replace(/\s*(?:Date|date|마감일|마감)\s*[:：]\s*\d{4}[-./]\d{1,2}[-./]\d{1,2}\s*$/, '');
+  t = t.replace(/\s*\((\d{4})[-./](\d{1,2})[-./](\d{1,2})\)\s*$/, function (m, y, mo, d) {
+    return ' (' + y + '-' + pad2(mo) + '-' + pad2(d) + ')';
+  });
+  return t.replace(/\s+/g, ' ').trim();
+}
+
+/* 마감일 — YYYY-MM-DD 로. 비어 있으면 스크립트 시간대의 오늘 */
+function tickDueDate(v) {
+  var s = String(v == null ? '' : v).trim();
+  var m = s.match(/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})/);
+  if (m) return m[1] + '-' + pad2(m[2]) + '-' + pad2(m[3]);
+  var d = parseWhen(s);
+  return d ? Utilities.formatDate(d, tz(), 'yyyy-MM-dd')
+           : Utilities.formatDate(new Date(), tz(), 'yyyy-MM-dd');
+}
+
+/* 제목: '고객명 : 핵심 할 일 (YYYY-MM-DD)' */
+function tickSubject(p) {
+  var rawGiven = String(p.subject || '');
+  var due = tickDueDate(p.dueDate || p.date || '');
+  /* 제목에 이미 적힌 마감일(Date: 2026-12-04 / (2026-12-04))을 먼저 읽습니다 */
+  if (!p.dueDate && !p.date) {
+    var dm = rawGiven.match(/(?:Date|date|마감일|마감)\s*[:：]\s*(\d{4}[-./]\d{1,2}[-./]\d{1,2})/)
+          || rawGiven.match(/\((\d{4}[-./]\d{1,2}[-./]\d{1,2})\)\s*$/);
+    if (dm) due = tickDueDate(dm[1]);
+  }
+  var given = cleanTickTitle(rawGiven);
+  var out;
+  if (given) {
+    out = given;
+  } else {
+    var customer = cleanTickTitle(p.customer || p.name || '');
+    var task = cleanTickTitle(p.task || p.title || '');
+    out = [customer, task].filter(Boolean).join(' : ') || '상담 후속';
+  }
+  if (!/\(\d{4}-\d{2}-\d{2}\)\s*$/.test(out)) out += ' (' + due + ')';
+  return out.slice(0, 200);
+}
+
+/* 본문: 상담 요약 + 해야 할 일 (Date:·마감일: 같은 접미사 없이) */
+function tickBody(p, subject) {
+  var body = String(p.body || '').trim();
+  if (!body) {
+    var parts = [];
+    if (p.summary) parts.push('상담 요약\n' + String(p.summary).trim());
+    if (p.todo) parts.push('해야 할 일\n' + String(p.todo).trim());
+    body = parts.join('\n\n');
+  }
+  body = body.replace(/^\s*(?:Date|date)\s*[:：].*$/gm, '').replace(/\n{3,}/g, '\n\n').trim();
+  if (!body) body = subject || '';
+  return body.slice(0, 20000);
+}
+
+function addTickTick(p) {
+  p = p || {};
+  var subject = tickSubject(p);
+  var body = tickBody(p, subject);
+  if (!subject) return { ok: false, error: 'empty_title', message: '할 일 제목을 만들지 못했습니다' };
+  try {
+    if (MailApp.getRemainingDailyQuota && MailApp.getRemainingDailyQuota() <= 0) {
+      return { ok: false, error: 'mail_quota', message: '오늘 메일 발송 한도를 다 썼습니다 · 내일 다시 시도해 주세요' };
+    }
+  } catch (e0) {}
+  try {
+    MailApp.sendEmail({
+      to: TICKTICK_MAIL,
+      subject: subject,
+      body: body,
+      name: "JK's AI Office"
+    });
+  } catch (err) {
+    return { ok: false, error: 'mail_failed', message: '틱틱 메일을 보내지 못했습니다: ' + String(err) };
+  }
+  return { ok: true, time: now(), to: TICKTICK_MAIL, subject: subject, bodyLength: body.length };
 }
 
 /* ===================== 작업함 ===================== */
@@ -942,9 +1076,11 @@ function isTrue(v) {
 function parseWhen(v) {
   var s = String(v == null ? '' : v).trim();
   if (!s) return null;
-  var m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  /* 날짜만 있는 값은 '스크립트 시간대의 그 날 자정'으로 읽습니다.
+     (new Date('2026-12-04') 는 UTC 자정이라 한국 시간으로 09:00 이 되어 하루가 밀립니다) */
+  var m = s.match(/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})$/);
   if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 0, 0, 0);
-  m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})[T ](\d{1,2}):(\d{2})/);
+  m = s.match(/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})[T ](\d{1,2}):(\d{2})/);
   if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]), 0);
   var d = new Date(s);
   return isNaN(d.getTime()) ? null : d;

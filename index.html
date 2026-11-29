@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>JK's AI 오피스 v3.6.1</title>
+<title>JK's AI 오피스 v3.7</title>
 <meta name="description" content="프라임에셋 지사장 정진규 대표님의 비주얼 AI 오피스 — 통합 스마트 검색, 월·주·일 캘린더(등록/수정/삭제·PDF), 노션 업무 매뉴얼, 4개 방과 5개 루틴." />
 <meta name="theme-color" content="#FAF7F2" />
 <meta name="color-scheme" content="light" />
@@ -1239,7 +1239,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
       </div>
 
       <div class="about">
-        JK's AI 오피스 · v3.6.1<br />
+        JK's AI 오피스 · v3.7<br />
         <a href="https://github.com/preceo/pickle-ai-office" target="_blank" rel="noopener">github.com/preceo/pickle-ai-office</a>
       </div>
     </section>
@@ -1389,6 +1389,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     <label class="fld"><span>상담요약 *</span><textarea id="crmSummary" maxlength="5000" placeholder="상담 내용을 적어 주세요"></textarea></label>
     <label class="fld"><span>해야할일</span><textarea id="crmTodo" maxlength="3000" placeholder="다음에 할 일·청구서류 등"></textarea></label>
     <label class="chk qi-cal" id="crmQuickCalRow" hidden><input type="checkbox" id="crmQuickCal" /> <span>저장 후 내 Google Calendar에 <b>종일 일정</b> 등록(마감일 기준)</span></label>
+    <label class="chk qi-cal" id="crmQuickTickRow" hidden><input type="checkbox" id="crmQuickTick" /> <span>저장 후 <b>틱틱(TickTick)</b> 할 일에도 자동 등록(마감일 없으면 오늘)</span></label>
     <p class="md-note" id="crmFormNote"></p>
     <div class="md-foot">
       <button class="btn primary" type="submit" id="crmSave">시트에 등록</button>
@@ -3039,7 +3040,9 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
         var code = (data && data.error) ? String(data.error) : 'unknown';
         var msg = code === 'unauthorized' ? '비밀번호가 맞지 않아요'
           : code === 'server_error' ? ('서버 오류 · ' + String((data && data.message) || '').slice(0, 120))
-          : code === 'unknown_action' ? '서버에 이 기능이 없어요 · Apps Script를 v3.5로 다시 배포해 주세요'
+          : code === 'unknown_action' ? '서버에 이 기능이 없어요 · Apps Script를 v3.7로 다시 배포해 주세요'
+          : code === 'mail_failed' ? String((data && data.message) || '틱틱 메일을 보내지 못했어요')
+          : code === 'mail_quota' ? String((data && data.message) || '메일 발송 한도를 다 썼어요')
           : code === 'not_editable' ? String((data && data.message) || '이 일정은 수정할 수 없어요')
           : code === 'not_deletable' ? String((data && data.message) || '이 일정은 삭제할 수 없어요')
           : code === 'event_not_found' ? '일정을 찾지 못했어요 · 새로고침 후 다시 시도해 주세요'
@@ -3150,7 +3153,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
       renderCrm();
       toast(!live.serverVersion ? '연결됐어요 · 실시간 연동 ON'
         : (crmVerLess(live.serverVersion, '3.5')
-          ? ('연결됐어요 · 서버가 v' + live.serverVersion + ' 이에요. Apps Script v3.5로 재배포해 주세요')
+          ? ('연결됐어요 · 서버가 v' + live.serverVersion + ' 이에요. Apps Script v3.7로 재배포해 주세요')
           : ('연결됐어요 · 실시간 연동 ON (v' + live.serverVersion + ')')));
       syncAll();
     }).catch(function(err){
@@ -4127,7 +4130,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     if(!total) rows = '<tr class="pr-empty"><td colspan="5">이 기간에는 등록된 일정이 없습니다.</td></tr>';
     var html = '<div class="pr-doc">'
       + '<div class="pr-top"><h1>일정표</h1><span class="pr-sub">' + esc(title) + '</span></div>'
-      + '<div class="pr-meta">출력 ' + nowLabel().full + ' · 총 ' + total + '건 · JK\'s AI 오피스 v3.6.1</div>'
+      + '<div class="pr-meta">출력 ' + nowLabel().full + ' · 총 ' + total + '건 · JK\'s AI 오피스 v3.7</div>'
       + '<table class="pr-table"><thead><tr><th>날짜</th><th>시간</th><th>일정</th><th>장소</th><th>캘린더</th></tr></thead><tbody>' + rows + '</tbody></table>'
       + '<div class="pr-foot"><span>프라임에셋 · 센텀마크 양양 관리단</span><span>JK\'s AI 오피스</span></div>'
       + '</div>';
@@ -4224,6 +4227,11 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     var v = String(live.serverVersion || '');
     return !!v && crmVerLess(v, '3.5');
   }
+  /* 틱틱 자동 등록은 서버 v3.7 부터 (add_ticktick) */
+  function tickReady(){
+    var v = String(live.serverVersion || '');
+    return !v || !crmVerLess(v, '3.7');
+  }
   function crmDaysLeft(s){
     var m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
     if(!m) return 999;
@@ -4232,12 +4240,12 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     return Math.round((d.getTime() - t.getTime()) / 86400000);
   }
   function crmOldHtml(){
-    return '<div class="crm-notice"><b>Apps Script를 v3.5로 다시 배포해 주세요.</b>'
+    return '<div class="crm-notice"><b>Apps Script를 v3.7로 다시 배포해 주세요.</b>'
       + ' 지금 서버는 ' + (live.serverVersion ? ('v' + esc(live.serverVersion)) : '구버전') + ' 이라 고객 CRM 기능이 없어요.'
       + '<ol><li>script.google.com → 기존 프로젝트 열기</li>'
-      + '<li>Code.gs 전체를 새 <b>pickle_office_apps_script.txt</b>(v3.5)로 교체</li>'
+      + '<li>Code.gs 전체를 새 <b>pickle_office_apps_script.txt</b>(v3.7)로 교체</li>'
       + '<li>[저장] → [배포] → [배포 관리] → 수정 → 버전 <b>새 버전</b> → [배포]</li>'
-      + '<li>앱 ⚙️ 설정 → [연결 테스트] → <b>v3.5</b> 확인</li></ol></div>';
+      + '<li>앱 ⚙️ 설정 → [연결 테스트] → <b>v3.7</b> 확인</li></ol></div>';
   }
 
   function crmCard(c, q){
@@ -4438,6 +4446,32 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     openCrmModal();
     return true;
   }
+  /* 틱틱 할 일 제목 : '고객명 : 핵심 할 일 (YYYY-MM-DD)' — Date: 접미사·[ ] 접두어 금지 */
+  function qiTickTopic(todo, summary, category){
+    var lines = String(todo || '').split('\n').map(function(s){
+      return s.replace(/^\s*[-*•·◦>→]\s*/, '').trim();
+    }).filter(Boolean);
+    var pick = lines.length ? lines[0] : '';
+    if (!pick){
+      pick = String(summary || '').split('\n')[0].replace(/^[■▶•\-\s]+/, '').trim();
+    }
+    if (!pick) pick = category || '상담 후속';
+    if (pick.length > 80) pick = pick.slice(0, 79).replace(/[\s,;:·~\-]+$/, '') + '…';
+    return pick;
+  }
+  function qiTickPayload(name, summary, todo, dueDate){
+    var due = /^\d{4}-\d{2}-\d{2}$/.test(String(dueDate || '')) ? String(dueDate) : qiKey(new Date());
+    var topic = qiTickTopic(todo, summary, qiFieldVal('crmCategory'));
+    var subject = (name ? name + ' : ' : '') + topic + ' (' + due + ')';
+    var body = '';
+    if (summary) body += '상담 요약\n' + summary;
+    if (todo) body += (body ? '\n\n' : '') + '해야 할 일\n' + todo;
+    return {
+      customer: name, dueDate: due, subject: subject.slice(0, 200),
+      body: body.slice(0, 5000), summary: summary, todo: todo
+    };
+  }
+
   function saveCrmForm(e){
     if(e && e.preventDefault) e.preventDefault();
     var mode = crmState.mode;
@@ -4446,21 +4480,32 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     var summary = String($('#crmSummary').value || '').trim();
     if(mode === 'add' && !name){ toast('고객명을 적어 주세요'); try{ $('#crmName').focus(); }catch(err){} return; }
     if(!summary){ toast('상담요약을 적어 주세요'); try{ $('#crmSummary').focus(); }catch(err){} return; }
+    var todoText = String($('#crmTodo').value || '').trim();
     var payload = {
       category: String($('#crmCategory').value || '').trim(),
       priority: $('#crmPriority').value,
       keywords: String($('#crmKeywords').value || '').trim(),
       summary: summary,
-      todo: String($('#crmTodo').value || '').trim(),
+      todo: todoText,
       dueDate: $('#crmDueDate').value || ''
     };
     var quickEl = $('#crmQuickText');
     var rawQuick = quickEl ? String(quickEl.value || '').trim() : '';
     var wantCal = mode === 'add' && !!($('#crmQuickCal') && $('#crmQuickCal').checked);
-    if(wantCal && !payload.dueDate){
-      toast('캘린더에 올리려면 마감일을 먼저 정해 주세요');
-      try{ $('#crmDueDate').focus(); }catch(err){}
-      return;
+    var wantTick = mode === 'add' && !!($('#crmQuickTick') && $('#crmQuickTick').checked) && tickReady();
+    /* 모달을 닫기 전에 캘린더·틱틱 요청을 만들어 둡니다 */
+    var evReq = null, tickReq = null;
+    if(mode === 'add'){
+      if(wantCal && payload.dueDate){
+        evReq = {
+          title: ('[CRM] ' + (name || '상담') + ' : ' + qiEventTopic()).slice(0, 500),
+          allDay: true,
+          start: payload.dueDate,
+          end: payload.dueDate,
+          description: qiEventDesc(summary, todoText)
+        };
+      }
+      if(wantTick) tickReq = qiTickPayload(name, summary, todoText, payload.dueDate);
     }
     if(mode === 'add'){
       payload.customer = name;
@@ -4482,26 +4527,39 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
       renderCrm();
       syncCrm(true);
       if(searchState.open && searchState.q) runSearch();
-      if(!wantCal){
-        toast(mode === 'add' ? '상담을 등록했어요 · 시트에 반영됐어요' : '수정했어요 · 시트에 반영됐어요');
-        if(mode === 'add') qiResetAfterSave();
+      if(mode !== 'add'){
+        toast('수정했어요 · 시트에 반영됐어요');
         return;
       }
-      /* 체크했으면 마감일 기준 종일 일정을 구글 캘린더에도 등록 */
-      var evTitle = '[CRM] ' + (name || '상담') + ' : ' + qiEventTopic();
-      apiCall('create_event', {
-        title: evTitle.slice(0, 500),
-        allDay: true,
-        start: payload.dueDate,
-        end: payload.dueDate,
-        description: qiEventDesc(payload.summary, payload.todo)
-      }).then(function(){
+      if(!wantCal && !wantTick){
+        toast('상담을 등록했어요 · 시트에 반영됐어요');
         qiResetAfterSave();
-        toast('상담 등록 완료 · 캘린더에 종일 일정을 올렸어요');
-      }).catch(function(err){
-        qiResetAfterSave();
-        toast('상담은 등록했어요 · 캘린더 등록은 실패 · ' + ((err && err.message) || '연결을 확인해 주세요'));
-      });
+        return;
+      }
+      /* 시트 저장 후 구글 캘린더 종일 일정 + 틱틱 할 일을 차례로 등록 */
+      var jobs = [];
+      if(evReq) jobs.push({ label: '캘린더', run: function(){ return apiCall('create_event', evReq); } });
+      if(tickReq) jobs.push({ label: '틱틱', run: function(){ return apiCall('add_ticktick', tickReq); } });
+      var doneLs = [], failLs = [];
+      function step(i){
+        if(i >= jobs.length){
+          qiResetAfterSave();
+          var msg = '상담 등록 완료 · ' + (doneLs.length ? doneLs.join(' · ') : '시트만 저장');
+          if(wantCal && !payload.dueDate) msg += ' · 캘린더는 마감일이 없어 건너뜀';
+          if(failLs.length) msg += ' · ' + failLs.join(' · ');
+          toast(msg);
+          return;
+        }
+        var job = jobs[i];
+        job.run().then(function(){
+          doneLs.push(job.label + ' ✓');
+          step(i + 1);
+        }).catch(function(err){
+          failLs.push(job.label + ' ✕ ' + ((err && err.message) || '등록 실패'));
+          step(i + 1);
+        });
+      }
+      step(0);
     }).catch(function(err){
       if(btn){ btn.disabled = false; btn.textContent = label; }
       toast('저장하지 못했어요 · ' + ((err && err.message) || '연결을 확인해 주세요'));
@@ -4924,6 +4982,446 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     return /^\s*(?:[-*•·◦>→]|\d+[.)]|[①-⑳])\s*/.test(String(line || ''));
   }
 
+  /* =========================================================
+     v3.7 스마트 분석 — 원문 팩트를 구조화하고 '실행 항목'을 도출
+     · 상담요약 : 현황·근황·제안·우선순위·요청을 나눠 팩트를 버리지 않고 압축
+     · 해야할일 : 원문 줄 복사가 아니라 설계사가 실제로 할 일(동사형)로 변환
+     ========================================================= */
+  var QI_SEC = {
+    news: '고객 근황', hold: '현황·보유 계약', offer: '제안 상품',
+    priority: '우선순위', note: '요청·메모', action: '요청된 일'
+  };
+  var QI_LABEL_BAD = {
+    '상담': 1, '메모': 1, '내용': 1, '요청': 1, '전달': 1, '공유': 1, '확인': 1, '통화': 1,
+    '문의': 1, '비고': 1, '참고': 1, '기타': 1, '날짜': 1, '마감': 1, '마감일': 1, '상태': 1,
+    '고객': 1, '고객명': 1, '이름': 1, '성함': 1, '현황': 1, '특이': 1, '특이사항': 1,
+    '계약관리': 1, '신계약': 1, '청구': 1, '갱신': 1, '고객정보': 1, '할일등록': 1, '설계': 1
+  };
+  var QI_LABEL_RULES = [
+    ['hold', /^(?:기존|현재|보유|가입|계약|보장)(?:\s*(?:계약|보험|보장|현황|내용|상태))?$/],
+    ['offer', /^(?:제안|추천|설계|상품)(?:\s*(?:상품|안|내용|한\s*것|한것|사항))?$/],
+    ['priority', /^(?:우선|우선\s*순위|우선순위|먼저|순서|진행\s*순서|우선\s*사항)$/],
+    ['action', /^(?:할\s*일|해야\s*할\s*일|해야할일|액션|다음\s*단계|후속|조치)$/],
+    ['note', /^(?:니즈|요청|요청\s*사항|관심|목적|희망|상담\s*내용|통화\s*내용|메모|특이\s*사항|참고|기타|배경|현황)$/]
+  ];
+
+  function qiTrimEnd(s){
+    return String(s == null ? '' : s).replace(/^[\s,.:：·~\-–—]+/, '').replace(/[\s,.;:!?~·]+$/, '');
+  }
+  function qiBaseName(s){
+    return qiTrimEnd(String(s == null ? '' : s).replace(/\([^)]*\)/g, '').replace(/\s+/g, ' '));
+  }
+  function qiJoinList(arr){ return (arr || []).join('·'); }
+  function qiHumanDate(key){
+    var m = String(key || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!m) return String(key || '');
+    return Number(m[2]) + '월 ' + Number(m[3]) + '일';
+  }
+  function qiLabelKey(label){
+    var t = String(label || '').replace(/\s+/g, ' ').trim();
+    if (!t || t.length > 14) return '';
+    for (var i = 0; i < QI_LABEL_RULES.length; i++){
+      if (QI_LABEL_RULES[i][1].test(t)) return QI_LABEL_RULES[i][0];
+    }
+    return '';
+  }
+  function qiKeepLabel(label, name){
+    var t = String(label || '').replace(/\s+/g, ' ').trim();
+    if (!t || t.length > 14) return false;
+    if (QI_LABEL_BAD[t]) return false;
+    if (name && qiFlat(t) === qiFlat(name)) return false;
+    if (qiFlat(t).replace(/\s+/g, '').length < 2) return false;
+    return true;
+  }
+  /* '라이나생명 : …' 같은 라벨인지 (날짜·시간이 섞인 줄은 라벨이 아님) */
+  function qiLabelish(s){
+    var t = String(s || '').trim();
+    if (!t || t.length > 14) return false;
+    if (/[0-9]/.test(t)) return false;
+    if (/[,，]/.test(t)) return false;
+    if (/(미팅|방문|통화|전화|오전|오후|준비물|그리고|그런데|까지|안내|요청)/.test(t)) return false;
+    return true;
+  }
+
+  /* 근황(고객 소식) 낱말 */
+  function qiEventWord(text){
+    var t = String(text == null ? '' : text);
+    var m = t.match(/상무\s*승진|전무\s*승진|부장\s*승진|승진|생일|결혼|출산|돌잔치|개업식|개업|취업|합격|은퇴|부고|별세|장례|이사/);
+    return m ? m[0].replace(/\s+/g, ' ') : '';
+  }
+  /* 상품 낱말 */
+  function qiProductWord(flat){
+    var t = String(flat || '');
+    var words = ['자동차보험', '자보', '실손보험', '실손', '실비', '암보험', '암', '간병보험', '간병',
+      '운전자보험', '운전자', '연금보험', '연금', '종신보험', '종신', '화재보험', '화재',
+      '치아보험', '치아', '태아보험', '태아', '어린이보험', '건강보험'];
+    for (var i = 0; i < words.length; i++){ if (t.indexOf(words[i]) > -1) return words[i]; }
+    return '';
+  }
+  /* 상품 낱말이 있는지 (조사·문의가 붙어도) */
+  function quiHasProduct(text){
+    var t = qiFlat(text);
+    if (qiProductWord(t)) return true;
+    return /(보험|보장|특약)/.test(t);
+  }
+  /* 줄 분류 */
+  function qiClassify(text, label){
+    var t = String(text || '');
+    var f = t + ' ' + String(label || '');
+    /* 약속·방문·문자 보내기처럼 '할 일'이 분명한 줄 */
+    if (/(미팅|방문|약속|통화\s*예정|상담\s*예정|만나)/.test(t) &&
+        /(미팅|방문|약속|통화|상담|만나)/.test(t)) return 'action';
+    if (/(생일|결혼|출산|돌잔치|개업|취업|부고|별세|승진)/.test(t) &&
+        /(보내|전화|연락|방문|선물|전달|준비|축하|조의)/.test(t) && !/문의|가입/.test(t)) return 'action';
+    if (qiEventWord(t) && /승진|생일|결혼|출산|돌잔치|개업|취업|합격|은퇴|부고|별세|장례|이사/.test(t)) return 'news';
+    if (/우선\s*순위|우선은|먼저|부터\s*(?:하|진행|시작)|순서/.test(t)) return 'priority';
+    if (/(?:제안|추천|설계안|설계\s*예정|가입\s*제안|보장\s*분석)/.test(f)) return 'offer';
+    if (/(?:청구|보험금|진단서|검사결과지|조직검사|용종|보험금\s*지급)/.test(f)) return 'hold';
+    if (/(?:정리\s*예정|해지|감액|전환|보유|가입했|기존|만기|환급|납입|보장\s*내용|계약\s*현황)/.test(f) &&
+        /(?:건|생명|화재|해상|손보|보험|계약|특약|수술|진단|입원|치매|암|뇌|심장)/.test(f)) return 'hold';
+    /* 건수·진단·수술이 적힌 보장 현황 */
+    if (/(?:[0-9]+\s*건|계약|특약|가입했|보유)/.test(f) &&
+        /(?:수술|진단|입원|통원|치매|암|뇌|심장|보장|만기|환급|수술비|진단비)/.test(f)) return 'hold';
+    if (/(?:연락|전화|문자|카톡|방문|미팅|약속|회신|보내|전달|준비|작성|접수|요청|부탁|발송)/.test(t)) return 'action';
+    return 'note';
+  }
+
+  /* 원문 → 사실 목록 [{key, label, text, notes}] */
+  function qiFacts(raw, name){
+    var out = [], lines = qiLines(raw), i, j;
+    for (i = 0; i < lines.length; i++){
+      var line = String(lines[i] || '').replace(/\u00A0/g, ' ');
+      if (!line.trim()) continue;
+      line = line.replace(/^\s*(?:[-*•·◦▪▶>→]+|\d+[.)]|[①-⑳])\s*/, '');
+      if (name && line.indexOf(name) === 0){
+        line = line.slice(name.length).replace(/^\s*(?:님|고객님|대표님|사장님|팀장님|실장님|씨)\s*/, '');
+      }
+      line = line.replace(/^[\s:：,、\-–—]+/, '');
+      if (!line) continue;
+      var parts = line.split(/\s*(?:-->|->|⇒|=>|→)\s*/);
+      var main = qiTrimEnd(parts[0]);
+      var notes = [];
+      for (j = 1; j < parts.length; j++){
+        var nt = qiTrimEnd(parts[j]);
+        if (nt) notes.push(nt);
+      }
+      if (!main && notes.length) main = notes.shift();
+      if (!main) continue;
+      if (/^[^:：]{1,12}[:：]$/.test(main)) continue;      /* '박종두 님 :' 처럼 이름만 있는 줄 */
+      if (/^(?:\d{1,2}\s*월\s*\d{1,2}\s*일|\d{4}[-./]\d{1,2}[-./]\d{1,2}|오늘|내일|모레|글피|이번\s*주|다음\s*주)\s*(?:까지)?\s*(?:해\s*주기로|하기로)?\s*(?:함|했습니다|했음)?$/.test(main)) continue;
+      var label = '', text = main;
+      var lm = main.match(/^([^:：]{1,16})\s*[:：]\s*(.+)$/);
+      if (lm && qiLabelish(lm[1])){ label = lm[1].trim(); text = lm[2].trim(); }
+      text = text.replace(/^(?:계약관리|신계약|청구|갱신|고객정보|할일등록|설계|매뉴얼)\s*[-–—:：]\s*/, '');
+      var lk = qiLabelKey(label);
+      var key = lk || qiClassify(text, label);
+      out.push({
+        key: key,
+        label: lk ? '' : (qiKeepLabel(label, name) ? label : ''),
+        text: text,
+        notes: notes
+      });
+    }
+    return out;
+  }
+
+  /* 목록형 문장 → 항목 배열 ("실손, 암, 뇌/혈, 간병인(치매 대신)" 등) */
+  function qiListOf(text){
+    var t = String(text == null ? '' : text).trim();
+    t = t.replace(/^(?:상품|항목|내용|보험)\s*[:：]\s*/, '');
+    t = t.replace(/(?:부터|부터는)?\s*(?:하려고\s*(?:함|합니다|해요|함)?|하려함|하려|하기로\s*(?:함|했습니다|했음)?|하기로|하고\s*싶(?:음|어요)?|싶음|생각(?:중|임)?|예정(?:임)?|위주|중심|우선|먼저|진행)\s*$/g, '');
+    t = t.replace(/\s*(?:부터|부터는)\s*(?:하|진행|시작).*$/, '');
+    t = qiTrimEnd(t);
+    if (!t) return [];
+    var parts = t.split(/\s*[,、;；]\s*|\s+·\s*|\s+및\s+|\s+그리고\s+/);
+    var out = [];
+    for (var i = 0; i < parts.length; i++){
+      var v = qiTrimEnd(String(parts[i] || '').replace(/^(?:그리고|및)\s+/, ''));
+      v = v.replace(/\s*(?:은|는|이|가|을|를|도|만|와|과|부터)$/, '');
+      if (v.length >= 1 && v.length <= 30) out.push(v);
+    }
+    return out;
+  }
+  function qiItemText(f){
+    if (!f) return '';
+    var s = (f.label ? f.label + ': ' : '') + f.text;
+    if (f.notes && f.notes.length) s += ' · ' + f.notes.join(' · ');
+    return s;
+  }
+  /* 우선순위 낱말을 제안 상품 이름에 맞춰 줍니다 (운전자 → 운전자상해) */
+  function qiMapOffer(tokens, offers){
+    var out = [], i, j;
+    for (i = 0; i < tokens.length; i++){
+      var t = qiBaseName(tokens[i]), hit = '';
+      for (j = 0; j < offers.length; j++){
+        var b = qiBaseName(offers[j]);
+        if (!b) continue;
+        if (b === t || b.indexOf(t) === 0 || t.indexOf(b) === 0){ hit = offers[j]; break; }
+      }
+      out.push(hit || tokens[i]);
+    }
+    return out;
+  }
+  /* 보장 종류 묶음 (뇌·심장·치매 …) */
+  function qiCoverTypes(text){
+    var t = String(text || ''), out = [];
+    function add(label, re){ if (re.test(t) && out.indexOf(label) < 0) out.push(label); }
+    add('뇌', /뇌출혈|뇌경색|뇌혈관|뇌졸중|뇌/);
+    add('심장', /급성심근경색|심근경색|심장|허혈/);
+    add('치매', /치매/);
+    add('암', /암|종양|악성/);
+    add('간병', /간병/);
+    add('실손', /실손|실비/);
+    add('운전자', /운전자/);
+    return out.join('·');
+  }
+  /* 만기 환급금 (치매 보험 1건이 만기시 환급금 200만원 있음) */
+  function qiRefund(text){
+    var t = String(text || '');
+    var m = t.match(/([가-힣]{1,4})\s*(?:보험|보장)?\s*[^,。\n]{0,14}?환급(?:금)?\s*([0-9,]{1,12}\s*(?:만|억)?\s*원)/);
+    if (!m) return null;
+    var prod = m[1];
+    if (!/^(치매|암|뇌|심장|간병|실손|운전자|종신|연금|어린이|태아)$/.test(prod)) prod = '';
+    var amt = m[2].replace(/\s+/g, '').replace(/([0-9억만])(원)$/, '$1 $2');
+    return { product: prod, amount: amt };
+  }
+  function qiSection(of, buckets){
+    var arr = [];
+    for (var i = 0; i < buckets.length; i++){ if (of[buckets[i]]) arr = arr.concat(of[buckets[i]]); }
+    return arr;
+  }
+
+  /* 한 줄 제목 — '무슨 상담인지' 한눈에 */
+  function qiHeadline(st, ctx){
+    var i, lists = { offer: [], priority: [] }, f;
+    for (i = 0; i < st.offer.length; i++) lists.offer = lists.offer.concat(qiListOf(st.offer[i].text));
+    for (i = 0; i < st.priority.length; i++){
+      var pl = qiListOf(st.priority[i].text);
+      for (var j = 0; j < pl.length; j++) lists.priority.push(pl[j]);
+    }
+    if (lists.priority.length && lists.offer.length) return qiJoinList(qiMapOffer(lists.priority, lists.offer)) + ' 우선 제안 상담';
+    if (lists.priority.length) return qiJoinList(lists.priority) + ' 우선 상담';
+    if (lists.offer.length) return qiJoinList(lists.offer.slice(0, 4)) + ' 제안 상담';
+    var flat = ctx.flat;
+    if (/청구|보험금|진단서|검사결과지|조직검사|용종/.test(flat)) return (qiProductWord(flat) || '보험금') + ' 청구 상담';
+    if (/갱신|만기\s*(?:일|도래|예정)|재가입|자보(?!내|장|기)|자동차보험|차보험/.test(flat)) return (qiProductWord(flat) || '보험') + ' 갱신 상담';
+    if (/(?:견적|가입|설계|보장\s*분석)/.test(flat) && qiProductWord(flat)) return qiProductWord(flat) + ' 견적·가입 상담';
+    if (st.news.length){
+      var ev = qiEventWord(ctx.raw) || qiItemText(st.news[0]);
+      return ev + ' 근황 공유';
+    }
+    if (st.hold.length && st.hold[0].label) return st.hold[0].label + ' 계약 점검 상담';
+    return '';
+  }
+
+  /* 상담요약 — 구역별 정리 */
+  function qiBuildSummary(st, ctx){
+    var out = [], i;
+    var head = qiHeadline(st, ctx);
+    if (head) out.push(head);
+    function sec(title, lines){
+      if (!lines.length) return;
+      out.push('');
+      out.push('■ ' + title);
+      for (var k = 0; k < lines.length && k < 6; k++) out.push('- ' + lines[k]);
+    }
+    function plain(f){
+      var body = f.text;
+      if (f.notes && f.notes.length) body += ' · ' + f.notes.join(' · ');
+      return (f.label ? f.label + ': ' : '') + body;
+    }
+    function listed(f, tail){
+      var list = qiListOf(f.text);
+      var body = (list.length >= 2) ? list.join(' · ') : f.text;
+      if (list.length >= 2 && tail) body += tail;
+      if (f.notes && f.notes.length) body += ' · ' + f.notes.join(' · ');
+      return (f.label ? f.label + ': ' : '') + body;
+    }
+    var arr = [], k;
+    arr = [];
+    for (k = 0; k < st.news.length; k++) arr.push(plain(st.news[k]));
+    sec(QI_SEC.news, arr);
+    arr = [];
+    for (k = 0; k < st.hold.length; k++) arr.push(plain(st.hold[k]));
+    sec(QI_SEC.hold, arr);
+    arr = [];
+    for (k = 0; k < st.offer.length; k++) arr.push(listed(st.offer[k]));
+    sec(QI_SEC.offer, arr);
+    arr = [];
+    for (k = 0; k < st.priority.length; k++) arr.push(listed(st.priority[k], '부터 우선 진행'));
+    sec(QI_SEC.priority, arr);
+    arr = [];
+    for (k = 0; k < st.note.length; k++) arr.push(plain(st.note[k]));
+    sec(QI_SEC.note, arr);
+    arr = [];
+    for (k = 0; k < st.action.length; k++) arr.push(plain(st.action[k]));
+    sec(QI_SEC.action, arr);
+    if (ctx.dueDate){
+      out.push('');
+      out.push('■ 마감');
+      out.push('- ' + ctx.dueDate + ' (' + qiHumanDate(ctx.dueDate) + ')');
+    }
+    var text = out.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+    if (!text){
+      var first = qiTidy(qiStripDates(ctx.firstLine || ''));
+      text = qiTrimEnd(first);
+      if (text && !/[.。]$/.test(text)) text += '.';
+    }
+    return text;
+  }
+
+  /* 원문 요청 줄 → 동사형 한 줄 */
+  function qiActionLine(text){
+    var t = String(text || '').trim();
+    t = t.replace(/^[\s\-*•·◦>→]+/, '');
+    /* 앞에 붙은 날짜 표현은 마감일 칸이 따로 있으니 털어냅니다 */
+    t = t.replace(/^(?:오늘|금일|내일|명일|모레|글피|이번\s*주|다음\s*주)?\s*(?:\d{1,2}\s*월\s*\d{1,2}\s*일|\d{4}[-./]\d{1,2}[-./]\d{1,2}|\d{1,2}\s*\/\s*\d{1,2})?\s*(?:까지|안에|내로|전까지)?\s*(?:(?:오전|오후)\s*)?(?:\d{1,2}\s*시(?:\s*\d{1,2}\s*분)?)?\s*[,·]?\s*/, '');
+    t = t.replace(/\s*(?:오늘|금일|내일|명일|모레|글피|이번\s*주|다음\s*주)?\s*(?:\d{1,2}\s*월\s*\d{1,2}\s*일|\d{1,2}\s*\/\s*\d{1,2})?\s*(?:까지|안에|내로|전까지)\s*$/, '');
+    t = t.replace(/(?:해\s*주기로\s*(?:함|했습니다|했음)?|해\s*주기로|하기로\s*(?:함|했습니다|했음)?|하기로|해\s*주세요|해\s*주십시오|주세요|주십시오|바랍니다|요청\s*드림|요청\s*함|부탁\s*드림|부탁\s*함|부탁해요|예정임|예정)\s*$/g, '');
+    /* 끝에 붙은 짧은 이름 괄호는 뺍니다 (… 연락 (김샘플)) */
+    t = t.replace(/\s*\(([^()]{1,6})\)\s*$/, function(m, inner){
+      return /(고객|님|씨|대표|사장|팀장|실장)$/.test(inner) || inner.length <= 3 ? '' : m;
+    });
+    t = qiTrimEnd(t);
+    if (t.length < 3) return '';
+    if (/^(?:\d{1,2}\s*월\s*\d{1,2}\s*일?|\d{4}[-./]\d{1,2}[-./]\d{1,2}|오늘|내일|모레|글피|이번\s*주|다음\s*주)(?:\s*까지)?$/.test(t)) return '';
+    return t;
+  }
+
+  /* 해야할일 — 실행 항목 도출 */
+  function qiBuildTodo(st, ctx){
+    var items = [], i, j;
+    var holdAll = [];
+    for (i = 0; i < st.hold.length; i++) holdAll.push(qiItemText(st.hold[i]));
+    var holdText = holdAll.join(' / ');
+    var offerList = [], priList = [];
+    for (i = 0; i < st.offer.length; i++) offerList = offerList.concat(qiListOf(st.offer[i].text));
+    for (i = 0; i < st.priority.length; i++) priList = priList.concat(qiListOf(st.priority[i].text));
+
+    /* 1) 보유 계약 정리·환급 확인 */
+    if (st.hold.length && /정리|해지|감액|전환|리모델링|줄이|일부/.test(holdText)){
+      var co = '';
+      for (i = 0; i < st.hold.length; i++){ if (st.hold[i].label){ co = st.hold[i].label; break; } }
+      var types = qiCoverTypes(holdText);
+      var line1 = '기존 ' + (co ? co + ' ' : '') + '계약' + (types ? '(' + types + ')' : '') + ' 정리 대상 선별';
+      var rf = qiRefund(holdText);
+      if (rf) line1 += ' 및 ' + (rf.product ? rf.product + ' ' : '') + '만기환급금(' + rf.amount + ') 확인';
+      items.push(line1);
+    }
+
+    /* 2) 제안 상품 설계안 + 후순위 */
+    if (offerList.length || priList.length){
+      var main = priList.length ? qiMapOffer(priList, offerList) : offerList.slice(0, 6);
+      var rest = [];
+      if (priList.length && offerList.length){
+        for (i = 0; i < offerList.length; i++){
+          var b = qiBaseName(offerList[i]), inMain = false;
+          for (j = 0; j < main.length; j++){
+            var m = qiBaseName(main[j]);
+            if (m && b && (b === m || b.indexOf(m) === 0 || m.indexOf(b) === 0)){ inMain = true; break; }
+          }
+          if (!inMain) rest.push(offerList[i]);
+        }
+      }
+      var line2 = (priList.length ? '우선순위 ' : '제안 ') + '상품(' + main.join('·') + ') 설계안 작성 및 제안';
+      if (rest.length){
+        var restNames = [];
+        for (j = 0; j < rest.length; j++) restNames.push(qiBaseName(rest[j]) || rest[j]);
+        line2 += ' (후순위: ' + restNames.join('·') + ')';
+      }
+      if (line2.length <= 220) items.push(line2);
+    }
+
+    /* 3) 청구 */
+    var flat = ctx.flat;
+    var didClaim = false, didRenew = false, didEndorse = false;
+    if (/청구|보험금|진단서|검사결과지|조직검사|용종|보험금\s*지급/.test(flat)){
+      var docs = [];
+      if (/진단서/.test(flat)) docs.push('진단서');
+      if (/조직검사/.test(flat)) docs.push('조직검사 결과지');
+      else if (/검사결과지/.test(flat)) docs.push('검사 결과지');
+      if (/진료비|영수증|세부내역/.test(flat)) docs.push('진료비 영수증');
+      items.push('청구 서류' + (docs.length ? '(' + docs.join('·') + ')' : '') + ' 준비·접수 안내');
+      didClaim = true;
+    }
+
+    /* 4) 갱신·만기 */
+    if (/갱신|만기\s*(?:일|도래|예정)|재가입|자보(?!내|장|기)|자동차보험|차보험/.test(flat)){
+      items.push((qiProductWord(flat) || '보험') + ' 갱신 견적 비교 후 연락·안내');
+      didRenew = true;
+    }
+
+    /* 5) 배서·계약 변경 */
+    if (/배서|주소\s*변경|계좌\s*변경|자동이체\s*변경|승계|수익자\s*변경|피보험자\s*변경|부활/.test(flat)){
+      items.push('배서(계약 변경) 서류 접수·처리');
+      didEndorse = true;
+    }
+
+    /* 6) 고객 근황 */
+    if (st.news.length){
+      var ev = qiEventWord(flat) || st.news[0].text;
+      items.push((/부고|별세|조의|장례/.test(flat) ? '조의 연락 및 고객정보(' : '축하 연락 및 고객정보(') + ev + ') 기록');
+    }
+
+    /* 7) '○○ 보험 문의' — 설계안·청구·갱신·배서로 이미 처리되지 않았을 때만 */
+    if (!offerList.length && !priList.length && !didClaim && !didRenew && !didEndorse){
+      var seenP = {};
+      var reP = /([가-힣]{1,6})\s*보험\s*(?:문의|관심|궁금|가입|알아)/g;
+      var mP;
+      while ((mP = reP.exec(ctx.raw)) !== null){
+        var pw = qiTrimEnd(mP[1]);
+        if (!pw || pw.length > 6) continue;
+        if (/^(?:기존|현재|보유|가입|제안|추천|종류|어떤|우리|해당|정도|이런|그런|저런|이|그|저|그리고|또)$/.test(pw)) continue;
+        var pName = pw + ' 보험';
+        if (seenP[pName]) continue;
+        seenP[pName] = 1;
+        items.push(pName + ' 문의 대응');
+      }
+    }
+
+    /* 8) 원문에 적힌 요청·할 일 */
+    for (i = 0; i < st.action.length; i++){
+      var al = qiActionLine(qiItemText(st.action[i]));
+      if (!al) continue;
+      al = al.replace(/^[^,]{0,12}\s*,\s*준비물\s*[:：]\s*(.+)$/, '미팅 준비물($1) 준비');
+      var af = qiFlat(al);
+      if (didClaim && /청구|진단서|검사결과지|조직검사|영수증/.test(af)) continue;
+      if (didRenew && /갱신|만기|자보(?!내|장|기)|자동차보험/.test(af)) continue;
+      if (didEndorse && /배서|계좌변경|주소변경|자동이체|수익자|피보험자/.test(af)) continue;
+      var dup = false;
+      for (j = 0; j < items.length; j++){
+        var a = qiFlat(items[j]), b2 = af;
+        if (a.indexOf(b2) > -1 || b2.indexOf(a) > -1) { dup = true; break; }
+      }
+      if (!dup) items.push(al);
+    }
+
+    /* 9) 마감일 — 첫 항목에 붙임 (이미 '까지'가 적혀 있으면 그대로) */
+    if (items.length && ctx.dueDate && (ctx.dueHint || /까지|마감|기한/.test(ctx.raw))){
+      var has = false;
+      for (i = 0; i < items.length; i++){ if (qiFlat(items[i]).indexOf(qiFlat(ctx.dueDate)) > -1) has = true; }
+      if (!has && !/까지/.test(items[0])) items[0] += ' (' + qiHumanDate(ctx.dueDate) + '까지)';
+    }
+
+    /* 10) 아무 항목도 못 만들면 — 요청·현황에서 한 줄 */
+    if (!items.length){
+      var src = st.note[0] || st.hold[0] || null;
+      if (src){
+        var raw0 = qiTidy(qiStripDates(qiItemText(src)));
+        var ask = /(문의|질문|궁금)/.test(raw0);
+        var topic = raw0.replace(/(문의드립니다|문의합니다|여쭤봅니다|문의|질문|상담|요청|연락)$/, '').trim();
+        if (topic.length >= 2) items.push(topic + (ask ? ' 문의 대응' : ' 확인 후 고객 회신'));
+      }
+    }
+
+    var out = [];
+    for (i = 0; i < items.length && out.length < 6; i++){
+      var v = qiTrimEnd(items[i]);
+      if (v) out.push('- ' + v.slice(0, 200));
+    }
+    return out.join('\n').slice(0, 3000);
+  }
+
   /* --- 전체 분석 --- */
   function qiParse(text, now){
     var raw = String(text == null ? '' : text);
@@ -4936,88 +5434,34 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     var priority = qiPriority(flat, due.date, now);
     var keywords = qiKeywords(flat, 6);
 
-    /* 주제 : 첫 줄의 짧은 조각 → 불릿 줄 → (부족하면) 키워드 */
-    var topics = [], seen = {}, i;
-    function pushTopic(v){
-      var t = qiNormTopic(v);
-      if (!qiTopicOk(t)) return;
-      var f = qiFlat(t), k;
-      if (seen[f]) return;
-      for (k = 0; k < topics.length; k++){
-        var g = qiFlat(topics[k]);
-        if (g.indexOf(f) > -1 || f.indexOf(g) > -1) return;   /* 이미 담긴 주제와 겹치면 건너뜀 */
-      }
-      seen[f] = 1;
-      topics.push(t);
+    var facts = qiFacts(raw, name);
+    var st = { news: [], hold: [], offer: [], priority: [], note: [], action: [] };
+    for (var i = 0; i < facts.length; i++){
+      var key = st[facts[i].key] ? facts[i].key : 'note';
+      st[key].push(facts[i]);
     }
-    var first = lines.length ? lines[0] : '';
-    var head = first;
-    if (name){
-      head = head.replace(/^[\[\(<{【〔]?\s*/, '');
-      if (head.indexOf(name) === 0) head = head.slice(name.length);
-      head = head.replace(/^\s*(?:님|고객님|대표님|사장님|팀장님|실장님|원장님|선생님|씨)\s*/, '');
-      head = head.replace(/^\s*[:：,、\-–—]\s*/, '');
-    }
-    var parts = head.split(/[,、;；]|·{1,}|\s{2,}/);
-    for (i = 0; i < parts.length; i++) pushTopic(parts[i]);
-    for (i = 1; i < lines.length && topics.length < 4; i++) pushTopic(lines[i]);
-    if (topics.length < 2 && keywords){
-      var kws = keywords.split(', ');
-      for (i = 0; i < kws.length && topics.length < 3; i++) pushTopic(kws[i]);
-    }
-    topics = topics.slice(0, 3);
-
-    /* 동사 */
-    var verb = '상담';
-    if (/청구|보험금|진단서|서류|지급/.test(flat)) verb = '청구';
-    else if (/견적|설계안|설계|보장분석/.test(flat)) verb = '견적 요청';
-    else if (/문의|궁금|여쭤|물어|알려/.test(flat)) verb = '문의';
-    else if (/승진|생일|결혼|출산|이사|부고|은퇴|취업/.test(flat)) verb = '근황 공유';
-    if (verb !== '상담' && topics.length && qiFlat(topics.join('·')).indexOf(qiFlat(verb.split(' ')[0])) > -1) verb = '상담';
-
-    var duePhrase = '';
-    if (due.date){
-      var dm = due.date.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-      if (dm) duePhrase = Number(dm[2]) + '월 ' + Number(dm[3]) + '일까지 ';
-    }
-    var summary = '';
-    if (topics.length){
-      var body = topics.join('·') + ' 관련 ' + verb + (duePhrase ? ', ' + duePhrase + '처리 예정' : '');
-      summary = name ? (name + ' 고객이 ' + body + '.') : (body + '.');
-    } else if (name){
-      var rest = qiTidy(qiStripDates(head)).slice(0, 60);
-      summary = name + ' 고객 상담' + (rest ? ' — ' + rest : '') + (duePhrase ? ' · ' + duePhrase + '처리 예정' : '') + '.';
-    } else if (lines.length){
-      summary = qiTidy(qiStripDates(lines[0])).slice(0, 80);
-      if (summary && !/[.。]$/.test(summary)) summary += '.';
+    var topics = [];
+    for (i = 0; i < facts.length && topics.length < 4; i++){
+      var tp = qiNormTopic(facts[i].text);
+      if (qiTopicOk(tp) && topics.indexOf(tp) < 0) topics.push(tp);
     }
 
-    /* 해야 할 일 : 불릿 우선, 없으면 행동 낱말이 있는 줄 */
-    var todoLines = [], seenTodo = {};
-    function pushTodo(v){
-      var t = String(v || '').replace(/^\s+/, '');
-      if (name && t.indexOf(name) === 0) t = t.slice(name.length);
-      t = t.replace(/^\s*(?:[-*•·◦>→:：]|\d+[.)]|[①-⑳])\s*/, '')
-           .replace(/^\s*(?:님|고객님|씨)\s*/, '')
-           .replace(/[\[\]]\s*[\[\]]/g, ' ')
-           .replace(/^[\s,.:：\-–—]+/, '')
-           .trim();
-      if (!t) return;
-      var f = qiFlat(t);
-      if (f.length < 2 || seenTodo[f]) return;
-      seenTodo[f] = 1;
-      todoLines.push('- ' + t);
+    /* 제안 상품이 있으면 카테고리에 신계약을 반영 */
+    if (st.offer.length){
+      var cats = ['신계약'], holdFlat = '';
+      for (i = 0; i < st.hold.length; i++) holdFlat += qiItemText(st.hold[i]) + ' ';
+      if (/정리|해지|감액|전환/.test(holdFlat)) cats.push('계약관리');
+      else if (/갱신|만기\s*(?:일|도래)|재가입|자보(?!내|장|기)|자동차보험/.test(flat)) cats.push('갱신');
+      else if (category.indexOf('청구') > -1) cats.push('청구');
+      category = cats.join(' · ');
     }
-    for (i = 0; i < lines.length; i++){
-      if (qiIsBullet(lines[i])) pushTodo(lines[i]);
-    }
-    if (!todoLines.length){
-      for (i = 0; i < lines.length; i++){
-        if (/(서류|준비|보내|발송|작성|만들|청구|확인|연락|방문|요청|전달|등록|처리|체크|회신|알려)/.test(lines[i])) pushTodo(lines[i]);
-        if (todoLines.length >= 3) break;
-      }
-    }
-    var todo = todoLines.slice(0, 6).join('\n').slice(0, 3000);
+    var ctx = {
+      raw: raw, flat: flat, name: name,
+      dueDate: due.date || '', dueHint: !!due.hint,
+      firstLine: lines.length ? lines[0] : ''
+    };
+    var summary = qiBuildSummary(st, ctx);
+    var todo = qiBuildTodo(st, ctx);
 
     return {
       name: name,
@@ -5030,10 +5474,11 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
       keywords: keywords,
       summary: summary.slice(0, 5000),
       todo: todo,
-      topics: topics,
+      topics: topics.slice(0, 3),
       raw: raw.slice(0, QI_RAW_MAX)
     };
   }
+
 /*__QI_UI__*/
 
   /* ---- 빠른 입력 UI (모달 안내·자동 완성·캘린더·헤니 AI) ---- */
@@ -5043,6 +5488,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     crmKeywords: '키워드', crmDueDate: '마감일', crmSummary: '상담요약', crmTodo: '해야할일'
   };
   var QI_CAL_KEY = 'henny-crm-quick-cal.v1';
+  var QI_TICK_KEY = 'henny-crm-quick-tick.v1';
   var qiState = { auto: {}, touched: {}, raw: '', last: null };
 
   function qiFieldEl(id){ return document.getElementById(id); }
@@ -5145,10 +5591,17 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     return rep;
   }
   function qiCalPref(){
-    try{ return localStorage.getItem(QI_CAL_KEY) === '1'; }catch(e){ return false; }
+    /* 기본 켜짐 — 사용자가 직접 끈 기록('0')이 남아 있을 때만 꺼집니다 (v3.7) */
+    try{ var v = localStorage.getItem(QI_CAL_KEY); return (v === null || v === '') ? true : v === '1'; }catch(e){ return true; }
   }
   function qiSetCalPref(on){
     try{ localStorage.setItem(QI_CAL_KEY, on ? '1' : '0'); }catch(e){}
+  }
+  function qiTickPref(){
+    try{ var v = localStorage.getItem(QI_TICK_KEY); return (v === null || v === '') ? true : v === '1'; }catch(e){ return true; }
+  }
+  function qiSetTickPref(on){
+    try{ localStorage.setItem(QI_TICK_KEY, on ? '1' : '0'); }catch(e){}
   }
   function qiPrepareAdd(){
     var panel = $('#crmQuick');
@@ -5157,14 +5610,21 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     if (row) row.hidden = false;
     var cal = $('#crmQuickCal');
     if (cal) cal.checked = qiCalPref();
+    var tRow = $('#crmQuickTickRow');
+    if (tRow) tRow.hidden = false;
+    var tick = $('#crmQuickTick');
+    var ready = tickReady();
+    if (tick){ tick.disabled = !ready; tick.checked = ready ? qiTickPref() : false; }
     qiResetState();
-    qiStatus('');
+    qiStatus(ready ? '' : '틱틱 자동 등록은 Apps Script v3.7 재배포 후 켜져요 (지금은 캘린더만 등록)', 'warn');
   }
   function qiPrepareEdit(){
     var panel = $('#crmQuick');
     if (panel) panel.hidden = true;
     var row = $('#crmQuickCalRow');
     if (row) row.hidden = true;
+    var tRow = $('#crmQuickTickRow');
+    if (tRow) tRow.hidden = true;
     qiStatus('');
   }
   /* 캘린더 종일 일정 제목에 쓸 '할 일 한 줄' — 보험·업무 낱말이 있는 줄을 고릅니다 */
@@ -5281,6 +5741,8 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     }
     var cal = $('#crmQuickCal');
     if (cal) cal.addEventListener('change', function(){ qiSetCalPref(!!cal.checked); });
+    var tick = $('#crmQuickTick');
+    if (tick) tick.addEventListener('change', function(){ qiSetTickPref(!!tick.checked); });
     QI_FIELD_IDS.forEach(function(id){
       var el = qiFieldEl(id);
       if (!el) return;
@@ -5900,7 +6362,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
 
   /* 배포 자동 검증용 훅 (화면에는 아무 영향 없음 · 비밀 정보 없음) */
   window.__hennyTest = {
-    version: '3.6.1',
+    version: '3.7',
     isMobileTouch: isMobileTouch,
     memoKeysHtml: memoKeysHtml,
     insertMemoNewline: insertMemoNewline,
