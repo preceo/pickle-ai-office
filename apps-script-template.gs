@@ -1,5 +1,5 @@
 /**
- * 헤니 AI 오피스 v3.7 — Google Apps Script 백엔드 (공개 템플릿)
+ * 헤니 AI 오피스 v3.8 — Google Apps Script 백엔드 (공개 템플릿)
  * ------------------------------------------------------------------
  * 이 파일은 공개 저장소(preceo/pickle-ai-office)에 올라가는 "빈 템플릿"입니다.
  * 실제 시트 ID·비밀번호·노션 토큰은 아래 상수에 직접 채워 넣으세요.
@@ -27,6 +27,14 @@
  *     ← 이 단계를 빠뜨리면 앱은 계속 옛 버전을 봅니다.
  *  4) 앱에서 [연결 테스트] → 설정에 "v3.5" 가 보이면 완료
  *
+ * v3.7 → v3.8 업데이트 (📝 계약진행 탭 — 계약진행 시트 CRUD)
+ *  1) Code.gs 전체를 이 파일로 교체 (상수는 그대로 유지)
+ *  2) [저장] → [배포] → [배포 관리] → 연필(수정) → 버전: "새 버전" → [배포]
+ *  3) 앱에서 [연결 테스트] → "v3.8" 이 보이면 완료
+ *  ※ 바뀐 점: '계약진행' 탭 A~J 10개 컬럼을 읽고 쓰는 action 4개 추가
+ *            (get_contracts · add_contract · update_contract · delete_contract)
+ *  ※ 계약진행 탭은 CRM_SHEET_ID 안에 있습니다 — CRM 시트 ID 를 그대로 씁니다.
+ *
  * v3.6 → v3.7 업데이트 (고객 CRM 캘린더·틱틱 자동 등록)
  *  1) Code.gs 전체를 이 파일로 교체 (상수는 그대로 유지)
  *  2) [저장] → [배포] → [배포 관리] → 연필(수정) → 버전: "새 버전" → [배포]
@@ -42,6 +50,13 @@
  *      I 체크 | J 원본입력 | K 저장시간 | L 완료 | M record_id | N 수정시간 | O 상태
  *      P 삭제여부 | Q 삭제시간 | R 삭제자
  *  · 비워두면 앱의 고객 CRM 탭은 "CRM 시트 ID를 채워 주세요" 안내만 보여줍니다.
+ *
+ * 계약진행 연동 (선택 · v3.8에서 추가)
+ *  · 같은 CRM 스프레드시트의 '계약진행' 탭(A~J 10개 컬럼)을 씁니다.
+ *      A 등록일 | B 고객명 | C 보험사 | D 상품명/보종 | E 진행단계 | F 예상월납보험료
+ *      G 계약예정일 | H 계약완료일 | I 다음할일 | J 메모/특이사항
+ *  · record_id 열이 없어서 행 번호(rowIndex)+고객명 대조로 수정·삭제합니다.
+ *    (시트에서 행이 밀리면 '행이 바뀌었습니다' 로 막고 앱이 새로고침을 권합니다)
  *
  * 노션 매뉴얼 연동 (선택 · 원할 때만)
  *  1) https://www.notion.so/my-integrations → [새 통합] → 이름 입력 → 시크릿 토큰 복사
@@ -66,6 +81,10 @@
  *   action=crm_update    recordId 로 찾아 상담요약·해야할일·마감일·중요도·카테고리·상태 수정
  *   action=add_ticktick  틱틱 메일(todo+…@mail.ticktick.com)로 할 일 즉시 등록
  *                        (subject/customer+task+dueDate/body 또는 summary+todo)
+ *   action=get_contracts    계약진행 탭 목록 (최신 행이 먼저 · 월납보험료 합계 포함)
+ *   action=add_contract     계약진행에 새 계약 1행 추가
+ *   action=update_contract  rowIndex 로 찾아 단계·보험사·금액·날짜·할 일·메모 수정
+ *   action=delete_contract  rowIndex 행을 시트에서 삭제
  *
  * 참고: 브라우저에서 POST application/json 을 보내면 preflight(OPTIONS)가 막혀
  *       CORS 오류가 납니다. 그래서 오피스 앱은 text/plain POST 를 먼저 시도하고
@@ -119,7 +138,7 @@ function handle(p) {
       return out({ ok: false, error: 'unauthorized' });
     }
     if (action === 'ping') {
-      return out({ ok: true, time: now(), tz: tz(), version: '3.7', notionConfigured: notionOn(), crmConfigured: crmOn() });
+      return out({ ok: true, time: now(), tz: tz(), version: '3.8', notionConfigured: notionOn(), crmConfigured: crmOn(), contractConfigured: crmOn() });
     }
     if (action === 'calendar') {
       return out({ ok: true, time: now(), events: readCalendar(p.start, p.end, Number(p.days || DEFAULT_DAYS)) });
@@ -159,6 +178,18 @@ function handle(p) {
     }
     if (action === 'add_ticktick') {
       return out(addTickTick(p));
+    }
+    if (action === 'get_contracts') {
+      return out(ctList());
+    }
+    if (action === 'add_contract') {
+      return out(ctAdd(p));
+    }
+    if (action === 'update_contract') {
+      return out(ctUpdate(p));
+    }
+    if (action === 'delete_contract') {
+      return out(ctDelete(p));
     }
     return out({ ok: false, error: 'unknown_action' });
   } catch (err) {
@@ -859,6 +890,285 @@ function crmPriority(v) {
 
 function crmDeleted(r) {
   return isTrue(r[CRM_C.deleted - 1]) || isTrue(r[CRM_C.deletedAt - 1]);
+}
+
+/* ===================== 계약진행 (계약진행 탭 · v3.8) ===================== */
+/*
+ * 계약진행 탭 A~J 10개 컬럼 — 고객 CRM 과 같은 스프레드시트(CRM_SHEET_ID)를 씁니다.
+ *  A 등록일 | B 고객명 | C 보험사 | D 상품명/보종 | E 진행단계 | F 예상월납보험료
+ *  G 계약예정일 | H 계약완료일 | I 다음할일 | J 메모/특이사항
+ * record_id 열이 없어서 행 번호(row_index)로 찾습니다.
+ * 시트에서 행이 밀렸을 수 있으므로 고객명이 다르면 저장을 막습니다(앱이 새로고침 후 재시도).
+ */
+var CONTRACT_TAB    = '계약진행';
+var CONTRACT_COLS   = 10;
+var CONTRACT_STAGES = ['상담중', '설계중', '청약대기', '심사중', '계약완료', '보류·취소'];
+var CT_C = {
+  date: 1, customer: 2, insurer: 3, product: 4, stage: 5,
+  premium: 6, expectDate: 7, doneDate: 8, nextAction: 9, memo: 10
+};
+
+function ctSheet() {
+  if (!crmOn()) throw new Error('CRM 시트 ID(CRM_SHEET_ID)가 설정되지 않았습니다');
+  var ss = SpreadsheetApp.openById(CRM_SHEET_ID);
+  var sh = ss.getSheetByName(CONTRACT_TAB);
+  if (!sh) throw new Error('계약진행 탭("' + CONTRACT_TAB + '")을 찾을 수 없습니다');
+  return sh;
+}
+
+function ctList() {
+  if (!crmOn()) {
+    return {
+      ok: false,
+      error: 'crm_not_configured',
+      message: 'CRM_SHEET_ID 가 비어 있습니다. Apps Script 설정에서 CRM 스프레드시트 ID를 채우고 새 버전으로 배포해 주세요.'
+    };
+  }
+  var sh = ctSheet();
+  var last = sh.getLastRow();
+  var items = [];
+  if (last >= 2) {
+    var values = sh.getRange(2, 1, last - 1, CONTRACT_COLS).getValues();
+    for (var i = 0; i < values.length; i++) {
+      var it = ctItem(values[i], i + 2);
+      if (!it.customer && !it.insurer && !it.product && !it.premium
+        && !it.expectDate && !it.doneDate && !it.nextAction && !it.memo) continue;
+      items.push(it);
+    }
+  }
+  items.reverse(); // 최신 행이 먼저
+  var total = 0;
+  for (var k = 0; k < items.length; k++) total += Number(items[k].premium || 0);
+  return { ok: true, time: now(), tab: CONTRACT_TAB, count: items.length, premium: total, stages: CONTRACT_STAGES, items: items };
+}
+
+function ctItem(r, row) {
+  return {
+    rowIndex: row,
+    date: cellDate(r[CT_C.date - 1]),
+    customer: String(r[CT_C.customer - 1] || '').trim(),
+    insurer: String(r[CT_C.insurer - 1] || '').trim(),
+    product: String(r[CT_C.product - 1] || '').trim(),
+    stage: ctStage(r[CT_C.stage - 1]),
+    premium: ctNum(r[CT_C.premium - 1]),
+    expectDate: cellDate(r[CT_C.expectDate - 1]),
+    doneDate: cellDate(r[CT_C.doneDate - 1]),
+    nextAction: String(r[CT_C.nextAction - 1] || ''),
+    memo: String(r[CT_C.memo - 1] || '')
+  };
+}
+
+/* 진행단계 — 목록에 없는 값은 그대로 두되 비어 있으면 '상담중' */
+function ctStage(v) {
+  var s = String(v == null ? '' : v).trim();
+  if (!s) return '상담중';
+  return s;
+}
+
+/* 예상월납보험료 — '120,000원' 같은 문자열도 숫자로 */
+function ctNum(v) {
+  if (typeof v === 'number') return isNaN(v) ? 0 : Math.round(v);
+  var s = String(v == null ? '' : v).replace(/[^0-9.\-]/g, '');
+  var n = parseFloat(s);
+  return isNaN(n) ? 0 : Math.round(n);
+}
+
+/* 마지막으로 값이 있는 행 번호 (헤더 1행 다음부터) */
+function ctLastDataRow(sh) {
+  var last = sh.getLastRow();
+  if (last < 2) return 1;
+  var values = sh.getRange(2, 1, last - 1, CONTRACT_COLS).getValues();
+  for (var i = values.length - 1; i >= 0; i--) {
+    var r = values[i];
+    for (var c = 0; c < CONTRACT_COLS; c++) {
+      if (String(r[c] === null || r[c] === undefined ? '' : r[c]).trim() !== '') return i + 2;
+    }
+  }
+  return 1;
+}
+
+/* rowIndex 로 행을 확인합니다. 고객명이 다르면 -1 (행이 밀렸다는 뜻) */
+function ctFindRow(sh, rowIndex, expectCustomer) {
+  var row = parseInt(rowIndex, 10) || 0;
+  if (row < 2) return 0;
+  if (row > sh.getLastRow()) return 0;
+  var name = String(sh.getRange(row, CT_C.customer).getValue() || '').trim();
+  var want = String(expectCustomer == null ? '' : expectCustomer).trim();
+  if (want && name !== want) return -1;
+  if (!want && !name) return -1;   // 빈 행은 고객명을 함께 보내야 합니다
+  return row;
+}
+
+function ctAdd(p) {
+  if (!crmOn()) {
+    return { ok: false, error: 'crm_not_configured', message: 'CRM_SHEET_ID 가 비어 있습니다.' };
+  }
+  var customer = String(p.customer || '').trim();
+  if (!customer) return { ok: false, error: 'empty_customer', message: '고객명을 입력해 주세요' };
+  if (customer.length > 60) customer = customer.slice(0, 60);
+  var stage = String(p.stage || '').trim() || '상담중';
+  if (CONTRACT_STAGES.indexOf(stage) < 0) {
+    return { ok: false, error: 'bad_stage', message: '진행단계를 다시 골라 주세요' };
+  }
+  var premium = ctNum(p.premium);
+  if (premium < 0) premium = 0;
+  var nowD = new Date();
+  var wDate = parseWhen(p.date);
+  var wExpect = parseWhen(p.expectDate);
+  var wDone = parseWhen(p.doneDate);
+  var dateStr = wDate ? fmtDate(wDate) : fmtDate(nowD);
+  var expectStr = wExpect ? fmtDate(wExpect) : '';
+  var doneStr = wDone ? fmtDate(wDone) : '';
+  if (stage === '계약완료' && !doneStr) doneStr = fmtDate(nowD);
+
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(10000);
+  } catch (err) {
+    return { ok: false, error: 'busy', message: '다른 저장 작업이 진행 중입니다. 잠시 후 다시 시도해 주세요.' };
+  }
+  try {
+    var sh = ctSheet();
+    var row = ctLastDataRow(sh) + 1;
+    var values = [];
+    values[CT_C.date - 1] = dateStr;
+    values[CT_C.customer - 1] = customer;
+    values[CT_C.insurer - 1] = String(p.insurer || '').trim().slice(0, 60);
+    values[CT_C.product - 1] = String(p.product || '').trim().slice(0, 200);
+    values[CT_C.stage - 1] = stage;
+    values[CT_C.premium - 1] = premium > 0 ? premium : '';
+    values[CT_C.expectDate - 1] = expectStr;
+    values[CT_C.doneDate - 1] = doneStr;
+    values[CT_C.nextAction - 1] = String(p.nextAction || '').trim().slice(0, 1000);
+    values[CT_C.memo - 1] = String(p.memo || '').trim().slice(0, 2000);
+    sh.getRange(row, 1, 1, CONTRACT_COLS).setValues([values]);
+    SpreadsheetApp.flush();
+    var saved = sh.getRange(row, 1, 1, CONTRACT_COLS).getValues()[0];
+    return { ok: true, time: now(), row: row, item: ctItem(saved, row) };
+  } catch (err) {
+    return { ok: false, error: 'write_failed', message: String(err) };
+  } finally {
+    try { lock.releaseLock(); } catch (err2) {}
+  }
+}
+
+function ctUpdate(p) {
+  if (!crmOn()) {
+    return { ok: false, error: 'crm_not_configured', message: 'CRM_SHEET_ID 가 설정되지 않았습니다.' };
+  }
+  var rowIndex = parseInt(p.rowIndex, 10) || 0;
+  if (!rowIndex) return { ok: false, error: 'empty_row', message: '어떤 계약인지 확인할 수 없습니다. 새로고침 후 다시 시도해 주세요.' };
+
+  var sets = [];   // [{col, value}]
+  if (has(p, 'customer')) {
+    var customer = String(p.customer || '').trim();
+    if (!customer) return { ok: false, error: 'empty_customer', message: '고객명을 입력해 주세요' };
+    sets.push({ col: CT_C.customer, value: customer.slice(0, 60) });
+  }
+  if (has(p, 'date')) {
+    var wDate = parseWhen(p.date);
+    sets.push({ col: CT_C.date, value: wDate ? fmtDate(wDate) : '' });
+  }
+  if (has(p, 'insurer')) {
+    sets.push({ col: CT_C.insurer, value: String(p.insurer || '').trim().slice(0, 60) });
+  }
+  if (has(p, 'product')) {
+    sets.push({ col: CT_C.product, value: String(p.product || '').trim().slice(0, 200) });
+  }
+  var stage = '';
+  if (has(p, 'stage')) {
+    stage = String(p.stage || '').trim();
+    if (CONTRACT_STAGES.indexOf(stage) < 0) {
+      return { ok: false, error: 'bad_stage', message: '진행단계를 다시 골라 주세요' };
+    }
+    sets.push({ col: CT_C.stage, value: stage });
+  }
+  if (has(p, 'premium')) {
+    var premium = ctNum(p.premium);
+    if (premium < 0) premium = 0;
+    sets.push({ col: CT_C.premium, value: premium > 0 ? premium : '' });
+  }
+  if (has(p, 'expectDate')) {
+    var wExpect = parseWhen(p.expectDate);
+    sets.push({ col: CT_C.expectDate, value: wExpect ? fmtDate(wExpect) : '' });
+  }
+  var wantDone = has(p, 'doneDate');
+  if (wantDone) {
+    var wDone = parseWhen(p.doneDate);
+    sets.push({ col: CT_C.doneDate, value: wDone ? fmtDate(wDone) : '' });
+  }
+  if (has(p, 'nextAction')) {
+    sets.push({ col: CT_C.nextAction, value: String(p.nextAction || '').trim().slice(0, 1000) });
+  }
+  if (has(p, 'memo')) {
+    sets.push({ col: CT_C.memo, value: String(p.memo || '').trim().slice(0, 2000) });
+  }
+  if (!sets.length) return { ok: false, error: 'empty_update', message: '수정할 내용이 없습니다' };
+
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(10000);
+  } catch (err) {
+    return { ok: false, error: 'busy', message: '다른 저장 작업이 진행 중입니다. 잠시 후 다시 시도해 주세요.' };
+  }
+  try {
+    var sh = ctSheet();
+    var row = ctFindRow(sh, rowIndex, p.expectCustomer);
+    if (row === -1) {
+      return { ok: false, error: 'row_moved', message: '시트에서 행이 바뀌었습니다. 새로고침 후 다시 시도해 주세요.' };
+    }
+    if (!row) {
+      return { ok: false, error: 'not_found', message: '해당 계약을 시트에서 찾지 못했습니다. 새로고침 후 다시 시도해 주세요.' };
+    }
+    for (var i = 0; i < sets.length; i++) {
+      sh.getRange(row, sets[i].col).setValue(sets[i].value);
+    }
+    /* 단계를 '계약완료' 로 바꿨는데 완료일이 비어 있으면 오늘로 채웁니다 */
+    if (stage === '계약완료' && !wantDone) {
+      var curDone = String(sh.getRange(row, CT_C.doneDate).getValue() || '').trim();
+      if (!curDone) sh.getRange(row, CT_C.doneDate).setValue(fmtDate(new Date()));
+    }
+    SpreadsheetApp.flush();
+    var saved = sh.getRange(row, 1, 1, CONTRACT_COLS).getValues()[0];
+    return { ok: true, time: now(), row: row, item: ctItem(saved, row) };
+  } catch (err) {
+    return { ok: false, error: 'write_failed', message: String(err) };
+  } finally {
+    try { lock.releaseLock(); } catch (err2) {}
+  }
+}
+
+function ctDelete(p) {
+  if (!crmOn()) {
+    return { ok: false, error: 'crm_not_configured', message: 'CRM_SHEET_ID 가 설정되지 않았습니다.' };
+  }
+  var rowIndex = parseInt(p.rowIndex, 10) || 0;
+  if (!rowIndex) return { ok: false, error: 'empty_row', message: '어떤 계약인지 확인할 수 없습니다.' };
+
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(10000);
+  } catch (err) {
+    return { ok: false, error: 'busy', message: '다른 저장 작업이 진행 중입니다. 잠시 후 다시 시도해 주세요.' };
+  }
+  try {
+    var sh = ctSheet();
+    var row = ctFindRow(sh, rowIndex, p.expectCustomer);
+    if (row === -1) {
+      return { ok: false, error: 'row_moved', message: '시트에서 행이 바뀌었습니다. 새로고침 후 다시 시도해 주세요.' };
+    }
+    if (!row) {
+      return { ok: false, error: 'not_found', message: '해당 계약을 시트에서 찾지 못했습니다.' };
+    }
+    var name = String(sh.getRange(row, CT_C.customer).getValue() || '').trim();
+    sh.deleteRow(row);
+    SpreadsheetApp.flush();
+    return { ok: true, time: now(), row: row, customer: name };
+  } catch (err) {
+    return { ok: false, error: 'write_failed', message: String(err) };
+  } finally {
+    try { lock.releaseLock(); } catch (err2) {}
+  }
 }
 
 /* ===================== 노션 업무 매뉴얼 ===================== */

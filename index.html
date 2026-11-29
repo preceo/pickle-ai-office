@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>JK's AI 오피스 v3.7</title>
-<meta name="description" content="프라임에셋 지사장 정진규 대표님의 비주얼 AI 오피스 — 통합 스마트 검색, 월·주·일 캘린더(등록/수정/삭제·PDF), 노션 업무 매뉴얼, 4개 방과 5개 루틴." />
+<title>JK's AI 오피스 v3.8</title>
+<meta name="description" content="프라임에셋 지사장 정진규 대표님의 비주얼 AI 오피스 — 통합 스마트 검색, 월·주·일 캘린더(등록/수정/삭제·PDF), 고객 CRM·계약진행, 노션 업무 매뉴얼, 4개 방과 5개 루틴." />
 <meta name="theme-color" content="#FAF7F2" />
 <meta name="color-scheme" content="light" />
 <meta name="robots" content="noindex, nofollow" />
@@ -786,6 +786,45 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
 .crm-notice ol{margin:6px 0 0 16px;list-style:decimal;padding:0}
 .crm-notice li{margin:2px 0}
 
+/* ---------- 📝 계약진행 (v3.8) ---------- */
+.ct-chips{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none;-ms-overflow-style:none}
+.ct-chips::-webkit-scrollbar{display:none}
+.ct-chips button{display:inline-flex;align-items:center;gap:4px}
+.ct-sum{display:flex;gap:6px;flex-wrap:wrap}
+.ct-badge{display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:5px 10px;font-size:11.5px;color:#8B7F73;box-shadow:var(--shadow);white-space:nowrap}
+.ct-badge b{font-size:12.5px;color:#3B3128;font-variant-numeric:tabular-nums}
+.ct-badge.prem b{color:var(--green-dark)}
+.ct-list{display:grid;gap:8px}
+.ct-card{position:relative;text-align:left;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 13px;box-shadow:var(--shadow);cursor:pointer;font:inherit;color:inherit;width:100%;transition:border-color .16s,box-shadow .16s}
+.ct-card:hover{border-color:#D9CDBA;box-shadow:var(--shadow-lift)}
+.ct-card:focus-visible{outline:2px solid #C9D9BD;outline-offset:2px}
+.ct-card.done{background:linear-gradient(180deg,#FCFDFA 0%,#F6FBF1 100%);border-color:#DFEBD4}
+.ct-card.off{background:#FBFAF8;border-color:#ECE6DC;opacity:.86}
+.ct-top{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.ct-name{font-family:var(--display);font-size:15px;color:#33291F}
+.ct-ins{font-size:11px;color:#7A6E62;background:#F7F2E9;border:1px solid #EFE7D8;border-radius:999px;padding:1px 7px;white-space:nowrap}
+.ct-prem{margin-left:auto;font-size:12.5px;font-weight:700;color:var(--green-dark);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ct-prem small{font-weight:500;font-size:10.5px;color:#A09383;margin-right:2px}
+.ct-prod{font-size:12.5px;color:#5C5147;line-height:1.55;margin-top:5px;white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ct-next{font-size:11.5px;color:#6C6156;background:#FBF8F1;border:1px solid #F0E9DE;border-radius:10px;padding:6px 9px;margin-top:7px;line-height:1.5;white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ct-next b{color:#8B7F73;font-weight:600;font-size:10.5px;margin-right:4px}
+.ct-memo{font-size:11.5px;color:#8D8175;line-height:1.5;margin-top:6px;white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ct-foot{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:8px;font-size:11px;color:#A09383}
+.ct-stage{border:1px solid var(--line);border-radius:999px;background:#fff;color:#6C6156;font:inherit;font-size:11px;font-weight:600;padding:3px 9px;cursor:pointer;appearance:none;-webkit-appearance:none;text-align:center;text-align-last:center;max-width:112px}
+.ct-stage:focus-visible{outline:2px solid #C9D9BD;outline-offset:1px}
+.ct-stage.s1{background:#F3F6EE;border-color:#E3EBD8;color:#6F8A5A}
+.ct-stage.s2{background:#EEF4FA;border-color:#D6E5F1;color:#4E7FA8}
+.ct-stage.s3{background:#FCF6E7;border-color:#F0E3C2;color:#96773A}
+.ct-stage.s4{background:#FBF0E8;border-color:#F2DCCB;color:#A9744A}
+.ct-stage.s5{background:#EFF6F0;border-color:#D8EADB;color:#4F8A5C;font-weight:700}
+.ct-stage.s6{background:#F5F1F1;border-color:#E8DEDE;color:#8A6F6F}
+.ct-due{display:inline-flex;align-items:center;gap:3px;border-radius:999px;padding:1px 7px;background:#F7F2E9;border:1px solid #EFE7D8;color:#8B7F73;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ct-due.soon{background:#FDEDE4;border-color:#F2D6C7;color:#B4644F;font-weight:700}
+.ct-due.late{background:#FBE7E2;border-color:#F0CBBF;color:#A8503C;font-weight:700}
+.ct-due.ok{background:#EFF6F0;border-color:#D8EADB;color:#4F8A5C;font-weight:700}
+#ctNext,#ctMemo{min-height:52px}
+.sr-badge.contract{background:#F3F6EE;color:#6F8A5A;border-color:#E3EBD8}
+
 /* ---------- ⚡ 빠른 입력 (v3.6) ---------- */
 .qi{background:#FBF8F1;border:1px solid #EFE7D8;border-radius:16px;padding:9px 10px 8px}
 .qi[hidden]{display:none}
@@ -887,6 +926,12 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
   .crm-search{order:2;flex:1 1 100%}
   .crm-count{order:3;margin-left:2px;font-size:11px}
   .crm-acts{order:3;margin-left:auto}
+  .ct-chips{order:1;flex:1 1 100%}
+  .ct-sum{order:2}
+  .crm-search.ct{order:3;flex:1 1 100%}
+  .ct-count{order:3;margin-left:2px;font-size:11px}
+  .ct-acts{order:4;margin-left:auto}
+  .ct-prem{margin-left:0;flex:1 1 100%;text-align:right;margin-top:2px}
 }
 
 @media(prefers-reduced-motion:reduce){
@@ -945,6 +990,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
       <button class="tab" role="tab" data-tab="rooms" aria-selected="false"><span class="ti">💬</span>방별 소통</button>
       <button class="tab" role="tab" data-tab="calendar" aria-selected="false"><span class="ti">📅</span>캘린더</button>
       <button class="tab" role="tab" data-tab="crm" aria-selected="false"><span class="ti">📋</span>고객 CRM</button>
+      <button class="tab" role="tab" data-tab="contracts" aria-selected="false"><span class="ti">📝</span>계약진행</button>
       <button class="tab" role="tab" data-tab="manuals" aria-selected="false"><span class="ti">📚</span>업무 매뉴얼</button>
       <button class="tab" role="tab" data-tab="routines" aria-selected="false"><span class="ti">🕒</span>루틴·일정</button>
       <button class="tab" role="tab" data-tab="settings" aria-selected="false"><span class="ti">⚙️</span>설정</button>
@@ -1064,6 +1110,40 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
       <p class="cal-foot">상담기록 시트와 그대로 연동돼요 · 카드를 누르면 수정, 체크박스는 시트에 바로 반영됩니다</p>
     </section>
 
+    <!-- ================= 📝 계약진행 ================= -->
+    <section class="view" id="view-contracts" data-view="contracts">
+      <div class="section-head">
+        <h2>계약진행</h2>
+        <p>AI BRIEF CRM 고객상담-V2 · 계약진행 시트 실시간</p>
+      </div>
+      <div class="crm-bar">
+        <div class="crm-chips ct-chips" id="ctChips" role="group" aria-label="진행단계 필터">
+          <button type="button" data-ctf="all" class="on">전체 <b>0</b></button>
+          <button type="button" data-ctf="상담중">상담중 <b>0</b></button>
+          <button type="button" data-ctf="설계중">설계중 <b>0</b></button>
+          <button type="button" data-ctf="청약대기">청약대기 <b>0</b></button>
+          <button type="button" data-ctf="심사중">심사중 <b>0</b></button>
+          <button type="button" data-ctf="계약완료">계약완료 <b>0</b></button>
+          <button type="button" data-ctf="보류·취소">보류·취소 <b>0</b></button>
+        </div>
+        <div class="ct-sum" id="ctSum">
+          <span class="ct-badge prem">💰 월납 합계 <b id="ctSumPremium">0원</b></span>
+          <span class="ct-badge">📄 <b id="ctSumCount">0건</b></span>
+        </div>
+        <label class="crm-search ct">
+          <span aria-hidden="true">🔎</span>
+          <input id="ctSearch" type="search" placeholder="고객명·보험사·상품·메모에서 찾기" aria-label="계약진행 검색" autocomplete="off" />
+        </label>
+        <span class="crm-count ct-count" id="ctCount"></span>
+        <div class="crm-acts ct-acts">
+          <button class="btn small" type="button" id="ctRefresh">새로고침</button>
+          <button class="btn small primary" type="button" id="ctAddBtn">＋ 계약 등록</button>
+        </div>
+      </div>
+      <div id="ctBody"></div>
+      <p class="cal-foot">계약진행 시트와 그대로 연동돼요 · 카드를 누르면 수정, 단계 배지를 누르면 바로 바뀝니다</p>
+    </section>
+
     <!-- ================= 업무 매뉴얼 ================= -->
     <section class="view" id="view-manuals" data-view="manuals">
       <div class="section-head">
@@ -1137,7 +1217,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
           <ol>
             <li>script.google.com → 새 프로젝트 → 내려받은 <b>pickle_office_apps_script.txt</b> 전체를 붙여넣기</li>
             <li>맨 위 <b>PASSCODE</b>를 원하는 비밀번호로 바꾸고 저장</li>
-            <li>(고객 CRM) <b>CRM_SHEET_ID</b>에 ‘AI BRIEF CRM 고객상담-V2’ 시트 ID를 넣으면 <b>📋 고객 CRM</b> 탭이 켜집니다</li>
+            <li>(고객 CRM · 계약진행) <b>CRM_SHEET_ID</b>에 ‘AI BRIEF CRM 고객상담-V2’ 시트 ID를 넣으면 <b>📋 고객 CRM</b>·<b>📝 계약진행</b> 탭이 켜집니다</li>
             <li>배포 → 새 배포 → 유형 <b>웹 앱</b> / 실행 <b>나</b> / 액세스 <b>모든 사용자</b> → 배포</li>
             <li>나온 <b>웹 앱 URL</b>을 위에 붙여넣고 [연결 테스트]</li>
             <li>(선택) 노션 매뉴얼까지 실시간으로 보려면 <b>NOTION_TOKEN</b>을 채우고 <b>배포 관리 → 수정 → 새 버전</b>으로 다시 배포</li>
@@ -1239,7 +1319,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
       </div>
 
       <div class="about">
-        JK's AI 오피스 · v3.7<br />
+        JK's AI 오피스 · v3.8<br />
         <a href="https://github.com/preceo/pickle-ai-office" target="_blank" rel="noopener">github.com/preceo/pickle-ai-office</a>
       </div>
     </section>
@@ -1314,6 +1394,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     <button type="button" data-srf="task">작업함</button>
     <button type="button" data-srf="cal">캘린더</button>
     <button type="button" data-srf="crm">CRM</button>
+    <button type="button" data-srf="contract">계약</button>
     <button type="button" data-srf="manual">매뉴얼</button>
     <button type="button" data-srf="memo">메모</button>
     <button type="button" data-srf="routine">루틴</button>
@@ -1402,6 +1483,59 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     <option value="자동차보험"></option><option value="건강보험"></option><option value="암보험"></option>
     <option value="실손보험"></option><option value="재물보험"></option><option value="화재보험"></option>
     <option value="운전자보험"></option><option value="간병보험"></option><option value="연금보험"></option>
+  </datalist>
+</div>
+
+<!-- 📝 계약진행 등록 / 상세 모달 -->
+<div class="modal-back" id="ctBack"></div>
+<div class="modal" id="ctModal" role="dialog" aria-modal="true" aria-labelledby="ctModalTitle">
+  <div class="md-head">
+    <h3 id="ctModalTitle">계약 등록</h3>
+    <span class="ev-cal" id="ctModalMeta"></span>
+    <button class="icon-btn" id="ctClose" aria-label="닫기">✕</button>
+  </div>
+  <form id="ctForm" class="md-grid" autocomplete="off">
+    <div class="fld-row">
+      <label class="fld"><span>고객명 *</span><input id="ctName" type="text" maxlength="60" placeholder="예) 홍길동" /></label>
+      <label class="fld"><span>등록일</span><input id="ctDate" type="date" /></label>
+    </div>
+    <div class="fld-row">
+      <label class="fld"><span>보험사</span><input id="ctInsurer" type="text" maxlength="60" list="ctInsurers" placeholder="예) 삼성생명" /></label>
+      <label class="fld"><span>진행단계</span>
+        <select id="ctStage">
+          <option value="상담중">상담중</option>
+          <option value="설계중">설계중</option>
+          <option value="청약대기">청약대기</option>
+          <option value="심사중">심사중</option>
+          <option value="계약완료">계약완료</option>
+          <option value="보류·취소">보류·취소</option>
+        </select>
+      </label>
+    </div>
+    <label class="fld"><span>상품명 / 보종</span><input id="ctProduct" type="text" maxlength="200" placeholder="예) 무배당 종합보험 · 암보험" /></label>
+    <div class="fld-row">
+      <label class="fld"><span>예상 월납보험료(원)</span><input id="ctPremium" type="number" inputmode="numeric" min="0" step="1000" placeholder="예) 120000" /></label>
+      <label class="fld"><span>계약예정일</span><input id="ctExpectDate" type="date" /></label>
+    </div>
+    <div class="fld-row">
+      <label class="fld"><span>계약완료일</span><input id="ctDoneDate" type="date" /></label>
+    </div>
+    <label class="fld"><span>다음 할 일</span><textarea id="ctNext" maxlength="1000" placeholder="예) 증권 수령 후 고객 전달 · 자동이체 통장 사본 요청"></textarea></label>
+    <label class="fld"><span>메모 / 특이사항</span><textarea id="ctMemo" maxlength="2000" placeholder="혈압약 복용 고지 완료 · 비교성 필요"></textarea></label>
+    <p class="md-note" id="ctFormNote"></p>
+    <div class="md-foot">
+      <button class="btn primary" type="submit" id="ctSave">시트에 등록</button>
+      <button class="btn danger" type="button" id="ctDelete" hidden>삭제</button>
+      <button class="btn" type="button" id="ctCancel">닫기</button>
+    </div>
+  </form>
+  <datalist id="ctInsurers">
+    <option value="삼성생명"></option><option value="삼성화재"></option><option value="한화생명"></option>
+    <option value="한화손해보험"></option><option value="교보생명"></option><option value="메리츠화재"></option>
+    <option value="DB생명"></option><option value="DB손해보험"></option><option value="현대해상"></option>
+    <option value="KB생명"></option><option value="KB손해보험"></option><option value="신한생명"></option>
+    <option value="동양생명"></option><option value="흥국화재"></option><option value="AIA생명"></option>
+    <option value="라이나생명"></option><option value="처브라이프"></option><option value="푸르덴셜생명"></option>
   </datalist>
 </div>
 
@@ -2423,6 +2557,14 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     $$('.view').forEach(function(v){
       v.classList.toggle('active', v.getAttribute('data-view') === name);
     });
+    /* 좁은 화면에서 탭이 밖에 있어도 보이게 — 탭 줄만 좌우로 맞춥니다 (페이지 스크롤은 그대로) */
+    var act = document.querySelector('.tab.active');
+    var bar = act && act.parentElement;
+    if(act && bar && bar.scrollWidth > bar.clientWidth){
+      var target = act.offsetLeft - (bar.clientWidth - act.offsetWidth) / 2;
+      if(target < 0) target = 0;
+      try{ bar.scrollTo({ left: target, behavior: 'smooth' }); }catch(e){}
+    }
     if(name === 'rooms'){
       renderRoomPanel();
       markSeen(activeRoom);
@@ -2439,6 +2581,10 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     if(name === 'crm'){
       renderCrm();
       if(hasConn() && Date.now() - live.lastCrm > CRM_STALE) syncCrm(true);
+    }
+    if(name === 'contracts'){
+      renderContracts();
+      if(hasConn() && Date.now() - live.lastCt > CT_STALE) syncContracts(true);
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -2740,6 +2886,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     }
     bindMemoKeyboard();
     bindCrm();
+    bindContracts();
 
     /* 완료된 업무·메모 펼치기 토글 (방별 소통 · 맵 방 상세 공통) */
     document.addEventListener('click', function(e){
@@ -2882,7 +3029,8 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
         cal:[], tasks:[], tasksAll:[], calBusy:false, taskBusy:false,
         calRange:'', lastTasksAll:0, lastSearchCal:0, serverVersion:'',
         manuals:[], notionConfigured:null, lastManuals:0, mnBusy:false, mnError:'',
-        crm:[], crmBusy:false, lastCrm:0, crmError:'', crmOld:false, crmConfigured:null
+        crm:[], crmBusy:false, lastCrm:0, crmError:'', crmOld:false, crmConfigured:null,
+        contracts:[], ctBusy:false, lastCt:0, ctError:'', ctOld:false, ctConfigured:null
       };
       if($('#connUrl')) $('#connUrl').value = '';
       if($('#connPass')) $('#connPass').value = '';
@@ -2890,6 +3038,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
       renderCalendar();
       renderManuals();
       renderCrm();
+      renderContracts();
       renderRoomTabs();
       renderRoomPanel();
       lockState.locked = false;
@@ -2927,7 +3076,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     bindLockWatch();
 
     document.addEventListener('keydown', function(e){
-      if(e.key === 'Escape'){ closeSheet(); closeCrmModal(); }
+      if(e.key === 'Escape'){ closeSheet(); closeCrmModal(); closeCtModal(); }
     });
   }
 
@@ -2948,7 +3097,8 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     calRange: '', lastTasksAll: 0, lastSearchCal: 0,
     serverVersion: '',
     manuals: [], notionConfigured: null, lastManuals: 0, mnBusy: false, mnError: '',
-    crm: [], crmBusy: false, lastCrm: 0, crmError: '', crmOld: false, crmConfigured: null
+    crm: [], crmBusy: false, lastCrm: 0, crmError: '', crmOld: false, crmConfigured: null,
+    contracts: [], ctBusy: false, lastCt: 0, ctError: '', ctOld: false, ctConfigured: null
   };
 
   function loadConn(){
@@ -3040,7 +3190,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
         var code = (data && data.error) ? String(data.error) : 'unknown';
         var msg = code === 'unauthorized' ? '비밀번호가 맞지 않아요'
           : code === 'server_error' ? ('서버 오류 · ' + String((data && data.message) || '').slice(0, 120))
-          : code === 'unknown_action' ? '서버에 이 기능이 없어요 · Apps Script를 v3.7로 다시 배포해 주세요'
+          : code === 'unknown_action' ? '서버에 이 기능이 없어요 · Apps Script를 v3.8로 다시 배포해 주세요'
           : code === 'mail_failed' ? String((data && data.message) || '틱틱 메일을 보내지 못했어요')
           : code === 'mail_quota' ? String((data && data.message) || '메일 발송 한도를 다 썼어요')
           : code === 'not_editable' ? String((data && data.message) || '이 일정은 수정할 수 없어요')
@@ -3062,6 +3212,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     syncCalendar(true);
     syncTasks(true);
     syncCrm(true);
+    syncContracts(true);
   }
 
   function syncCalendar(silent, force){
@@ -3142,7 +3293,9 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
       live.connecting = false;
       live.serverVersion = String((d && d.version) || '');
       if(d && d.crmConfigured !== undefined) live.crmConfigured = d.crmConfigured !== false;
+      if(d && d.contractConfigured !== undefined) live.ctConfigured = d.contractConfigured !== false;
       live.crmOld = !!live.serverVersion && crmVerLess(live.serverVersion, '3.5');
+      live.ctOld = !!live.serverVersion && crmVerLess(live.serverVersion, '3.8');
       markResult(true);
       live.lastPing = Date.now();
       lockState.locked = false;
@@ -3151,9 +3304,10 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
       renderConnUI();
       refreshLiveUI();
       renderCrm();
+      renderContracts();
       toast(!live.serverVersion ? '연결됐어요 · 실시간 연동 ON'
         : (crmVerLess(live.serverVersion, '3.5')
-          ? ('연결됐어요 · 서버가 v' + live.serverVersion + ' 이에요. Apps Script v3.7로 재배포해 주세요')
+          ? ('연결됐어요 · 서버가 v' + live.serverVersion + ' 이에요. Apps Script v3.8로 재배포해 주세요')
           : ('연결됐어요 · 실시간 연동 ON (v' + live.serverVersion + ')')));
       syncAll();
     }).catch(function(err){
@@ -3928,6 +4082,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     var b = $('#evBack');
     if(b) b.classList.remove('open');
     try{ closeCrmModal(); }catch(e){}
+    try{ closeCtModal(); }catch(e){}
   }
   function toggleAllDayUI(){
     var all = $('#evAllDay').checked;
@@ -4130,7 +4285,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     if(!total) rows = '<tr class="pr-empty"><td colspan="5">이 기간에는 등록된 일정이 없습니다.</td></tr>';
     var html = '<div class="pr-doc">'
       + '<div class="pr-top"><h1>일정표</h1><span class="pr-sub">' + esc(title) + '</span></div>'
-      + '<div class="pr-meta">출력 ' + nowLabel().full + ' · 총 ' + total + '건 · JK\'s AI 오피스 v3.7</div>'
+      + '<div class="pr-meta">출력 ' + nowLabel().full + ' · 총 ' + total + '건 · JK\'s AI 오피스 v3.8</div>'
       + '<table class="pr-table"><thead><tr><th>날짜</th><th>시간</th><th>일정</th><th>장소</th><th>캘린더</th></tr></thead><tbody>' + rows + '</tbody></table>'
       + '<div class="pr-foot"><span>프라임에셋 · 센텀마크 양양 관리단</span><span>JK\'s AI 오피스</span></div>'
       + '</div>';
@@ -4240,12 +4395,12 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     return Math.round((d.getTime() - t.getTime()) / 86400000);
   }
   function crmOldHtml(){
-    return '<div class="crm-notice"><b>Apps Script를 v3.7로 다시 배포해 주세요.</b>'
+    return '<div class="crm-notice"><b>Apps Script를 v3.8로 다시 배포해 주세요.</b>'
       + ' 지금 서버는 ' + (live.serverVersion ? ('v' + esc(live.serverVersion)) : '구버전') + ' 이라 고객 CRM 기능이 없어요.'
       + '<ol><li>script.google.com → 기존 프로젝트 열기</li>'
-      + '<li>Code.gs 전체를 새 <b>pickle_office_apps_script.txt</b>(v3.7)로 교체</li>'
+      + '<li>Code.gs 전체를 새 <b>pickle_office_apps_script.txt</b>(v3.8)로 교체</li>'
       + '<li>[저장] → [배포] → [배포 관리] → 수정 → 버전 <b>새 버전</b> → [배포]</li>'
-      + '<li>앱 ⚙️ 설정 → [연결 테스트] → <b>v3.7</b> 확인</li></ol></div>';
+      + '<li>앱 ⚙️ 설정 → [연결 테스트] → <b>v3.8</b> 확인</li></ol></div>';
   }
 
   function crmCard(c, q){
@@ -4631,6 +4786,422 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     if(back) back.addEventListener('click', closeCrmModal);
     var form = $('#crmForm');
     if(form) form.addEventListener('submit', saveCrmForm);
+  }
+
+  /* =========================================================
+     12-b2. 📝 계약진행 (AI BRIEF CRM 고객상담-V2 · 계약진행)
+     ========================================================= */
+  var CT_STALE = 60000;
+  var CT_STAGES = [
+    { key: '상담중',   cls: 's1' },
+    { key: '설계중',   cls: 's2' },
+    { key: '청약대기', cls: 's3' },
+    { key: '심사중',   cls: 's4' },
+    { key: '계약완료', cls: 's5' },
+    { key: '보류·취소', cls: 's6' }
+  ];
+  var ctState = { filter: 'all', q: '', mode: '', editing: '', expect: '' };
+
+  function ctStageInfo(v){
+    var s = String(v || '').trim();
+    for(var i = 0; i < CT_STAGES.length; i++){ if(CT_STAGES[i].key === s) return CT_STAGES[i]; }
+    return { key: s || '상담중', cls: 's1' };
+  }
+  function normCt(it){
+    var o = it || {};
+    var n = Number(o.premium);
+    return {
+      rowIndex: Number(o.rowIndex || 0),
+      date: String(o.date || ''),
+      customer: String(o.customer || ''),
+      insurer: String(o.insurer || ''),
+      product: String(o.product || ''),
+      stage: String(o.stage || '상담중'),
+      premium: isNaN(n) ? 0 : n,
+      expectDate: String(o.expectDate || ''),
+      doneDate: String(o.doneDate || ''),
+      nextAction: String(o.nextAction || ''),
+      memo: String(o.memo || '')
+    };
+  }
+  function ctKey(c){ return 'row-' + c.rowIndex; }
+  function ctById(key){
+    var list = live.contracts || [];
+    for(var i = 0; i < list.length; i++){ if(ctKey(list[i]) === key) return list[i]; }
+    return null;
+  }
+  function applyCtItem(raw){
+    var it = normCt(raw);
+    if(!it.rowIndex) return;
+    if(!live.contracts) live.contracts = [];
+    for(var i = 0; i < live.contracts.length; i++){
+      if(live.contracts[i].rowIndex === it.rowIndex){ live.contracts[i] = it; return; }
+    }
+    live.contracts.unshift(it);
+  }
+  function ctWon(n){ return Number(n || 0).toLocaleString('ko-KR'); }
+  function ctCounts(){
+    var out = { all: (live.contracts || []).length, stage: {} };
+    (live.contracts || []).forEach(function(c){
+      var k = String(c.stage || '상담중');
+      out.stage[k] = (out.stage[k] || 0) + 1;
+    });
+    return out;
+  }
+  function ctFiltered(){
+    var q = String(ctState.q || '').trim();
+    return (live.contracts || []).filter(function(c){
+      if(ctState.filter !== 'all' && String(c.stage || '') !== ctState.filter) return false;
+      if(!q) return true;
+      return matchScore([c.customer, c.insurer, c.product, c.stage, c.nextAction, c.memo].join('\n'), q) > 0;
+    });
+  }
+  function ctServerOld(){
+    var v = String(live.serverVersion || '');
+    return !!v && crmVerLess(v, '3.8');
+  }
+  function ctOldHtml(){
+    return '<div class="crm-notice"><b>Apps Script를 v3.8로 다시 배포해 주세요.</b>'
+      + ' 지금 서버는 ' + (live.serverVersion ? ('v' + esc(live.serverVersion)) : '구버전') + ' 이라 계약진행 기능이 없어요.'
+      + '<ol><li>script.google.com → 기존 프로젝트 열기</li>'
+      + '<li>Code.gs 전체를 새 <b>pickle_office_apps_script.txt</b>(v3.8)로 교체</li>'
+      + '<li>[저장] → [배포] → [배포 관리] → 수정 → 버전 <b>새 버전</b> → [배포]</li>'
+      + '<li>앱 ⚙️ 설정 → [연결 테스트] → <b>v3.8</b> 확인</li></ol></div>';
+  }
+
+  function ctCard(c, q){
+    var st = ctStageInfo(c.stage);
+    var key = ctKey(c);
+    var due = '';
+    if(c.expectDate){
+      var left = crmDaysLeft(c.expectDate);
+      var done = (c.stage === '계약완료');
+      var cls = done ? ' ok' : (c.stage === '보류·취소' ? '' : (left < 0 ? ' late' : (left <= 3 ? ' soon' : '')));
+      var extra = done ? '' : (left < 0 ? (' · ' + Math.abs(left) + '일 지남') : (left === 0 ? ' · 오늘' : (' · D-' + left)));
+      due = '<span class="ct-due' + cls + '">📅 예정 ' + esc(c.expectDate) + extra + '</span>';
+    }
+    var opts = CT_STAGES.map(function(s){
+      return '<option value="' + esc(s.key) + '"' + (s.key === c.stage ? ' selected' : '') + '>' + esc(s.key) + '</option>';
+    }).join('');
+    return '<div class="ct-card' + (c.stage === '계약완료' ? ' done' : '') + (c.stage === '보류·취소' ? ' off' : '') + '" role="button" tabindex="0" data-ct-open="' + attrEsc(key) + '" aria-label="' + esc(c.customer || '계약') + ' 상세 열기">'
+      + '<div class="ct-top">'
+      +   '<span class="ct-name">' + highlight(c.customer || '(고객명 없음)', q) + '</span>'
+      +   (c.insurer ? '<span class="ct-ins">' + esc(c.insurer) + '</span>' : '')
+      +   (c.premium ? '<span class="ct-prem"><small>월</small>' + ctWon(c.premium) + '원</span>' : '')
+      + '</div>'
+      + (c.product ? '<div class="ct-prod">' + highlight(c.product, q) + '</div>' : '')
+      + (c.nextAction ? '<div class="ct-next"><b>다음 할 일</b>' + highlight(c.nextAction, q) + '</div>' : '')
+      + (c.memo ? '<div class="ct-memo">' + highlight(c.memo, q) + '</div>' : '')
+      + '<div class="ct-foot">'
+      +   '<select class="ct-stage ' + st.cls + '" data-ct-stage="' + attrEsc(key) + '" aria-label="' + esc(c.customer || '계약') + ' 진행단계 바꾸기">' + opts + '</select>'
+      +   due
+      +   (c.doneDate ? '<span>✅ 완료 ' + esc(c.doneDate) + '</span>' : '')
+      +   (c.date ? '<span>등록 ' + esc(c.date) + '</span>' : '')
+      + '</div></div>';
+  }
+
+  function renderContracts(){
+    var host = $('#ctBody');
+    if(!host) return;
+    var cnt = ctCounts();
+    $$('#ctChips button').forEach(function(b){
+      var k = b.getAttribute('data-ctf');
+      b.classList.toggle('on', k === ctState.filter);
+      var n = b.querySelector('b');
+      if(n) n.textContent = String(k === 'all' ? cnt.all : (cnt.stage[k] || 0));
+    });
+    var shown = ctFiltered();
+    var sum = 0;
+    shown.forEach(function(c){ sum += Number(c.premium || 0); });
+    var premEl = $('#ctSumPremium');
+    if(premEl) premEl.textContent = ctWon(sum) + '원';
+    var cntEl = $('#ctSumCount');
+    if(cntEl) cntEl.textContent = shown.length + '건';
+    var syncEl = $('#ctCount');
+    if(syncEl){
+      syncEl.textContent = !hasConn() ? ''
+        : (ctServerOld() || live.ctOld ? 'v3.8 재배포 필요'
+        : (live.ctBusy ? '불러오는 중…'
+        : (live.ctError ? '오류 · ' + live.ctError
+        : (live.lastCt ? ('동기화 ' + hm(live.lastCt) + ' · ' + cnt.all + '건') : ''))));
+    }
+    if(!hasConn()){
+      host.innerHTML = '<div class="crm-lock"><div class="lk">📝</div><h3>계약진행을 보려면 연동이 필요해요</h3>'
+        + '<p>설정에서 <b>Apps Script 웹앱 URL · 비밀번호</b>를 연결하면<br />‘AI BRIEF CRM 고객상담-V2’ 계약진행 시트를 그대로 읽어옵니다.</p>'
+        + '<button class="btn primary" type="button" data-act="go-conn">설정에서 연결하기 →</button></div>';
+      return;
+    }
+    if(ctServerOld() || live.ctOld){
+      host.innerHTML = ctOldHtml();
+      return;
+    }
+    if(live.ctConfigured === false){
+      host.innerHTML = '<div class="crm-notice"><b>CRM 시트 ID가 아직 비어 있어요.</b> Apps Script 설정의 <b>CRM_SHEET_ID</b>에 ‘AI BRIEF CRM 고객상담-V2’ 스프레드시트 ID를 넣고 새 버전(v3.8)으로 배포해 주세요. 계약진행 탭도 같은 시트 안에 있습니다.</div>';
+      return;
+    }
+    if(live.ctBusy && !(live.contracts || []).length){
+      host.innerHTML = '<div class="crm-empty">계약 진행을 불러오는 중…</div>';
+      return;
+    }
+    if(live.ctError && !(live.contracts || []).length){
+      host.innerHTML = '<div class="crm-empty">계약 진행을 불러오지 못했어요 · ' + esc(live.ctError)
+        + '<br /><button class="btn small" type="button" data-act="ct-sync">다시 시도</button></div>';
+      return;
+    }
+    if(!shown.length){
+      host.innerHTML = '<div class="crm-empty">'
+        + ((ctState.q || ctState.filter !== 'all')
+          ? '조건에 맞는 계약이 없어요.<br />필터를 <b>전체</b>로 바꾸거나 다른 낱말로 찾아보세요.'
+          : '아직 등록된 계약이 없어요.<br />[＋ 계약 등록]으로 첫 계약을 적어 보세요.')
+        + '</div>';
+      return;
+    }
+    var q = ctState.q;
+    host.innerHTML = '<div class="ct-list">' + shown.map(function(c){ return ctCard(c, q); }).join('') + '</div>';
+  }
+
+  function syncContracts(silent){
+    if(!hasConn()){ renderContracts(); return Promise.resolve(false); }
+    if(live.ctBusy) return Promise.resolve(false);
+    live.ctBusy = true;
+    if(!(live.contracts || []).length) renderContracts();
+    return apiCall('get_contracts').then(function(d){
+      live.contracts = (d.items || []).map(normCt);
+      live.lastCt = Date.now();
+      live.ctBusy = false;
+      live.ctError = '';
+      live.ctOld = false;
+      if(d && d.contractConfigured !== undefined) live.ctConfigured = d.contractConfigured !== false;
+      markResult(true);
+      renderContracts();
+      if(searchState.open && searchState.q) runSearch();
+      return true;
+    }).catch(function(err){
+      live.ctBusy = false;
+      live.ctError = (err && err.message) || '계약 진행을 불러오지 못했어요';
+      var code = err && err.code;
+      if(code === 'unknown_action') live.ctOld = true;
+      if(code === 'crm_not_configured') live.ctConfigured = false;
+      renderContracts();
+      if(!silent) toast('계약진행 · ' + live.ctError);
+      return false;
+    });
+  }
+
+  /* 진행단계 배지 — 시트에 바로 반영 (낙관적 갱신, 실패하면 되돌림) */
+  function ctSetStage(key, stage){
+    var c = ctById(key);
+    if(!c) return;
+    if(ctServerOld() || live.ctOld){ toast('Apps Script를 v3.8로 다시 배포해 주세요'); return; }
+    var prev = c.stage;
+    if(prev === stage) return;
+    c.stage = stage;
+    renderContracts();
+    apiCall('update_contract', { rowIndex: c.rowIndex, expectCustomer: c.customer, stage: stage }).then(function(d){
+      if(d && d.item) applyCtItem(d.item);
+      renderContracts();
+      if(searchState.open && searchState.q) runSearch();
+      toast('단계를 ' + stage + '(으)로 바꿨어요 · 시트에 반영됐어요');
+    }).catch(function(err){
+      var cur = ctById(key);
+      if(cur) cur.stage = prev;
+      renderContracts();
+      toast('시트에 반영하지 못했어요 · ' + ((err && err.message) || '연결을 확인해 주세요'));
+    });
+  }
+
+  function openCtModal(){
+    var m = $('#ctModal');
+    if(m) m.classList.add('open');
+    var b = $('#ctBack');
+    if(b) b.classList.add('open');
+  }
+  function closeCtModal(){
+    var m = $('#ctModal');
+    if(m) m.classList.remove('open');
+    var b = $('#ctBack');
+    if(b) b.classList.remove('open');
+  }
+  function openCtAdd(){
+    if(!hasConn()){ switchTab('settings'); toast('먼저 설정에서 연동해 주세요'); return; }
+    if(ctServerOld() || live.ctOld){ toast('Apps Script를 v3.8로 다시 배포해 주세요'); return; }
+    if(live.ctConfigured === false){ toast('Apps Script의 CRM_SHEET_ID를 먼저 채워 주세요'); return; }
+    ctState.mode = 'add';
+    ctState.editing = '';
+    ctState.expect = '';
+    $('#ctModalTitle').textContent = '계약 등록';
+    $('#ctModalMeta').textContent = '';
+    $('#ctName').value = '';
+    $('#ctDate').value = dkey(new Date());
+    $('#ctInsurer').value = '';
+    $('#ctProduct').value = '';
+    $('#ctStage').value = '상담중';
+    $('#ctPremium').value = '';
+    $('#ctExpectDate').value = '';
+    $('#ctDoneDate').value = '';
+    $('#ctNext').value = '';
+    $('#ctMemo').value = '';
+    $('#ctFormNote').textContent = '저장하면 계약진행 시트 마지막 행에 바로 추가됩니다.';
+    var del = $('#ctDelete');
+    if(del) del.hidden = true;
+    var btn = $('#ctSave');
+    if(btn){ btn.disabled = false; btn.textContent = '시트에 등록'; }
+    openCtModal();
+    setTimeout(function(){ try{ $('#ctName').focus(); }catch(e){} }, 60);
+  }
+  function openCtDetail(key){
+    var c = ctById(key);
+    if(!c) return false;
+    ctState.mode = 'edit';
+    ctState.editing = key;
+    ctState.expect = c.customer;
+    $('#ctModalTitle').textContent = '계약 상세 · 수정';
+    $('#ctModalMeta').textContent = [c.customer, c.stage].filter(Boolean).join(' · ');
+    $('#ctName').value = c.customer;
+    $('#ctDate').value = c.date || '';
+    $('#ctInsurer').value = c.insurer;
+    $('#ctProduct').value = c.product;
+    $('#ctStage').value = ctStageInfo(c.stage).key;
+    $('#ctPremium').value = c.premium ? String(c.premium) : '';
+    $('#ctExpectDate').value = c.expectDate || '';
+    $('#ctDoneDate').value = c.doneDate || '';
+    $('#ctNext').value = c.nextAction;
+    $('#ctMemo').value = c.memo;
+    $('#ctFormNote').textContent = '시트 ' + (c.rowIndex ? (c.rowIndex + '행') : '') + ' · 수정하면 시트에 바로 반영됩니다.';
+    var del = $('#ctDelete');
+    if(del){ del.hidden = false; del.disabled = false; del.textContent = '삭제'; }
+    var btn = $('#ctSave');
+    if(btn){ btn.disabled = false; btn.textContent = '저장'; }
+    openCtModal();
+    return true;
+  }
+
+  function saveCtForm(e){
+    if(e && e.preventDefault) e.preventDefault();
+    var mode = ctState.mode;
+    if(!mode){ closeCtModal(); return; }
+    var name = String($('#ctName').value || '').trim();
+    if(!name){ toast('고객명을 적어 주세요'); try{ $('#ctName').focus(); }catch(err){} return; }
+    var stage = $('#ctStage').value || '상담중';
+    var doneDate = String($('#ctDoneDate').value || '');
+    if(stage === '계약완료' && !doneDate) doneDate = dkey(new Date());
+    var payload = {
+      customer: name,
+      date: $('#ctDate').value || '',
+      insurer: String($('#ctInsurer').value || '').trim(),
+      product: String($('#ctProduct').value || '').trim(),
+      stage: stage,
+      premium: String($('#ctPremium').value || '').trim(),
+      expectDate: $('#ctExpectDate').value || '',
+      doneDate: doneDate,
+      nextAction: String($('#ctNext').value || '').trim(),
+      memo: String($('#ctMemo').value || '').trim()
+    };
+    var editing = null;
+    if(mode === 'edit'){
+      editing = ctById(ctState.editing);
+      if(!editing){ toast('계약을 찾지 못했어요 · 새로고침 후 다시 시도해 주세요'); return; }
+      payload.rowIndex = editing.rowIndex;
+      payload.expectCustomer = ctState.expect;
+    }
+    var btn = $('#ctSave');
+    var label = mode === 'add' ? '시트에 등록' : '저장';
+    if(btn){ btn.disabled = true; btn.textContent = mode === 'add' ? '등록 중…' : '저장 중…'; }
+    apiCall(mode === 'add' ? 'add_contract' : 'update_contract', payload).then(function(d){
+      if(btn){ btn.disabled = false; btn.textContent = label; }
+      closeCtModal();
+      if(d && d.item) applyCtItem(d.item);
+      renderContracts();
+      syncContracts(true);
+      if(searchState.open && searchState.q) runSearch();
+      toast(mode === 'add' ? '계약을 등록했어요 · 시트에 반영됐어요' : '수정했어요 · 시트에 반영됐어요');
+    }).catch(function(err){
+      if(btn){ btn.disabled = false; btn.textContent = label; }
+      toast('저장하지 못했어요 · ' + ((err && err.message) || '연결을 확인해 주세요'));
+    });
+  }
+
+  function deleteCtItem(){
+    var c = ctById(ctState.editing);
+    if(!c){ toast('계약을 찾지 못했어요 · 새로고침 후 다시 시도해 주세요'); return; }
+    if(!confirm('‘' + (c.customer || '이 계약') + '’ 행을 계약진행 시트에서 지웁니다.\n되돌릴 수 없어요. 계속할까요?')) return;
+    var btn = $('#ctDelete');
+    if(btn){ btn.disabled = true; btn.textContent = '삭제 중…'; }
+    apiCall('delete_contract', { rowIndex: c.rowIndex, expectCustomer: c.customer }).then(function(){
+      live.contracts = (live.contracts || []).filter(function(x){ return x.rowIndex !== c.rowIndex; });
+      closeCtModal();
+      renderContracts();
+      syncContracts(true);
+      if(searchState.open && searchState.q) runSearch();
+      toast('계약을 시트에서 삭제했어요');
+    }).catch(function(err){
+      if(btn){ btn.disabled = false; btn.textContent = '삭제'; }
+      toast('삭제하지 못했어요 · ' + ((err && err.message) || '연결을 확인해 주세요'));
+    });
+  }
+
+  function bindContracts(){
+    var chips = $('#ctChips');
+    if(chips) chips.addEventListener('click', function(e){
+      var b = e.target.closest('[data-ctf]');
+      if(!b) return;
+      ctState.filter = b.getAttribute('data-ctf');
+      renderContracts();
+    });
+    var inp = $('#ctSearch');
+    if(inp) inp.addEventListener('input', function(){ ctState.q = inp.value; renderContracts(); });
+    var rf = $('#ctRefresh');
+    if(rf) rf.addEventListener('click', function(){
+      if(!hasConn()){ switchTab('settings'); toast('먼저 설정에서 연동해 주세요'); return; }
+      syncContracts(false);
+    });
+    var add = $('#ctAddBtn');
+    if(add) add.addEventListener('click', openCtAdd);
+    var body = $('#ctBody');
+    if(body){
+      body.addEventListener('click', function(e){
+        if(e.target.closest('[data-ct-stage]')) return;
+        var go = e.target.closest('[data-act]');
+        if(go){
+          var a = go.getAttribute('data-act');
+          if(a === 'go-conn') switchTab('settings');
+          else if(a === 'ct-sync') syncContracts(false);
+          return;
+        }
+        var card = e.target.closest('[data-ct-open]');
+        if(card) openCtDetail(card.getAttribute('data-ct-open'));
+      });
+      body.addEventListener('change', function(e){
+        var sel = e.target.closest('[data-ct-stage]');
+        if(!sel) return;
+        e.stopPropagation();
+        ctSetStage(sel.getAttribute('data-ct-stage'), sel.value);
+      });
+      body.addEventListener('keydown', function(e){
+        if(e.key !== 'Enter' && e.key !== ' ') return;
+        if(e.target.closest('[data-ct-stage]')) return;
+        var card = e.target.closest('[data-ct-open]');
+        if(!card) return;
+        e.preventDefault();
+        openCtDetail(card.getAttribute('data-ct-open'));
+      });
+    }
+    var close = $('#ctClose');
+    if(close) close.addEventListener('click', closeCtModal);
+    var cancel = $('#ctCancel');
+    if(cancel) cancel.addEventListener('click', closeCtModal);
+    var back = $('#ctBack');
+    if(back) back.addEventListener('click', closeCtModal);
+    var del = $('#ctDelete');
+    if(del) del.addEventListener('click', deleteCtItem);
+    var form = $('#ctForm');
+    if(form) form.addEventListener('submit', saveCtForm);
+    var stageSel = $('#ctStage');
+    if(stageSel) stageSel.addEventListener('change', function(){
+      /* 계약완료로 바꾸면 완료일을 오늘로 채워 둡니다 (비어 있을 때만) */
+      var d = $('#ctDoneDate');
+      if(stageSel.value === '계약완료' && d && !d.value) d.value = dkey(new Date());
+    });
   }
 
   /* =========================================================
@@ -5783,7 +6354,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
      ========================================================= */
   var searchState = { open: false, q: '', filter: 'all', results: [], timer: null, total: 0 };
   var SEARCH_MAX = 80;
-  var SR_LABEL = { all: '전체', task: '작업함', cal: '캘린더', crm: 'CRM', manual: '매뉴얼', memo: '메모', routine: '루틴' };
+  var SR_LABEL = { all: '전체', task: '작업함', cal: '캘린더', crm: 'CRM', contract: '계약', manual: '매뉴얼', memo: '메모', routine: '루틴' };
 
   /* 대소문자 무시 · 공백/특수문자 제거 정규화 */
   function normKo(s){
@@ -5930,6 +6501,17 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
         meta: [c.category, c.done ? '완료' : crmStatusLabel(c.status)].filter(Boolean).join(' · ')
       });
     });
+    (live.contracts || []).forEach(function(c){
+      var key = ctKey(c);
+      out.push({
+        kind: 'contract', badge: '계약', id: key, ct: c,
+        title: (c.customer || '(고객명 없음)') + (c.product ? (' · ' + c.product) : ''),
+        body: [c.customer, c.insurer, c.product, c.stage, c.premium ? (ctWon(c.premium) + '원') : '', c.expectDate, c.doneDate, c.nextAction, c.memo].filter(Boolean).join('\n'),
+        whenText: c.expectDate || c.date || '',
+        whenSort: Date.parse(String(c.expectDate || c.date || '').replace(' ', 'T')) || 0,
+        meta: [c.insurer, c.stage, c.premium ? (ctWon(c.premium) + '원') : ''].filter(Boolean).join(' · ')
+      });
+    });
     ROUTINES.forEach(function(r){
       out.push({
         kind: 'routine', badge: '루틴', id: r.id, title: r.title,
@@ -6045,6 +6627,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     if(Date.now() - (live.lastTasksAll || 0) > 120000) syncTasksAll();
     if(Date.now() - (live.lastSearchCal || 0) > 600000) syncSearchCal();
     if(!(live.crm || []).length || Date.now() - (live.lastCrm || 0) > 120000) syncCrm(true);
+    if(!(live.contracts || []).length || Date.now() - (live.lastCt || 0) > 120000) syncContracts(true);
   }
   function syncTasksAll(){
     if(!hasConn() || live.taskAllBusy) return Promise.resolve(false);
@@ -6107,6 +6690,12 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
       var cid = r.id;
       setTimeout(function(){
         if(!openCrmDetail(cid)) flashEl('[data-crm-open="' + attrEsc(cid) + '"]');
+      }, 120);
+    } else if(r.kind === 'contract'){
+      switchTab('contracts');
+      var ctid = r.id;
+      setTimeout(function(){
+        if(!openCtDetail(ctid)) flashEl('[data-ct-open="' + attrEsc(ctid) + '"]');
       }, 120);
     } else if(r.kind === 'routine'){
       switchTab('routines');
@@ -6360,6 +6949,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     renderCalendar();
     renderManuals();
     renderCrm();
+    renderContracts();
     refreshLiveUI();
     applyLockUI();
 
@@ -6368,6 +6958,8 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
       syncTasks(true);
       var crmView = $('#view-crm');
       if(crmView && crmView.classList.contains('active') && Date.now() - (live.lastCrm || 0) > 120000) syncCrm(true);
+      var ctView = $('#view-contracts');
+      if(ctView && ctView.classList.contains('active') && Date.now() - (live.lastCt || 0) > 120000) syncContracts(true);
     }, TASK_STALE);
     setInterval(function(){
       if(!hasConn() || document.hidden) return;
@@ -6389,7 +6981,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
 
   /* 배포 자동 검증용 훅 (화면에는 아무 영향 없음 · 비밀 정보 없음) */
   window.__hennyTest = {
-    version: '3.7',
+    version: '3.8',
     isMobileTouch: isMobileTouch,
     memoKeysHtml: memoKeysHtml,
     insertMemoNewline: insertMemoNewline,
@@ -6515,6 +7107,37 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
       toggle: crmToggle,
       modalOpen: function(){ var m = $('#crmModal'); return !!(m && m.classList.contains('open')); },
       oldHtml: crmOldHtml,
+      /* v3.8 — 📝 계약진행 검증용 */
+      contracts: {
+        render: renderContracts,
+        items: function(){ return (live.contracts || []).map(function(c){ return { rowIndex:c.rowIndex, customer:c.customer, insurer:c.insurer, product:c.product, stage:c.stage, premium:c.premium, expectDate:c.expectDate, doneDate:c.doneDate }; }); },
+        preview: function(items, opts){
+          opts = opts || {};
+          conn = { url:'https://preview.local/exec', passcode:'preview' };
+          live.on = true; live.error = ''; live.lastCt = Date.now();
+          live.serverVersion = opts.version === undefined ? '3.8' : String(opts.version || '');
+          live.ctOld = !!(live.serverVersion && crmVerLess(live.serverVersion, '3.8'));
+          live.ctConfigured = opts.contractConfigured === undefined ? true : !!opts.contractConfigured;
+          live.contracts = (items || []).map(normCt);
+          live.ctBusy = false; live.ctError = opts.error || '';
+          renderContracts();
+          return live.contracts.length;
+        },
+        filter: function(f){ ctState.filter = f || 'all'; renderContracts(); return ctFiltered().length; },
+        search: function(q){ ctState.q = String(q || ''); renderContracts(); return ctFiltered().length; },
+        state: function(){ return { filter: ctState.filter, q: ctState.q, mode: ctState.mode, editing: ctState.editing }; },
+        summary: function(){
+          return { premium: ($('#ctSumPremium') || {}).textContent || '', count: ($('#ctSumCount') || {}).textContent || '' };
+        },
+        openAdd: openCtAdd,
+        openDetail: openCtDetail,
+        close: closeCtModal,
+        save: function(){ saveCtForm(); },
+        setStage: ctSetStage,
+        deleteItem: deleteCtItem,
+        modalOpen: function(){ var m = $('#ctModal'); return !!(m && m.classList.contains('open')); },
+        oldHtml: ctOldHtml
+      },
       /* v3.6 — ⚡ 빠른 입력 검증용 */
       qi: {
         open: function(text){
@@ -6544,6 +7167,9 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
       }
     }
   };
+
+  /* v3.8 — 📝 계약진행 검증 훅 (crm 훅 안에 정의해 두었으니 최상위로도 내보냅니다) */
+  window.__hennyTest.contracts = window.__hennyTest.crm.contracts;
 
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
