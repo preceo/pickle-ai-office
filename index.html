@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>JK's AI 오피스 v3.8.3</title>
+<title>JK's AI 오피스 v3.9</title>
 <meta name="description" content="프라임에셋 지사장 정진규 대표님의 비주얼 AI 오피스 — 통합 스마트 검색, 월·주·일 캘린더(등록/수정/삭제·PDF), 고객 CRM·계약진행, 노션 업무 매뉴얼, 4개 방과 5개 루틴." />
 <meta name="theme-color" content="#FAF7F2" />
 <meta name="color-scheme" content="light" />
@@ -264,6 +264,51 @@ a{color:var(--green-dark)}
   background:#FCFAF6;border:1px dashed var(--line);border-radius:13px;
 }
 .memo-hint{font-size:10.5px;color:#B0A496;margin-top:9px;text-align:right}
+
+/* ---------- v3.9 첨부(이미지·PDF) · 링크 ---------- */
+.mf-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.mf-main textarea{flex:0 0 auto;width:100%}
+.mf-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.memo-form .mf-btn{
+  display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);background:#fff;
+  border-radius:9px;padding:4px 9px;font:inherit;font-size:11.5px;color:#7E7266;cursor:pointer;
+  box-shadow:none;transition:.16s;
+}
+.memo-form .mf-btn:hover{border-color:#D9CDBA;background:#FDFBF7;color:#5C5147}
+.memo-form .mf-btn b{color:var(--green-dark);font-weight:700}
+.mf-note{font-size:10.5px;color:#B0A496}
+.mf-file{display:none}
+.mf-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.mf-chips[hidden]{display:none}
+.mf-chip{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid #E7DFD2;border-radius:10px;padding:4px 6px;max-width:100%}
+.mf-chip.busy{border-color:#DBEACD;background:#F7FBF2}
+.mf-chip img{width:30px;height:30px;object-fit:cover;border-radius:7px;border:1px solid #EFE7DA;flex:0 0 auto}
+.mf-ico{width:30px;height:30px;display:grid;place-items:center;border-radius:7px;background:#F7F3EC;font-size:14px;flex:0 0 auto}
+.mf-cname{font-size:11.5px;color:#5C5147;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mf-csize{font-size:10px;color:#B0A496;white-space:nowrap}
+.memo-form .mf-x{
+  border:0;background:transparent;color:#C6B9A8;font-size:11px;cursor:pointer;padding:3px 5px;
+  border-radius:6px;line-height:1;box-shadow:none;align-self:auto;flex:0 0 auto;
+}
+.memo-form .mf-x:hover{color:#C0705E;background:#FBF1EE}
+.memo-form .mf-x:disabled{opacity:.4;cursor:default}
+.memo-form.drop{box-shadow:0 0 0 3px rgba(104,163,87,.18);border-radius:14px}
+@media (max-width:520px){
+  .mf-note{display:none}
+  .memo-form{gap:5px}
+  .memo-form button[type="submit"]{padding:9px 12px}
+}
+a.lnk{color:#3F7A34;text-decoration:underline;text-underline-offset:2px;word-break:break-all}
+.att{
+  display:inline-flex;align-items:center;gap:6px;max-width:100%;vertical-align:middle;margin:2px 0;
+  padding:4px 8px;border-radius:10px;background:#F1F7EA;border:1px solid #E1EDD6;color:#4C7C3E;
+  text-decoration:none;font-size:11.5px;line-height:1.4;
+}
+.att-img img{width:54px;height:54px;object-fit:cover;border-radius:8px;border:1px solid #E1EDD6;display:block;flex:0 0 auto}
+.att-nm{max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.att-go{font-size:9.5px;color:#fff;background:#C0705E;border-radius:999px;padding:1px 6px;white-space:nowrap}
+.att-pdf{background:#FDF3EF;border-color:#F0DCD4;color:#A05B47}
+.att-plain{background:#F7F3EC;border-color:#EFE7DA;color:#8D8175}
 
 /* ---------- 루틴 ---------- */
 .timeline{display:grid;gap:0}
@@ -1364,7 +1409,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
       </div>
 
       <div class="about">
-        JK's AI 오피스 · v3.8.3<br />
+        JK's AI 오피스 · v3.9<br />
         <a href="https://github.com/preceo/pickle-ai-office" target="_blank" rel="noopener">github.com/preceo/pickle-ai-office</a>
       </div>
     </section>
@@ -1417,7 +1462,16 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
   <div class="sheet-feed" id="sheetFeed"></div>
   <div class="sheet-memo">
     <form class="memo-form" id="sheetMemoForm" autocomplete="off">
-      <textarea id="sheetMemoInput" rows="2" maxlength="4000" enterkeyhint="enter" placeholder="이 방에 지시·메모 남기기" aria-label="이 방 지시·메모 입력"></textarea>
+      <div class="mf-main">
+        <textarea id="sheetMemoInput" rows="2" maxlength="4000" enterkeyhint="enter" placeholder="이 방에 지시·메모 남기기" aria-label="이 방 지시·메모 입력"></textarea>
+        <div class="mf-tools">
+          <button type="button" class="mf-btn" data-attach="sheetMemoInput">📎 이미지·PDF</button>
+          <button type="button" class="mf-btn" data-link="sheetMemoInput">🔗 링크</button>
+          <span class="mf-note">파일당 10MB · 붙여넣기 가능</span>
+        </div>
+        <ul class="mf-chips" id="chips-sheetMemoInput" data-att-in="sheetMemoInput" hidden></ul>
+        <input type="file" class="mf-file" id="file-sheetMemoInput" accept="image/*,application/pdf,.pdf" multiple hidden />
+      </div>
       <button type="submit">남기기</button>
     </form>
     <p class="memo-keys" id="sheetMemoKeys" data-memo-keys><kbd>Enter</kbd> 등록<span class="sep">·</span><kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Enter</kbd> 또는 <kbd>Shift</kbd>+<kbd>Enter</kbd> 줄바꿈</p>
@@ -2368,7 +2422,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
       ? '<button class="del" data-act="resend" aria-label="작업함에 보내기" title="작업함에 보내기">↻</button>' : '';
     return '<li class="memo' + (m.done ? ' done' : '') + '" data-id="' + m.id + '">'
       + '<button class="check" data-act="toggle" aria-pressed="' + (!!m.done) + '" aria-label="완료 표시">' + (m.done ? '✓' : '') + '</button>'
-      + '<div class="memo-text">' + esc(m.text) + badge + '<span class="when">' + friendlyTime(null, m.ts) + '</span></div>'
+      + '<div class="memo-text">' + linkifyHtml(m.text) + badge + '<span class="when">' + friendlyTime(null, m.ts) + '</span></div>'
       + retry
       + '<button class="del" data-act="del" aria-label="삭제">✕</button>'
       + '</li>';
@@ -2413,9 +2467,9 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
       +   '<span class="tk-state ' + st.cls + '">' + esc(st.label) + '</span>'
       +   '<span class="tk-time">' + esc(shortStamp(t.createdAt || t.updatedAt)) + '</span>'
       + '</div>'
-      + '<p class="tk-text">' + esc(t.text) + '</p>'
-      + (t.reply ? '<p class="tk-reply"><span class="tk-who">헤니</span>' + esc(t.reply) + '</p>' : '')
-      + (t.result ? '<details class="tk-more"><summary>상세 결과 보기</summary><div class="tk-result">' + esc(t.result) + '</div></details>' : '')
+      + '<p class="tk-text">' + linkifyHtml(t.text) + '</p>'
+      + (t.reply ? '<p class="tk-reply"><span class="tk-who">헤니</span>' + linkifyHtml(t.reply) + '</p>' : '')
+      + (t.result ? '<details class="tk-more"><summary>상세 결과 보기</summary><div class="tk-result">' + linkifyHtml(t.result) + '</div></details>' : '')
       + '</li>';
   }
 
@@ -2446,12 +2500,21 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
       +   (linked ? '작업함 ' + tasks.length + ' · 처리중 ' + pending + (doneTasks.length ? ' · 완료 ' + doneTasks.length : '') : '로컬 ' + localMemos.length)
       + '</span></div>'
       + '<form class="memo-form" id="memoForm" autocomplete="off">'
-      +   '<textarea id="memoInput" rows="2" maxlength="4000" enterkeyhint="enter" placeholder="' + (r.id === 'hq' ? '예) 내일 10시 고객 미팅 자료 준비' : '예) 이번 주에 처리할 일') + '" aria-label="지시·메모 입력"></textarea>'
+      +   '<div class="mf-main">'
+      +     '<textarea id="memoInput" rows="2" maxlength="4000" enterkeyhint="enter" placeholder="' + (r.id === 'hq' ? '예) 내일 10시 고객 미팅 자료 준비' : '예) 이번 주에 처리할 일') + '" aria-label="지시·메모 입력"></textarea>'
+      +     '<div class="mf-tools">'
+      +       '<button type="button" class="mf-btn" data-attach="memoInput">📎 이미지·PDF</button>'
+      +       '<button type="button" class="mf-btn" data-link="memoInput">🔗 링크</button>'
+      +       '<span class="mf-note">파일당 10MB · 붙여넣기 가능</span>'
+      +     '</div>'
+      +     '<ul class="mf-chips" id="chips-memoInput" data-att-in="memoInput" hidden></ul>'
+      +     '<input type="file" class="mf-file" id="file-memoInput" accept="image/*,application/pdf,.pdf" multiple hidden />'
+      +   '</div>'
       +   '<button type="submit">남기기</button>'
       + '</form>'
       + '<p class="memo-keys" data-memo-keys>' + memoKeysHtml() + '</p>'
       + '<p class="memo-hint">' + (linked
-          ? '작업함에 <b>[오피스-' + esc(r.name) + ']</b> 로 등록되고 5분 안에 처리돼요'
+          ? '작업함에 <b>[오피스-' + esc(r.name) + ']</b> 로 등록되고 5분 안에 처리돼요 · 이미지는 📎나 Ctrl+V 붙여넣기'
           : '이 브라우저에만 저장돼요 · 설정에서 연동하면 작업함으로 바로 갑니다') + '</p>';
 
     if(linked){
@@ -2490,6 +2553,12 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     }
 
     $('#roomPanel').innerHTML = html;
+    var memoEl = $('#memoInput');
+    if(memoEl){
+      var draft = memoDraft.memoInput || '';
+      if(draft){ memoEl.value = draft; autoGrowMemo(memoEl); }
+    }
+    attRefresh('memoInput');
     renderSheetFeed();
   }
 
@@ -2561,7 +2630,8 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     $('#sheetList').innerHTML = r.lines.map(function(l){ return '<li>' + esc(l) + '</li>'; }).join('');
     renderSheetFeed();
     var sheetInput = $('#sheetMemoInput');
-    if(sheetInput){ sheetInput.value = ''; autoGrowMemo(sheetInput); }
+    if(sheetInput){ sheetInput.value = ''; memoDraft.sheetMemoInput = ''; autoGrowMemo(sheetInput); }
+    attRefresh('sheetMemoInput');
     $('#roomSheet').classList.add('open');
     $('#sheetBackdrop').classList.add('open');
   }
@@ -2666,10 +2736,23 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     else toast('메모를 남겼어요');
   }
 
+  /* 작업함에 넣을 문장 — 본문이 길어도 첨부 마커는 잘리지 않게 먼저 자리를 잡아 둡니다 */
+  function taskTextFor(room, text){
+    var base = '[오피스-' + room.name + '] ';
+    var s = String(text || '');
+    var mk = s.match(/(?:\n?\[(?:이미지|PDF):[^\]\n]*\])+\s*$/);
+    var marks = mk ? mk[0].replace(/^\n+/, '').replace(/\s+$/, '') : '';
+    var body = mk ? s.slice(0, mk.index) : s;
+    var room4 = 1900 - base.length - (marks ? marks.length + 1 : 0);
+    if(room4 < 40) room4 = 40;
+    if(body.length > room4) body = body.slice(0, room4 - 1) + '…';
+    return base + body + (marks ? '\n' + marks : '');
+  }
+
   function sendMemo(memo, roomId){
     var rid = roomId || activeRoom;
     var room = roomById(rid);
-    apiCall('add_task', { task: '[오피스-' + room.name + '] ' + memo.text }).then(function(d){
+    apiCall('add_task', { task: taskTextFor(room, memo.text) }).then(function(d){
       memo.taskSync = 'sent';
       memo.sheetId = String(d.id || '');
       saveState();
@@ -2789,23 +2872,68 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     try{ el.dispatchEvent(new Event('input', { bubbles: true })); }catch(err){}
   }
 
+  /* 메모 등록 — 본문과 첨부 마커를 합쳐서 넣고 입력창을 비웁니다 */
+  function commitMemo(el, text, rid){
+    if(!String(text || '').trim()) return;
+    memoDraft[el.id] = '';
+    try{ el.removeAttribute('data-busy'); }catch(e){}
+    addMemo(text, rid);
+    el.value = '';
+    autoGrowMemo(el);
+    var fresh = document.getElementById(el.id);
+    if(fresh && fresh !== el){ fresh.value = ''; autoGrowMemo(fresh); }
+    try{ (fresh || el).focus(); }catch(e){}
+  }
+
   function submitMemoInput(el){
     if(!el) return;
-    var text = String(el.value || '');
-    if(el.id === 'sheetMemoInput'){
-      var rid = sheetRoom;
-      if(!rid) return;
-      if(!text.trim()) return;
-      addMemo(text, rid);
-      el.value = '';
-      autoGrowMemo(el);
-      try{ el.focus(); }catch(err){}
+    if(el.getAttribute('data-busy') === '1') return;
+    var rid = (el.id === 'sheetMemoInput') ? sheetRoom : activeRoom;
+    if(!rid) return;
+    var text = String(el.value || '').trim();
+    var list = (attachPending[el.id] || []).slice();
+    if(!text && !list.length) return;
+
+    /* 첨부 없음 — 원래 흐름 그대로 */
+    if(!list.length){ commitMemo(el, text, rid); return; }
+
+    /* 로컬(미연동) — 파일은 이 브라우저에 저장되지 않으므로 이름만 남깁니다 */
+    if(!hasConn()){
+      commitMemo(el, text + (text ? '\n' : '') + list.map(attLocalMarker).join('\n'), rid);
+      attClear(el.id);
+      toast('연동하면 첨부가 드라이브로 올라가요 · 지금은 이름만 남겼어요');
       return;
     }
-    if(!text.trim()) return;
-    addMemo(text, activeRoom);
-    var fresh = $('#memoInput');
-    if(fresh){ fresh.value = ''; autoGrowMemo(fresh); fresh.focus(); }
+
+    /* 연동 — 드라이브에 올린 뒤 그 링크를 메모 끝에 붙여 작업함으로 */
+    el.setAttribute('data-busy', '1');
+    list.forEach(function(a){ a.busy = true; });
+    attRefresh(el.id);
+    var i = 0, done = [];
+    var fail = function(err){
+      list.forEach(function(a){ a.busy = false; });
+      attRefresh(el.id);
+      try{ el.removeAttribute('data-busy'); }catch(e){}
+      toast('첨부 전송 실패 · ' + ((err && err.message) || '연결을 확인해 주세요') + ' — 메모는 그대로 뒀어요');
+    };
+    var step = function(){
+      if(i >= list.length){
+        var marks = done.map(attMarker).join('\n');
+        commitMemo(el, text + (text ? '\n' : '') + marks, rid);
+        attClear(el.id);
+        toast('첨부 ' + done.length + '개를 드라이브에 올리고 작업함에 등록했어요');
+        return;
+      }
+      var a = list[i];
+      attUpload(a).then(function(res){
+        done.push(res);
+        a.busy = false;
+        i++;
+        attRefresh(el.id);
+        step();
+      }).catch(fail);
+    };
+    step();
   }
 
   function bindMemoKeyboard(){
@@ -2831,10 +2959,276 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     }, true);
     document.addEventListener('input', function(e){
       var el = e.target;
-      if(el && MEMO_INPUT_IDS[el.id]) autoGrowMemo(el);
+      if(el && MEMO_INPUT_IDS[el.id]){
+        memoDraft[el.id] = String(el.value || '');
+        autoGrowMemo(el);
+      }
     }, true);
     watchMemoMode();
     applyMemoHints();
+  }
+
+  /* =========================================================
+     8b. v3.9 — 링크 표시 · 이미지·PDF 첨부
+     ---------------------------------------------------------
+     · 메모 본문의 https://... 는 카드에서 바로 열리는 링크로 바뀝니다.
+     · 이미지·PDF는 붙여넣기(Ctrl+V) · 드래그 · 📎 버튼으로 첨부하고,
+       연동 상태면 action=upload_file 로 구글 드라이브(JK_Office_Files)에
+       올린 뒤 메모 끝에 [이미지: URL] / [PDF: 이름 | URL] 마커를 붙입니다.
+     ========================================================= */
+  var DRIVE_FILE_RE = /\/file\/d\/([A-Za-z0-9_-]{10,})/;
+  function driveThumbUrl(url, w){
+    var m = String(url || '').match(DRIVE_FILE_RE);
+    if(!m) return '';
+    return 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w' + (Number(w) || 240);
+  }
+  function attImageHtml(url, label){
+    var href = attrEsc(url);
+    var thumb = driveThumbUrl(url, 240);
+    var img = thumb
+      ? '<img src="' + attrEsc(thumb) + '" alt="" loading="lazy" referrerpolicy="no-referrer" style="display:none" onload="this.style.display=\'block\'" onerror="this.style.display=\'none\'" />'
+      : '';
+    return '<a class="att att-img" href="' + href + '" target="_blank" rel="noopener noreferrer" title="이미지 열기 (새 창)">'
+      + img + '<span class="att-nm">' + esc(label || '이미지') + '</span></a>';
+  }
+  function attPdfHtml(name, url){
+    return '<a class="att att-pdf" href="' + attrEsc(url) + '" target="_blank" rel="noopener noreferrer" title="PDF 열기 (새 창)">'
+      + '📄 <span class="att-nm">' + esc(name || 'PDF 파일') + '</span><span class="att-go">PDF</span></a>';
+  }
+  function attPlainHtml(kind, name){
+    return '<span class="att att-plain">' + (kind === 'pdf' ? '📄' : '🖼') + ' <span class="att-nm">' + esc(name || '') + '</span></span>';
+  }
+  /* 본문 텍스트 → 안전한 HTML (첨부 마커 + URL 링크화) */
+  function linkifyHtml(s){
+    var PH = '\u0001';
+    var out = String(s == null ? '' : s);
+    var slots = [];
+    function stash(html){ slots.push(html); return PH + (slots.length - 1) + PH; }
+    out = out.replace(/\[이미지:\s*(https?:\/\/[^\s\]]+?)\s*\]/g, function(m, u){ return stash(attImageHtml(u, '이미지')); });
+    out = out.replace(/\[PDF:\s*([^\]\n|]+?)\s*\|\s*(https?:\/\/[^\s\]]+?)\s*\]/g, function(m, n, u){ return stash(attPdfHtml(n, u)); });
+    out = out.replace(/\[이미지:\s*([^\]\n]+?)\s*\]/g, function(m, n){ return stash(attPlainHtml('image', n)); });
+    out = out.replace(/\[PDF:\s*([^\]\n|]+?)\s*\]/g, function(m, n){ return stash(attPlainHtml('pdf', n)); });
+    out = esc(out);
+    out = out.replace(/(https?:\/\/[^\s<>"'\u0001]+|www\.[^\s<>"'\u0001]+)/g, function(u){
+      var tail = '';
+      var m = u.match(/[),.;:!?]+$/);
+      if(m){ tail = m[0]; u = u.slice(0, u.length - tail.length); }
+      if(!u) return tail;
+      var href = u.indexOf('http') === 0 ? u : 'https://' + u;
+      return '<a class="lnk" href="' + attrEsc(href) + '" target="_blank" rel="noopener noreferrer">' + u + '</a>' + tail;
+    });
+    return out.replace(/\u0001(\d+)\u0001/g, function(m, i){ return slots[Number(i)] || ''; });
+  }
+
+  var ATT_MAX_MB = 10, ATT_MAX_COUNT = 5, ATT_MAX_SIDE = 1800;
+  var attachPending = { memoInput: [], sheetMemoInput: [] };
+  var memoDraft = { memoInput: '', sheetMemoInput: '' };
+
+  function attKindOf(f){
+    if(!f) return '';
+    var type = String(f.type || '').toLowerCase();
+    var name = String(f.name || '').toLowerCase();
+    if(type === 'application/pdf' || /\.pdf$/.test(name)) return 'pdf';
+    if(type && type.indexOf('image/') === 0) return 'image';
+    if(!type && /\.(png|jpe?g|webp|gif|bmp|heic|heif)$/.test(name)) return 'image';
+    return '';
+  }
+  function fmtBytes(n){
+    var v = Number(n) || 0;
+    if(v < 1024) return v + 'B';
+    if(v < 1024 * 1024) return Math.round(v / 1024) + 'KB';
+    return (Math.round(v / (1024 * 1024) * 10) / 10) + 'MB';
+  }
+  function attCount(inputId){ return (attachPending[inputId] || []).length; }
+
+  function attRefresh(inputId){
+    var list = attachPending[inputId] || [];
+    var host = document.getElementById('chips-' + inputId);
+    if(host){
+      host.hidden = !list.length;
+      host.innerHTML = list.map(function(a){
+        var ico = a.thumb
+          ? '<img src="' + attrEsc(a.thumb) + '" alt="" />'
+          : '<span class="mf-ico">' + (a.kind === 'pdf' ? '📄' : '🖼') + '</span>';
+        return '<li class="mf-chip' + (a.busy ? ' busy' : '') + '" data-att="' + attrEsc(a.id) + '">' + ico
+          + '<span class="mf-cname">' + esc(a.name) + '</span>'
+          + '<span class="mf-csize">' + (a.busy ? '올리는 중…' : fmtBytes(a.size)) + '</span>'
+          + '<button type="button" class="mf-x" data-att-del="' + attrEsc(a.id) + '" aria-label="' + esc(a.name) + ' 첨부 삭제"'
+          + (a.busy ? ' disabled' : '') + '>✕</button></li>';
+      }).join('');
+    }
+    var btns = document.querySelectorAll('[data-attach="' + inputId + '"]');
+    for(var i = 0; i < btns.length; i++){
+      btns[i].innerHTML = '📎 이미지·PDF' + (list.length ? ' <b>' + list.length + '</b>' : '');
+    }
+  }
+
+  function attLoadThumb(att, inputId){
+    try{
+      var url = URL.createObjectURL(att.file);
+      var img = new Image();
+      img.onload = function(){
+        try{
+          var scale = 96 / Math.max(img.width || 1, img.height || 1);
+          if(scale > 1) scale = 1;
+          var cv = document.createElement('canvas');
+          cv.width = Math.max(1, Math.round((img.width || 1) * scale));
+          cv.height = Math.max(1, Math.round((img.height || 1) * scale));
+          cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+          att.thumb = cv.toDataURL('image/jpeg', 0.7);
+        }catch(e){}
+        try{ URL.revokeObjectURL(url); }catch(e){}
+        attRefresh(inputId);
+      };
+      img.onerror = function(){ try{ URL.revokeObjectURL(url); }catch(e){} };
+      img.src = url;
+    }catch(e){}
+  }
+
+  function attAddFiles(inputId, files){
+    if(!attachPending[inputId]) attachPending[inputId] = [];
+    var list = attachPending[inputId];
+    if(!files || !files.length) return 0;
+    var skipped = [], added = 0;
+    for(var i = 0; i < files.length; i++){
+      var f = files[i];
+      if(!f) continue;
+      if(list.length >= ATT_MAX_COUNT){ skipped.push('한 번에 ' + ATT_MAX_COUNT + '개까지 첨부할 수 있어요'); break; }
+      var kind = attKindOf(f);
+      if(!kind){ skipped.push((f.name || '파일') + ' — 이미지·PDF만 첨부돼요'); continue; }
+      if(Number(f.size || 0) > ATT_MAX_MB * 1024 * 1024){ skipped.push((f.name || '파일') + ' — ' + ATT_MAX_MB + 'MB 초과'); continue; }
+      var att = {
+        id: 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+        kind: kind, name: f.name || (kind === 'image' ? 'image.png' : 'file.pdf'),
+        size: Number(f.size || 0), file: f, thumb: '', busy: false
+      };
+      list.push(att);
+      added++;
+      if(kind === 'image') attLoadThumb(att, inputId);
+    }
+    attRefresh(inputId);
+    if(skipped.length) toast(skipped[0]);
+    else if(added) toast(added + '개 첨부 · 남기기를 누르면 함께 전송돼요');
+    return added;
+  }
+  function attRemove(inputId, id){
+    var list = attachPending[inputId] || [];
+    attachPending[inputId] = list.filter(function(a){ return a.id !== id; });
+    attRefresh(inputId);
+  }
+  function attClear(inputId){
+    attachPending[inputId] = [];
+    attRefresh(inputId);
+  }
+
+  /* 큰 이미지는 1800px·JPEG로 줄여 올립니다(원본이 가벼우면 그대로) */
+  function attCompress(file){
+    return new Promise(function(resolve){
+      var type = String((file && file.type) || '').toLowerCase();
+      if(!/^image\/(jpeg|png|webp|bmp)$/.test(type)){ resolve(file); return; }
+      var url = null, img = null;
+      try{ url = URL.createObjectURL(file); img = new Image(); }catch(e){ resolve(file); return; }
+      img.onload = function(){
+        try{
+          var w = img.width || 1, h = img.height || 1, side = Math.max(w, h);
+          var tooBig = side > ATT_MAX_SIDE || Number(file.size || 0) > 1500000;
+          if(!tooBig){ try{ URL.revokeObjectURL(url); }catch(e){} resolve(file); return; }
+          var scale = side > ATT_MAX_SIDE ? (ATT_MAX_SIDE / side) : 1;
+          var cw = Math.max(1, Math.round(w * scale)), ch = Math.max(1, Math.round(h * scale));
+          var cv = document.createElement('canvas');
+          cv.width = cw; cv.height = ch;
+          var ctx = cv.getContext('2d');
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, cw, ch);
+          ctx.drawImage(img, 0, 0, cw, ch);
+          var done = function(blob){
+            try{ URL.revokeObjectURL(url); }catch(e){}
+            if(!blob || blob.size >= Number(file.size || 0)){ resolve(file); return; }
+            var nm = String(file.name || 'image').replace(/\.[^.]+$/, '') + '.jpg';
+            try{ resolve(new File([blob], nm, { type: 'image/jpeg', lastModified: Date.now() })); }
+            catch(e){ blob.name = nm; resolve(blob); }
+          };
+          if(cv.toBlob) cv.toBlob(done, 'image/jpeg', 0.86);
+          else done(null);
+        }catch(e){ try{ URL.revokeObjectURL(url); }catch(e2){} resolve(file); }
+      };
+      img.onerror = function(){ try{ URL.revokeObjectURL(url); }catch(e){} resolve(file); };
+      img.src = url;
+    });
+  }
+  function fileToBase64(file){
+    return new Promise(function(resolve, reject){
+      var fr = new FileReader();
+      fr.onload = function(){
+        var s = String(fr.result || '');
+        var i = s.indexOf(',');
+        if(i < 0){ reject(new Error('파일을 읽지 못했어요')); return; }
+        resolve(s.slice(i + 1));
+      };
+      fr.onerror = function(){ reject(new Error('파일을 읽지 못했어요')); };
+      fr.readAsDataURL(file);
+    });
+  }
+  function attUpload(att){
+    return attCompress(att.file).then(function(f){
+      att.file = f;
+      att.size = Number(f.size || att.size || 0);
+      return fileToBase64(f).then(function(b64){
+        if(b64.length > 14 * 1024 * 1024) throw new Error('파일이 너무 커요 · ' + ATT_MAX_MB + 'MB 이하');
+        return withTimeout(conn.url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'upload_file', passcode: conn.passcode,
+            fileName: f.name || att.name, mimeType: f.type || 'application/octet-stream',
+            base64Data: b64
+          })
+        }, 120000);
+      }).then(function(data){
+        if(!data || data.ok !== true){
+          var code = (data && data.error) ? String(data.error) : 'unknown';
+          var msg = code === 'unauthorized' ? '비밀번호가 맞지 않아요'
+            : code === 'unknown_action' ? 'Apps Script를 v3.9로 다시 배포해 주세요'
+            : code === 'file_too_large' ? '파일이 너무 커요 · ' + ATT_MAX_MB + 'MB 이하'
+            : code === 'drive_failed' ? ('드라이브 저장 실패 · ' + String((data && data.message) || '').slice(0, 120))
+            : ('업로드 실패 (' + code + ')');
+          var err = new Error(msg);
+          err.code = code;
+          throw err;
+        }
+        return { kind: att.kind, name: String(data.name || f.name || att.name), url: String(data.url || '') };
+      });
+    });
+  }
+  function attMarker(a){
+    if(a.kind === 'image') return '[이미지: ' + a.url + ']';
+    return '[PDF: ' + a.name + ' | ' + a.url + ']';
+  }
+  function attLocalMarker(a){
+    if(a.kind === 'image') return '[이미지: ' + a.name + ' (로컬)]';
+    return '[PDF: ' + a.name + ' (로컬)]';
+  }
+
+  function insertMemoLink(inputId){
+    var el = document.getElementById(inputId);
+    if(!el) return;
+    var v = '';
+    try{ v = window.prompt('붙일 링크 주소(URL)를 넣어 주세요', 'https://'); }catch(e){ return; }
+    if(v == null) return;
+    v = String(v).trim();
+    if(!v) return;
+    if(!/^https?:\/\//i.test(v)) v = 'https://' + v.replace(/^\/+/, '');
+    var val = String(el.value || '');
+    var start = (typeof el.selectionStart === 'number') ? el.selectionStart : val.length;
+    var end = (typeof el.selectionEnd === 'number') ? el.selectionEnd : start;
+    var sep = (start > 0 && !/\s$/.test(val.slice(0, start))) ? ' ' : '';
+    el.value = val.slice(0, start) + sep + v + ' ' + val.slice(end);
+    var pos = start + sep.length + v.length + 1;
+    try{ el.selectionStart = el.selectionEnd = pos; }catch(e){}
+    memoDraft[inputId] = String(el.value || '');
+    autoGrowMemo(el);
+    try{ el.dispatchEvent(new Event('input', { bubbles: true })); }catch(e){}
+    try{ el.focus(); }catch(e){}
   }
 
   /* =========================================================
@@ -2934,6 +3328,72 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
         submitMemoInput($('#sheetMemoInput'));
       });
     }
+    /* v3.9 — 첨부(📎) · 링크(🔗) · 붙여넣기 · 드래그&드롭 (방별 패널·맵 시트 공통) */
+    document.addEventListener('click', function(e){
+      var at = e.target.closest('[data-attach]');
+      if(at){
+        e.preventDefault();
+        var fin = document.getElementById('file-' + at.getAttribute('data-attach'));
+        if(fin) fin.click();
+        return;
+      }
+      var lk = e.target.closest('[data-link]');
+      if(lk){ e.preventDefault(); insertMemoLink(lk.getAttribute('data-link')); return; }
+      var del = e.target.closest('[data-att-del]');
+      if(del){
+        e.preventDefault();
+        var chips = del.closest('.mf-chips');
+        var inputId = chips ? chips.getAttribute('data-att-in') : '';
+        if(inputId) attRemove(inputId, del.getAttribute('data-att-del'));
+      }
+    });
+    document.addEventListener('change', function(e){
+      var f = e.target;
+      if(!f || !f.id || f.id.indexOf('file-') !== 0 || f.type !== 'file') return;
+      attAddFiles(f.id.slice(5), f.files);
+      try{ f.value = ''; }catch(e2){}
+    }, true);
+    document.addEventListener('paste', function(e){
+      var el = e.target;
+      if(!el || !MEMO_INPUT_IDS[el.id]) return;
+      var dt = e.clipboardData;
+      if(!dt) return;
+      var files = [];
+      var items = dt.items || [];
+      for(var i = 0; i < items.length; i++){
+        if(items[i] && items[i].kind === 'file'){
+          var f = items[i].getAsFile ? items[i].getAsFile() : null;
+          if(f) files.push(f);
+        }
+      }
+      if(!files.length && dt.files && dt.files.length){
+        for(var j = 0; j < dt.files.length; j++) files.push(dt.files[j]);
+      }
+      files = files.filter(attKindOf);
+      if(!files.length) return;
+      e.preventDefault();
+      attAddFiles(el.id, files);
+    }, true);
+    document.addEventListener('dragover', function(e){
+      var form = e.target && e.target.closest ? e.target.closest('.memo-form') : null;
+      if(!form) return;
+      e.preventDefault();
+      form.classList.add('drop');
+    });
+    document.addEventListener('dragleave', function(e){
+      var form = e.target && e.target.closest ? e.target.closest('.memo-form') : null;
+      if(form) form.classList.remove('drop');
+    });
+    document.addEventListener('drop', function(e){
+      var form = e.target && e.target.closest ? e.target.closest('.memo-form') : null;
+      if(!form) return;
+      e.preventDefault();
+      form.classList.remove('drop');
+      var ta = form.querySelector('textarea');
+      var files = e.dataTransfer ? e.dataTransfer.files : null;
+      if(ta && files && files.length) attAddFiles(ta.id, files);
+    });
+
     bindMemoKeyboard();
     bindCrm();
     bindContracts();
@@ -3240,7 +3700,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
         var code = (data && data.error) ? String(data.error) : 'unknown';
         var msg = code === 'unauthorized' ? '비밀번호가 맞지 않아요'
           : code === 'server_error' ? ('서버 오류 · ' + String((data && data.message) || '').slice(0, 120))
-          : code === 'unknown_action' ? '서버에 이 기능이 없어요 · Apps Script를 v3.8로 다시 배포해 주세요'
+          : code === 'unknown_action' ? '서버에 이 기능이 없어요 · Apps Script를 v3.9로 다시 배포해 주세요'
           : code === 'mail_failed' ? String((data && data.message) || '틱틱 메일을 보내지 못했어요')
           : code === 'mail_quota' ? String((data && data.message) || '메일 발송 한도를 다 썼어요')
           : code === 'not_editable' ? String((data && data.message) || '이 일정은 수정할 수 없어요')
@@ -3357,7 +3817,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
       renderContracts();
       toast(!live.serverVersion ? '연결됐어요 · 실시간 연동 ON'
         : (crmVerLess(live.serverVersion, '3.5')
-          ? ('연결됐어요 · 서버가 v' + live.serverVersion + ' 이에요. Apps Script v3.8로 재배포해 주세요')
+          ? ('연결됐어요 · 서버가 v' + live.serverVersion + ' 이에요. Apps Script v3.9로 재배포해 주세요')
           : ('연결됐어요 · 실시간 연동 ON (v' + live.serverVersion + ')')));
       syncAll();
     }).catch(function(err){
@@ -4335,7 +4795,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     if(!total) rows = '<tr class="pr-empty"><td colspan="5">이 기간에는 등록된 일정이 없습니다.</td></tr>';
     var html = '<div class="pr-doc">'
       + '<div class="pr-top"><h1>일정표</h1><span class="pr-sub">' + esc(title) + '</span></div>'
-      + '<div class="pr-meta">출력 ' + nowLabel().full + ' · 총 ' + total + '건 · JK\'s AI 오피스 v3.8.3</div>'
+      + '<div class="pr-meta">출력 ' + nowLabel().full + ' · 총 ' + total + '건 · JK\'s AI 오피스 v3.9</div>'
       + '<table class="pr-table"><thead><tr><th>날짜</th><th>시간</th><th>일정</th><th>장소</th><th>캘린더</th></tr></thead><tbody>' + rows + '</tbody></table>'
       + '<div class="pr-foot"><span>프라임에셋 · 센텀마크 양양 관리단</span><span>JK\'s AI 오피스</span></div>'
       + '</div>';
@@ -4445,12 +4905,12 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     return Math.round((d.getTime() - t.getTime()) / 86400000);
   }
   function crmOldHtml(){
-    return '<div class="crm-notice"><b>Apps Script를 v3.8로 다시 배포해 주세요.</b>'
+    return '<div class="crm-notice"><b>Apps Script를 v3.9로 다시 배포해 주세요.</b>'
       + ' 지금 서버는 ' + (live.serverVersion ? ('v' + esc(live.serverVersion)) : '구버전') + ' 이라 고객 CRM 기능이 없어요.'
       + '<ol><li>script.google.com → 기존 프로젝트 열기</li>'
-      + '<li>Code.gs 전체를 새 <b>pickle_office_apps_script.txt</b>(v3.8)로 교체</li>'
+      + '<li>Code.gs 전체를 새 <b>pickle_office_apps_script.txt</b>(v3.9)로 교체</li>'
       + '<li>[저장] → [배포] → [배포 관리] → 수정 → 버전 <b>새 버전</b> → [배포]</li>'
-      + '<li>앱 ⚙️ 설정 → [연결 테스트] → <b>v3.8</b> 확인</li></ol></div>';
+      + '<li>앱 ⚙️ 설정 → [연결 테스트] → <b>v3.9</b> 확인</li></ol></div>';
   }
 
   function crmCard(c, q){
@@ -5045,12 +5505,12 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     return !!v && crmVerLess(v, '3.8');
   }
   function ctOldHtml(){
-    return '<div class="crm-notice"><b>Apps Script를 v3.8로 다시 배포해 주세요.</b>'
+    return '<div class="crm-notice"><b>Apps Script를 v3.9로 다시 배포해 주세요.</b>'
       + ' 지금 서버는 ' + (live.serverVersion ? ('v' + esc(live.serverVersion)) : '구버전') + ' 이라 계약진행 기능이 없어요.'
       + '<ol><li>script.google.com → 기존 프로젝트 열기</li>'
-      + '<li>Code.gs 전체를 새 <b>pickle_office_apps_script.txt</b>(v3.8)로 교체</li>'
+      + '<li>Code.gs 전체를 새 <b>pickle_office_apps_script.txt</b>(v3.9)로 교체</li>'
       + '<li>[저장] → [배포] → [배포 관리] → 수정 → 버전 <b>새 버전</b> → [배포]</li>'
-      + '<li>앱 ⚙️ 설정 → [연결 테스트] → <b>v3.8</b> 확인</li></ol></div>';
+      + '<li>앱 ⚙️ 설정 → [연결 테스트] → <b>v3.9</b> 확인</li></ol></div>';
   }
 
   function ctCard(c, q){
@@ -5105,7 +5565,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     var syncEl = $('#ctCount');
     if(syncEl){
       syncEl.textContent = !hasConn() ? ''
-        : (ctServerOld() || live.ctOld ? 'v3.8 재배포 필요'
+        : (ctServerOld() || live.ctOld ? 'v3.9 재배포 필요'
         : (live.ctBusy ? '불러오는 중…'
         : (live.ctError ? '오류 · ' + live.ctError
         : (live.lastCt ? ('동기화 ' + hm(live.lastCt) + ' · ' + cnt.total + '건') : ''))));
@@ -5121,7 +5581,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
       return;
     }
     if(live.ctConfigured === false){
-      host.innerHTML = '<div class="crm-notice"><b>CRM 시트 ID가 아직 비어 있어요.</b> Apps Script 설정의 <b>CRM_SHEET_ID</b>에 ‘AI BRIEF CRM 고객상담-V2’ 스프레드시트 ID를 넣고 새 버전(v3.8)으로 배포해 주세요. 계약진행 탭도 같은 시트 안에 있습니다.</div>';
+      host.innerHTML = '<div class="crm-notice"><b>CRM 시트 ID가 아직 비어 있어요.</b> Apps Script 설정의 <b>CRM_SHEET_ID</b>에 ‘AI BRIEF CRM 고객상담-V2’ 스프레드시트 ID를 넣고 새 버전(v3.9)으로 배포해 주세요. 계약진행 탭도 같은 시트 안에 있습니다.</div>';
       return;
     }
     if(live.ctBusy && !(live.contracts || []).length){
@@ -5177,7 +5637,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
   function ctSetStage(key, stage){
     var c = ctById(key);
     if(!c) return;
-    if(ctServerOld() || live.ctOld){ toast('Apps Script를 v3.8로 다시 배포해 주세요'); return; }
+    if(ctServerOld() || live.ctOld){ toast('Apps Script를 v3.9로 다시 배포해 주세요'); return; }
     var prev = c.stage;
     if(prev === stage) return;
     c.stage = stage;
@@ -5329,7 +5789,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
   }
   function openCtAdd(){
     if(!hasConn()){ switchTab('settings'); toast('먼저 설정에서 연동해 주세요'); return; }
-    if(ctServerOld() || live.ctOld){ toast('Apps Script를 v3.8로 다시 배포해 주세요'); return; }
+    if(ctServerOld() || live.ctOld){ toast('Apps Script를 v3.9로 다시 배포해 주세요'); return; }
     if(live.ctConfigured === false){ toast('Apps Script의 CRM_SHEET_ID를 먼저 채워 주세요'); return; }
     ctState.mode = 'add';
     ctState.editing = '';
@@ -7319,7 +7779,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
 
   /* 배포 자동 검증용 훅 (화면에는 아무 영향 없음 · 비밀 정보 없음) */
   window.__hennyTest = {
-    version: '3.8.3',
+    version: '3.9',
     isMobileTouch: isMobileTouch,
     memoKeysHtml: memoKeysHtml,
     insertMemoNewline: insertMemoNewline,
@@ -7371,6 +7831,27 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     openRoomSheet: function(id){ openSheet(id); return sheetRoom; },
     closeRoomSheet: closeSheet,
     enterRoom: enterRoom,
+    linkifyHtml: linkifyHtml,
+    taskTextFor: taskTextFor,
+    /* v3.9 — 이미지·PDF 첨부 · 링크 */
+    attach: {
+      add: function(inputId, files){ return attAddFiles(inputId || 'memoInput', files); },
+      list: function(inputId){
+        return (attachPending[inputId || 'memoInput'] || []).map(function(a){
+          return { id: a.id, kind: a.kind, name: a.name, size: a.size, busy: !!a.busy };
+        });
+      },
+      remove: function(inputId, id){ attRemove(inputId || 'memoInput', id); return attCount(inputId || 'memoInput'); },
+      clear: function(inputId){ attClear(inputId || 'memoInput'); },
+      count: function(inputId){ return attCount(inputId || 'memoInput'); }
+    },
+    submitMemo: function(text, inputId){
+      var el = document.getElementById(inputId || 'memoInput');
+      if(!el) return false;
+      if(text != null) el.value = String(text);
+      submitMemoInput(el);
+      return true;
+    },
     memoState: function(roomId){ return (state.memos[roomId || activeRoom] || []).map(function(m){ return { text: m.text, done: !!m.done, taskSync: m.taskSync || '' }; }); },
     autoGrowMemo: autoGrowMemo,
     switchTab: switchTab,

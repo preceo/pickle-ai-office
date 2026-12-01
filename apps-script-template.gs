@@ -1,5 +1,5 @@
 /**
- * 헤니 AI 오피스 v3.8 — Google Apps Script 백엔드 (공개 템플릿)
+ * 헤니 AI 오피스 v3.9 — Google Apps Script 백엔드 (공개 템플릿)
  * ------------------------------------------------------------------
  * 이 파일은 공개 저장소(preceo/pickle-ai-office)에 올라가는 "빈 템플릿"입니다.
  * 실제 시트 ID·비밀번호·노션 토큰은 아래 상수에 직접 채워 넣으세요.
@@ -26,6 +26,17 @@
  *  3) [저장] → [배포] → [배포 관리] → 연필(수정) → 버전: "새 버전" → [배포]
  *     ← 이 단계를 빠뜨리면 앱은 계속 옛 버전을 봅니다.
  *  4) 앱에서 [연결 테스트] → 설정에 "v3.5" 가 보이면 완료
+ *
+ * v3.8 → v3.9 업데이트 (📎 방 메모에 이미지·PDF 첨부 — 구글 드라이브 업로드)
+ *  1) Code.gs 전체를 이 파일로 교체 (PASSCODE·SHEET_ID·CRM_SHEET_ID·NOTION 토큰은 그대로 유지)
+ *  2) [저장] → [배포] → [배포 관리] → 연필(수정) → 버전: "새 버전" → [배포]
+ *  3) 이번 버전은 DriveApp(드라이브에 파일 만들기) 권한을 새로 씁니다
+ *     → 배포·실행 시 권한 승인 화면에서 "허용" (대표님 계정으로 한 번만)
+ *  4) 앱에서 [연결 테스트] → "v3.9" 가 보이면 완료
+ *  ※ 바뀐 점: action=upload_file 추가 (첨부 파일을 'JK_Office_Files' 폴더에 저장하고
+ *            드라이브 링크를 돌려줍니다), add_task 글자 상한 500 → 2000자
+ *            (첨부 링크·설명이 잘리지 않게)
+ *  ※ 이 버전이 없으면 앱은 첨부를 올리지 못하고 "Apps Script를 v3.9로 다시 배포해 주세요" 라고 안내합니다.
  *
  * v3.7 → v3.8 업데이트 (📝 계약진행 탭 — 계약진행 시트 CRUD)
  *  1) Code.gs 전체를 이 파일로 교체 (상수는 그대로 유지)
@@ -85,6 +96,8 @@
  *   action=add_contract     계약진행에 새 계약 1행 추가
  *   action=update_contract  rowIndex 로 찾아 단계·보험사·금액·날짜·할 일·메모 수정
  *   action=delete_contract  rowIndex 행을 시트에서 삭제
+ *   action=upload_file      파일(이미지·PDF)을 드라이브 'JK_Office_Files' 폴더에 저장
+ *                           (fileName·mimeType·base64Data → { ok, fileId, url, name, mimeType, size })
  *
  * 참고: 브라우저에서 POST application/json 을 보내면 preflight(OPTIONS)가 막혀
  *       CORS 오류가 납니다. 그래서 오피스 앱은 text/plain POST 를 먼저 시도하고
@@ -109,6 +122,10 @@ var NOTION_VERSION = '2022-06-28';
 var CRM_SHEET_ID = '여기에_CRM_시트ID';   // CRM 스프레드시트 ID
 var CRM_TAB      = '상담기록';            // CRM 탭 이름
 var CRM_COLS     = 18;                    // A~R 18개 컬럼 고정
+
+/* 첨부 파일 (v3.9 · 선택) — 드라이브에 이 이름의 폴더를 만들어 둡니다 */
+var FILE_FOLDER  = 'JK_Office_Files';     // 없으면 내 드라이브 최상위에 새로 만듭니다
+var MAX_FILE_MB  = 10;                    // 파일 1개 최대 크기(MB)
 
 /* ===================== 라우팅 ===================== */
 function doGet(e) {
@@ -138,7 +155,7 @@ function handle(p) {
       return out({ ok: false, error: 'unauthorized' });
     }
     if (action === 'ping') {
-      return out({ ok: true, time: now(), tz: tz(), version: '3.8', notionConfigured: notionOn(), crmConfigured: crmOn(), contractConfigured: crmOn() });
+      return out({ ok: true, time: now(), tz: tz(), version: '3.9', notionConfigured: notionOn(), crmConfigured: crmOn(), contractConfigured: crmOn(), fileFolder: FILE_FOLDER });
     }
     if (action === 'calendar') {
       return out({ ok: true, time: now(), events: readCalendar(p.start, p.end, Number(p.days || DEFAULT_DAYS)) });
@@ -190,6 +207,9 @@ function handle(p) {
     }
     if (action === 'delete_contract') {
       return out(ctDelete(p));
+    }
+    if (action === 'upload_file') {
+      return out(uploadFile(p));
     }
     return out({ ok: false, error: 'unknown_action' });
   } catch (err) {
@@ -555,7 +575,7 @@ function readTasks(limit) {
 function addTask(p) {
   var task = String(p.task || '').trim();
   if (!task) return { ok: false, error: 'empty_task' };
-  if (task.length > 500) task = task.slice(0, 500);
+  if (task.length > 2000) task = task.slice(0, 2000);   // v3.9 — 첨부 링크가 잘리지 않게 500 → 2000
   var category = String(p.category || OFFICE_TAG).trim() || OFFICE_TAG;
   if (category.length > 40) category = category.slice(0, 40);
 
@@ -594,6 +614,80 @@ function sheet() {
   var sh = ss.getSheetByName(TASKS_TAB);
   if (!sh) throw new Error('작업함 시트("' + TASKS_TAB + '")를 찾을 수 없습니다');
   return sh;
+}
+
+/* ===================== 첨부 파일 (드라이브 · v3.9) ===================== */
+/*
+ * 오피스 앱이 이미지·PDF를 base64 로 보내면 'JK_Office_Files' 폴더에 저장하고
+ * 드라이브 링크(https://drive.google.com/file/d/{id}/view)를 돌려줍니다.
+ * 앱은 그 링크를 작업함 메모 끝에 [이미지: URL] / [PDF: 이름 | URL] 로 붙여 저장합니다.
+ * ※ DriveApp 권한은 이 버전에서 처음 생깁니다 — 승인 화면에서 "허용"이 필요합니다.
+ */
+function officeFileFolder() {
+  var it = DriveApp.getFoldersByName(FILE_FOLDER);
+  if (it.hasNext()) return it.next();
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(10000);
+    it = DriveApp.getFoldersByName(FILE_FOLDER);   // 기다리는 사이 다른 실행이 만들었을 수 있음
+    if (it.hasNext()) return it.next();
+    return DriveApp.createFolder(FILE_FOLDER);
+  } finally {
+    try { lock.releaseLock(); } catch (err) {}
+  }
+}
+
+function safeFileName(name) {
+  var s = String(name || '').replace(/[\\\/:*?"<>|\r\n\t]/g, '_');
+  s = s.replace(/^\s+|\s+$/g, '');
+  if (!s) s = 'attachment';
+  if (s.length > 120) {
+    var dot = s.lastIndexOf('.');
+    if (dot > 0 && s.length - dot <= 12) s = s.slice(0, 100) + s.slice(dot);
+    if (s.length > 120) s = s.slice(0, 120);
+  }
+  return s;
+}
+
+function uploadFile(p) {
+  var name = String(p.fileName || '').trim();
+  var mime = String(p.mimeType || '').trim() || 'application/octet-stream';
+  var b64 = String(p.base64Data || '');
+  if (!name) return { ok: false, error: 'empty_file_name' };
+  if (!b64) return { ok: false, error: 'empty_data' };
+
+  var m = b64.match(/^data:[^;,]*;base64,/);
+  if (m) b64 = b64.slice(m[0].length);
+  b64 = b64.replace(/\s+/g, '');
+
+  var bytes;
+  try {
+    bytes = Utilities.base64Decode(b64);
+  } catch (err) {
+    return { ok: false, error: 'bad_base64', message: String(err) };
+  }
+  var limit = MAX_FILE_MB * 1024 * 1024;
+  if (bytes.length > limit) {
+    return { ok: false, error: 'file_too_large', message: '파일은 ' + MAX_FILE_MB + 'MB 이하만 올릴 수 있습니다' };
+  }
+  if (!bytes.length) return { ok: false, error: 'empty_data' };
+
+  try {
+    var folder = officeFileFolder();
+    var blob = Utilities.newBlob(bytes, mime, safeFileName(name));
+    var file = folder.createFile(blob);
+    var id = file.getId();
+    return {
+      ok: true,
+      fileId: String(id),
+      url: 'https://drive.google.com/file/d/' + id + '/view',
+      name: String(file.getName()),
+      mimeType: mime,
+      size: bytes.length
+    };
+  } catch (err) {
+    return { ok: false, error: 'drive_failed', message: String(err) };
+  }
 }
 
 /* ===================== 고객 CRM (AI BRIEF CRM 고객상담-V2) ===================== */
