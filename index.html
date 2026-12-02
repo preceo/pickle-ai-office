@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>JK's AI 오피스 v3.9</title>
-<meta name="description" content="프라임에셋 지사장 정진규 대표님의 비주얼 AI 오피스 — 통합 스마트 검색, 월·주·일 캘린더(등록/수정/삭제·PDF), 고객 CRM·계약진행, 노션 업무 매뉴얼, 4개 방과 5개 루틴." />
+<title>JK's AI 오피스 v3.9.1</title>
+<meta name="description" content="프라임에셋 지사장 정진규 대표님의 비주얼 AI 오피스 — 통합 스마트 검색, 월·주·일 캘린더(등록/수정/삭제·PDF), 고객 CRM·계약진행·보험금 청구, 노션 업무 매뉴얼, 4개 방과 5개 루틴." />
 <meta name="theme-color" content="#FAF7F2" />
 <meta name="color-scheme" content="light" />
 <meta name="robots" content="noindex, nofollow" />
@@ -1006,6 +1006,26 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
   .ct-prem{margin-left:0;flex:1 1 100%;text-align:right;margin-top:2px}
 }
 
+/* ---------- 🧾 보험금 청구 (v3.9.1) ---------- */
+.claim-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:2px 2px 10px}
+.claim-head h2{font-size:16.5px;color:#3B3128}
+.claim-head p{font-size:12px;color:var(--muted);margin-top:2px}
+.claim-open{flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:11.5px;color:#6C6156;text-decoration:none;box-shadow:var(--shadow);white-space:nowrap;transition:background .16s,border-color .16s,color .16s}
+.claim-open:hover{background:#F7FAF2;border-color:#DFEBD4;color:var(--green-dark)}
+.claim-open:focus-visible{outline:2px solid #C9D9BD;outline-offset:2px}
+.claim-frame{position:relative;height:640px;min-height:420px;background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:var(--shadow)}
+.claim-frame iframe{display:block;width:100%;height:100%;border:0;background:#fff}
+.claim-loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:8px;color:#8D8175;font-size:12.5px;background:#FDFCF9}
+.claim-loading .sp{width:13px;height:13px;border-radius:50%;border:2px solid #CFE0C2;border-top-color:var(--green);animation:claimSpin .8s linear infinite}
+@keyframes claimSpin{to{transform:rotate(360deg)}}
+.claim-frame.loaded .claim-loading{display:none}
+
+@media(max-width:520px){
+  .claim-head{flex-wrap:wrap;align-items:center}
+  .claim-head p{font-size:11.5px}
+  .claim-open{padding:4px 9px;font-size:11px}
+}
+
 @media(prefers-reduced-motion:reduce){
   *{animation-duration:.001ms !important;transition-duration:.001ms !important}
 }
@@ -1063,6 +1083,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
       <button class="tab" role="tab" data-tab="calendar" aria-selected="false"><span class="ti">📅</span>캘린더</button>
       <button class="tab" role="tab" data-tab="crm" aria-selected="false"><span class="ti">📋</span>고객 CRM</button>
       <button class="tab" role="tab" data-tab="contracts" aria-selected="false"><span class="ti">📝</span>계약진행</button>
+      <button class="tab" role="tab" data-tab="claim" aria-selected="false"><span class="ti">🧾</span>보험금 청구</button>
       <button class="tab" role="tab" data-tab="manuals" aria-selected="false"><span class="ti">📚</span>업무 매뉴얼</button>
       <button class="tab" role="tab" data-tab="routines" aria-selected="false"><span class="ti">🕒</span>루틴·일정</button>
       <button class="tab" role="tab" data-tab="settings" aria-selected="false"><span class="ti">⚙️</span>설정</button>
@@ -1232,6 +1253,22 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
       </div>
       <div id="ctBody"></div>
       <p class="cal-foot">계약진행 시트와 그대로 연동돼요 · 카드를 누르면 수정, 단계 배지를 누르면 바로 바뀝니다</p>
+    </section>
+
+    <!-- ================= 🧾 보험금 청구 (v3.9.1) ================= -->
+    <section class="view" id="view-claim" data-view="claim">
+      <div class="claim-head">
+        <div>
+          <h2>보험금 청구</h2>
+          <p>클레임메이트 · 보험사 선택부터 서명·발행까지 6단계</p>
+        </div>
+        <a class="claim-open" id="claimOpen" href="https://preceo.github.io/insurance-claim-app/" target="_blank" rel="noopener noreferrer" title="보험금 청구서 앱을 새 창에서 엽니다">새 창으로 열기 ↗</a>
+      </div>
+      <div class="claim-frame" id="claimFrame">
+        <div class="claim-loading" id="claimLoading"><span class="sp" aria-hidden="true"></span>클레임메이트를 불러오는 중…</div>
+        <iframe id="claimIframe" title="클레임메이트 · 보험금 청구서 자동 작성" data-src="https://preceo.github.io/insurance-claim-app/" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allow="clipboard-write; fullscreen"></iframe>
+      </div>
+      <p class="cal-foot">청구서 작성·서명·PDF 발행은 클레임메이트 안에서 진행돼요 · 고객 정보는 이 브라우저(또는 클레임메이트에 설정한 저장소)에만 저장됩니다</p>
     </section>
 
     <!-- ================= 업무 매뉴얼 ================= -->
@@ -1412,7 +1449,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
       </div>
 
       <div class="about">
-        JK's AI 오피스 · v3.9<br />
+        JK's AI 오피스 · v3.9.1<br />
         <a href="https://github.com/preceo/pickle-ai-office" target="_blank" rel="noopener">github.com/preceo/pickle-ai-office</a>
       </div>
     </section>
@@ -2709,7 +2746,51 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
       renderContracts();
       if(hasConn() && Date.now() - live.lastCt > CT_STALE) syncContracts(true);
     }
+    if(name === 'claim'){
+      loadClaimFrame();
+      fitClaimFrame();
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    if(name === 'claim') setTimeout(fitClaimFrame, 60);
+  }
+
+  /* =========================================================
+     7-b. 🧾 보험금 청구 (v3.9.1) — 클레임메이트 iframe
+     탭을 처음 열 때 한 번만 불러 오고, 화면 높이에 맞춰 높이를 잡습니다.
+     ========================================================= */
+  var claimFrameLoaded = false;
+  var claimFitTimer = null;
+  function loadClaimFrame(){
+    var f = document.getElementById('claimIframe');
+    if(!f || claimFrameLoaded) return;
+    var src = f.getAttribute('data-src');
+    if(!src) return;
+    claimFrameLoaded = true;
+    f.setAttribute('src', src);
+    f.addEventListener('load', function(){
+      var box = document.getElementById('claimFrame');
+      if(box) box.classList.add('loaded');
+    });
+    /* 로딩이 늦어도 8초 뒤에는 가림막을 거둡니다 (실패하면 앱 자체 오류 화면이 보임) */
+    setTimeout(function(){
+      var box = document.getElementById('claimFrame');
+      if(box) box.classList.add('loaded');
+    }, 8000);
+  }
+  function fitClaimFrame(){
+    var box = document.getElementById('claimFrame');
+    if(!box) return;
+    var rect = box.getBoundingClientRect();
+    if(!rect.width && !rect.height) return;   /* 탭이 화면에 없을 때는 건너뜀 */
+    var top = rect.top + (window.pageYOffset || document.documentElement.scrollTop || 0);
+    var avail = (window.innerHeight || document.documentElement.clientHeight) - top - 20;
+    if(!isFinite(avail) || avail < 420) avail = 420;   /* 짧은 화면은 최소 420px — 페이지가 조금 스크롤됩니다 */
+    box.style.height = Math.round(avail) + 'px';
+    box.style.minHeight = '0';
+  }
+  function scheduleFitClaim(){
+    clearTimeout(claimFitTimer);
+    claimFitTimer = setTimeout(fitClaimFrame, 150);
   }
 
   function enterRoom(id){
@@ -3302,6 +3383,13 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     $$('.tab').forEach(function(t){
       t.addEventListener('click', function(){ switchTab(t.getAttribute('data-tab')); });
     });
+
+    /* v3.9.1 — 🧾 보험금 청구 iframe 높이를 화면·회전에 맞춤 */
+    window.addEventListener('resize', scheduleFitClaim);
+    window.addEventListener('orientationchange', function(){ setTimeout(fitClaimFrame, 260); });
+    if(window.visualViewport && window.visualViewport.addEventListener){
+      window.visualViewport.addEventListener('resize', scheduleFitClaim);
+    }
 
     $('#roomCards').addEventListener('click', function(e){
       var card = e.target.closest('.room-card');
@@ -7782,7 +7870,12 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
 
   /* 배포 자동 검증용 훅 (화면에는 아무 영향 없음 · 비밀 정보 없음) */
   window.__hennyTest = {
-    version: '3.9',
+    version: '3.9.1',
+    /* v3.9.1 — 🧾 보험금 청구 탭 검증용 */
+    claimFrame: function(){ return document.getElementById('claimFrame'); },
+    claimHeight: function(){ var b = document.getElementById('claimFrame'); return b ? b.style.height : ''; },
+    claimLoaded: function(){ var f = document.getElementById('claimIframe'); return !!(f && f.getAttribute('src')); },
+    fitClaimFrame: fitClaimFrame,
     isMobileTouch: isMobileTouch,
     memoKeysHtml: memoKeysHtml,
     insertMemoNewline: insertMemoNewline,
