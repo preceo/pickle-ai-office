@@ -1020,6 +1020,11 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
 @keyframes claimSpin{to{transform:rotate(360deg)}}
 .claim-frame.loaded .claim-loading{display:none}
 
+@media(min-width:760px){
+  /* 클레임메이트 앱 컬럼(640px)에 맞춰 폭을 잡습니다 — 넓은 화면에서 양옆 빈 자리가 크게 남지 않게 */
+  #view-claim{max-width:720px;margin:0 auto}
+}
+
 @media(max-width:520px){
   .claim-head{flex-wrap:wrap;align-items:center}
   .claim-head p{font-size:11.5px}
