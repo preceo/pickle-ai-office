@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>JK's AI 오피스 v3.9.1</title>
+<title>JK's AI 오피스 v3.10.0</title>
 <meta name="description" content="프라임에셋 지사장 정진규 대표님의 비주얼 AI 오피스 — 통합 스마트 검색, 월·주·일 캘린더(등록/수정/삭제·PDF), 고객 CRM·계약진행·보험금 청구, 노션 업무 매뉴얼, 4개 방과 5개 루틴." />
 <meta name="theme-color" content="#FAF7F2" />
 <meta name="color-scheme" content="light" />
@@ -265,7 +265,7 @@ a{color:var(--green-dark)}
 }
 .memo-hint{font-size:10.5px;color:#B0A496;margin-top:9px;text-align:right}
 
-/* ---------- v3.9 첨부(이미지·PDF) · 링크 ---------- */
+/* ---------- v3.9~3.10 첨부(이미지·PDF·문서) · 링크 ---------- */
 .mf-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
 .mf-main textarea{flex:0 0 auto;width:100%}
 .mf-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
@@ -282,6 +282,9 @@ a{color:var(--green-dark)}
 .mf-chips[hidden]{display:none}
 .mf-chip{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid #E7DFD2;border-radius:10px;padding:4px 6px;max-width:100%}
 .mf-chip.busy{border-color:#DBEACD;background:#F7FBF2}
+.mf-chip.err{border-color:#E7C9C0;background:#FBF3F0}
+.mf-chip.err .mf-csize{color:#C0705E}
+.mf-chip .mf-cname.long{max-width:110px}
 .mf-chip img{width:30px;height:30px;object-fit:cover;border-radius:7px;border:1px solid #EFE7DA;flex:0 0 auto}
 .mf-ico{width:30px;height:30px;display:grid;place-items:center;border-radius:7px;background:#F7F3EC;font-size:14px;flex:0 0 auto}
 .mf-cname{font-size:11.5px;color:#5C5147;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1454,7 +1457,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
       </div>
 
       <div class="about">
-        JK's AI 오피스 · v3.9.1<br />
+        JK's AI 오피스 · v3.10.0<br />
         <a href="https://github.com/preceo/pickle-ai-office" target="_blank" rel="noopener">github.com/preceo/pickle-ai-office</a>
       </div>
     </section>
@@ -1510,12 +1513,12 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
       <div class="mf-main">
         <textarea id="sheetMemoInput" rows="2" maxlength="4000" enterkeyhint="enter" placeholder="이 방에 지시·메모 남기기" aria-label="이 방 지시·메모 입력"></textarea>
         <div class="mf-tools">
-          <button type="button" class="mf-btn" data-attach="sheetMemoInput">📎 이미지·PDF</button>
+          <button type="button" class="mf-btn" data-attach="sheetMemoInput">📎 파일</button>
           <button type="button" class="mf-btn" data-link="sheetMemoInput">🔗 링크</button>
-          <span class="mf-note">파일당 10MB · 붙여넣기 가능</span>
+          <span class="mf-note">파일당 20MB · 최대 20개</span>
         </div>
         <ul class="mf-chips" id="chips-sheetMemoInput" data-att-in="sheetMemoInput" hidden></ul>
-        <input type="file" class="mf-file" id="file-sheetMemoInput" accept="image/*,application/pdf,.pdf" multiple hidden />
+        <input type="file" class="mf-file" id="file-sheetMemoInput" accept="image/*,application/pdf,.pdf,.hwp,.hwpx,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip" multiple hidden />
       </div>
       <button type="submit">남기기</button>
     </form>
@@ -2548,12 +2551,12 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
       +   '<div class="mf-main">'
       +     '<textarea id="memoInput" rows="2" maxlength="4000" enterkeyhint="enter" placeholder="' + (r.id === 'hq' ? '예) 내일 10시 고객 미팅 자료 준비' : '예) 이번 주에 처리할 일') + '" aria-label="지시·메모 입력"></textarea>'
       +     '<div class="mf-tools">'
-      +       '<button type="button" class="mf-btn" data-attach="memoInput">📎 이미지·PDF</button>'
+      +       '<button type="button" class="mf-btn" data-attach="memoInput">📎 파일</button>'
       +       '<button type="button" class="mf-btn" data-link="memoInput">🔗 링크</button>'
-      +       '<span class="mf-note">파일당 10MB · 붙여넣기 가능</span>'
+      +       '<span class="mf-note">파일당 20MB · 최대 20개</span>'
       +     '</div>'
       +     '<ul class="mf-chips" id="chips-memoInput" data-att-in="memoInput" hidden></ul>'
-      +     '<input type="file" class="mf-file" id="file-memoInput" accept="image/*,application/pdf,.pdf" multiple hidden />'
+      +     '<input type="file" class="mf-file" id="file-memoInput" accept="image/*,application/pdf,.pdf,.hwp,.hwpx,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip" multiple hidden />'
       +   '</div>'
       +   '<button type="submit">남기기</button>'
       + '</form>'
@@ -2829,10 +2832,10 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
   function taskTextFor(room, text){
     var base = '[오피스-' + room.name + '] ';
     var s = String(text || '');
-    var mk = s.match(/(?:\n?\[(?:이미지|PDF):[^\]\n]*\])+\s*$/);
+    var mk = s.match(/(?:\n?\[(?:이미지|PDF|파일):[^\]\n]*\])+\s*$/);
     var marks = mk ? mk[0].replace(/^\n+/, '').replace(/\s+$/, '') : '';
     var body = mk ? s.slice(0, mk.index) : s;
-    var room4 = 1900 - base.length - (marks ? marks.length + 1 : 0);
+    var room4 = ((live.serverVersion && crmVerLess(live.serverVersion, '3.10')) ? 1900 : ATT_TASK_MAX) - base.length - (marks ? marks.length + 1 : 0);
     if(room4 < 40) room4 = 40;
     if(body.length > room4) body = body.slice(0, room4 - 1) + '…';
     return base + body + (marks ? '\n' + marks : '');
@@ -2994,33 +2997,64 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
       return;
     }
 
-    /* 연동 — 드라이브에 올린 뒤 그 링크를 메모 끝에 붙여 작업함으로 */
-    el.setAttribute('data-busy', '1');
-    list.forEach(function(a){ a.busy = true; });
-    attRefresh(el.id);
-    var i = 0, done = [];
-    var fail = function(err){
-      list.forEach(function(a){ a.busy = false; });
-      attRefresh(el.id);
-      try{ el.removeAttribute('data-busy'); }catch(e){}
-      toast('첨부 전송 실패 · ' + ((err && err.message) || '연결을 확인해 주세요') + ' — 메모는 그대로 뒀어요');
-    };
-    var step = function(){
-      if(i >= list.length){
-        var marks = done.map(attMarker).join('\n');
-        commitMemo(el, text + (text ? '\n' : '') + marks, rid);
-        attClear(el.id);
-        toast('첨부 ' + done.length + '개를 드라이브에 올리고 작업함에 등록했어요');
+    /* 서버 버전 확인 — v3.9에는 첨부 기능이 없고, v3.10부터 20개·20MB가 됩니다 */
+    if(live.serverVersion && crmVerLess(live.serverVersion, '3.9')){
+      toast('서버가 v' + live.serverVersion + '이에요 · Apps Script를 v3.10으로 재배포하면 첨부가 올라가요');
+      return;
+    }
+    if(live.serverVersion && crmVerLess(live.serverVersion, '3.10')){
+      var overCount = list.length > 10, overSize = false;
+      for(var k = 0; k < list.length; k++){
+        if(list[k].kind !== 'image' && Number(list[k].size || 0) > 10 * 1024 * 1024) overSize = true;
+      }
+      if(overCount || overSize){
+        toast('서버가 v' + live.serverVersion + '이에요 · 20개·20MB 첨부는 Apps Script v3.10으로 재배포한 뒤 됩니다');
         return;
       }
+    }
+
+    /* 연동 — 한 장씩 차례로 드라이브에 올립니다(20개까지). 실패한 파일은 입력창에 남깁니다 */
+    el.setAttribute('data-busy', '1');
+    list.forEach(function(a){ a.busy = false; a.err = ''; a.busyLabel = ''; });
+    var total = list.length, i = 0, done = [], failed = [];
+    var finish = function(){
+      try{ el.removeAttribute('data-busy'); }catch(e){}
+      /* 성공분만 칩에서 빼고 실패분은 남겨 재시도할 수 있게 합니다 */
+      attachPending[el.id] = (attachPending[el.id] || []).filter(function(a){ return failed.indexOf(a) > -1; });
+      attRefresh(el.id);
+      if(!done.length){
+        toast('첨부 전송 실패 · ' + ((failed[0] && failed[0].err) || '연결을 확인해 주세요') + ' — 메모와 파일은 그대로 뒀어요');
+        return;
+      }
+      var marks = done.map(attMarker).join('\n');
+      commitMemo(el, text + (text ? '\n' : '') + marks, rid);
+      attRefresh(el.id);   /* 새로 그려진 입력창에 실패한 칩을 다시 표시 */
+      if(failed.length){
+        toast('첨부 ' + done.length + '개 올림 · 실패 ' + failed.length + '개는 입력창에 남겼어요 (' + failed[0].err + ')');
+      } else {
+        toast('첨부 ' + done.length + '개를 드라이브에 올리고 작업함에 등록했어요');
+      }
+    };
+    var step = function(){
+      if(i >= total){ finish(); return; }
       var a = list[i];
+      a.busy = true; a.err = '';
+      a.busyLabel = '↓ ' + (i + 1) + '/' + total;
+      attRefresh(el.id);
       attUpload(a).then(function(res){
         done.push(res);
         a.busy = false;
         i++;
         attRefresh(el.id);
         step();
-      }).catch(fail);
+      }).catch(function(err){
+        a.busy = false;
+        a.err = (err && err.message) || '전송 실패';
+        failed.push(a);
+        i++;
+        attRefresh(el.id);
+        step();
+      });
     };
     step();
   }
@@ -3058,7 +3092,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
   }
 
   /* =========================================================
-     8b. v3.9 — 링크 표시 · 이미지·PDF 첨부
+     8b. v3.10 — 링크 표시 · 이미지·PDF·문서 첨부(20개)
      ---------------------------------------------------------
      · 메모 본문의 https://... 는 카드에서 바로 열리는 링크로 바뀝니다.
      · 이미지·PDF는 붙여넣기(Ctrl+V) · 드래그 · 📎 버튼으로 첨부하고,
@@ -3084,8 +3118,12 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     return '<a class="att att-pdf" href="' + attrEsc(url) + '" target="_blank" rel="noopener noreferrer" title="PDF 열기 (새 창)">'
       + '📄 <span class="att-nm">' + esc(name || 'PDF 파일') + '</span><span class="att-go">PDF</span></a>';
   }
+  function attFileHtml(name, url){
+    return '<a class="att att-pdf" href="' + attrEsc(url) + '" target="_blank" rel="noopener noreferrer" title="파일 열기 (새 창)">'
+      + '📎 <span class="att-nm">' + esc(name || '첨부 파일') + '</span><span class="att-go">파일</span></a>';
+  }
   function attPlainHtml(kind, name){
-    return '<span class="att att-plain">' + (kind === 'pdf' ? '📄' : '🖼') + ' <span class="att-nm">' + esc(name || '') + '</span></span>';
+    return '<span class="att att-plain">' + (kind === 'pdf' ? '📄' : (kind === 'file' ? '📎' : '🖼')) + ' <span class="att-nm">' + esc(name || '') + '</span></span>';
   }
   /* 본문 텍스트 → 안전한 HTML (첨부 마커 + URL 링크화) */
   function linkifyHtml(s){
@@ -3095,8 +3133,10 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     function stash(html){ slots.push(html); return PH + (slots.length - 1) + PH; }
     out = out.replace(/\[이미지:\s*(https?:\/\/[^\s\]]+?)\s*\]/g, function(m, u){ return stash(attImageHtml(u, '이미지')); });
     out = out.replace(/\[PDF:\s*([^\]\n|]+?)\s*\|\s*(https?:\/\/[^\s\]]+?)\s*\]/g, function(m, n, u){ return stash(attPdfHtml(n, u)); });
+    out = out.replace(/\[파일:\s*([^\]\n|]+?)\s*\|\s*(https?:\/\/[^\s\]]+?)\s*\]/g, function(m, n, u){ return stash(attFileHtml(n, u)); });
     out = out.replace(/\[이미지:\s*([^\]\n]+?)\s*\]/g, function(m, n){ return stash(attPlainHtml('image', n)); });
     out = out.replace(/\[PDF:\s*([^\]\n|]+?)\s*\]/g, function(m, n){ return stash(attPlainHtml('pdf', n)); });
+    out = out.replace(/\[파일:\s*([^\]\n|]+?)\s*\]/g, function(m, n){ return stash(attPlainHtml('file', n)); });
     out = esc(out);
     out = out.replace(/(https?:\/\/[^\s<>"'\u0001]+|www\.[^\s<>"'\u0001]+)/g, function(u){
       var tail = '';
@@ -3109,7 +3149,9 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     return out.replace(/\u0001(\d+)\u0001/g, function(m, i){ return slots[Number(i)] || ''; });
   }
 
-  var ATT_MAX_MB = 10, ATT_MAX_COUNT = 5, ATT_MAX_SIDE = 1800;
+  var ATT_MAX_MB = 20, ATT_MAX_COUNT = 20, ATT_MAX_SIDE = 1800;
+  var ATT_TASK_MAX = 12000;   /* v3.10 — add_task 글자 상한(20개 링크가 잘리지 않게) */
+  var ATT_DOC_RE = /\.(pdf|hwp|hwpx|docx?|xlsx?|pptx?|txt|csv|zip|rar|7z)$/i;
   var attachPending = { memoInput: [], sheetMemoInput: [] };
   var memoDraft = { memoInput: '', sheetMemoInput: '' };
 
@@ -3120,6 +3162,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     if(type === 'application/pdf' || /\.pdf$/.test(name)) return 'pdf';
     if(type && type.indexOf('image/') === 0) return 'image';
     if(!type && /\.(png|jpe?g|webp|gif|bmp|heic|heif)$/.test(name)) return 'image';
+    if(ATT_DOC_RE.test(name)) return 'file';   /* v3.10 — 한글·오피스 문서도 드라이브 링크로 첨부 */
     return '';
   }
   function fmtBytes(n){
@@ -3138,17 +3181,19 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
       host.innerHTML = list.map(function(a){
         var ico = a.thumb
           ? '<img src="' + attrEsc(a.thumb) + '" alt="" />'
-          : '<span class="mf-ico">' + (a.kind === 'pdf' ? '📄' : '🖼') + '</span>';
-        return '<li class="mf-chip' + (a.busy ? ' busy' : '') + '" data-att="' + attrEsc(a.id) + '">' + ico
+          : '<span class="mf-ico">' + (a.kind === 'pdf' ? '📄' : (a.kind === 'file' ? '📎' : '🖼')) + '</span>';
+        var state = a.busy ? (a.busyLabel || '올리는 중…') : (a.err ? '실패' : fmtBytes(a.size));
+        return '<li class="mf-chip' + (a.busy ? ' busy' : '') + (a.err ? ' err' : '') + '" data-att="' + attrEsc(a.id) + '"'
+          + (a.err ? ' title="' + attrEsc(a.err) + '"' : '') + '>' + ico
           + '<span class="mf-cname">' + esc(a.name) + '</span>'
-          + '<span class="mf-csize">' + (a.busy ? '올리는 중…' : fmtBytes(a.size)) + '</span>'
+          + '<span class="mf-csize">' + esc(state) + '</span>'
           + '<button type="button" class="mf-x" data-att-del="' + attrEsc(a.id) + '" aria-label="' + esc(a.name) + ' 첨부 삭제"'
           + (a.busy ? ' disabled' : '') + '>✕</button></li>';
       }).join('');
     }
     var btns = document.querySelectorAll('[data-attach="' + inputId + '"]');
     for(var i = 0; i < btns.length; i++){
-      btns[i].innerHTML = '📎 이미지·PDF' + (list.length ? ' <b>' + list.length + '</b>' : '');
+      btns[i].innerHTML = '📎 파일' + (list.length ? ' <b>' + list.length + '</b>' : '');
     }
   }
 
@@ -3178,14 +3223,16 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     if(!attachPending[inputId]) attachPending[inputId] = [];
     var list = attachPending[inputId];
     if(!files || !files.length) return 0;
-    var skipped = [], added = 0;
+    var skipped = [], added = 0, more = 0;
     for(var i = 0; i < files.length; i++){
       var f = files[i];
       if(!f) continue;
-      if(list.length >= ATT_MAX_COUNT){ skipped.push('한 번에 ' + ATT_MAX_COUNT + '개까지 첨부할 수 있어요'); break; }
+      if(list.length >= ATT_MAX_COUNT){ more++; continue; }
       var kind = attKindOf(f);
-      if(!kind){ skipped.push((f.name || '파일') + ' — 이미지·PDF만 첨부돼요'); continue; }
-      if(Number(f.size || 0) > ATT_MAX_MB * 1024 * 1024){ skipped.push((f.name || '파일') + ' — ' + ATT_MAX_MB + 'MB 초과'); continue; }
+      if(!kind){ skipped.push((f.name || '파일') + ' — 이미지·PDF·문서만 첨부돼요'); continue; }
+      /* 사진은 올리기 전에 줄이므로 큰 원본도 받습니다(문서·PDF만 용량을 먼저 봅니다) */
+      if(kind !== 'image' && Number(f.size || 0) > ATT_MAX_MB * 1024 * 1024){ skipped.push((f.name || '파일') + ' — ' + ATT_MAX_MB + 'MB 초과'); continue; }
+      if(kind === 'image' && Number(f.size || 0) > 40 * 1024 * 1024){ skipped.push((f.name || '파일') + ' — 40MB 초과 사진은 올릴 수 없어요'); continue; }
       var att = {
         id: 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
         kind: kind, name: f.name || (kind === 'image' ? 'image.png' : 'file.pdf'),
@@ -3196,8 +3243,9 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
       if(kind === 'image') attLoadThumb(att, inputId);
     }
     attRefresh(inputId);
-    if(skipped.length) toast(skipped[0]);
-    else if(added) toast(added + '개 첨부 · 남기기를 누르면 함께 전송돼요');
+    if(more) skipped.push('한 번에 ' + ATT_MAX_COUNT + '개까지예요 · 지금 ' + attCount(inputId) + '개');
+    if(skipped.length) toast(skipped[0] + (added ? ' · ' + added + '개는 첨부됨' : ''));
+    else if(added) toast(added + '개 첨부 (' + attCount(inputId) + '/' + ATT_MAX_COUNT + ') · 남기기를 누르면 함께 전송돼요');
     return added;
   }
   function attRemove(inputId, id){
@@ -3258,44 +3306,64 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
       fr.readAsDataURL(file);
     });
   }
+  function attUploadError(data){
+    var code = (data && data.error) ? String(data.error) : 'unknown';
+    var msg = code === 'unauthorized' ? '비밀번호가 맞지 않아요 · 설정에서 다시 연결해 주세요'
+      : code === 'unknown_action' ? ('서버(' + (live.serverVersion ? 'v' + live.serverVersion : '구버전') + ')에 첨부 기능이 없어요 · Apps Script를 v3.10으로 다시 배포해 주세요')
+      : code === 'file_too_large' ? ('파일이 너무 커요 · ' + ATT_MAX_MB + 'MB 이하만 올릴 수 있어요')
+      : code === 'empty_data' ? '파일 내용이 비어 있어요 · 다른 파일로 시도해 주세요'
+      : code === 'empty_file_name' ? '파일 이름을 읽지 못했어요 · 다시 선택해 주세요'
+      : code === 'bad_base64' ? '파일이 전송 중 손상됐어요 · 다시 시도해 주세요'
+      : code === 'drive_failed' ? ('드라이브 저장 실패 · ' + String((data && data.message) || '').slice(0, 120))
+      : code === 'server_error' ? ('서버 오류 · ' + String((data && data.message) || '').slice(0, 120))
+      : code === 'busy' ? '서버가 다른 작업 중이에요 · 잠시 뒤 다시 시도해 주세요'
+      : ('업로드 실패 (' + code + ')');
+    var err = new Error(msg);
+    err.code = code;
+    return err;
+  }
+  function attUploadOnce(att, file){
+    var f = file || att.file;
+    return fileToBase64(f).then(function(b64){
+      if(b64.length > 28 * 1024 * 1024) throw new Error('파일이 너무 커요 · ' + ATT_MAX_MB + 'MB 이하만 올릴 수 있어요');
+      return withTimeout(conn.url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'upload_file', passcode: conn.passcode,
+          fileName: f.name || att.name, mimeType: f.type || 'application/octet-stream',
+          base64Data: b64
+        })
+      }, 180000);
+    }).then(function(data){
+      if(!data || data.ok !== true) throw attUploadError(data);
+      return { kind: att.kind, name: String(data.name || f.name || att.name), url: String(data.url || '') };
+    });
+  }
+  /* 네트워크가 끊긴 경우만 한 번 더 시도합니다(시간 초과는 중복 업로드를 피해 재시도하지 않음) */
+  function attNetError(err){
+    var m = String((err && err.message) || '');
+    return !err.code && /failed to fetch|load failed|network|네트워크 error|^fetch/i.test(m);
+  }
   function attUpload(att){
     return attCompress(att.file).then(function(f){
       att.file = f;
       att.size = Number(f.size || att.size || 0);
-      return fileToBase64(f).then(function(b64){
-        if(b64.length > 14 * 1024 * 1024) throw new Error('파일이 너무 커요 · ' + ATT_MAX_MB + 'MB 이하');
-        return withTimeout(conn.url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'upload_file', passcode: conn.passcode,
-            fileName: f.name || att.name, mimeType: f.type || 'application/octet-stream',
-            base64Data: b64
-          })
-        }, 120000);
-      }).then(function(data){
-        if(!data || data.ok !== true){
-          var code = (data && data.error) ? String(data.error) : 'unknown';
-          var msg = code === 'unauthorized' ? '비밀번호가 맞지 않아요'
-            : code === 'unknown_action' ? 'Apps Script를 v3.9로 다시 배포해 주세요'
-            : code === 'file_too_large' ? '파일이 너무 커요 · ' + ATT_MAX_MB + 'MB 이하'
-            : code === 'drive_failed' ? ('드라이브 저장 실패 · ' + String((data && data.message) || '').slice(0, 120))
-            : ('업로드 실패 (' + code + ')');
-          var err = new Error(msg);
-          err.code = code;
-          throw err;
-        }
-        return { kind: att.kind, name: String(data.name || f.name || att.name), url: String(data.url || '') };
+      return attUploadOnce(att, f).catch(function(err){
+        if(!attNetError(err)) throw err;
+        return new Promise(function(r){ setTimeout(r, 900); }).then(function(){ return attUploadOnce(att, f); });
       });
     });
   }
   function attMarker(a){
     if(a.kind === 'image') return '[이미지: ' + a.url + ']';
-    return '[PDF: ' + a.name + ' | ' + a.url + ']';
+    if(a.kind === 'pdf') return '[PDF: ' + a.name + ' | ' + a.url + ']';
+    return '[파일: ' + a.name + ' | ' + a.url + ']';
   }
   function attLocalMarker(a){
     if(a.kind === 'image') return '[이미지: ' + a.name + ' (로컬)]';
-    return '[PDF: ' + a.name + ' (로컬)]';
+    if(a.kind === 'pdf') return '[PDF: ' + a.name + ' (로컬)]';
+    return '[파일: ' + a.name + ' (로컬)]';
   }
 
   function insertMemoLink(inputId){
@@ -3766,7 +3834,11 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
         clearTimeout(timer);
         var data = null;
         try{ data = JSON.parse(text); }catch(e){ data = null; }
-        if(!data) reject(new Error('응답을 해석하지 못했어요 · 배포 액세스를 "모든 사용자"로 확인해 주세요'));
+        if(!data){
+          var bad = new Error('서버가 JSON 대신 다른 화면을 돌려줬어요 · Apps Script 배포(액세스: 모든 사용자)와 DriveApp 권한 승인을 확인해 주세요');
+          bad.code = 'bad_response';
+          reject(bad);
+        }
         else resolve(data);
       }).catch(function(err){
         if(finished) return;
@@ -3796,7 +3868,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
         var code = (data && data.error) ? String(data.error) : 'unknown';
         var msg = code === 'unauthorized' ? '비밀번호가 맞지 않아요'
           : code === 'server_error' ? ('서버 오류 · ' + String((data && data.message) || '').slice(0, 120))
-          : code === 'unknown_action' ? '서버에 이 기능이 없어요 · Apps Script를 v3.9로 다시 배포해 주세요'
+          : code === 'unknown_action' ? '서버에 이 기능이 없어요 · Apps Script를 v3.10으로 다시 배포해 주세요'
           : code === 'mail_failed' ? String((data && data.message) || '틱틱 메일을 보내지 못했어요')
           : code === 'mail_quota' ? String((data && data.message) || '메일 발송 한도를 다 썼어요')
           : code === 'not_editable' ? String((data && data.message) || '이 일정은 수정할 수 없어요')
@@ -3913,7 +3985,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
       renderContracts();
       toast(!live.serverVersion ? '연결됐어요 · 실시간 연동 ON'
         : (crmVerLess(live.serverVersion, '3.5')
-          ? ('연결됐어요 · 서버가 v' + live.serverVersion + ' 이에요. Apps Script v3.9로 재배포해 주세요')
+          ? ('연결됐어요 · 서버가 v' + live.serverVersion + ' 이에요. Apps Script v3.10으로 재배포해 주세요')
           : ('연결됐어요 · 실시간 연동 ON (v' + live.serverVersion + ')')));
       syncAll();
     }).catch(function(err){
@@ -4891,7 +4963,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     if(!total) rows = '<tr class="pr-empty"><td colspan="5">이 기간에는 등록된 일정이 없습니다.</td></tr>';
     var html = '<div class="pr-doc">'
       + '<div class="pr-top"><h1>일정표</h1><span class="pr-sub">' + esc(title) + '</span></div>'
-      + '<div class="pr-meta">출력 ' + nowLabel().full + ' · 총 ' + total + '건 · JK\'s AI 오피스 v3.9</div>'
+      + '<div class="pr-meta">출력 ' + nowLabel().full + ' · 총 ' + total + '건 · JK\'s AI 오피스 v3.10</div>'
       + '<table class="pr-table"><thead><tr><th>날짜</th><th>시간</th><th>일정</th><th>장소</th><th>캘린더</th></tr></thead><tbody>' + rows + '</tbody></table>'
       + '<div class="pr-foot"><span>프라임에셋 · 센텀마크 양양 관리단</span><span>JK\'s AI 오피스</span></div>'
       + '</div>';
@@ -5001,12 +5073,12 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     return Math.round((d.getTime() - t.getTime()) / 86400000);
   }
   function crmOldHtml(){
-    return '<div class="crm-notice"><b>Apps Script를 v3.9로 다시 배포해 주세요.</b>'
+    return '<div class="crm-notice"><b>Apps Script를 v3.10으로 다시 배포해 주세요.</b>'
       + ' 지금 서버는 ' + (live.serverVersion ? ('v' + esc(live.serverVersion)) : '구버전') + ' 이라 고객 CRM 기능이 없어요.'
       + '<ol><li>script.google.com → 기존 프로젝트 열기</li>'
-      + '<li>Code.gs 전체를 새 <b>pickle_office_apps_script.txt</b>(v3.9)로 교체</li>'
+      + '<li>Code.gs 전체를 새 <b>pickle_office_apps_script.txt</b>(v3.10)로 교체</li>'
       + '<li>[저장] → [배포] → [배포 관리] → 수정 → 버전 <b>새 버전</b> → [배포]</li>'
-      + '<li>앱 ⚙️ 설정 → [연결 테스트] → <b>v3.9</b> 확인</li></ol></div>';
+      + '<li>앱 ⚙️ 설정 → [연결 테스트] → <b>v3.10</b> 확인</li></ol></div>';
   }
 
   function crmCard(c, q){
@@ -5601,12 +5673,12 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     return !!v && crmVerLess(v, '3.8');
   }
   function ctOldHtml(){
-    return '<div class="crm-notice"><b>Apps Script를 v3.9로 다시 배포해 주세요.</b>'
+    return '<div class="crm-notice"><b>Apps Script를 v3.10으로 다시 배포해 주세요.</b>'
       + ' 지금 서버는 ' + (live.serverVersion ? ('v' + esc(live.serverVersion)) : '구버전') + ' 이라 계약진행 기능이 없어요.'
       + '<ol><li>script.google.com → 기존 프로젝트 열기</li>'
-      + '<li>Code.gs 전체를 새 <b>pickle_office_apps_script.txt</b>(v3.9)로 교체</li>'
+      + '<li>Code.gs 전체를 새 <b>pickle_office_apps_script.txt</b>(v3.10)로 교체</li>'
       + '<li>[저장] → [배포] → [배포 관리] → 수정 → 버전 <b>새 버전</b> → [배포]</li>'
-      + '<li>앱 ⚙️ 설정 → [연결 테스트] → <b>v3.9</b> 확인</li></ol></div>';
+      + '<li>앱 ⚙️ 설정 → [연결 테스트] → <b>v3.10</b> 확인</li></ol></div>';
   }
 
   function ctCard(c, q){
@@ -5661,7 +5733,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     var syncEl = $('#ctCount');
     if(syncEl){
       syncEl.textContent = !hasConn() ? ''
-        : (ctServerOld() || live.ctOld ? 'v3.9 재배포 필요'
+        : (ctServerOld() || live.ctOld ? 'v3.10 재배포 필요'
         : (live.ctBusy ? '불러오는 중…'
         : (live.ctError ? '오류 · ' + live.ctError
         : (live.lastCt ? ('동기화 ' + hm(live.lastCt) + ' · ' + cnt.total + '건') : ''))));
@@ -5677,7 +5749,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
       return;
     }
     if(live.ctConfigured === false){
-      host.innerHTML = '<div class="crm-notice"><b>CRM 시트 ID가 아직 비어 있어요.</b> Apps Script 설정의 <b>CRM_SHEET_ID</b>에 ‘AI BRIEF CRM 고객상담-V2’ 스프레드시트 ID를 넣고 새 버전(v3.9)으로 배포해 주세요. 계약진행 탭도 같은 시트 안에 있습니다.</div>';
+      host.innerHTML = '<div class="crm-notice"><b>CRM 시트 ID가 아직 비어 있어요.</b> Apps Script 설정의 <b>CRM_SHEET_ID</b>에 ‘AI BRIEF CRM 고객상담-V2’ 스프레드시트 ID를 넣고 새 버전(v3.10)으로 배포해 주세요. 계약진행 탭도 같은 시트 안에 있습니다.</div>';
       return;
     }
     if(live.ctBusy && !(live.contracts || []).length){
@@ -5733,7 +5805,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
   function ctSetStage(key, stage){
     var c = ctById(key);
     if(!c) return;
-    if(ctServerOld() || live.ctOld){ toast('Apps Script를 v3.9로 다시 배포해 주세요'); return; }
+    if(ctServerOld() || live.ctOld){ toast('Apps Script를 v3.10으로 다시 배포해 주세요'); return; }
     var prev = c.stage;
     if(prev === stage) return;
     c.stage = stage;
@@ -5885,7 +5957,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
   }
   function openCtAdd(){
     if(!hasConn()){ switchTab('settings'); toast('먼저 설정에서 연동해 주세요'); return; }
-    if(ctServerOld() || live.ctOld){ toast('Apps Script를 v3.9로 다시 배포해 주세요'); return; }
+    if(ctServerOld() || live.ctOld){ toast('Apps Script를 v3.10으로 다시 배포해 주세요'); return; }
     if(live.ctConfigured === false){ toast('Apps Script의 CRM_SHEET_ID를 먼저 채워 주세요'); return; }
     ctState.mode = 'add';
     ctState.editing = '';
@@ -7875,7 +7947,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
 
   /* 배포 자동 검증용 훅 (화면에는 아무 영향 없음 · 비밀 정보 없음) */
   window.__hennyTest = {
-    version: '3.9.1',
+    version: '3.10.0',
     /* v3.9.1 — 🧾 보험금 청구 탭 검증용 */
     claimFrame: function(){ return document.getElementById('claimFrame'); },
     claimHeight: function(){ var b = document.getElementById('claimFrame'); return b ? b.style.height : ''; },
@@ -7934,12 +8006,14 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     enterRoom: enterRoom,
     linkifyHtml: linkifyHtml,
     taskTextFor: taskTextFor,
-    /* v3.9 — 이미지·PDF 첨부 · 링크 */
+    /* v3.9~3.10 — 이미지·PDF·문서 첨부 · 링크 */
     attach: {
+      max: ATT_MAX_COUNT,
+      maxMB: ATT_MAX_MB,
       add: function(inputId, files){ return attAddFiles(inputId || 'memoInput', files); },
       list: function(inputId){
         return (attachPending[inputId || 'memoInput'] || []).map(function(a){
-          return { id: a.id, kind: a.kind, name: a.name, size: a.size, busy: !!a.busy };
+          return { id: a.id, kind: a.kind, name: a.name, size: a.size, busy: !!a.busy, err: a.err || '' };
         });
       },
       remove: function(inputId, id){ attRemove(inputId || 'memoInput', id); return attCount(inputId || 'memoInput'); },
@@ -7953,6 +8027,8 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
       submitMemoInput(el);
       return true;
     },
+    /* 배포 검증용 — 서버 버전을 흔내서 첨부 제한 안내를 확인할 때 */
+    serverVersion: function(v){ if(v !== undefined) live.serverVersion = String(v || ''); return live.serverVersion; },
     memoState: function(roomId){ return (state.memos[roomId || activeRoom] || []).map(function(m){ return { text: m.text, done: !!m.done, taskSync: m.taskSync || '' }; }); },
     autoGrowMemo: autoGrowMemo,
     switchTab: switchTab,

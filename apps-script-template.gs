@@ -27,6 +27,15 @@
  *     ← 이 단계를 빠뜨리면 앱은 계속 옛 버전을 봅니다.
  *  4) 앱에서 [연결 테스트] → 설정에 "v3.5" 가 보이면 완료
  *
+ * v3.9 → v3.10 업데이트 (📎 파일 첨부 20개 · 파일당 20MB · 긴 지시문)
+ *  1) Code.gs 전체를 이 파일로 교체 — 단 PASSCODE 줄만 지금 쓰는 값으로 바꿔 두세요
+ *     (SHEET_ID·CRM_SHEET_ID·NOTION 값은 이 파일에 채워져 있습니다)
+ *  2) [저장] → [배포] → [배포 관리] → 연필(수정) → 버전: "새 버전" → [배포]
+ *  3) 앱에서 [연결 테스트] → "v3.10" 이 보이면 완료
+ *  ※ 바뀐 점: upload_file 파일당 상한 10MB → 20MB, add_task 글자 상한 2000 → 12000자
+ *            (20개 첨부 링크가 잘리지 않게), ping 응답에 fileMaxMB 추가
+ *  ※ 코드는 v3.9와 거의 같습니다 — DriveApp 권한은 v3.9에서 이미 승인했다면 그대로 동작합니다.
+ *
  * v3.8 → v3.9 업데이트 (📎 방 메모에 이미지·PDF 첨부 — 구글 드라이브 업로드)
  *  1) Code.gs 전체를 이 파일로 교체 — 단 PASSCODE 줄만 지금 쓰는 값으로 바꿔 두세요
  *     (SHEET_ID·CRM_SHEET_ID·NOTION 값은 이 파일에 채워져 있습니다)
@@ -126,7 +135,8 @@ var CRM_COLS     = 18;                    // A~R 18개 컬럼 고정
 
 /* 첨부 파일 (v3.9 · 선택) — 드라이브에 이 이름의 폴더를 만들어 둡니다 */
 var FILE_FOLDER  = 'JK_Office_Files';     // 없으면 내 드라이브 최상위에 새로 만듭니다
-var MAX_FILE_MB  = 10;                    // 파일 1개 최대 크기(MB)
+var MAX_FILE_MB  = 20;                    // 파일 1개 최대 크기(MB) — v3.10
+var MAX_FILE_COUNT = 20;                  // 한 번에 첨부 최대 개수(앱과 같은 값)
 
 /* ===================== 라우팅 ===================== */
 function doGet(e) {
@@ -156,7 +166,7 @@ function handle(p) {
       return out({ ok: false, error: 'unauthorized' });
     }
     if (action === 'ping') {
-      return out({ ok: true, time: now(), tz: tz(), version: '3.9', notionConfigured: notionOn(), crmConfigured: crmOn(), contractConfigured: crmOn(), fileFolder: FILE_FOLDER });
+      return out({ ok: true, time: now(), tz: tz(), version: '3.10', notionConfigured: notionOn(), crmConfigured: crmOn(), contractConfigured: crmOn(), fileFolder: FILE_FOLDER, fileMaxMB: MAX_FILE_MB, fileMaxCount: MAX_FILE_COUNT });
     }
     if (action === 'calendar') {
       return out({ ok: true, time: now(), events: readCalendar(p.start, p.end, Number(p.days || DEFAULT_DAYS)) });
@@ -576,7 +586,7 @@ function readTasks(limit) {
 function addTask(p) {
   var task = String(p.task || '').trim();
   if (!task) return { ok: false, error: 'empty_task' };
-  if (task.length > 2000) task = task.slice(0, 2000);   // v3.9 — 첨부 링크가 잘리지 않게 500 → 2000
+  if (task.length > 12000) task = task.slice(0, 12000);   // v3.10 — 첨부 링크 20개가 잘리지 않게 2000 → 12000
   var category = String(p.category || OFFICE_TAG).trim() || OFFICE_TAG;
   if (category.length > 40) category = category.slice(0, 40);
 
