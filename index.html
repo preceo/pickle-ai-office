@@ -3030,7 +3030,9 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
       commitMemo(el, text + (text ? '\n' : '') + marks, rid);
       attRefresh(el.id);   /* 새로 그려진 입력창에 실패한 칩을 다시 표시 */
       if(failed.length){
-        toast('첨부 ' + done.length + '개 올림 · 실패 ' + failed.length + '개는 입력창에 남겼어요 (' + failed[0].err + ')');
+        setTimeout(function(){
+          toast('첨부 ' + done.length + '개 올림 · 실패 ' + failed.length + '개는 입력창에 남겼어요 (' + failed[0].err + ')');
+        }, 1300);   /* 작업함 등록 알림 뒤에 실패 안내가 보이도록 */
       } else {
         toast('첨부 ' + done.length + '개를 드라이브에 올리고 작업함에 등록했어요');
       }
