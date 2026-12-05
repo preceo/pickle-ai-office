@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>JK's AI 오피스 v3.10.0</title>
+<title>JK's AI 오피스 v3.11.0</title>
 <meta name="description" content="프라임에셋 지사장 정진규 대표님의 비주얼 AI 오피스 — 통합 스마트 검색, 월·주·일 캘린더(등록/수정/삭제·PDF), 고객 CRM·계약진행·보험금 청구, 노션 업무 매뉴얼, 4개 방과 5개 루틴." />
 <meta name="theme-color" content="#FAF7F2" />
 <meta name="color-scheme" content="light" />
@@ -897,6 +897,63 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
 #ctNext,#ctMemo{min-height:52px}
 .sr-badge.contract{background:#F3F6EE;color:#6F8A5A;border-color:#E3EBD8}
 
+/* ---------- 🚗 계약진행 서브탭 · 자동차 만기 (v3.11) ---------- */
+.ct-subtabs{display:flex;gap:5px;margin:0 2px 12px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:4px;box-shadow:var(--shadow)}
+.ct-subtabs button{flex:1;min-width:0;border:0;background:transparent;color:#8B7F73;font:inherit;font-size:12.5px;font-weight:600;padding:9px 6px;border-radius:11px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
+.ct-subtabs button:hover{background:#FBF8F3}
+.ct-subtabs button.on{background:var(--green-soft);color:var(--green-dark)}
+.ct-subtabs button b{font-size:10.5px;background:#EFE7D8;color:#8B7F73;border-radius:999px;padding:1px 6px;font-variant-numeric:tabular-nums}
+.ct-subtabs button.on b{background:#DCECD0;color:var(--green-dark)}
+.ar-gauge{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 2px 10px}
+.ar-g{background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px 10px;box-shadow:var(--shadow);min-width:0}
+.ar-g b{display:block;font-size:22px;line-height:1.1;font-variant-numeric:tabular-nums;font-family:var(--display);color:#33291F}
+.ar-g small{display:block;font-size:10.5px;color:#9A8D80;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ar-g.warn b{color:#B07A2A}
+.ar-g.hot b{color:#B4543F}
+.ar-list{display:grid;gap:8px}
+@media (min-width:720px){ .ar-list{grid-template-columns:1fr 1fr} }
+.ar-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:11px 12px;box-shadow:var(--shadow);min-width:0}
+.ar-card.done{background:#FBFDF8;border-color:#DFEBD4}
+.ar-card.past{border-color:#EFCFC4;background:#FFFCFA}
+.ar-top{display:flex;align-items:flex-start;gap:8px}
+.ar-plate{display:inline-flex;align-items:center;border-radius:6px;padding:2px 7px 3px;background:#FCFBF4;color:#14161A;border:1.5px solid #2A2E34;font-size:12.5px;font-weight:700;letter-spacing:.05em;white-space:nowrap}
+.ar-plate.k-업무용{background:#F7E39B}
+.ar-plate.k-영업용{background:#D3E7C8}
+.ar-plate.none{background:transparent;border-style:dashed;color:#A09383;font-weight:500;letter-spacing:0}
+.ar-dd{margin-left:auto;text-align:right;line-height:1}
+.ar-dd b{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;font-family:var(--display);color:#8B7F73}
+.ar-dd small{display:block;font-size:9.5px;color:#A09383;margin-top:3px;white-space:nowrap}
+.ar-dd.near b{color:#B07A2A}
+.ar-dd.soon b,.ar-dd.past b{color:#B4543F}
+.ar-dd.done b{color:#4F8A5C;font-size:15px}
+.ar-who{margin-top:7px;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.ar-who h4{margin:0;font-size:15px;font-family:var(--display);color:#33291F}
+.ar-who span{font-size:11.5px;color:#9A8D80}
+.ar-spec{margin-top:3px;font-size:11.5px;color:#8D8175;display:flex;flex-wrap:wrap;gap:2px 8px}
+.ar-co{margin-top:5px;font-size:12px;color:#6C6156;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.ar-co b{color:#33291F}
+.ar-co .prem{margin-left:auto;font-weight:700;color:var(--green-dark);font-variant-numeric:tabular-nums}
+.ar-tags{margin-top:6px;display:flex;gap:4px;flex-wrap:wrap}
+.ar-tag{font-size:10.5px;border-radius:999px;padding:1px 7px;background:#F7F2E9;border:1px solid #EFE7D8;color:#8B7F73;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ar-tag.ok{background:#EFF6F0;border-color:#D8EADB;color:#4F8A5C}
+.ar-tag.no{background:#FBEDE8;border-color:#F0D8CF;color:#B4644F}
+.ar-bar{height:4px;border-radius:3px;background:#F1EADF;margin-top:8px;overflow:hidden}
+.ar-bar i{display:block;height:100%;background:#DDBB6A;border-radius:3px}
+.ar-card.done .ar-bar i{background:#8DBE78}
+.ar-foot{display:flex;align-items:center;gap:6px;margin-top:9px;padding-top:8px;border-top:1px dashed #EFE7D8}
+.ar-end{font-size:11px;color:#9A8D80;white-space:nowrap}
+.ar-end b{color:#4A4038;font-variant-numeric:tabular-nums}
+.ar-foot .sp{flex:1;min-width:0}
+.ar-foot .btn{padding:5px 9px;font-size:11px;flex:0 0 auto;min-width:0}
+.ar-stage{border:1px solid var(--line);border-radius:999px;background:#fff;color:#6C6156;font:inherit;font-size:11px;font-weight:600;padding:4px 8px;cursor:pointer;max-width:100px;appearance:none;-webkit-appearance:none;text-align:center;text-align-last:center}
+.ar-stage.s-완료{background:#EFF6F0;border-color:#D8EADB;color:#4F8A5C;font-weight:700}
+.ar-stage.s-안내전{background:#FCF6E7;border-color:#F0E3C2;color:#96773A}
+.ar-stage.s-안내완료{background:#F2F7EC;border-color:#E2ECD8;color:#6F8A5A}
+.ar-stage.s-설계중{background:#EEF4FA;border-color:#D6E5F1;color:#4E7FA8}
+.ar-seg{display:flex;gap:5px;margin:2px 0 8px}
+.ar-seg button{flex:1;border:1px solid var(--line);background:#FCFAF6;border-radius:10px;padding:7px 0;font:inherit;font-size:12px;color:#8B7F73;cursor:pointer}
+.ar-seg button.on{background:var(--green-soft);border-color:#D8EADB;color:var(--green-dark);font-weight:700}
+
 /* ---------- ⚡ 빠른 입력 (v3.6) ---------- */
 .qi{background:#FBF8F1;border:1px solid #EFE7D8;border-radius:16px;padding:9px 10px 8px}
 .qi[hidden]{display:none}
@@ -1215,8 +1272,13 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     <section class="view" id="view-contracts" data-view="contracts">
       <div class="section-head">
         <h2>계약진행</h2>
-        <p>AI BRIEF CRM 고객상담-V2 · 계약진행 시트 실시간</p>
+        <p id="ctSubTitle">AI BRIEF CRM 고객상담-V2 · 계약진행 시트 실시간</p>
       </div>
+      <div class="ct-subtabs" role="tablist" aria-label="계약진행 구분">
+        <button type="button" class="on" role="tab" aria-selected="true" data-ctsub="contract">📝 장기·일반 계약</button>
+        <button type="button" role="tab" aria-selected="false" data-ctsub="auto">🚗 자동차 만기 <b id="arSubCount">0</b></button>
+      </div>
+      <div id="ctPanel">
       <div class="crm-bar">
         <div class="crm-chips ct-chips" id="ctChips" role="group" aria-label="진행단계 필터">
           <button type="button" data-ctf="all" class="on">전체 <b>0</b></button>
@@ -1261,6 +1323,36 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
       </div>
       <div id="ctBody"></div>
       <p class="cal-foot">계약진행 시트와 그대로 연동돼요 · 카드를 누르면 수정, 단계 배지를 누르면 바로 바뀝니다</p>
+      </div><!-- /ctPanel -->
+
+      <!-- 🚗 자동차 만기 (v3.11 · '자동차보험  정리' · 종합장) -->
+      <div id="arPanel" hidden>
+        <div class="ar-gauge" id="arGauge" aria-label="만기 요약">
+          <div class="ar-g warn"><b id="arG30">0</b><small>한 달 안에 만기</small></div>
+          <div class="ar-g"><b id="arGMonth">0</b><small>이번 달 만기</small></div>
+          <div class="ar-g hot"><b id="arGOver">0</b><small>지난 만기 미처리</small></div>
+        </div>
+        <div class="crm-bar">
+          <div class="crm-chips ct-chips" id="arChips" role="group" aria-label="만기 필터">
+            <button type="button" data-arf="d30" class="on">D-30 <b>0</b></button>
+            <button type="button" data-arf="month">이번 달 <b>0</b></button>
+            <button type="button" data-arf="overdue">지난 만기 <b>0</b></button>
+            <button type="button" data-arf="all">전체 <b>0</b></button>
+            <button type="button" data-arf="done">완료 <b>0</b></button>
+          </div>
+          <label class="crm-search ct">
+            <span aria-hidden="true">🔎</span>
+            <input id="arSearch" type="search" placeholder="계약자·차량번호·보험사·메모" aria-label="자동차 만기 검색" autocomplete="off" />
+          </label>
+          <span class="crm-count ct-count" id="arCount"></span>
+          <div class="crm-acts ct-acts">
+            <button class="btn small" type="button" id="arRefresh">새로고침</button>
+            <a class="btn small" id="arSheetLink" href="#" target="_blank" rel="noopener" hidden>시트 열기</a>
+          </div>
+        </div>
+        <div id="arBody"></div>
+        <p class="cal-foot">‘자동차보험  정리’ 종합장 탭과 그대로 연동돼요 · 진행상태를 바꾸면 시트 F열(진행사항)에 바로 저장됩니다</p>
+      </div>
     </section>
 
     <!-- ================= 🧾 보험금 청구 (v3.9.1) ================= -->
@@ -1457,7 +1549,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
       </div>
 
       <div class="about">
-        JK's AI 오피스 · v3.10.0<br />
+        JK's AI 오피스 · v3.11.0<br />
         <a href="https://github.com/preceo/pickle-ai-office" target="_blank" rel="noopener">github.com/preceo/pickle-ai-office</a>
       </div>
     </section>
@@ -1689,6 +1781,26 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     <option value="동양생명"></option><option value="흥국화재"></option><option value="AIA생명"></option>
     <option value="라이나생명"></option><option value="처브라이프"></option><option value="푸르덴셜생명"></option>
   </datalist>
+</div>
+
+<!-- 🚗 자동차 만기 · 안내문 모달 (v3.11) -->
+<div class="modal-back" id="arBack"></div>
+<div class="modal" id="arModal" role="dialog" aria-modal="true" aria-labelledby="arModalTitle">
+  <div class="md-head">
+    <h3 id="arModalTitle">안내문</h3>
+    <span class="ev-cal" id="arModalMeta"></span>
+    <button class="icon-btn" id="arClose" aria-label="닫기">✕</button>
+  </div>
+  <div class="ar-seg" id="arSeg">
+    <button type="button" data-armode="kakao" class="on">카톡으로</button>
+    <button type="button" data-armode="sms">문자로 (짧게)</button>
+  </div>
+  <label class="fld"><span>보낼 내용 — 고쳐서 쓰세요</span><textarea id="arMsgBox" rows="11" spellcheck="false"></textarea></label>
+  <p class="md-note" id="arMsgNote">보내는 건 대표님이 직접 하시면 됩니다. 복사한 뒤 카톡·문자에 붙여 넣고 필요한 부분만 고치세요.</p>
+  <div class="md-foot">
+    <button class="btn primary" type="button" id="arMsgCopy">복사하기</button>
+    <button class="btn" type="button" id="arCancel">닫기</button>
+  </div>
 </div>
 
 <div id="printArea" aria-hidden="true"></div>
@@ -2753,6 +2865,12 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     if(name === 'contracts'){
       renderContracts();
       if(hasConn() && Date.now() - live.lastCt > CT_STALE) syncContracts(true);
+      if(arState.sub === 'auto'){
+        arRender();
+        if(hasConn() && Date.now() - live.lastAr > AR_STALE) arSync(true);
+      } else if(hasConn() && !live.lastAr){
+        arSync(true);          /* 서브탭 배지(🚗 자동차 만기 D-30) 숫자를 미리 채웁니다 */
+      }
     }
     if(name === 'claim'){
       loadClaimFrame();
@@ -3774,7 +3892,8 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     serverVersion: '',
     manuals: [], notionConfigured: null, lastManuals: 0, mnBusy: false, mnError: '',
     crm: [], crmBusy: false, lastCrm: 0, crmError: '', crmOld: false, crmConfigured: null,
-    contracts: [], ctBusy: false, lastCt: 0, ctError: '', ctOld: false, ctConfigured: null
+    contracts: [], ctBusy: false, lastCt: 0, ctError: '', ctOld: false, ctConfigured: null,
+    auto: [], arBusy: false, lastAr: 0, arError: '', arOld: false, arConfigured: null, arSheetUrl: ''
   };
 
   function loadConn(){
@@ -4965,7 +5084,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     if(!total) rows = '<tr class="pr-empty"><td colspan="5">이 기간에는 등록된 일정이 없습니다.</td></tr>';
     var html = '<div class="pr-doc">'
       + '<div class="pr-top"><h1>일정표</h1><span class="pr-sub">' + esc(title) + '</span></div>'
-      + '<div class="pr-meta">출력 ' + nowLabel().full + ' · 총 ' + total + '건 · JK\'s AI 오피스 v3.10</div>'
+      + '<div class="pr-meta">출력 ' + nowLabel().full + ' · 총 ' + total + '건 · JK\'s AI 오피스 v3.11</div>'
       + '<table class="pr-table"><thead><tr><th>날짜</th><th>시간</th><th>일정</th><th>장소</th><th>캘린더</th></tr></thead><tbody>' + rows + '</tbody></table>'
       + '<div class="pr-foot"><span>프라임에셋 · 센텀마크 양양 관리단</span><span>JK\'s AI 오피스</span></div>'
       + '</div>';
@@ -6171,6 +6290,466 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     ctRenderPtypes();
     ctProdPreview();
   }
+
+  /* =========================================================
+     12-b5. 🚗 자동차 만기 (v3.11 · '자동차보험  정리' · 종합장 탭)
+     계약진행 탭 안의 서브탭 — 시트를 읽어 D-day·필터·안내문·진행상태를 다룹니다.
+     ========================================================= */
+  var AR_STALE = 60000;
+  var AR_STAGES = ['안내전', '안내완료', '설계중', '진행중', '준비중', '완료'];
+  var AR_WD = ['일', '월', '화', '수', '목', '금', '토'];
+  var arState = { sub: 'contract', filter: 'd30', q: '', row: 0, mode: 'kakao' };
+
+  function arPad2(n){ return (n < 10 ? '0' : '') + n; }
+  function arToday(){
+    var d = new Date();
+    return d.getFullYear() + '-' + arPad2(d.getMonth() + 1) + '-' + arPad2(d.getDate());
+  }
+  function arUtc(iso){
+    var p = String(iso).split('-');
+    return Date.UTC(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+  }
+  function arKey(s){
+    var m = String(s == null ? '' : s).trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    return m ? m[0] : '';
+  }
+  function arDays(end){
+    var k = arKey(end);
+    if(!k) return null;
+    return Math.round((arUtc(k) - arUtc(arToday())) / 86400000);
+  }
+  function arDot(iso){ return iso ? String(iso).replace(/-/g, '.') : ''; }
+  function arWon(v){
+    var s = String(v == null ? '' : v).trim();
+    if(!s) return '';
+    if(/원$/.test(s)) return s;
+    var n = Number(s.replace(/[^0-9]/g, ''));
+    return n ? n.toLocaleString('ko-KR') + '원' : s;
+  }
+  function arNorm(it){
+    var o = it || {};
+    var st = String(o.status || '').trim();
+    var end = arKey(o.end);
+    var x = {
+      row: Number(o.rowIndex || 0),
+      customer: String(o.customer || ''),
+      insured: String(o.insured || ''),
+      kind: String(o.kind || ''),
+      car: String(o.car || ''),
+      plate: String(o.plate || ''),
+      status: st,
+      start: arKey(o.start),
+      end: end,
+      driver: String(o.driver || ''),
+      age: String(o.age || ''),
+      fromCo: String(o.fromCo || ''),
+      toCo: String(o.toCo || ''),
+      premium: String(o.premium || ''),
+      design: String(o.design || ''),
+      safe: String(o.safe || ''),
+      dday: arDays(end),
+      done: st === '완료',
+      progress: 0
+    };
+    if(x.start && x.end && x.dday !== null){
+      var span = (arUtc(x.end) - arUtc(x.start)) || 1;
+      x.progress = Math.max(0, Math.min(100, Math.round((arUtc(arToday()) - arUtc(x.start)) / span * 100)));
+    }
+    if(x.done) x.progress = 100;
+    return x;
+  }
+  function arById(row){
+    var list = live.auto || [];
+    for(var i = 0; i < list.length; i++){ if(String(list[i].row) === String(row)) return list[i]; }
+    return null;
+  }
+  function arCounts(){
+    var c = { all: 0, d30: 0, month: 0, overdue: 0, done: 0 };
+    var mk = arToday().slice(0, 7);
+    (live.auto || []).forEach(function(x){
+      if(x.dday === null) return;
+      c.all++;
+      if(x.done){ c.done++; return; }
+      if(x.dday >= 0 && x.dday <= 30) c.d30++;
+      if(x.end.slice(0, 7) === mk) c.month++;
+      if(x.dday < 0) c.overdue++;
+    });
+    return c;
+  }
+  function arPass(x){
+    var f = arState.filter;
+    if(f === 'done') return x.done;
+    if(f === 'all') return true;
+    if(f === 'd30') return !x.done && x.dday !== null && x.dday >= 0 && x.dday <= 30;
+    if(f === 'month') return !x.done && !!x.end && x.end.slice(0, 7) === arToday().slice(0, 7);
+    if(f === 'overdue') return !x.done && x.dday !== null && x.dday < 0;
+    return true;
+  }
+  function arMatch(x, q){
+    if(!q) return true;
+    var hay = [x.customer, x.insured, x.car, x.plate, x.fromCo, x.toCo, x.design, x.status, x.driver, x.age].join(' ').toLowerCase();
+    return hay.indexOf(String(q).toLowerCase()) >= 0;
+  }
+  function arBucket(x){
+    if(x.done) return 3;
+    if(x.dday < 0) return 1;
+    if(x.dday <= 30) return 0;
+    return 2;
+  }
+  function arSort(a, b){
+    var ka = arBucket(a), kb = arBucket(b);
+    if(ka !== kb) return ka - kb;
+    function v(x, k){
+      if(k === 1) return -x.dday;
+      if(k === 3) return Math.abs(x.dday);
+      return x.dday;
+    }
+    var da = v(a, ka), db = v(b, kb);
+    if(da !== db) return da - db;
+    return String(a.customer).localeCompare(String(b.customer));
+  }
+  function arDD(x){
+    if(x.dday === null) return { cls: 'far', num: '–', label: '만기일 미기재' };
+    if(x.done) return { cls: 'done', num: '완료', label: '갱신 완료' };
+    if(x.dday < 0) return { cls: 'past', num: String(-x.dday), label: '일 지남' };
+    if(x.dday === 0) return { cls: 'soon', num: '0', label: '오늘 만기' };
+    if(x.dday <= 30) return { cls: 'near', num: String(x.dday), label: '일 남음' };
+    return { cls: 'far', num: String(x.dday), label: '일 남음' };
+  }
+  function arKorDate(iso){
+    var m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if(!m) return '';
+    var d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    return Number(m[1]) + '년 ' + Number(m[2]) + '월 ' + Number(m[3]) + '일 (' + AR_WD[d.getDay()] + ')';
+  }
+
+  function arCard(x){
+    var dd = arDD(x);
+    var cls = 'ar-card' + (x.done ? ' done' : '') + (!x.done && x.dday !== null && x.dday < 0 ? ' past' : '');
+    var plate = x.plate
+      ? '<span class="ar-plate k-' + esc(x.kind) + '">' + esc(x.plate) + '</span>'
+      : '<span class="ar-plate none">차량번호 없음</span>';
+    var carLine = [x.car, x.kind].filter(function(s){ return !!s; }).join(' · ');
+    var spec = [];
+    if(x.driver) spec.push('<span>' + esc(x.driver) + '</span>');
+    if(x.age) spec.push('<span>' + esc(x.age) + '</span>');
+    if(x.insured && x.insured !== x.customer) spec.push('<span>피보험자 ' + esc(x.insured) + '</span>');
+    var co = '';
+    if(x.fromCo || x.toCo || x.premium){
+      co = '<div class="ar-co">' + esc(x.fromCo || '–') + '<span>→</span><b>' + esc(x.toCo || '–') + '</b>' +
+        (x.premium ? '<span class="prem">' + arWon(x.premium) + '</span>' : '') + '</div>';
+    }
+    var tags = '';
+    var safe = x.safe;
+    if(safe){
+      if(safe === 'O' || safe.indexOf('가능') === 0) tags += '<span class="ar-tag ok">안전운전 특약 가능</span>';
+      else if(safe === 'X' || safe.indexOf('불가') === 0) tags += '<span class="ar-tag no">안전운전 ' + esc(safe.replace('불가-', '불가 · ')) + '</span>';
+      else tags += '<span class="ar-tag">안전운전 ' + esc(safe) + '</span>';
+    }
+    if(x.design) tags += '<span class="ar-tag">' + esc(x.design) + '</span>';
+    var opts = AR_STAGES.slice();
+    if(x.status && opts.indexOf(x.status) < 0) opts.unshift(x.status);
+    var sel = '<select class="ar-stage s-' + esc(x.status) + '" data-ar-stage="' + x.row + '" aria-label="' + esc(x.customer || '고객') + ' 진행상태 바꾸기">' +
+      opts.map(function(o){ return '<option value="' + esc(o) + '"' + (o === x.status ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') +
+      '</select>';
+    return '<article class="' + cls + '" data-ar-row="' + x.row + '">' +
+      '<div class="ar-top">' + plate +
+        '<div class="ar-dd ' + dd.cls + '"><b>' + esc(dd.num) + '</b><small>' + esc(dd.label) + '</small></div>' +
+      '</div>' +
+      '<div class="ar-who"><h4>' + esc(x.customer || '(이름 없음)') + '</h4>' + (carLine ? '<span>' + esc(carLine) + '</span>' : '') + '</div>' +
+      (spec.length ? '<div class="ar-spec">' + spec.join('') + '</div>' : '') +
+      co +
+      (!x.done && x.start && x.end ? '<div class="ar-bar"><i style="width:' + x.progress + '%"></i></div>' : '') +
+      (tags ? '<div class="ar-tags">' + tags + '</div>' : '') +
+      '<div class="ar-foot">' +
+        '<span class="ar-end">' + (x.end ? '만기 <b>' + arDot(x.end) + '</b>' : '<span class="ar-tag">만기일 미기재</span>') + '</span>' +
+        '<span class="sp"></span>' +
+        '<button class="btn small" type="button" data-ar-msg="' + x.row + '">💬 안내문</button>' +
+        sel +
+      '</div></article>';
+  }
+
+  function arServerOld(){
+    var v = String(live.serverVersion || '');
+    return !!v && crmVerLess(v, '3.11');
+  }
+
+  function arShown(){
+    var q = arState.q.trim();
+    return (live.auto || []).filter(function(x){ return x.dday !== null && arPass(x) && arMatch(x, q); }).sort(arSort);
+  }
+
+  function arRender(){
+    var host = $('#arBody');
+    if(!host) return;
+    var c = arCounts();
+    var g30 = $('#arG30'), gm = $('#arGMonth'), go = $('#arGOver'), sub = $('#arSubCount');
+    if(g30) g30.textContent = String(c.d30);
+    if(gm) gm.textContent = String(c.month);
+    if(go) go.textContent = String(c.overdue);
+    if(sub) sub.textContent = String(c.d30);
+    $$('#arChips button').forEach(function(b){
+      var k = b.getAttribute('data-arf');
+      b.classList.toggle('on', k === arState.filter);
+      var n = b.querySelector('b');
+      if(n) n.textContent = String(k === 'all' ? c.all : (c[k] || 0));
+    });
+    var cntEl = $('#arCount');
+    if(cntEl){
+      cntEl.textContent = !hasConn() ? ''
+        : (arServerOld() || live.arOld ? 'v3.11 재배포 필요'
+        : (live.arBusy ? '불러오는 중…'
+        : (live.arError ? '오류 · ' + live.arError
+        : (live.lastAr ? ('동기화 ' + hm(live.lastAr) + ' · ' + c.all + '대') : ''))));
+    }
+    var link = $('#arSheetLink');
+    if(link){
+      if(live.arSheetUrl){ link.href = live.arSheetUrl; link.hidden = false; }
+      else { link.hidden = true; }
+    }
+    if(!hasConn()){
+      host.innerHTML = '<div class="crm-lock"><div class="lk">🚗</div><h3>자동차 만기를 보려면 연동이 필요해요</h3>'
+        + '<p>설정에서 <b>Apps Script 웹앱 URL · 비밀번호</b>를 연결하면<br />‘자동차보험  정리’ 시트의 종합장 탭을 그대로 읽어옵니다.</p>'
+        + '<button class="btn primary" type="button" data-act="go-conn">설정에서 연결하기 →</button></div>';
+      return;
+    }
+    if(arServerOld() || live.arOld){
+      host.innerHTML = '<div class="crm-notice"><b>Apps Script를 v3.11으로 다시 배포해 주세요.</b>'
+        + ' 지금 서버는 ' + (live.serverVersion ? ('v' + esc(live.serverVersion)) : '구버전') + ' 이라 자동차 만기 기능이 없어요.'
+        + '<ol><li>script.google.com 에서 기존 프로젝트 열기</li>'
+        + '<li>Code.gs 전체를 새 <b>pickle_office_apps_script.txt</b>(v3.11)로 교체</li>'
+        + '<li>[저장] → [배포] → [배포 관리] → 수정 → 버전 “새 버전” → [배포]</li>'
+        + '<li>앱 ⚙️ 설정 → [연결 테스트] → <b>v3.11</b> 확인</li></ol></div>';
+      return;
+    }
+    if(live.arConfigured === false){
+      host.innerHTML = '<div class="crm-notice"><b>AUTO_SHEET_ID가 아직 비어 있어요.</b> Apps Script 설정의 <b>AUTO_SHEET_ID</b>에 ‘자동차보험  정리’ 스프레드시트 ID를 넣고 새 버전(v3.11)으로 배포해 주세요.</div>';
+      return;
+    }
+    if(live.arBusy && !(live.auto || []).length){
+      host.innerHTML = '<div class="crm-empty">자동차 만기를 불러오는 중…</div>';
+      return;
+    }
+    if(live.arError && !(live.auto || []).length){
+      host.innerHTML = '<div class="crm-empty">자동차 만기를 불러오지 못했어요 · ' + esc(live.arError)
+        + '<br /><button class="btn small" type="button" id="arRetry">다시 시도</button></div>';
+      var rt = $('#arRetry');
+      if(rt) rt.addEventListener('click', function(){ arSync(true); });
+      return;
+    }
+    var q = arState.q.trim();
+    var list = arShown();
+    if(!list.length){
+      host.innerHTML = '<div class="crm-empty">' + (q
+        ? '‘' + esc(q) + '’에 맞는 차량이 없어요.'
+        : '이 조건에 해당하는 차량이 없어요.<br />다른 필터를 눌러 보세요.') + '</div>';
+      return;
+    }
+    host.innerHTML = '<div class="ar-list">' + list.map(arCard).join('') + '</div>';
+  }
+
+  function arSync(silent){
+    if(!hasConn()){ arRender(); return Promise.resolve(false); }
+    if(live.arBusy) return Promise.resolve(false);
+    live.arBusy = true;
+    arRender();
+    return apiCall('get_auto_renewals').then(function(d){
+      live.auto = (d.items || []).map(arNorm);
+      live.arSheetUrl = d.sheetUrl || '';
+      live.lastAr = Date.now();
+      live.arBusy = false;
+      live.arError = '';
+      live.arOld = false;
+      live.arConfigured = true;
+      markResult(true);
+      arRender();
+      return true;
+    }).catch(function(err){
+      live.arBusy = false;
+      live.arError = (err && err.message) || '자동차 만기를 불러오지 못했어요';
+      var code = err && err.code;
+      if(code === 'unknown_action') live.arOld = true;
+      if(code === 'auto_not_configured') live.arConfigured = false;
+      arRender();
+      if(!silent) toast('자동차 만기 · ' + live.arError);
+      return false;
+    });
+  }
+
+  function arSwitchSub(sub){
+    arState.sub = sub === 'auto' ? 'auto' : 'contract';
+    $$('.ct-subtabs [data-ctsub]').forEach(function(b){
+      var on = b.getAttribute('data-ctsub') === arState.sub;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    var ct = $('#ctPanel'), ar = $('#arPanel'), t = $('#ctSubTitle');
+    if(ct) ct.hidden = arState.sub !== 'contract';
+    if(ar) ar.hidden = arState.sub !== 'auto';
+    if(t) t.textContent = arState.sub === 'auto'
+      ? '‘자동차보험  정리’ 종합장 탭 실시간'
+      : 'AI BRIEF CRM 고객상담-V2 · 계약진행 시트 실시간';
+    if(arState.sub === 'auto'){
+      arRender();
+      if(hasConn() && Date.now() - live.lastAr > AR_STALE) arSync(true);
+    }
+  }
+
+  /* 안내문 작성 — 카톡(자세히) · 문자(짧게) */
+  function arMsg(x, mode){
+    var name = x.customer || '';
+    var car = x.car || '차량';
+    var plate = x.plate ? ' ' + x.plate : '';
+    var end = arKorDate(x.end);
+    var driver = [x.driver, x.age].filter(function(s){ return !!s; }).join(' · ');
+    var safeOk = /^(O|가능)/.test(String(x.safe || '').trim());
+    var prem = x.premium ? arWon(x.premium) : '';
+    var toCo = x.toCo || '';
+    var fromCo = x.fromCo || '';
+    if(mode === 'sms'){
+      var s = '[' + name + '님] 안녕하세요, 프라임에셋 정진규입니다. ' + car + plate + ' 자동차보험이 ' + end + ' 만기예요. ';
+      if(toCo || prem) s += (toCo ? toCo + ' 기준 ' : '') + (prem ? prem + '으로 ' : '') + '준비해 두었습니다. ';
+      s += '만기 전에 통화 가능하실 때 알려 주세요. 감사합니다.';
+      return s;
+    }
+    var L = [];
+    L.push('안녕하세요, ' + name + '님. 프라임에셋 정진규입니다.');
+    L.push('');
+    L.push(car + plate + ' 자동차보험 만기가 ' + end + '입니다.');
+    if(fromCo || driver) L.push('지금은 ' + (fromCo ? fromCo + ' 보험으로 ' : '') + (driver ? driver + ' 조건으로 ' : '') + '가입되어 있습니다.');
+    L.push('');
+    if(toCo || prem) L.push('이번 갱신은 ' + (toCo ? toCo + ' 쪽으로 ' : '') + (prem ? prem + ' 조건을 ' : '조건을 ') + '잡아 두었습니다.');
+    if(safeOk) L.push('티맵 안전운전 할인 특약도 함께 적용해 볼 수 있습니다.');
+    L.push('');
+    L.push('만기 전에 잠깐 통화 가능하실 때 알려 주시면, 조건 비교해서 가장 좋은 쪽으로 정리해 드리겠습니다.');
+    L.push('편하신 시간에 답 주시면 맞춰 연락드리겠습니다. 감사합니다.');
+    L.push('');
+    L.push('프라임에셋 정진규');
+    return L.join('\n');
+  }
+
+  function arOpenMsg(row){
+    var x = arById(row);
+    if(!x) return;
+    arState.row = row;
+    arState.mode = 'kakao';
+    var t = $('#arModalTitle'), meta = $('#arModalMeta');
+    if(t) t.textContent = '💬 ' + (x.customer || '고객') + '님 안내문';
+    if(meta) meta.textContent = [x.car, x.plate, x.end ? arDot(x.end) + ' 만기' : ''].filter(function(s){ return !!s; }).join(' · ');
+    var box = $('#arMsgBox');
+    if(box) box.value = arMsg(x, 'kakao');
+    $$('#arSeg button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-armode') === 'kakao'); });
+    var back = $('#arBack'), md = $('#arModal');
+    if(back) back.classList.add('open');
+    if(md) md.classList.add('open');
+  }
+  function arCloseMsg(){
+    var back = $('#arBack'), md = $('#arModal');
+    if(back) back.classList.remove('open');
+    if(md) md.classList.remove('open');
+  }
+  function arCopyMsg(){
+    var box = $('#arMsgBox');
+    if(!box) return;
+    var txt = box.value;
+    function ok(){ toast('복사했어요 · 카톡에 붙여 넣으세요'); arCloseMsg(); }
+    function bad(){ try{ box.focus(); box.select(); }catch(e){} toast('글상자에서 길게 눌러 복사해 주세요'); }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(ok, function(){
+        try{ if(document.execCommand('copy')) return ok(); }catch(e){}
+        bad();
+      });
+      return;
+    }
+    try{
+      box.focus(); box.select(); box.setSelectionRange(0, txt.length);
+      if(document.execCommand && document.execCommand('copy')) return ok();
+    }catch(e){}
+    bad();
+  }
+
+  /* 진행상태 — 시트 F열(진행사항)에 바로 저장 (낙관적 갱신, 실패하면 되돌림) */
+  function arSetStatus(row, status, sel){
+    var x = arById(row);
+    if(!x) return;
+    var prev = x.status;
+    if(prev === status) return;
+    if(arServerOld() || live.arOld){
+      if(sel) sel.value = prev;
+      toast('Apps Script를 v3.11으로 다시 배포해 주세요');
+      return;
+    }
+    x.status = status;
+    x.done = status === '완료';
+    arRender();
+    apiCall('update_auto_renewal', {
+      rowIndex: x.row,
+      expectCustomer: x.customer,
+      expectPlate: String(x.plate || '').replace(/\s+/g, ''),
+      status: status
+    }).then(function(d){
+      if(d && d.item) applyArItem(d.item);
+      arRender();
+      toast('‘' + (x.customer || '고객') + '’ ' + status + ' · 시트에 저장했어요');
+    }).catch(function(err){
+      var cur = arById(row);
+      if(cur){ cur.status = prev; cur.done = prev === '완료'; }
+      arRender();
+      var code = err && err.code;
+      if(code === 'unknown_action'){ live.arOld = true; arRender(); }
+      toast('시트에 저장하지 못했어요 · ' + ((err && err.message) || '연결을 확인해 주세요'));
+    });
+  }
+  function applyArItem(raw){
+    var x = arNorm(raw);
+    if(!x.row) return;
+    if(!live.auto) live.auto = [];
+    for(var i = 0; i < live.auto.length; i++){
+      if(live.auto[i].row === x.row){ live.auto[i] = x; return; }
+    }
+  }
+
+  (function arWire(){
+    var tabs = $('#view-contracts .ct-subtabs');
+    if(!tabs) return;
+    tabs.addEventListener('click', function(e){
+      var b = e.target.closest ? e.target.closest('[data-ctsub]') : null;
+      if(b) arSwitchSub(b.getAttribute('data-ctsub'));
+    });
+    var panel = $('#arPanel');
+    panel.addEventListener('click', function(e){
+      var t = e.target;
+      var chip = t.closest ? t.closest('[data-arf]') : null;
+      if(chip){ arState.filter = chip.getAttribute('data-arf'); arRender(); return; }
+      var mb = t.closest ? t.closest('[data-ar-msg]') : null;
+      if(mb){ arOpenMsg(mb.getAttribute('data-ar-msg')); return; }
+    });
+    panel.addEventListener('change', function(e){
+      var s = e.target;
+      if(s && s.getAttribute && s.getAttribute('data-ar-stage')) arSetStatus(s.getAttribute('data-ar-stage'), s.value, s);
+    });
+    var rf = $('#arRefresh');
+    if(rf) rf.addEventListener('click', function(){ arSync(false).then(function(ok){ if(ok) toast('시트에서 새로 불러왔어요'); }); });
+    var se = $('#arSearch');
+    if(se) se.addEventListener('input', function(){ arState.q = se.value || ''; arRender(); });
+    $$('#arSeg button').forEach(function(b){
+      b.addEventListener('click', function(){
+        arState.mode = b.getAttribute('data-armode');
+        $$('#arSeg button').forEach(function(y){ y.classList.toggle('on', y === b); });
+        var x = arById(arState.row);
+        var box = $('#arMsgBox');
+        if(x && box) box.value = arMsg(x, arState.mode);
+      });
+    });
+    var cp = $('#arMsgCopy');
+    if(cp) cp.addEventListener('click', arCopyMsg);
+    var cl = $('#arClose');
+    if(cl) cl.addEventListener('click', arCloseMsg);
+    var cn = $('#arCancel');
+    if(cn) cn.addEventListener('click', arCloseMsg);
+    var bk = $('#arBack');
+    if(bk) bk.addEventListener('click', arCloseMsg);
+  })();
 
   /* =========================================================
      12-c. ⚡ 빠른 입력 — 스마트 분석 · 폼 자동 완성 (v3.6)
@@ -7949,7 +8528,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
 
   /* 배포 자동 검증용 훅 (화면에는 아무 영향 없음 · 비밀 정보 없음) */
   window.__hennyTest = {
-    version: '3.10.0',
+    version: '3.11.0',
     /* v3.9.1 — 🧾 보험금 청구 탭 검증용 */
     claimFrame: function(){ return document.getElementById('claimFrame'); },
     claimHeight: function(){ var b = document.getElementById('claimFrame'); return b ? b.style.height : ''; },
@@ -8190,6 +8769,41 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
 
   /* v3.8 — 📝 계약진행 검증 훅 (crm 훅 안에 정의해 두었으니 최상위로도 내보냅니다) */
   window.__hennyTest.contracts = window.__hennyTest.crm.contracts;
+
+  /* v3.11 — 🚗 자동차 만기 검증 훅 (실제 시트 없이 화면만 확인할 때) */
+  window.__hennyTest.auto = {
+    render: arRender,
+    switchSub: arSwitchSub,
+    items: function(){
+      return (live.auto || []).map(function(x){ return { row: x.row, customer: x.customer, plate: x.plate, end: x.end, dday: x.dday, status: x.status }; });
+    },
+    preview: function(items, opts){
+      opts = opts || {};
+      conn = { url: 'https://preview.local/exec', passcode: 'preview' };
+      live.on = true; live.error = '';
+      live.serverVersion = opts.version === undefined ? (window.__hennyTest.version || '3.11') : String(opts.version || '');
+      live.arOld = !!(live.serverVersion && crmVerLess(live.serverVersion, '3.11'));
+      live.arConfigured = opts.autoConfigured === undefined ? true : !!opts.autoConfigured;
+      live.auto = (items || []).map(arNorm);
+      live.arSheetUrl = opts.sheetUrl || '';
+      live.arBusy = false; live.arError = opts.error || ''; live.lastAr = Date.now();
+      arSwitchSub('auto');
+      arRender();
+      return live.auto.length;
+    },
+    filter: function(f){ arState.filter = f || 'd30'; arRender(); return arCounts()[arState.filter] || 0; },
+    search: function(q){ arState.q = String(q || ''); arRender(); return arShown().length; },
+    shown: function(){ return arShown().map(function(x){ return { row: x.row, customer: x.customer, plate: x.plate, dday: x.dday, status: x.status }; }); },
+    counts: arCounts,
+    message: function(row, mode){ var x = arById(row); return x ? arMsg(x, mode || 'kakao') : ''; },
+    openMsg: arOpenMsg,
+    closeMsg: arCloseMsg,
+    msgOpen: function(){ var m = $('#arModal'); return !!(m && m.classList.contains('open')); },
+    msgValue: function(){ var b = $('#arMsgBox'); return b ? b.value : ''; },
+    setStatus: arSetStatus,
+    state: function(){ return { sub: arState.sub, filter: arState.filter, q: arState.q }; },
+    oldHtml: arServerOld
+  };
 
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();

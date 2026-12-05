@@ -1,5 +1,5 @@
 /**
- * 헤니 AI 오피스 v3.9 — Google Apps Script 백엔드 (공개 템플릿)
+ * JK's AI 오피스 v3.11 — Google Apps Script 백엔드 (공개 템플릿)
  * ------------------------------------------------------------------
  * 이 파일은 공개 저장소(preceo/pickle-ai-office)에 올라가는 "빈 템플릿"입니다.
  * 실제 시트 ID·비밀번호·노션 토큰은 아래 상수에 직접 채워 넣으세요.
@@ -26,6 +26,14 @@
  *  3) [저장] → [배포] → [배포 관리] → 연필(수정) → 버전: "새 버전" → [배포]
  *     ← 이 단계를 빠뜨리면 앱은 계속 옛 버전을 봅니다.
  *  4) 앱에서 [연결 테스트] → 설정에 "v3.5" 가 보이면 완료
+ *
+ * v3.10 → v3.11 업데이트 (🚗 자동차보험 만기 · 계약진행 서브탭)
+ *  1) Code.gs 전체를 이 파일로 교체 — PASSCODE·AUTO_SHEET_ID 줄만 지금 쓰는 값으로 바꿔 두세요
+ *     (SHEET_ID·CRM_SHEET_ID·NOTION 값과 AUTO_SHEET_ID 는 이 파일에 채워져 있습니다)
+ *  2) [저장] → [배포] → [배포 관리] → 연필(수정) → 버전: "새 버전" → [배포]
+ *  3) 앱에서 [연결 테스트] → "v3.11" 이 보이면 완료
+ *  ※ 바뀐 점: '자동차보험  정리' 시트 종합장 탭을 읽고 진행사항을 쓰는 action 2개 추가
+ *            (get_auto_renewals · update_auto_renewal). 계약진행 탭 안의 '🚗 자동차 만기' 서브탭이 씁니다.
  *
  * v3.9 → v3.10 업데이트 (📎 파일 첨부 20개 · 파일당 20MB · 긴 지시문)
  *  1) Code.gs 전체를 이 파일로 교체 — 단 PASSCODE 줄만 지금 쓰는 값으로 바꿔 두세요
@@ -108,6 +116,9 @@
  *   action=delete_contract  rowIndex 행을 시트에서 삭제
  *   action=upload_file      파일(이미지·PDF)을 드라이브 'JK_Office_Files' 폴더에 저장
  *                           (fileName·mimeType·base64Data → { ok, fileId, url, name, mimeType, size })
+ *   action=get_auto_renewals  자동차보험 만기 목록 ('자동차보험  정리' · 종합장 탭)
+ *   action=update_auto_renewal rowIndex 로 찾아 진행사항(status)만 수정
+ *                           (expectCustomer·expectPlate 로 행 밀림 확인)
  *
  * 참고: 브라우저에서 POST application/json 을 보내면 preflight(OPTIONS)가 막혀
  *       CORS 오류가 납니다. 그래서 오피스 앱은 text/plain POST 를 먼저 시도하고
@@ -132,6 +143,10 @@ var NOTION_VERSION = '2022-06-28';
 var CRM_SHEET_ID = '여기에_CRM_시트ID';   // CRM 스프레드시트 ID
 var CRM_TAB      = '상담기록';            // CRM 탭 이름
 var CRM_COLS     = 18;                    // A~R 18개 컬럼 고정
+
+/* 자동차보험 만기 (v3.11 · 선택 · '자동차보험  정리' 시트의 종합장 탭) */
+var AUTO_SHEET_ID = '여기에_자동차보험_시트ID';   // '자동차보험  정리' 스프레드시트 ID
+var AUTO_TAB      = '종합장';             // 만기 목록이 있는 탭 이름
 
 /* 첨부 파일 (v3.9 · 선택) — 드라이브에 이 이름의 폴더를 만들어 둡니다 */
 var FILE_FOLDER  = 'JK_Office_Files';     // 없으면 내 드라이브 최상위에 새로 만듭니다
@@ -166,7 +181,7 @@ function handle(p) {
       return out({ ok: false, error: 'unauthorized' });
     }
     if (action === 'ping') {
-      return out({ ok: true, time: now(), tz: tz(), version: '3.10', notionConfigured: notionOn(), crmConfigured: crmOn(), contractConfigured: crmOn(), fileFolder: FILE_FOLDER, fileMaxMB: MAX_FILE_MB, fileMaxCount: MAX_FILE_COUNT });
+      return out({ ok: true, time: now(), tz: tz(), version: '3.11', notionConfigured: notionOn(), crmConfigured: crmOn(), contractConfigured: crmOn(), autoConfigured: autoOn(), fileFolder: FILE_FOLDER, fileMaxMB: MAX_FILE_MB, fileMaxCount: MAX_FILE_COUNT });
     }
     if (action === 'calendar') {
       return out({ ok: true, time: now(), events: readCalendar(p.start, p.end, Number(p.days || DEFAULT_DAYS)) });
@@ -221,6 +236,12 @@ function handle(p) {
     }
     if (action === 'upload_file') {
       return out(uploadFile(p));
+    }
+    if (action === 'get_auto_renewals') {
+      return out(autoList());
+    }
+    if (action === 'update_auto_renewal') {
+      return out(autoUpdate(p));
     }
     return out({ ok: false, error: 'unknown_action' });
   } catch (err) {
@@ -1269,6 +1290,151 @@ function ctDelete(p) {
     sh.deleteRow(row);
     SpreadsheetApp.flush();
     return { ok: true, time: now(), row: row, customer: name };
+  } catch (err) {
+    return { ok: false, error: 'write_failed', message: String(err) };
+  } finally {
+    try { lock.releaseLock(); } catch (err2) {}
+  }
+}
+
+/* ===================== 자동차보험 만기 (v3.11) ===================== */
+/*
+ * '자동차보험  정리' 시트의 '종합장' 탭 — 2행 헤더, 데이터는 3행부터.
+ *  A 계약자 | B 피보험자 | C 구분 | D 차명 | E 차량번호 | F 진행사항
+ *  G 시작일 | H 종료일 | I 운전자범위 | J 연령범위 | K 기존회사 | L 신규회사
+ *  M 보험료 | N 설계내용 | O 계약완료 여부 | P 안전운전
+ * 행 번호로 찾고, 계약자·차량번호가 다르면 저장을 막습니다(행이 밀렸다는 뜻).
+ */
+var AUTO_COLS = 16;
+var AUTO_HEADER_ROW = 2;
+var AUTO_C = {
+  customer: 1, insured: 2, kind: 3, car: 4, plate: 5, status: 6, start: 7, end: 8,
+  driver: 9, age: 10, fromCo: 11, toCo: 12, premium: 13, design: 14, doneFlag: 15, safe: 16
+};
+
+function autoOn() {
+  var id = String(AUTO_SHEET_ID || '').trim();
+  if (!id) return false;
+  if (id.indexOf('여기에') === 0) return false;
+  return true;
+}
+
+function autoSheet() {
+  if (!autoOn()) throw new Error('AUTO_SHEET_ID 가 설정되지 않았습니다');
+  var ss = SpreadsheetApp.openById(AUTO_SHEET_ID);
+  var sh = ss.getSheetByName(AUTO_TAB);
+  if (!sh) throw new Error('자동차보험 시트에서 "' + AUTO_TAB + '" 탭을 찾을 수 없습니다');
+  return sh;
+}
+
+/* '26-08-25' · '2026-08-25' · Date 셀 → 'YYYY-MM-DD' (못 읽으면 '') */
+function autoDate(v) {
+  if (!v) return '';
+  if (Object.prototype.toString.call(v) === '[object Date]') return fmtDate(v);
+  var s = String(v).trim();
+  var m = s.match(/^(\d{2,4})\s*[-./년]\s*(\d{1,2})\s*[-./월]\s*(\d{1,2})/);
+  if (m) {
+    var y = Number(m[1]);
+    if (y < 100) y += 2000;
+    var mo = Number(m[2]), dd = Number(m[3]);
+    if (mo >= 1 && mo <= 12 && dd >= 1 && dd <= 31) return y + '-' + pad2(mo) + '-' + pad2(dd);
+  }
+  var d = parseWhen(s);
+  return d ? fmtDate(d) : '';
+}
+
+function autoCell(r, key) {
+  return String(r[AUTO_C[key] - 1] == null ? '' : r[AUTO_C[key] - 1]).replace(/\u200b/g, '').trim();
+}
+
+function autoItem(r, row) {
+  return {
+    rowIndex: row,
+    customer: autoCell(r, 'customer'),
+    insured: autoCell(r, 'insured'),
+    kind: autoCell(r, 'kind'),
+    car: autoCell(r, 'car'),
+    plate: autoCell(r, 'plate'),
+    status: autoCell(r, 'status'),
+    start: autoDate(r[AUTO_C.start - 1]),
+    end: autoDate(r[AUTO_C.end - 1]),
+    driver: autoCell(r, 'driver'),
+    age: autoCell(r, 'age'),
+    fromCo: autoCell(r, 'fromCo'),
+    toCo: autoCell(r, 'toCo'),
+    premium: autoCell(r, 'premium'),
+    design: autoCell(r, 'design'),
+    doneFlag: autoCell(r, 'doneFlag'),
+    safe: autoCell(r, 'safe')
+  };
+}
+
+function autoList() {
+  if (!autoOn()) {
+    return {
+      ok: false,
+      error: 'auto_not_configured',
+      message: 'AUTO_SHEET_ID 가 비어 있습니다. Apps Script 설정에 \'자동차보험  정리\' 시트 ID를 넣고 새 버전(v3.11)으로 배포해 주세요.'
+    };
+  }
+  var sh = autoSheet();
+  var last = sh.getLastRow();
+  var items = [];
+  if (last > AUTO_HEADER_ROW) {
+    var values = sh.getRange(AUTO_HEADER_ROW + 1, 1, last - AUTO_HEADER_ROW, AUTO_COLS).getValues();
+    for (var i = 0; i < values.length; i++) {
+      var r = values[i];
+      var empty = true;
+      for (var c = 0; c < AUTO_COLS; c++) {
+        if (String(r[c] == null ? '' : r[c]).trim() !== '') { empty = false; break; }
+      }
+      if (empty) continue;
+      var it = autoItem(r, i + AUTO_HEADER_ROW + 1);
+      if (!it.customer && !it.end) continue;
+      items.push(it);
+    }
+  }
+  return {
+    ok: true, time: now(), tab: AUTO_TAB, count: items.length, items: items,
+    sheetUrl: 'https://docs.google.com/spreadsheets/d/' + AUTO_SHEET_ID + '/edit',
+    headerRow: AUTO_HEADER_ROW
+  };
+}
+
+/* 진행사항만 수정 — 행 번호 + 계약자 + 차량번호를 대조해 안전하게 */
+function autoUpdate(p) {
+  if (!autoOn()) {
+    return { ok: false, error: 'auto_not_configured', message: 'AUTO_SHEET_ID 가 설정되지 않았습니다.' };
+  }
+  var row = parseInt(p.rowIndex, 10) || 0;
+  var status = String(p.status || '').trim();
+  if (row <= AUTO_HEADER_ROW) return { ok: false, error: 'bad_row', message: '행 번호가 올바르지 않습니다.' };
+  if (!status) return { ok: false, error: 'bad_status', message: '바꿀 진행상태가 없습니다.' };
+  var wantName = String(p.expectCustomer == null ? '' : p.expectCustomer).trim();
+  var wantPlate = String(p.expectPlate == null ? '' : p.expectPlate).replace(/\s+/g, '');
+  if (!wantName && !wantPlate) {
+    return { ok: false, error: 'row_mismatch', message: '행을 확인할 계약자나 차량번호가 필요합니다.' };
+  }
+
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(10000);
+  } catch (err) {
+    return { ok: false, error: 'busy', message: '다른 저장 작업이 진행 중입니다. 잠시 후 다시 시도해 주세요.' };
+  }
+  try {
+    var sh = autoSheet();
+    if (row > sh.getLastRow()) {
+      return { ok: false, error: 'row_mismatch', message: '시트에서 행을 찾지 못했습니다. 새로고침 후 다시 시도해 주세요.' };
+    }
+    var name = String(sh.getRange(row, AUTO_C.customer).getValue() || '').trim();
+    var plate = String(sh.getRange(row, AUTO_C.plate).getValue() || '').replace(/\s+/g, '');
+    if ((wantName && name !== wantName) || (wantPlate && plate !== wantPlate)) {
+      return { ok: false, error: 'row_mismatch', message: '시트에서 행이 바뀌었습니다. 새로고침 후 다시 시도해 주세요.' };
+    }
+    sh.getRange(row, AUTO_C.status).setValue(status);
+    SpreadsheetApp.flush();
+    return { ok: true, time: now(), row: row, item: autoItem(sh.getRange(row, 1, 1, AUTO_COLS).getValues()[0], row) };
   } catch (err) {
     return { ok: false, error: 'write_failed', message: String(err) };
   } finally {
