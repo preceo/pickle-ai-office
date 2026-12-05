@@ -951,6 +951,8 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
 .ar-stage.s-안내완료{background:#F2F7EC;border-color:#E2ECD8;color:#6F8A5A}
 .ar-stage.s-설계중{background:#EEF4FA;border-color:#D6E5F1;color:#4E7FA8}
 .ar-seg{display:flex;gap:5px;margin:2px 0 8px}
+#arModalMeta{max-width:52%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#arMsgBox{min-height:150px;max-height:46vh}
 .ar-seg button{flex:1;border:1px solid var(--line);background:#FCFAF6;border-radius:10px;padding:7px 0;font:inherit;font-size:12px;color:#8B7F73;cursor:pointer}
 .ar-seg button.on{background:var(--green-soft);border-color:#D8EADB;color:var(--green-dark);font-weight:700}
 
@@ -6647,6 +6649,14 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     var back = $('#arBack'), md = $('#arModal');
     if(back) back.classList.add('open');
     if(md) md.classList.add('open');
+    arFitMsg();
+  }
+  function arFitMsg(){
+    var box = $('#arMsgBox');
+    if(!box) return;
+    box.style.height = 'auto';
+    var max = Math.round((window.innerHeight || 700) * 0.42);
+    box.style.height = Math.min(box.scrollHeight + 2, max) + 'px';
   }
   function arCloseMsg(){
     var back = $('#arBack'), md = $('#arModal');
@@ -6743,7 +6753,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
         $$('#arSeg button').forEach(function(y){ y.classList.toggle('on', y === b); });
         var x = arById(arState.row);
         var box = $('#arMsgBox');
-        if(x && box) box.value = arMsg(x, arState.mode);
+        if(x && box){ box.value = arMsg(x, arState.mode); arFitMsg(); }
       });
     });
     var cp = $('#arMsgCopy');
