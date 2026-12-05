@@ -1445,6 +1445,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
             <li>script.google.com → 새 프로젝트 → 내려받은 <b>pickle_office_apps_script.txt</b> 전체를 붙여넣기</li>
             <li>맨 위 <b>PASSCODE</b>를 원하는 비밀번호로 바꾸고 저장</li>
             <li>(고객 CRM · 계약진행) <b>CRM_SHEET_ID</b>에 ‘AI BRIEF CRM 고객상담-V2’ 시트 ID를 넣으면 <b>📋 고객 CRM</b>·<b>📝 계약진행</b> 탭이 켜집니다</li>
+            <li>(자동차 만기) <b>AUTO_SHEET_ID</b>에 ‘자동차보험  정리’ 시트 ID를 넣으면 <b>📝 계약진행 → 🚗 자동차 만기</b> 서브탭이 켜집니다</li>
             <li>배포 → 새 배포 → 유형 <b>웹 앱</b> / 실행 <b>나</b> / 액세스 <b>모든 사용자</b> → 배포</li>
             <li>나온 <b>웹 앱 URL</b>을 위에 붙여넣고 [연결 테스트]</li>
             <li>(선택) 노션 매뉴얼까지 실시간으로 보려면 <b>NOTION_TOKEN</b>을 채우고 <b>배포 관리 → 수정 → 새 버전</b>으로 다시 배포</li>
@@ -6436,7 +6437,11 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     if(x.insured && x.insured !== x.customer) spec.push('<span>피보험자 ' + esc(x.insured) + '</span>');
     var co = '';
     if(x.fromCo || x.toCo || x.premium){
-      co = '<div class="ar-co">' + esc(x.fromCo || '–') + '<span>→</span><b>' + esc(x.toCo || '–') + '</b>' +
+      var coIn = '';
+      if(x.fromCo && x.toCo) coIn = esc(x.fromCo) + '<span>→</span><b>' + esc(x.toCo) + '</b>';
+      else if(x.toCo) coIn = '<b>' + esc(x.toCo) + '</b>';
+      else if(x.fromCo) coIn = esc(x.fromCo) + '<span>→</span><b>갱신</b>';
+      co = '<div class="ar-co">' + coIn +
         (x.premium ? '<span class="prem">' + arWon(x.premium) + '</span>' : '') + '</div>';
     }
     var tags = '';
