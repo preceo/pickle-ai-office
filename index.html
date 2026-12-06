@@ -4126,26 +4126,29 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
   function apiCall(action, extra){
     if(!hasConn()) return Promise.reject(new Error('연결 안 됨'));
     if(typeof fetch === 'undefined') return Promise.reject(new Error('이 브라우저는 연동을 지원하지 않아요'));
-    /* 배포 검증용 — 테스트 훅이 넣은 가짜 서버가 있으면 작업함 관련 호출만 대신 받습니다 */
-    if(taskFakeApi && (action === 'tasks' || action === 'update_task' || action === 'delete_task')){
-      return Promise.resolve(taskFakeApi(action, extra || {}));
-    }
     var payload = { action: action, passcode: conn.passcode };
     if(extra){
       for(var k in extra){ if(Object.prototype.hasOwnProperty.call(extra, k)) payload[k] = extra[k]; }
     }
-    return withTimeout(conn.url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(payload)
-    }, 18000).catch(function(){
-      return withTimeout(apiUrl(action, extra), { method: 'GET' }, 18000);
-    }).then(function(data){
+    var call;
+    /* 배포 검증용 — 테스트 훅이 넣은 가짜 서버가 있으면 작업함 관련 호출만 대신 받습니다 (응답 검증은 아래 공통) */
+    if(taskFakeApi && (action === 'tasks' || action === 'update_task' || action === 'delete_task')){
+      call = Promise.resolve(taskFakeApi(action, extra || {}));
+    } else {
+      call = withTimeout(conn.url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      }, 18000).catch(function(){
+        return withTimeout(apiUrl(action, extra), { method: 'GET' }, 18000);
+      });
+    }
+    return call.then(function(data){
       if(!data || data.ok !== true){
         var code = (data && data.error) ? String(data.error) : 'unknown';
         var msg = code === 'unauthorized' ? '비밀번호가 맞지 않아요'
           : code === 'server_error' ? ('서버 오류 · ' + String((data && data.message) || '').slice(0, 120))
-          : code === 'unknown_action' ? '서버에 이 기능이 없어요 · Apps Script를 v3.10으로 다시 배포해 주세요'
+          : code === 'unknown_action' ? '서버에 이 기능이 없어요 · Apps Script를 최신 버전으로 다시 배포해 주세요'
           : code === 'mail_failed' ? String((data && data.message) || '틱틱 메일을 보내지 못했어요')
           : code === 'mail_quota' ? String((data && data.message) || '메일 발송 한도를 다 썼어요')
           : code === 'not_editable' ? String((data && data.message) || '이 일정은 수정할 수 없어요')
