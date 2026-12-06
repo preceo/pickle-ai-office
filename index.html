@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>JK's AI 오피스 v3.11.1</title>
+<title>JK's AI 오피스 v3.12.0</title>
 <meta name="description" content="프라임에셋 지사장 정진규 대표님의 비주얼 AI 오피스 — 통합 스마트 검색, 월·주·일 캘린더(등록/수정/삭제·PDF), 고객 CRM·계약진행·보험금 청구, 노션 업무 매뉴얼, 4개 방과 5개 루틴." />
 <meta name="theme-color" content="#FAF7F2" />
 <meta name="color-scheme" content="light" />
@@ -497,6 +497,24 @@ a.lnk{color:#3F7A34;text-decoration:underline;text-underline-offset:2px;word-bre
 .tk-more summary::before{content:'▸ '}
 .tk-more[open] summary::before{content:'▾ '}
 .tk-result{margin-top:6px;font-size:11.5px;color:#6C6156;background:#fff;border:1px solid var(--line-soft);border-radius:10px;padding:8px 10px;line-height:1.6;white-space:pre-wrap;word-break:break-word;max-height:260px;overflow:auto}
+/* ---------- v3.12 — 작업함 pending 메모 인라인 수정·삭제 ---------- */
+.tk-acts{display:flex;gap:6px;margin-top:8px;justify-content:flex-end}
+.tk-btn{font-family:inherit;font-size:11px;line-height:1.5;color:#6E6253;background:#fff;border:1px solid var(--line);border-radius:9px;padding:3px 9px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tk-btn:hover{background:#F7F3EC}
+.tk-btn:active{background:#F1EBE0}
+.tk-btn.primary{color:#fff;background:var(--green);border-color:var(--green)}
+.tk-btn.primary:hover{filter:brightness(1.06)}
+.tk-btn.danger{color:#B4644F;background:#FDF8F6;border-color:#F0D9D1}
+.tk-btn.danger:hover{background:#FBEFEA}
+.tk-btn[disabled]{opacity:.55;cursor:default}
+.tk-edit{margin-top:2px}
+.tk-edit-input{display:block;width:100%;box-sizing:border-box;font-family:inherit;font-size:13px;color:#4A4038;line-height:1.5;background:#fff;border:1px solid #DCD3C4;border-radius:11px;padding:8px 10px;min-height:68px;resize:vertical}
+.tk-edit-input:focus{outline:none;border-color:#B9C9A8;box-shadow:0 0 0 3px rgba(94,138,75,.12)}
+.tk-edit-acts{display:flex;gap:6px;margin-top:6px;justify-content:flex-end}
+.tk-err{margin:0 0 6px;font-size:11.5px;color:#B4644F;background:#FDF1ED;border:1px solid #F0D9D1;border-radius:9px;padding:6px 9px;line-height:1.55}
+.tk-confirm{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:11.5px;color:#8A6A5C;background:#FDF8F6;border:1px solid #F0D9D1;border-radius:10px;padding:7px 9px}
+.tk-confirm>span{margin-right:auto}
+.tk-confirm .tk-btn{flex:none}
 .feed-empty{font-size:11.5px;color:#AEA396;background:#FCFAF6;border:1px dashed var(--line);border-radius:13px;padding:14px 12px;text-align:center;line-height:1.6}
 /* 완료 항목 접기 토글 */
 .done-toggle{display:flex;align-items:center;gap:7px;width:100%;margin:9px 0 0;padding:9px 12px;font:inherit;font-size:11.5px;color:#8A7D6E;background:#FCFAF6;border:1px dashed #E2D8C8;border-radius:12px;cursor:pointer;text-align:left;line-height:1.4}
@@ -1552,7 +1570,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
       </div>
 
       <div class="about">
-        JK's AI 오피스 · v3.11.1<br />
+        JK's AI 오피스 · v3.12.0<br />
         <a href="https://github.com/preceo/pickle-ai-office" target="_blank" rel="noopener">github.com/preceo/pickle-ai-office</a>
       </div>
     </section>
@@ -2623,17 +2641,126 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     if(room){ bucket[room] = open; }
   }
 
+  /* ---------- v3.12 — pending 메모 인라인 수정·삭제 ---------- */
+  /* taskEdit: 열려 있는 편집/삭제확인 상태 하나만 기억합니다 */
+  var taskEdit = null;   /* { key, text, del, busy, err } */
+  var taskFakeApi = null; /* 배포 검증용 (window.__hennyTest.tasks.fakeApi) */
+  function isPendingTask(t){ return String((t && t.status) || '') === 'pending'; }
+  function taskCanEdit(t){ return !!(t && hasConn() && isPendingTask(t)); }
+  function taskFind(key){
+    var list = live.tasks || [];
+    for(var i = 0; i < list.length; i++){ if(taskKey(list[i]) === key) return list[i]; }
+    return null;
+  }
+  function taskEditOpenFor(key){ return !!taskEdit && taskEdit.key === key; }
+  function taskRerender(){ renderRoomPanel(); renderSheetFeed(); }
+  function taskFocusEdit(){
+    var box = $('.tk-edit-input');
+    if(!box) return;
+    try{ box.focus(); box.setSelectionRange(box.value.length, box.value.length); }catch(e){}
+  }
+  function taskEditHtml(){
+    var busy = !!taskEdit.busy;
+    return '<div class="tk-edit">'
+      + (taskEdit.err ? '<p class="tk-err">' + esc(taskEdit.err) + '</p>' : '')
+      + '<textarea class="tk-edit-input" rows="3" aria-label="메모 수정">' + esc(taskEdit.text) + '</textarea>'
+      + '<div class="tk-edit-acts">'
+      +   '<button type="button" class="tk-btn" data-tk-act="cancel"' + (busy ? ' disabled' : '') + '>취소</button>'
+      +   '<button type="button" class="tk-btn primary" data-tk-act="save"' + (busy ? ' disabled' : '') + '>' + (busy ? '저장 중…' : '저장') + '</button>'
+      + '</div></div>';
+  }
+  function taskConfirmHtml(){
+    var busy = !!taskEdit.busy;
+    return '<div class="tk-confirm">'
+      + '<span>' + (taskEdit.err ? '<b>' + esc(taskEdit.err) + '</b>' : '정말 삭제할까요?') + '</span>'
+      + '<button type="button" class="tk-btn" data-tk-act="del-cancel"' + (busy ? ' disabled' : '') + '>취소</button>'
+      + '<button type="button" class="tk-btn danger" data-tk-act="del-ok"' + (busy ? ' disabled' : '') + '>' + (busy ? '삭제 중…' : '삭제') + '</button>'
+      + '</div>';
+  }
   function taskCard(t){
     var st = TASK_STATE[t.status] || { label: t.status || '상태 없음', cls: '' };
-    return '<li class="tk ' + st.cls + '" data-tkey="' + esc(taskKey(t)) + '">'
+    var k = taskKey(t);
+    var canEdit = taskCanEdit(t);
+    var editing = canEdit && taskEditOpenFor(k) && !taskEdit.del;
+    var confirming = canEdit && taskEditOpenFor(k) && !!taskEdit.del;
+    return '<li class="tk ' + st.cls + '" data-tkey="' + esc(k) + '">'
       + '<div class="tk-top">'
       +   '<span class="tk-state ' + st.cls + '">' + esc(st.label) + '</span>'
       +   '<span class="tk-time">' + esc(shortStamp(t.createdAt || t.updatedAt)) + '</span>'
       + '</div>'
-      + '<p class="tk-text">' + linkifyHtml(t.text) + '</p>'
+      + (editing ? taskEditHtml() : '<p class="tk-text">' + linkifyHtml(t.text) + '</p>')
+      + (confirming ? taskConfirmHtml() : '')
       + (t.reply ? '<p class="tk-reply"><span class="tk-who">헤니</span>' + linkifyHtml(t.reply) + '</p>' : '')
       + (t.result ? '<details class="tk-more"><summary>상세 결과 보기</summary><div class="tk-result">' + linkifyHtml(t.result) + '</div></details>' : '')
+      + (canEdit && !editing && !confirming
+          ? '<div class="tk-acts">'
+            + '<button type="button" class="tk-btn" data-tk-act="edit" aria-label="메모 수정">✏️ 수정</button>'
+            + '<button type="button" class="tk-btn danger" data-tk-act="del" aria-label="메모 삭제">🗑️ 삭제</button>'
+            + '</div>'
+          : '')
       + '</li>';
+  }
+  function taskEditBegin(key){
+    var t = taskFind(key);
+    if(!t){ taskEdit = null; taskRerender(); toast('메모를 찾지 못했어요 · 새로고침 후 다시 시도해 주세요'); return; }
+    if(!taskCanEdit(t)){ toast('이미 처리 중이거나 완료된 메모는 수정할 수 없어요'); return; }
+    taskEdit = { key:key, text:String(t.text || ''), del:false, busy:false, err:'' };
+    taskRerender();
+    taskFocusEdit();
+  }
+  function taskEditCancel(){ taskEdit = null; taskRerender(); }
+  function taskEditSave(){
+    if(!taskEdit || taskEdit.busy || taskEdit.del) return;
+    var t = taskFind(taskEdit.key);
+    var body = String(taskEdit.text || '').replace(/^\s+|\s+$/g, '');
+    if(!t){ taskEdit = null; taskRerender(); toast('메모를 찾지 못했어요 · 새로고침 후 다시 시도해 주세요'); return; }
+    if(!body){ taskEdit.err = '내용을 입력해 주세요.'; taskRerender(); taskFocusEdit(); return; }
+    if(body.length > ATT_TASK_MAX){ taskEdit.err = '내용이 너무 길어요 · ' + ATT_TASK_MAX + '자까지 쓸 수 있어요'; taskRerender(); taskFocusEdit(); return; }
+    var full = String(t.prefix || '') + body;   /* 방 머리말은 그대로 다시 붙입니다 */
+    taskEdit.busy = true; taskEdit.err = '';
+    taskRerender();
+    apiCall('update_task', { id: t.id, row: t.row, task: full }).then(function(){
+      taskEdit = null;
+      toast('메모를 수정했어요');
+      return syncTasks(true);
+    }).catch(function(err){
+      if(!taskEdit) taskEdit = { key:taskKey(t), text:body, del:false, busy:false, err:'' };
+      taskEdit.busy = false;
+      var code = (err && err.code) || '';
+      taskEdit.err = code === 'unknown_action'
+        ? '아직 서버에 수정 기능이 없어요 · 구글 Apps Script를 새 버전(v3.12)으로 재배포해 주세요. 시트는 바뀌지 않았습니다.'
+        : ((err && err.message) || '수정하지 못했어요');
+      taskRerender();
+      taskFocusEdit();
+    });
+  }
+  function taskDeleteAsk(key){
+    var t = taskFind(key);
+    if(!t){ taskEdit = null; taskRerender(); toast('메모를 찾지 못했어요 · 새로고침 후 다시 시도해 주세요'); return; }
+    if(!taskCanEdit(t)){ toast('이미 처리 중이거나 완료된 메모는 삭제할 수 없어요'); return; }
+    taskEdit = { key:key, text:String(t.text || ''), del:true, busy:false, err:'' };
+    taskRerender();
+  }
+  function taskDeleteDo(){
+    if(!taskEdit || !taskEdit.del || taskEdit.busy) return;
+    var t = taskFind(taskEdit.key);
+    if(!t){ taskEdit = null; taskRerender(); toast('메모를 찾지 못했어요 · 새로고침 후 다시 시도해 주세요'); return; }
+    var key = taskKey(t);
+    taskEdit.busy = true; taskEdit.err = '';
+    taskRerender();
+    apiCall('delete_task', { id: t.id, row: t.row }).then(function(){
+      taskEdit = null;
+      toast('메모를 삭제했어요');
+      return syncTasks(true);
+    }).catch(function(err){
+      if(!taskEdit) taskEdit = { key:key, text:'', del:true, busy:false, err:'' };
+      taskEdit.busy = false;
+      var code = (err && err.code) || '';
+      taskEdit.err = code === 'unknown_action'
+        ? '아직 서버에 삭제 기능이 없어요 · 구글 Apps Script를 새 버전(v3.12)으로 재배포해 주세요. 시트는 바뀌지 않았습니다.'
+        : ((err && err.message) || '삭제하지 못했어요');
+      taskRerender();
+    });
   }
 
   function renderRoomPanel(){
@@ -3727,6 +3854,28 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
       else if(a === 'resend') resendMemo(id);
     });
 
+    /* v3.12 — 작업함 pending 메모 인라인 수정·삭제 (방 패널·맵 시트 공통) */
+    document.addEventListener('click', function(e){
+      var b = e.target.closest ? e.target.closest('[data-tk-act]') : null;
+      if(!b) return;
+      var li = b.closest('.tk');
+      if(!li) return;
+      e.preventDefault();
+      var key = li.getAttribute('data-tkey') || '';
+      var a = b.getAttribute('data-tk-act');
+      if(a === 'edit') taskEditBegin(key);
+      else if(a === 'save') taskEditSave();
+      else if(a === 'cancel') taskEditCancel();
+      else if(a === 'del') taskDeleteAsk(key);
+      else if(a === 'del-ok') taskDeleteDo();
+      else if(a === 'del-cancel') taskEditCancel();
+    });
+    document.addEventListener('input', function(e){
+      var el = e.target;
+      if(!el || !el.className || String(el.className).indexOf('tk-edit-input') < 0) return;
+      if(taskEdit) taskEdit.text = el.value;
+    }, true);
+
     document.addEventListener('click', function(e){
       var b = e.target.closest('[data-routine]');
       if(b) toggleRoutine(b.getAttribute('data-routine'));
@@ -3977,6 +4126,10 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
   function apiCall(action, extra){
     if(!hasConn()) return Promise.reject(new Error('연결 안 됨'));
     if(typeof fetch === 'undefined') return Promise.reject(new Error('이 브라우저는 연동을 지원하지 않아요'));
+    /* 배포 검증용 — 테스트 훅이 넣은 가짜 서버가 있으면 작업함 관련 호출만 대신 받습니다 */
+    if(taskFakeApi && (action === 'tasks' || action === 'update_task' || action === 'delete_task')){
+      return Promise.resolve(taskFakeApi(action, extra || {}));
+    }
     var payload = { action: action, passcode: conn.passcode };
     if(extra){
       for(var k in extra){ if(Object.prototype.hasOwnProperty.call(extra, k)) payload[k] = extra[k]; }
@@ -3999,6 +4152,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
           : code === 'not_deletable' ? String((data && data.message) || '이 일정은 삭제할 수 없어요')
           : code === 'event_not_found' ? '일정을 찾지 못했어요 · 새로고침 후 다시 시도해 주세요'
           : code === 'notion_error' ? ('노션 연동 오류 · ' + String((data && data.message) || '').slice(0, 140))
+          : /[가-힣]/.test(code) ? code   /* v3.12 — 서버가 한국어로 바로 알려 준 오류는 그대로 보여 줍니다 */
           : ('연동 오류 (' + code + ')');
         var err = new Error(msg);
         err.code = code;
@@ -4410,6 +4564,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     var m = raw.match(/^\[오피스-([^\]]{1,24})\]\s*/);
     return {
       row: t.row, id: String(t.id || ''), raw: raw,
+      prefix: m ? m[0] : '',   /* v3.12 — 방 머리말([오피스-지휘실] )은 편집에서 빼고 저장 때 되붙입니다 */
       text: m ? raw.slice(m[0].length) : raw,
       status: String(t.status || '').toLowerCase(),
       category: String(t.category || ''),
@@ -4439,6 +4594,8 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
   function canRerenderPanel(){
     var el = document.activeElement;
     if(el && el.id === 'memoInput' && el.value) return false;
+    /* v3.12 — 메모를 고치는 중이면 배경 동기화가 편집창을 지우지 않게 */
+    if(taskEdit && el && el.className && String(el.className).indexOf('tk-edit-input') >= 0) return false;
     return true;
   }
   function refreshPanel(){
@@ -5087,7 +5244,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     if(!total) rows = '<tr class="pr-empty"><td colspan="5">이 기간에는 등록된 일정이 없습니다.</td></tr>';
     var html = '<div class="pr-doc">'
       + '<div class="pr-top"><h1>일정표</h1><span class="pr-sub">' + esc(title) + '</span></div>'
-      + '<div class="pr-meta">출력 ' + nowLabel().full + ' · 총 ' + total + '건 · JK\'s AI 오피스 v3.11</div>'
+      + '<div class="pr-meta">출력 ' + nowLabel().full + ' · 총 ' + total + '건 · JK\'s AI 오피스 v3.12</div>'
       + '<table class="pr-table"><thead><tr><th>날짜</th><th>시간</th><th>일정</th><th>장소</th><th>캘린더</th></tr></thead><tbody>' + rows + '</tbody></table>'
       + '<div class="pr-foot"><span>프라임에셋 · 센텀마크 양양 관리단</span><span>JK\'s AI 오피스</span></div>'
       + '</div>';
@@ -8543,7 +8700,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
 
   /* 배포 자동 검증용 훅 (화면에는 아무 영향 없음 · 비밀 정보 없음) */
   window.__hennyTest = {
-    version: '3.11.1',
+    version: '3.12.0',
     /* v3.9.1 — 🧾 보험금 청구 탭 검증용 */
     claimFrame: function(){ return document.getElementById('claimFrame'); },
     claimHeight: function(){ var b = document.getElementById('claimFrame'); return b ? b.style.height : ''; },
@@ -8818,6 +8975,36 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     setStatus: arSetStatus,
     state: function(){ return { sub: arState.sub, filter: arState.filter, q: arState.q }; },
     oldHtml: arServerOld
+  };
+
+  /* v3.12 — ✏️ 수정 · 🗑️ 삭제 검증 훅 (실제 시트 없이 화면만 확인할 때) */
+  window.__hennyTest.tasks = {
+    preview: function(items){
+      conn = { url: 'https://preview.local/exec', passcode: 'preview' };
+      live.on = true; live.error = ''; live.serverVersion = '3.12';
+      live.tasks = (items || []).map(normTask);
+      live.lastTasks = Date.now(); live.taskBusy = false;
+      if(live.tasks[0]) activeRoom = live.tasks[0].room;
+      refreshLiveUI(); renderRoomTabs(); renderRoomPanel(); renderSheetFeed();
+      return live.tasks.length;
+    },
+    fakeApi: function(fn){ taskFakeApi = (typeof fn === 'function') ? fn : null; return !!taskFakeApi; },
+    beginEdit: taskEditBegin,
+    askDelete: taskDeleteAsk,
+    save: taskEditSave,
+    doDelete: taskDeleteDo,
+    cancel: taskEditCancel,
+    openSheet: openSheet,
+    reRender: taskRerender,
+    state: function(){ return taskEdit ? { key:taskEdit.key, text:taskEdit.text, del:!!taskEdit.del, busy:!!taskEdit.busy, err:taskEdit.err } : null; },
+    textarea: function(){ var b = $('.tk-edit-input'); return b ? b.value : null; },
+    cards: function(){
+      return $$('.tk').map(function(li){
+        return { key: li.getAttribute('data-tkey'), cls: String(li.className),
+          acts: $$('[data-tk-act]', li).map(function(b){ return b.getAttribute('data-tk-act'); }) };
+      });
+    },
+    texts: function(){ return $$('.tk').map(function(li){ var p = $('.tk-text', li); return p ? p.textContent : ''; }); }
   };
 
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

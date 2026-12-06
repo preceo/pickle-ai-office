@@ -1,5 +1,5 @@
 /**
- * JK's AI 오피스 v3.11 — Google Apps Script 백엔드 (공개 템플릿)
+ * JK's AI 오피스 v3.12 — Google Apps Script 백엔드 (공개 템플릿)
  * ------------------------------------------------------------------
  * 이 파일은 공개 저장소(preceo/pickle-ai-office)에 올라가는 "빈 템플릿"입니다.
  * 실제 시트 ID·비밀번호·노션 토큰은 아래 상수에 직접 채워 넣으세요.
@@ -26,6 +26,13 @@
  *  3) [저장] → [배포] → [배포 관리] → 연필(수정) → 버전: "새 버전" → [배포]
  *     ← 이 단계를 빠뜨리면 앱은 계속 옛 버전을 봅니다.
  *  4) 앱에서 [연결 테스트] → 설정에 "v3.5" 가 보이면 완료
+ *
+ * v3.11 → v3.12 업데이트 (✏️ 작업함 pending 메모 수정 · 🗑️ 삭제)
+ *  1) Code.gs 전체를 이 파일로 교체 — PASSCODE·SHEET_ID·CRM_SHEET_ID·AUTO_SHEET_ID 값은 그대로 유지
+ *  2) [저장] → [배포] → [배포 관리] → 연필(수정) → 버전: "새 버전" → [배포]
+ *  3) 앱에서 [연결 테스트] → "v3.12" 가 보이면 완료
+ *  ※ 새로 승인할 권한은 없습니다. action 2개만 추가했습니다.
+ *     update_task · delete_task — 작업함에서 Status 가 pending 인 행만 고치거나 지웁니다.
  *
  * v3.10 → v3.11 업데이트 (🚗 자동차보험 만기 · 계약진행 서브탭)
  *  1) Code.gs 전체를 이 파일로 교체 — PASSCODE·AUTO_SHEET_ID 줄만 지금 쓰는 값으로 바꿔 두세요
@@ -99,6 +106,10 @@
  *   action=calendar      캘린더 일정 (start·end=YYYY-MM-DD 범위 / 없으면 오늘부터 7일)
  *   action=tasks         작업함 (limit=20 기본, limit=all 이면 전체)
  *   action=add_task      작업함에 pending 행 추가
+ *   action=update_task   작업함의 pending 메모 내용 수정 (id 또는 row · task)
+ *                        ← Status 가 pending 인 행만. 아니면 { ok:false, error:'이미 처리 중이거나 완료된 메모는 수정할 수 없습니다.' }
+ *   action=delete_task   작업함의 pending 메모 행 삭제 (id 또는 row)
+ *                        ← Status 가 pending 인 행만. 아니면 { ok:false, error:'이미 처리 중이거나 완료된 메모는 삭제할 수 없습니다.' }
  *   action=create_event  기본 캘린더에 일정 생성
  *   action=update_event  calendarId + eventId 로 제목·시간·장소·설명 수정
  *   action=delete_event  calendarId + eventId 로 삭제
@@ -153,6 +164,9 @@ var FILE_FOLDER  = 'JK_Office_Files';     // 없으면 내 드라이브 최상�
 var MAX_FILE_MB  = 20;                    // 파일 1개 최대 크기(MB) — v3.10
 var MAX_FILE_COUNT = 20;                  // 한 번에 첨부 최대 개수(앱과 같은 값)
 
+/* 작업함 메모 길이 상한 (v3.12 — add_task 12000자와 같은 값) */
+var TASK_MAX_LEN = 12000;
+
 /* ===================== 라우팅 ===================== */
 function doGet(e) {
   var p = (e && e.parameter) ? e.parameter : {};
@@ -181,7 +195,7 @@ function handle(p) {
       return out({ ok: false, error: 'unauthorized' });
     }
     if (action === 'ping') {
-      return out({ ok: true, time: now(), tz: tz(), version: '3.11', notionConfigured: notionOn(), crmConfigured: crmOn(), contractConfigured: crmOn(), autoConfigured: autoOn(), fileFolder: FILE_FOLDER, fileMaxMB: MAX_FILE_MB, fileMaxCount: MAX_FILE_COUNT });
+      return out({ ok: true, time: now(), tz: tz(), version: '3.12', notionConfigured: notionOn(), crmConfigured: crmOn(), contractConfigured: crmOn(), autoConfigured: autoOn(), fileFolder: FILE_FOLDER, fileMaxMB: MAX_FILE_MB, fileMaxCount: MAX_FILE_COUNT });
     }
     if (action === 'calendar') {
       return out({ ok: true, time: now(), events: readCalendar(p.start, p.end, Number(p.days || DEFAULT_DAYS)) });
@@ -191,6 +205,12 @@ function handle(p) {
     }
     if (action === 'add_task') {
       return out(addTask(p));
+    }
+    if (action === 'update_task') {
+      return out(updateTask(p));
+    }
+    if (action === 'delete_task') {
+      return out(deleteTask(p));
     }
     if (action === 'create_event') {
       return out(createEvent(p));
@@ -638,6 +658,90 @@ function addTask(p) {
     return { ok: false, error: 'write_failed', message: String(err) };
   } finally {
     try { lock.releaseLock(); } catch (err2) {}
+  }
+}
+
+/* ===================== 작업함 메모 수정·삭제 (v3.12) ===================== */
+/*
+ * 오피스 화면의 ✏️ 수정 · 🗑️ 삭제 버튼이 부릅니다.
+ * Status(C열) 가 'pending' 인 행만 손댑니다 — 5분 감시가 집어간 running/done 은 건드리지 않습니다.
+ * id 를 먼저 찾고, 없으면 row 로 찾습니다. id 를 함께 줬는데 row 의 id 가 다르면
+ * 그 사이 시트가 밀린 것이므로 손대지 않고 새로고침을 안내합니다.
+ */
+function findTaskRow(sh, p) {
+  var id = String(p.id === undefined || p.id === null ? '' : p.id).replace(/^\s+|\s+$/g, '');
+  var rowNum = Number(String(p.row === undefined || p.row === null ? '' : p.row).replace(/[^0-9]/g, ''));
+  var last = sh.getLastRow();
+
+  if (id && last >= 2) {
+    var ids = sh.getRange(2, 1, last - 1, 1).getValues();
+    for (var i = 0; i < ids.length; i++) {
+      if (String(ids[i][0]).replace(/^\s+|\s+$/g, '') === id) return 2 + i;
+    }
+    return 0;                                   // id 를 줬는데 못 찾음 → 새로고침 안내
+  }
+  if (rowNum >= 2 && rowNum <= last) return rowNum;
+  return 0;
+}
+
+function taskStatusAt(sh, r) {
+  return String(sh.getRange(r, 3).getValue() || '').replace(/^\s+|\s+$/g, '').toLowerCase();
+}
+
+function updateTask(p) {
+  var task = String(p.task === undefined || p.task === null ? '' : p.task).replace(/^\s+|\s+$/g, '');
+  if (!task) return { ok: false, error: '내용이 비어 있어 수정할 수 없습니다.' };
+  if (task.length > TASK_MAX_LEN) task = task.slice(0, TASK_MAX_LEN);
+
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(10000);
+  } catch (err) {
+    return { ok: false, error: 'busy' };
+  }
+  try {
+    var sh = sheet();
+    var r = findTaskRow(sh, p);
+    if (r === 0) return { ok: false, error: '메모를 찾지 못했습니다. 새로고침 후 다시 시도해 주세요.' };
+    if (r < 0) return { ok: false, error: '메모 위치가 바뀌었습니다. 새로고침 후 다시 시도해 주세요.' };
+    if (taskStatusAt(sh, r) !== 'pending') {
+      return { ok: false, error: '이미 처리 중이거나 완료된 메모는 수정할 수 없습니다.' };
+    }
+    var id = String(sh.getRange(r, 1).getValue() || '');
+    sh.getRange(r, 2).setValue(task);           // B열 Task
+    sh.getRange(r, 8).setValue(now());          // H열 UpdatedAt
+    SpreadsheetApp.flush();
+    return { ok: true, id: id, row: r, task: task, time: now() };
+  } catch (err2) {
+    return { ok: false, error: 'save_failed', message: String(err2) };
+  } finally {
+    try { lock.releaseLock(); } catch (err3) {}
+  }
+}
+
+function deleteTask(p) {
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(10000);
+  } catch (err) {
+    return { ok: false, error: 'busy' };
+  }
+  try {
+    var sh = sheet();
+    var r = findTaskRow(sh, p);
+    if (r === 0) return { ok: false, error: '메모를 찾지 못했습니다. 새로고침 후 다시 시도해 주세요.' };
+    if (r < 0) return { ok: false, error: '메모 위치가 바뀌었습니다. 새로고침 후 다시 시도해 주세요.' };
+    if (taskStatusAt(sh, r) !== 'pending') {
+      return { ok: false, error: '이미 처리 중이거나 완료된 메모는 삭제할 수 없습니다.' };
+    }
+    var rowValues = sh.getRange(r, 1, 1, 8).getValues()[0];
+    sh.deleteRow(r);
+    SpreadsheetApp.flush();
+    return { ok: true, id: String(rowValues[0] || ''), row: r, deleted: true, time: now() };
+  } catch (err2) {
+    return { ok: false, error: 'delete_failed', message: String(err2) };
+  } finally {
+    try { lock.releaseLock(); } catch (err3) {}
   }
 }
 
