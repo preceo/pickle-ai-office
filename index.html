@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>JK's AI 오피스 v3.12.0</title>
-<meta name="description" content="프라임에셋 지사장 정진규 대표님의 비주얼 AI 오피스 — 통합 스마트 검색, 월·주·일 캘린더(등록/수정/삭제·PDF), 고객 CRM·계약진행·보험금 청구, 노션 업무 매뉴얼, 4개 방과 5개 루틴." />
+<title>JK's AI 오피스 v3.13.0</title>
+<meta name="description" content="프라임에셋 지사장 정진규 대표님의 비주얼 AI 오피스 — 통합 스마트 검색, 월·주·일 캘린더(등록/수정/삭제·PDF), 고객 CRM·계약진행·전화할 사람·보험금 청구, 노션 업무 매뉴얼, 4개 방과 5개 루틴." />
 <meta name="theme-color" content="#FAF7F2" />
 <meta name="color-scheme" content="light" />
 <meta name="robots" content="noindex, nofollow" />
@@ -849,6 +849,52 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
 .crm-lock .btn{margin-top:10px}
 .crm-notice{background:#FDF6F0;border:1px solid #F0DCCB;color:#96694A;border-radius:13px;padding:10px 12px;font-size:12px;line-height:1.62;margin-bottom:9px}
 .crm-notice b{color:#8A5535}
+
+/* ---------- v3.13 — 📞 전화할 사람 ---------- */
+.cl-suggest{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:11.5px;color:var(--muted)}
+.cl-suggest .lb{font-size:10.5px;color:#A09383;border:0;background:none;padding:0}
+.cl-chip{border:1px solid var(--line);background:#FDFBF7;border-radius:999px;padding:3px 9px;font-size:11.5px;color:#6C6156;cursor:pointer;font:inherit}
+.cl-chip:hover{border-color:#D5E7C6;background:var(--green-soft);color:var(--green-dark)}
+.cl-chip b{color:#A09383;font-weight:500;margin-left:3px;font-size:10.5px}
+.cl-chip:hover b{color:var(--green-dark)}
+.cl-group{margin-bottom:10px}
+.cl-ghead{display:flex;align-items:center;gap:7px;width:100%;background:#fff;border:1px solid var(--line);border-radius:14px;padding:9px 12px;box-shadow:var(--shadow);font:inherit;color:inherit;text-align:left;cursor:pointer}
+.cl-ghead:hover{border-color:#D9CDBA}
+.cl-ghead:focus-visible{outline:2px solid #C9D9BD;outline-offset:2px}
+.cl-gicon{font-size:13px;line-height:1}
+.cl-gtitle{font-family:var(--display);font-size:13.5px;color:#3B3128}
+.cl-gcount{font-size:11px;color:#A09383;font-variant-numeric:tabular-nums}
+.cl-gcar{margin-left:auto;font-size:10px;color:#B0A496}
+.cl-gbody{display:grid;gap:8px;margin-top:8px}
+.cl-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:11px 13px;box-shadow:var(--shadow);transition:border-color .16s,box-shadow .16s}
+.cl-card:hover{border-color:#D9CDBA;box-shadow:var(--shadow-lift)}
+.cl-card.done{opacity:.7}
+.cl-card.overdue{border-color:#F0CBBF;background:linear-gradient(180deg,#FFFDFB 0%,#FFF6F2 100%)}
+.cl-top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.cl-name{font-family:var(--display);font-size:16px;color:#33291F;word-break:break-word}
+.cl-card.done .cl-name{text-decoration:line-through;text-decoration-color:#C9BFAF}
+.cl-when{font-size:11px;color:#8B7F73;background:#F7F2E9;border:1px solid #EFE7D8;border-radius:999px;padding:1px 8px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cl-when.soon{background:#FDEDE4;border-color:#F2D6C7;color:#B4644F;font-weight:700}
+.cl-when.late{background:#FBE7E2;border-color:#F0CBBF;color:#A8503C;font-weight:700}
+.cl-call{display:inline-flex;align-items:center;gap:6px;margin-top:8px;background:var(--green-soft);border:1px solid #D5E7C6;color:var(--green-dark);font-weight:700;font-size:14.5px;border-radius:12px;padding:7px 13px;text-decoration:none;font-variant-numeric:tabular-nums}
+.cl-call:hover{background:#DFEED2;border-color:#C4DCB2;color:var(--green-dark)}
+.cl-call:active{transform:scale(.99)}
+.cl-nophone{display:inline-flex;align-items:center;gap:5px;margin-top:8px;background:#fff;border:1px dashed #DCCFBB;border-radius:12px;padding:6px 11px;font-size:12px;color:#9A8D7E;cursor:pointer;font:inherit}
+.cl-nophone:hover{border-color:#C9B79E;color:#7A6E62}
+.cl-memo{font-size:12.5px;color:#5C5147;line-height:1.55;margin-top:7px;white-space:pre-wrap;word-break:break-word}
+.cl-foot{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:9px}
+.cl-doneAt{font-size:11px;color:#A09383;font-variant-numeric:tabular-nums}
+.cl-acts{margin-left:auto;display:flex;gap:5px;flex-wrap:wrap}
+.cl-btn{border:1px solid var(--line);background:#FDFBF7;border-radius:9px;padding:5px 9px;font-size:11.5px;color:#6C6156;cursor:pointer;font:inherit}
+.cl-btn:hover{border-color:#D9CDBA;background:#FBF6EE}
+.cl-btn.ok{color:var(--green-dark);border-color:#D5E7C6;background:#F1F8EA}
+.cl-btn.dg{color:#B4644F;border-color:#EDD7D0;background:#FDF6F4}
+.cl-ask{margin-left:auto;display:flex;align-items:center;gap:5px;font-size:11.5px;color:#B4644F}
+@media (max-width:560px){
+  .cl-foot{align-items:flex-start}
+  .cl-acts{width:100%;margin-left:0;justify-content:flex-end}
+  .cl-ask{width:100%;margin-left:0;justify-content:flex-end}
+}
 .crm-notice ol{margin:6px 0 0 16px;list-style:decimal;padding:0}
 .crm-notice li{margin:2px 0}
 
@@ -1167,6 +1213,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
       <button class="tab" role="tab" data-tab="rooms" aria-selected="false"><span class="ti">💬</span>방별 소통</button>
       <button class="tab" role="tab" data-tab="calendar" aria-selected="false"><span class="ti">📅</span>캘린더</button>
       <button class="tab" role="tab" data-tab="crm" aria-selected="false"><span class="ti">📋</span>고객 CRM</button>
+      <button class="tab" role="tab" data-tab="call" aria-selected="false"><span class="ti">📞</span>전화할 사람</button>
       <button class="tab" role="tab" data-tab="contracts" aria-selected="false"><span class="ti">📝</span>계약진행</button>
       <button class="tab" role="tab" data-tab="claim" aria-selected="false"><span class="ti">🧾</span>보험금 청구</button>
       <button class="tab" role="tab" data-tab="manuals" aria-selected="false"><span class="ti">📚</span>업무 매뉴얼</button>
@@ -1286,6 +1333,34 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
       </div>
       <div id="crmBody"></div>
       <p class="cal-foot">상담기록 시트와 그대로 연동돼요 · 카드를 누르면 수정, 체크박스는 시트에 바로 반영됩니다</p>
+    </section>
+
+    <!-- ================= 📞 전화할 사람 (v3.13) ================= -->
+    <section class="view" id="view-call" data-view="call">
+      <div class="section-head">
+        <h2>전화할 사람</h2>
+        <p>Pickle Desk 작업함 · 전화할사람 탭 실시간 · 번호를 누르면 다이얼 패드가 바로 열려요</p>
+      </div>
+      <div class="crm-bar">
+        <div class="crm-chips" id="clChips" role="group" aria-label="전화 목록 필터">
+          <button type="button" data-clf="all" class="on">전체 <b>0</b></button>
+          <button type="button" data-clf="today">오늘 <b>0</b></button>
+          <button type="button" data-clf="tomorrow">내일 <b>0</b></button>
+          <button type="button" data-clf="done">완료 <b>0</b></button>
+        </div>
+        <label class="crm-search">
+          <span aria-hidden="true">🔎</span>
+          <input id="clSearch" type="search" placeholder="이름·번호·용건에서 찾기" aria-label="전화할 사람 검색" autocomplete="off" />
+        </label>
+        <span class="crm-count" id="clCount"></span>
+        <div class="crm-acts">
+          <button class="btn small" type="button" id="clSort" title="정렬 바꾸기">↕ 남은 시간순</button>
+          <button class="btn small" type="button" id="clRefresh">새로고침</button>
+          <button class="btn small primary" type="button" id="clAddBtn">＋ 추가</button>
+        </div>
+      </div>
+      <div id="clBody"></div>
+      <p class="cal-foot">‘Pickle Desk 작업함’ 전화할사람 탭과 그대로 연동돼요 · 피클 미니앱 ‘전화할 사람’과 같은 목록입니다</p>
     </section>
 
     <!-- ================= 📝 계약진행 ================= -->
@@ -1570,7 +1645,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
       </div>
 
       <div class="about">
-        JK's AI 오피스 · v3.12.0<br />
+        JK's AI 오피스 · v3.13.0<br />
         <a href="https://github.com/preceo/pickle-ai-office" target="_blank" rel="noopener">github.com/preceo/pickle-ai-office</a>
       </div>
     </section>
@@ -1744,6 +1819,33 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     <option value="실손보험"></option><option value="재물보험"></option><option value="화재보험"></option>
     <option value="운전자보험"></option><option value="간병보험"></option><option value="연금보험"></option>
   </datalist>
+</div>
+
+<!-- 📞 전화할 사람 등록 / 수정 모달 (v3.13) -->
+<div class="modal-back" id="clBack"></div>
+<div class="modal" id="clModal" role="dialog" aria-modal="true" aria-labelledby="clModalTitle">
+  <div class="md-head">
+    <h3 id="clModalTitle">전화할 사람 추가</h3>
+    <span class="ev-cal" id="clModalMeta"></span>
+    <button class="icon-btn" id="clClose" aria-label="닫기">✕</button>
+  </div>
+  <form id="clForm" class="md-grid" autocomplete="off">
+    <div class="fld-row">
+      <label class="fld"><span>이름 *</span><input id="clName" type="text" maxlength="60" placeholder="예) 홍길동" /></label>
+      <label class="fld"><span>전화번호</span><input id="clPhone" type="tel" inputmode="tel" maxlength="40" placeholder="010-1234-5678" /></label>
+    </div>
+    <div class="cl-suggest" id="clSuggest" hidden></div>
+    <div class="fld-row">
+      <label class="fld"><span>날짜</span><input id="clDate" type="date" /></label>
+      <label class="fld"><span>시각</span><input id="clTime" type="time" /></label>
+    </div>
+    <label class="fld"><span>용건</span><textarea id="clMemo" maxlength="300" rows="2" placeholder="예) 자보 갱신 안내"></textarea></label>
+    <p class="md-note" id="clFormNote"></p>
+    <div class="md-foot">
+      <button class="btn primary" type="submit" id="clSave">저장</button>
+      <button class="btn" type="button" id="clCancel">닫기</button>
+    </div>
+  </form>
 </div>
 
 <!-- 📝 계약진행 등록 / 상세 모달 -->
@@ -2645,6 +2747,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
   /* taskEdit: 열려 있는 편집/삭제확인 상태 하나만 기억합니다 */
   var taskEdit = null;   /* { key, text, del, busy, err } */
   var taskFakeApi = null; /* 배포 검증용 (window.__hennyTest.tasks.fakeApi) */
+  var callFakeApi = null; /* v3.13 배포 검증용 (window.__hennyTest.calls.fakeApi) */
   function isPendingTask(t){ return String((t && t.status) || '') === 'pending'; }
   function taskCanEdit(t){ return !!(t && hasConn() && isPendingTask(t)); }
   function taskFind(key){
@@ -2991,6 +3094,10 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     if(name === 'crm'){
       renderCrm();
       if(hasConn() && Date.now() - live.lastCrm > CRM_STALE) syncCrm(true);
+    }
+    if(name === 'call'){
+      renderCalls();
+      if(hasConn() && Date.now() - (live.lastCl || 0) > CL_STALE) syncCalls(true);
     }
     if(name === 'contracts'){
       renderContracts();
@@ -3810,6 +3917,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
 
     bindMemoKeyboard();
     bindCrm();
+    bindCalls();
     bindContracts();
 
     /* 완료된 업무·메모 펼치기 토글 (방별 소통 · 맵 방 상세 공통) */
@@ -4045,7 +4153,8 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     manuals: [], notionConfigured: null, lastManuals: 0, mnBusy: false, mnError: '',
     crm: [], crmBusy: false, lastCrm: 0, crmError: '', crmOld: false, crmConfigured: null,
     contracts: [], ctBusy: false, lastCt: 0, ctError: '', ctOld: false, ctConfigured: null,
-    auto: [], arBusy: false, lastAr: 0, arError: '', arOld: false, arConfigured: null, arSheetUrl: ''
+    auto: [], arBusy: false, lastAr: 0, arError: '', arOld: false, arConfigured: null, arSheetUrl: '',
+    calls: [], clBusy: false, lastCl: 0, clError: '', clOld: false
   };
 
   function loadConn(){
@@ -4134,6 +4243,8 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     /* 배포 검증용 — 테스트 훅이 넣은 가짜 서버가 있으면 작업함 관련 호출만 대신 받습니다 (응답 검증은 아래 공통) */
     if(taskFakeApi && (action === 'tasks' || action === 'update_task' || action === 'delete_task')){
       call = Promise.resolve(taskFakeApi(action, extra || {}));
+    } else if(callFakeApi && action.indexOf('call_') === 0){
+      call = Promise.resolve(callFakeApi(action, extra || {}));
     } else {
       call = withTimeout(conn.url, {
         method: 'POST',
@@ -4172,6 +4283,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     syncTasks(true);
     syncCrm(true);
     syncContracts(true);
+    syncCalls(true);
   }
 
   function syncCalendar(silent, force){
@@ -5247,7 +5359,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     if(!total) rows = '<tr class="pr-empty"><td colspan="5">이 기간에는 등록된 일정이 없습니다.</td></tr>';
     var html = '<div class="pr-doc">'
       + '<div class="pr-top"><h1>일정표</h1><span class="pr-sub">' + esc(title) + '</span></div>'
-      + '<div class="pr-meta">출력 ' + nowLabel().full + ' · 총 ' + total + '건 · JK\'s AI 오피스 v3.12</div>'
+      + '<div class="pr-meta">출력 ' + nowLabel().full + ' · 총 ' + total + '건 · JK\'s AI 오피스 v3.13</div>'
       + '<table class="pr-table"><thead><tr><th>날짜</th><th>시간</th><th>일정</th><th>장소</th><th>캘린더</th></tr></thead><tbody>' + rows + '</tbody></table>'
       + '<div class="pr-foot"><span>프라임에셋 · 센텀마크 양양 관리단</span><span>JK\'s AI 오피스</span></div>'
       + '</div>';
@@ -6925,6 +7037,528 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     var bk = $('#arBack');
     if(bk) bk.addEventListener('click', arCloseMsg);
   })();
+
+  /* =========================================================
+     12-b3. 📞 전화할 사람 (Pickle Desk 작업함 · 전화할사람 · v3.13)
+     — 피클 미니앱 '전화할 사람'과 같은 시트 탭을 읽고 씁니다.
+     — 카드의 전화 버튼·번호는 순수 <a href="tel:…"> 입니다.
+       크롬·삼성 인터넷에서 누르면 전화 앱 다이얼 패드가 바로 열립니다.
+     ========================================================= */
+  var CL_STALE = 60000;
+  var clState = { filter: 'all', q: '', sort: 'time', closed: { done: true }, delAsk: '', mode: '', editing: '' };
+  var CL_GROUPS = [
+    { key: 'now',      icon: '🔥', title: '지금 걸 전화' },
+    { key: 'today',    icon: '📅', title: '오늘' },
+    { key: 'tomorrow', icon: '🌙', title: '내일' },
+    { key: 'week',     icon: '🗓️', title: '이번 주' },
+    { key: 'later',    icon: '📆', title: '그 이후' },
+    { key: 'done',     icon: '✅', title: '완료' }
+  ];
+  var CL_FAR = 9e15;
+
+  function clDigits(v){ return String(v == null ? '' : v).replace(/[^0-9+]/g, ''); }
+  function clHasTime(s){ return /[T\s]\d{1,2}:\d{2}/.test(String(s || '')); }
+  function clParseDue(s){
+    var t = String(s == null ? '' : s).trim();
+    if(!t) return null;
+    var m = t.match(/^(\d{4})[-./]\s*(\d{1,2})[-./]\s*(\d{1,2})(?:[T\s]+(\d{1,2}):(\d{2}))?/);
+    var d;
+    if(m){
+      d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]),
+        m[4] === undefined ? 0 : Number(m[4]), m[5] === undefined ? 0 : Number(m[5]), 0, 0);
+    } else {
+      d = new Date(t.replace(' ', 'T'));
+    }
+    return isNaN(d.getTime()) ? null : d;
+  }
+  function clDayStart(d){ var x = new Date(d.getTime()); x.setHours(0, 0, 0, 0); return x; }
+  function clIso(d){
+    var off = -d.getTimezoneOffset(), a = Math.abs(off);
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate())
+      + 'T' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':00'
+      + (off >= 0 ? '+' : '-') + pad2(Math.floor(a / 60)) + ':' + pad2(a % 60);
+  }
+  function clNorm(it){
+    var o = it || {};
+    var phone = String(o.phone || '').trim();
+    return {
+      id: String(o.id || '').trim(),
+      row: Number(o.row || 0),
+      name: String(o.name || '').trim(),
+      phone: phone,
+      tel: clDigits(o.tel || phone),
+      memo: String(o.memo || ''),
+      dueAt: String(o.dueAt || o.due_at || '').trim(),
+      done: o.done === true,
+      doneAt: String(o.doneAt || ''),
+      createdAt: String(o.createdAt || ''),
+      owner: String(o.owner || 'j')
+    };
+  }
+  function clServerOld(){
+    var v = String(live.serverVersion || '');
+    return !!v && crmVerLess(v, '3.13');
+  }
+  function clOldHtml(){
+    return '<div class="crm-notice"><b>Apps Script를 v3.13으로 다시 배포해 주세요.</b>'
+      + ' 지금 서버는 ' + (live.serverVersion ? ('v' + esc(live.serverVersion)) : '구버전') + ' 이라 전화할 사람 기능이 없어요.'
+      + '<ol><li>script.google.com → 기존 프로젝트 열기</li>'
+      + '<li>Code.gs 전체를 새 <b>pickle_office_apps_script.txt</b>(v3.13)로 교체</li>'
+      + '<li>[저장] → [배포] → [배포 관리] → 수정 → 버전 <b>새 버전</b> → [배포]</li>'
+      + '<li>앱 ⚙️ 설정 → [연결 테스트] → <b>v3.13</b> 확인</li></ol></div>';
+  }
+  function clById(id){
+    var list = live.calls || [];
+    for(var i = 0; i < list.length; i++){ if(list[i].id === id) return list[i]; }
+    return null;
+  }
+  function clApply(item){
+    var it = clNorm(item);
+    if(!it.id) return;
+    if(!live.calls) live.calls = [];
+    for(var i = 0; i < live.calls.length; i++){
+      if(live.calls[i].id === it.id){ live.calls[i] = it; return; }
+    }
+    live.calls.push(it);
+  }
+  function clRemove(id){
+    live.calls = (live.calls || []).filter(function(x){ return x.id !== id; });
+  }
+
+  /* 어느 그룹에 넣을지 — 지금(시각 없음·지난 시각) / 오늘 / 내일 / 이번 주 / 그 이후 / 완료 */
+  function clGroupOf(it, now){
+    if(it.done) return 'done';
+    var due = clParseDue(it.dueAt);
+    if(!due) return 'now';
+    var t0 = clDayStart(now).getTime(), dd = clDayStart(due).getTime();
+    if(dd < t0) return 'now';
+    if(dd === t0){
+      if(!clHasTime(it.dueAt)) return 'today';
+      return due.getTime() <= now.getTime() ? 'now' : 'today';
+    }
+    if(dd === t0 + 86400000) return 'tomorrow';
+    if(dd <= t0 + 7 * 86400000) return 'week';
+    return 'later';
+  }
+  function clSearchOk(it, q){
+    if(!q) return true;
+    return matchScore([it.name, it.phone, it.tel, it.memo].join('\n'), q) > 0;
+  }
+  function clSortFn(a, b){
+    if(clState.sort === 'name'){
+      var na = String(a.name || a.phone || ''), nb = String(b.name || b.phone || '');
+      var c = na.localeCompare(nb, 'ko');
+      if(c) return c;
+      return String(a.dueAt || '').localeCompare(String(b.dueAt || ''));
+    }
+    var da = clParseDue(a.dueAt), db = clParseDue(b.dueAt);
+    var ta = da ? da.getTime() : CL_FAR;      /* 시각 없는 항목은 뒤로 */
+    var tb = db ? db.getTime() : CL_FAR;
+    if(ta !== tb) return ta - tb;
+    return String(a.createdAt || '').localeCompare(String(b.createdAt || ''));
+  }
+  function clShown(){
+    var now = new Date();
+    var q = String(clState.q || '').trim();
+    var out = { now: [], today: [], tomorrow: [], week: [], later: [], done: [] };
+    (live.calls || []).forEach(function(it){
+      if(!clSearchOk(it, q)) return;
+      out[clGroupOf(it, now)].push(it);
+    });
+    var f = clState.filter;
+    if(f === 'today' || f === 'tomorrow' || f === 'done'){
+      var keep = out[f];
+      out = { now: [], today: [], tomorrow: [], week: [], later: [], done: [] };
+      out[f] = keep;
+    }
+    for(var k in out){ if(Object.prototype.hasOwnProperty.call(out, k)) out[k].sort(clSortFn); }
+    return out;
+  }
+  function clCounts(){
+    var now = new Date(), c = { all: 0, today: 0, tomorrow: 0, done: 0 };
+    (live.calls || []).forEach(function(it){
+      var g = clGroupOf(it, now);
+      if(g === 'done'){ c.done++; return; }
+      c.all++;
+      if(g === 'today') c.today++;
+      if(g === 'tomorrow') c.tomorrow++;
+    });
+    return c;
+  }
+  function clWhen(it){
+    var due = clParseDue(it.dueAt);
+    if(!due) return { text: '시각 없음 · 아무 때나', cls: '' };
+    var now = new Date();
+    var t0 = clDayStart(now).getTime(), dd = clDayStart(due).getTime();
+    var day;
+    if(dd === t0) day = '오늘';
+    else if(dd === t0 + 86400000) day = '내일';
+    else day = (due.getMonth() + 1) + '/' + due.getDate() + ' (' + '일월화수목금토'.charAt(due.getDay()) + ')';
+    if(!clHasTime(it.dueAt)) return { text: day + ' · 아무 때나', cls: dd < t0 ? 'late' : '' };
+    var hhmm = pad2(due.getHours()) + ':' + pad2(due.getMinutes());
+    var mins = Math.round((due.getTime() - now.getTime()) / 60000);
+    var cls = '', rel;
+    if(mins < 0){
+      var over = -mins;
+      rel = over < 60 ? (over + '분 지남') : (over < 1440 ? (Math.floor(over / 60) + '시간 지남') : (Math.floor(over / 1440) + '일 지남'));
+      cls = 'late';
+    } else if(mins < 60){
+      rel = mins === 0 ? '지금' : (mins + '분 남음');
+      cls = 'soon';
+    } else if(mins < 1440){
+      rel = Math.floor(mins / 60) + '시간 남음';
+    } else {
+      rel = Math.floor(mins / 1440) + '일 남음';
+    }
+    return { text: day + ' ' + hhmm + ' · ' + rel, cls: cls };
+  }
+
+  function clCard(it, q){
+    var when = clWhen(it);
+    var tel = it.tel || clDigits(it.phone);
+    var ask = clState.delAsk === it.id;
+    var acts;
+    if(ask){
+      acts = '<span class="cl-ask">정말 삭제할까요?'
+        + '<button class="cl-btn dg" type="button" data-cl-act="del-ok">삭제</button>'
+        + '<button class="cl-btn" type="button" data-cl-act="del-cancel">취소</button></span>';
+    } else {
+      acts = '<div class="cl-acts">'
+        + (it.done
+            ? '<button class="cl-btn ok" type="button" data-cl-act="undo">↺ 다시 열기</button>'
+            : '<button class="cl-btn ok" type="button" data-cl-act="done">✓ 통화함</button>')
+        + '<button class="cl-btn" type="button" data-cl-act="edit">✏️ 수정</button>'
+        + '<button class="cl-btn dg" type="button" data-cl-act="del">🗑 삭제</button>'
+        + '</div>';
+    }
+    return '<div class="cl-card' + (it.done ? ' done' : '') + (when.cls === 'late' && !it.done ? ' overdue' : '') + '" data-cl-id="' + attrEsc(it.id) + '">'
+      + '<div class="cl-top">'
+      +   '<span class="cl-name">' + (it.name ? highlight(it.name, q) : '(이름 없음)') + '</span>'
+      +   '<span class="cl-when ' + when.cls + '">' + esc(when.text) + '</span>'
+      + '</div>'
+      + (tel
+          ? '<a class="cl-call" href="tel:' + attrEsc(tel) + '" aria-label="' + esc((it.name || it.phone) + '에게 전화') + '">📞 ' + esc(it.phone || tel) + '</a>'
+          : '<button class="cl-nophone" type="button" data-cl-act="edit">번호 없음 · 넣기</button>')
+      + (it.memo ? '<div class="cl-memo">' + highlight(it.memo, q) + '</div>' : '')
+      + '<div class="cl-foot">'
+      +   (it.done && it.doneAt ? '<span class="cl-doneAt">완료 ' + esc(shortStamp(it.doneAt)) + '</span>' : '')
+      +   acts
+      + '</div>'
+      + '</div>';
+  }
+
+  function renderCalls(){
+    var host = $('#clBody');
+    if(!host) return;
+    var cnt = clCounts();
+    $$('#clChips button').forEach(function(b){
+      var k = b.getAttribute('data-clf');
+      b.classList.toggle('on', k === clState.filter);
+      var num = b.querySelector('b');
+      if(num) num.textContent = cnt[k] || 0;
+    });
+    var sortBtn = $('#clSort');
+    if(sortBtn) sortBtn.textContent = clState.sort === 'name' ? '↕ 가나다순' : '↕ 남은 시간순';
+    var cc = $('#clCount');
+
+    if(!hasConn()){
+      host.innerHTML = '<div class="crm-lock"><div class="lk">🔌</div><h3>실시간 연동을 켜면 목록이 보여요</h3>'
+        + '<p>⚙️ 설정에서 Apps Script 웹앱 URL과 비밀번호를 넣어 주세요.</p>'
+        + '<button class="btn primary" type="button" data-act="go-conn">설정 열기</button></div>';
+      if(cc) cc.textContent = '';
+      return;
+    }
+    if(live.clOld){
+      host.innerHTML = clOldHtml();
+      if(cc) cc.textContent = '';
+      return;
+    }
+    var q = String(clState.q || '').trim();
+    var g = clShown();
+    var total = 0, any = false, html = '';
+    CL_GROUPS.forEach(function(meta){
+      var items = g[meta.key] || [];
+      if(!items.length) return;
+      any = true;
+      total += items.length;
+      var closed = clState.closed[meta.key] === true;
+      html += '<div class="cl-group">'
+        + '<button class="cl-ghead" type="button" data-cl-grp="' + meta.key + '" aria-expanded="' + (closed ? 'false' : 'true') + '">'
+        + '<span class="cl-gicon" aria-hidden="true">' + meta.icon + '</span>'
+        + '<span class="cl-gtitle">' + esc(meta.title) + '</span>'
+        + '<span class="cl-gcount">' + items.length + '명</span>'
+        + '<span class="cl-gcar" aria-hidden="true">' + (closed ? '▶' : '▼') + '</span>'
+        + '</button>'
+        + '<div class="cl-gbody"' + (closed ? ' hidden' : '') + '>' + items.map(function(it){ return clCard(it, q); }).join('') + '</div>'
+        + '</div>';
+    });
+    if(!any){
+      var empty;
+      if(clState.filter === 'done') empty = '최근에 끝낸 항목이 없어요 · 완료한 지 3일이 지난 항목은 시트에만 남습니다.';
+      else if(q) empty = '‘' + esc(q) + '’에 해당하는 항목이 없어요.';
+      else empty = '전화할 사람이 없어요. <b>＋ 추가</b>로 등록하면 시트에 바로 들어갑니다.';
+      html = '<div class="crm-empty">' + empty + '</div>';
+    }
+    host.innerHTML = html;
+    if(cc) cc.textContent = total ? (total + '건') : '';
+  }
+
+  function syncCalls(silent){
+    if(!hasConn()){ renderCalls(); return Promise.resolve(false); }
+    if(live.clBusy) return Promise.resolve(false);
+    live.clBusy = true;
+    if(!(live.calls || []).length) renderCalls();
+    return apiCall('call_list').then(function(d){
+      live.calls = (d.items || []).map(clNorm);
+      live.lastCl = Date.now();
+      live.clBusy = false;
+      live.clError = '';
+      live.clOld = false;
+      markResult(true);
+      renderCalls();
+      if(searchState.open && searchState.q) runSearch();
+      return true;
+    }).catch(function(err){
+      live.clBusy = false;
+      live.clError = (err && err.message) || '전화할 사람 목록을 불러오지 못했어요';
+      if(err && err.code === 'unknown_action') live.clOld = true;
+      renderCalls();
+      if(!silent) toast('전화할 사람 · ' + live.clError);
+      return false;
+    });
+  }
+
+  /* 낙관적으로 먼저 바꾸고, 실패하면 되돌립니다 */
+  function clToggleDone(id){
+    var it = clById(id);
+    if(!it) return;
+    if(clServerOld() || live.clOld){ toast('Apps Script를 v3.13으로 다시 배포해 주세요'); return; }
+    var was = it.done, wasAt = it.doneAt;
+    var next = !was;
+    it.done = next;
+    it.doneAt = next ? nowLabel().full : '';
+    renderCalls();
+    apiCall('call_done', { id: id, undo: next ? 'false' : '1' }).then(function(d){
+      if(d && d.item) clApply(d.item);
+      renderCalls();
+      toast(next ? '통화했어요 · 시트에 반영됐어요' : '다시 열었어요 · 시트에 반영됐어요');
+    }).catch(function(err){
+      it.done = was;
+      it.doneAt = wasAt;
+      renderCalls();
+      toast('시트에 반영하지 못했어요 · ' + ((err && err.message) || '연결을 확인해 주세요'));
+    });
+  }
+  function clDeleteAsk(id){ clState.delAsk = id; renderCalls(); }
+  function clDeleteCancel(){ clState.delAsk = ''; renderCalls(); }
+  function clDeleteDo(id){
+    var it = clById(id);
+    if(!it) return;
+    if(clServerOld() || live.clOld){ toast('Apps Script를 v3.13으로 다시 배포해 주세요'); return; }
+    clState.delAsk = '';
+    apiCall('call_delete', { id: id }).then(function(){
+      clRemove(id);
+      renderCalls();
+      toast('삭제했어요 · 시트에는 DELETED 로 남습니다');
+    }).catch(function(err){
+      renderCalls();
+      toast('삭제하지 못했어요 · ' + ((err && err.message) || '연결을 확인해 주세요'));
+    });
+  }
+
+  /* ---- 추가·수정 모달 ---- */
+  function clOpenModal(){ $('#clModal').classList.add('open'); $('#clBack').classList.add('open'); }
+  function clCloseModal(){
+    var m = $('#clModal'); if(m) m.classList.remove('open');
+    var b = $('#clBack'); if(b) b.classList.remove('open');
+  }
+  function clCandidates(){
+    var seen = {}, out = [];
+    function add(name, phone){
+      var n = String(name || '').trim(), p = String(phone || '').trim();
+      if(!n && !p) return;
+      var key = (n || p).toLowerCase().replace(/\s+/g, '');
+      if(seen[key]){ if(!seen[key].phone && p) seen[key].phone = p; return; }
+      seen[key] = { name: n || p, phone: p };
+      out.push(seen[key]);
+    }
+    (live.calls || []).forEach(function(it){ add(it.name, it.phone); });
+    (live.crm || []).forEach(function(c){
+      var m = String(c.summary || '').match(/01[016789][-\s]?\d{3,4}[-\s]?\d{4}/);
+      add(c.customer, m ? m[0] : '');
+    });
+    return out;
+  }
+  function clRenderSuggest(){
+    var box = $('#clSuggest');
+    if(!box) return;
+    var nameEl = $('#clName');
+    var q = String(nameEl ? nameEl.value : '').trim();
+    var digits = q.replace(/[^0-9]/g, '');
+    var list = clCandidates();
+    if(q){
+      list = list.filter(function(c){
+        if((c.name || '').indexOf(q) >= 0) return true;
+        return digits.length >= 3 && String(c.phone || '').replace(/[^0-9]/g, '').indexOf(digits) >= 0;
+      });
+    }
+    list = list.slice(0, 6);
+    if(!list.length){ box.hidden = true; box.innerHTML = ''; return; }
+    box.innerHTML = '<span class="lb">' + (q ? '비슷한 이름' : '최근 이름 · 고객 CRM') + '</span>'
+      + list.map(function(c){
+        return '<button class="cl-chip" type="button" data-cl-pick="' + attrEsc(c.name) + '" data-cl-phone="' + attrEsc(c.phone || '') + '">'
+          + esc(c.name) + (c.phone ? ' <b>' + esc(c.phone) + '</b>' : '') + '</button>';
+      }).join('');
+    box.hidden = false;
+  }
+  function clOpenAdd(preset){
+    if(!hasConn()){ switchTab('settings'); toast('먼저 설정에서 연동해 주세요'); return; }
+    if(clServerOld() || live.clOld){ toast('Apps Script를 v3.13으로 다시 배포해 주세요'); return; }
+    clState.mode = 'add';
+    clState.editing = '';
+    $('#clModalTitle').textContent = '전화할 사람 추가';
+    $('#clModalMeta').textContent = '';
+    $('#clName').value = (preset && preset.name) || '';
+    $('#clPhone').value = (preset && preset.phone) || '';
+    $('#clMemo').value = (preset && preset.memo) || '';
+    $('#clDate').value = dkey(new Date());
+    $('#clTime').value = '';
+    $('#clFormNote').textContent = '저장하면 ‘Pickle Desk 작업함’ 전화할사람 탭 마지막 행에 바로 추가됩니다.';
+    clRenderSuggest();
+    clOpenModal();
+    setTimeout(function(){ try{ $('#clName').focus(); }catch(e){} }, 60);
+  }
+  function clOpenEdit(id){
+    var it = clById(id);
+    if(!it) return false;
+    if(clServerOld() || live.clOld){ toast('Apps Script를 v3.13으로 다시 배포해 주세요'); return false; }
+    clState.mode = 'edit';
+    clState.editing = id;
+    $('#clModalTitle').textContent = '전화할 사람 수정';
+    $('#clModalMeta').textContent = it.name || it.phone || '';
+    $('#clName').value = it.name;
+    $('#clPhone').value = it.phone;
+    $('#clMemo').value = it.memo;
+    var due = clParseDue(it.dueAt);
+    if(due){
+      $('#clDate').value = dkey(due);
+      $('#clTime').value = clHasTime(it.dueAt) ? (pad2(due.getHours()) + ':' + pad2(due.getMinutes())) : '';
+    } else {
+      $('#clDate').value = '';
+      $('#clTime').value = '';
+    }
+    $('#clFormNote').textContent = '바꾼 칸은 시트의 같은 행에 바로 저장됩니다.';
+    clRenderSuggest();
+    clOpenModal();
+    return true;
+  }
+  function saveClForm(e){
+    if(e && e.preventDefault) e.preventDefault();
+    var name = String(($('#clName') || {}).value || '').trim();
+    var phone = String(($('#clPhone') || {}).value || '').trim();
+    if(!name && !phone){ toast('이름이나 전화번호를 적어 주세요'); try{ $('#clName').focus(); }catch(err){} return; }
+    if(!name) name = phone;
+    var memo = String(($('#clMemo') || {}).value || '').trim();
+    var date = String(($('#clDate') || {}).value || '').trim();
+    var time = String(($('#clTime') || {}).value || '').trim();
+    var dueAt = '';
+    if(date){
+      if(!time){
+        dueAt = date;                         /* 날짜만 — 그날 아무 때나 */
+      } else {
+        var p = date.split('-'), tm = time.split(':');
+        var dt = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]), Number(tm[0]), Number(tm[1]), 0, 0);
+        dueAt = isNaN(dt.getTime()) ? date : clIso(dt);
+      }
+    }
+    var btn = $('#clSave');
+    if(btn){ btn.disabled = true; btn.textContent = '저장 중…'; }
+    var note = $('#clFormNote');
+    if(note) note.textContent = '';
+    var mode = clState.mode, id = clState.editing;
+    var req = (mode === 'edit' && id)
+      ? apiCall('call_edit', { id: id, name: name, phone: phone, memo: memo, dueAt: dueAt })
+      : apiCall('call_add', { name: name, phone: phone, memo: memo, dueAt: dueAt });
+    req.then(function(d){
+      if(d && d.item) clApply(d.item);
+      if(btn){ btn.disabled = false; btn.textContent = '저장'; }
+      clCloseModal();
+      renderCalls();
+      toast(mode === 'edit' ? '수정했어요 · 시트에 반영됐어요' : '등록했어요 · 시트에 반영됐어요');
+    }).catch(function(err){
+      if(btn){ btn.disabled = false; btn.textContent = '저장'; }
+      var msg = '저장하지 못했어요 · ' + ((err && err.message) || '연결을 확인해 주세요');
+      if(note) note.textContent = msg;
+      toast(msg);
+    });
+  }
+
+  function bindCalls(){
+    var chips = $('#clChips');
+    if(chips) chips.addEventListener('click', function(e){
+      var b = e.target.closest('[data-clf]');
+      if(!b) return;
+      clState.filter = b.getAttribute('data-clf');
+      renderCalls();
+    });
+    var inp = $('#clSearch');
+    if(inp) inp.addEventListener('input', function(){ clState.q = inp.value; renderCalls(); });
+    var sortBtn = $('#clSort');
+    if(sortBtn) sortBtn.addEventListener('click', function(){
+      clState.sort = clState.sort === 'name' ? 'time' : 'name';
+      renderCalls();
+    });
+    var rf = $('#clRefresh');
+    if(rf) rf.addEventListener('click', function(){
+      if(!hasConn()){ switchTab('settings'); toast('먼저 설정에서 연동해 주세요'); return; }
+      syncCalls(false).then(function(ok){ if(ok) toast('시트에서 새로 불러왔어요'); });
+    });
+    var add = $('#clAddBtn');
+    if(add) add.addEventListener('click', function(){ clOpenAdd(); });
+
+    var body = $('#clBody');
+    if(body){
+      body.addEventListener('click', function(e){
+        var g = e.target.closest('[data-cl-grp]');
+        if(g){
+          var key = g.getAttribute('data-cl-grp');
+          clState.closed[key] = !clState.closed[key];
+          renderCalls();
+          return;
+        }
+        var go = e.target.closest('[data-act]');
+        if(go){
+          if(go.getAttribute('data-act') === 'go-conn') switchTab('settings');
+          return;
+        }
+        var b = e.target.closest('[data-cl-act]');
+        if(!b) return;
+        var card = b.closest('[data-cl-id]');
+        var id = card ? card.getAttribute('data-cl-id') : '';
+        var a = b.getAttribute('data-cl-act');
+        if(a === 'done' || a === 'undo') clToggleDone(id);
+        else if(a === 'edit') clOpenEdit(id);
+        else if(a === 'del') clDeleteAsk(id);
+        else if(a === 'del-ok') clDeleteDo(id);
+        else if(a === 'del-cancel') clDeleteCancel();
+      });
+    }
+    var close = $('#clClose'); if(close) close.addEventListener('click', clCloseModal);
+    var cancel = $('#clCancel'); if(cancel) cancel.addEventListener('click', clCloseModal);
+    var back = $('#clBack'); if(back) back.addEventListener('click', clCloseModal);
+    var form = $('#clForm'); if(form) form.addEventListener('submit', saveClForm);
+    var nameEl = $('#clName'); if(nameEl) nameEl.addEventListener('input', clRenderSuggest);
+    var phoneEl = $('#clPhone'); if(phoneEl) phoneEl.addEventListener('input', clRenderSuggest);
+    var sug = $('#clSuggest');
+    if(sug) sug.addEventListener('click', function(e){
+      var b = e.target.closest('[data-cl-pick]');
+      if(!b) return;
+      $('#clName').value = b.getAttribute('data-cl-pick') || '';
+      var p = b.getAttribute('data-cl-phone') || '';
+      if(p) $('#clPhone').value = p;
+      clRenderSuggest();
+    });
+  }
 
   /* =========================================================
      12-c. ⚡ 빠른 입력 — 스마트 분석 · 폼 자동 완성 (v3.6)
@@ -8671,6 +9305,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     renderCalendar();
     renderManuals();
     renderCrm();
+    renderCalls();
     renderContracts();
     refreshLiveUI();
     applyLockUI();
@@ -8682,6 +9317,8 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
       if(crmView && crmView.classList.contains('active') && Date.now() - (live.lastCrm || 0) > 120000) syncCrm(true);
       var ctView = $('#view-contracts');
       if(ctView && ctView.classList.contains('active') && Date.now() - (live.lastCt || 0) > 120000) syncContracts(true);
+      var clView = $('#view-call');
+      if(clView && clView.classList.contains('active') && Date.now() - (live.lastCl || 0) > 120000) syncCalls(true);
     }, TASK_STALE);
     setInterval(function(){
       if(!hasConn() || document.hidden) return;
@@ -8944,6 +9581,53 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
 
   /* v3.8 — 📝 계약진행 검증 훅 (crm 훅 안에 정의해 두었으니 최상위로도 내보냅니다) */
   window.__hennyTest.contracts = window.__hennyTest.crm.contracts;
+
+  /* v3.13 — 📞 전화할 사람 검증 훅 (실제 시트 없이 화면만 확인할 때) */
+  window.__hennyTest.calls = {
+    render: renderCalls,
+    items: function(){ return (live.calls || []).map(function(x){ return { id:x.id, name:x.name, phone:x.phone, memo:x.memo, dueAt:x.dueAt, done:x.done }; }); },
+    preview: function(items, opts){
+      opts = opts || {};
+      conn = { url: 'https://preview.local/exec', passcode: 'preview' };
+      live.on = true; live.error = ''; live.lastCl = Date.now();
+      live.serverVersion = opts.version === undefined ? '3.13' : String(opts.version || '');
+      live.clOld = !!(live.serverVersion && crmVerLess(live.serverVersion, '3.13'));
+      live.calls = (items || []).map(clNorm);
+      live.clBusy = false; live.clError = opts.error || '';
+      renderCalls();
+      return live.calls.length;
+    },
+    fakeApi: function(fn){ callFakeApi = (typeof fn === 'function') ? fn : null; return !!callFakeApi; },
+    filter: function(f){ clState.filter = f || 'all'; renderCalls(); return clState.filter; },
+    sort: function(v){ clState.sort = v === 'name' ? 'name' : 'time'; renderCalls(); return clState.sort; },
+    search: function(q){ clState.q = String(q || ''); renderCalls(); return clState.q; },
+    toggleGroup: function(key){ clState.closed[key] = !clState.closed[key]; renderCalls(); return !!clState.closed[key]; },
+    groups: function(){
+      var g = clShown(), o = {};
+      for(var k in g){ if(Object.prototype.hasOwnProperty.call(g, k)) o[k] = g[k].map(function(x){ return x.name; }); }
+      return o;
+    },
+    counts: clCounts,
+    openAdd: clOpenAdd,
+    openEdit: clOpenEdit,
+    close: clCloseModal,
+    save: function(){ saveClForm(); },
+    done: clToggleDone,
+    deleteAsk: clDeleteAsk,
+    deleteDo: clDeleteDo,
+    modalOpen: function(){ var m = $('#clModal'); return !!(m && m.classList.contains('open')); },
+    values: function(){ return { name: ($('#clName') || {}).value, phone: ($('#clPhone') || {}).value, memo: ($('#clMemo') || {}).value, date: ($('#clDate') || {}).value, time: ($('#clTime') || {}).value }; },
+    setField: function(k, v){ var el = $('#' + k); if(el) el.value = String(v == null ? '' : v); return el ? el.value : null; },
+    cards: function(){
+      return $$('.cl-card').map(function(c){
+        var a = c.querySelector('.cl-call');
+        return { id: c.getAttribute('data-cl-id'), href: a ? a.getAttribute('href') : '',
+          text: a ? a.textContent : '', acts: $$('[data-cl-act]', c).map(function(b){ return b.getAttribute('data-cl-act'); }) };
+      });
+    },
+    state: function(){ return { filter: clState.filter, q: clState.q, sort: clState.sort, closed: clState.closed, mode: clState.mode, editing: clState.editing }; },
+    oldHtml: clOldHtml
+  };
 
   /* v3.11 — 🚗 자동차 만기 검증 훅 (실제 시트 없이 화면만 확인할 때) */
   window.__hennyTest.auto = {

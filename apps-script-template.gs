@@ -1,5 +1,5 @@
 /**
- * JK's AI 오피스 v3.12 — Google Apps Script 백엔드 (공개 템플릿)
+ * JK's AI 오피스 v3.13 — Google Apps Script 백엔드 (공개 템플릿)
  * ------------------------------------------------------------------
  * 이 파일은 공개 저장소(preceo/pickle-ai-office)에 올라가는 "빈 템플릿"입니다.
  * 실제 시트 ID·비밀번호·노션 토큰은 아래 상수에 직접 채워 넣으세요.
@@ -26,6 +26,14 @@
  *  3) [저장] → [배포] → [배포 관리] → 연필(수정) → 버전: "새 버전" → [배포]
  *     ← 이 단계를 빠뜨리면 앱은 계속 옛 버전을 봅니다.
  *  4) 앱에서 [연결 테스트] → 설정에 "v3.5" 가 보이면 완료
+ *
+ * v3.12 → v3.13 업데이트 (📞 전화할 사람 탭)
+ *  1) Code.gs 전체를 이 파일로 교체 — PASSCODE·SHEET_ID·CRM_SHEET_ID·AUTO_SHEET_ID 값은 그대로 유지
+ *  2) [저장] → [배포] → [배포 관리] → 연필(수정) → 버전: "새 버전" → [배포]
+ *  3) 앱에서 [연결 테스트] → "v3.13" 이 보이면 완료
+ *  ※ 새로 승인할 권한은 없습니다. action 5개만 추가했습니다.
+ *     call_list · call_add · call_edit · call_done · call_delete —
+ *     'Pickle Desk 작업함' 시트의 '전화할사람' 탭(피클 미니앱과 같은 탭).
  *
  * v3.11 → v3.12 업데이트 (✏️ 작업함 pending 메모 수정 · 🗑️ 삭제)
  *  1) Code.gs 전체를 이 파일로 교체 — PASSCODE·SHEET_ID·CRM_SHEET_ID·AUTO_SHEET_ID 값은 그대로 유지
@@ -87,6 +95,13 @@
  *      P 삭제여부 | Q 삭제시간 | R 삭제자
  *  · 비워두면 앱의 고객 CRM 탭은 "CRM 시트 ID를 채워 주세요" 안내만 보여줍니다.
  *
+ * 전화할 사람 연동 (v3.13 · 'Pickle Desk 작업함' 시트의 '전화할사람' 탭)
+ *  · 피클 미니앱 '전화할 사람'과 같은 탭을 읽고 씁니다. 컬럼 12개(1행 헤더):
+ *      A id | B name | C phone | D memo | E due_at | F done | G created_at
+ *      H done_at | I notified_10 | J notified_5 | K parse_note | L owner
+ *  · 삭제는 행을 지우지 않고 F열에 'DELETED' 를 적습니다(미니앱과 같은 규칙 — 행 번호가 밀리지 않게).
+ *  · 고객 이름·전화번호는 코드에 없습니다. 시트에서 읽어 화면에만 그립니다.
+ *
  * 계약진행 연동 (선택 · v3.8에서 추가)
  *  · 같은 CRM 스프레드시트의 '계약진행' 탭(A~J 10개 컬럼)을 씁니다.
  *      A 등록일 | B 고객명 | C 보험사 | D 상품명/보종 | E 진행단계 | F 예상월납보험료
@@ -130,6 +145,11 @@
  *   action=get_auto_renewals  자동차보험 만기 목록 ('자동차보험  정리' · 종합장 탭)
  *   action=update_auto_renewal rowIndex 로 찾아 진행사항(status)만 수정
  *                           (expectCustomer·expectPlate 로 행 밀림 확인)
+ *   action=call_list     전화할 사람 목록 (삭제 DELETED 제외 · 미완료 전체 + 최근 3일 완료)
+ *   action=call_add      전화할 사람 1행 추가 (id 생성 · name/phone/memo/dueAt)
+ *   action=call_edit     id 로 찾아 name/phone/memo/dueAt 수정 (보낸 칸만)
+ *   action=call_done     id 로 찾아 done=TRUE·done_at 기록 (undo=1 이면 되돌리기)
+ *   action=call_delete   id 로 찾아 done='DELETED' 기록 (행 삭제 아님)
  *
  * 참고: 브라우저에서 POST application/json 을 보내면 preflight(OPTIONS)가 막혀
  *       CORS 오류가 납니다. 그래서 오피스 앱은 text/plain POST 를 먼저 시도하고
@@ -158,6 +178,10 @@ var CRM_COLS     = 18;                    // A~R 18개 컬럼 고정
 /* 자동차보험 만기 (v3.11 · 선택 · '자동차보험  정리' 시트의 종합장 탭) */
 var AUTO_SHEET_ID = '여기에_자동차보험_시트ID';   // '자동차보험  정리' 스프레드시트 ID
 var AUTO_TAB      = '종합장';             // 만기 목록이 있는 탭 이름
+
+/* 전화할 사람 (v3.13 · SHEET_ID 의 '전화할사람' 탭 — 피클 미니앱과 같은 탭) */
+var CALL_TAB  = '전화할사람';
+var CALL_COLS = 12;                       // A~L
 
 /* 첨부 파일 (v3.9 · 선택) — 드라이브에 이 이름의 폴더를 만들어 둡니다 */
 var FILE_FOLDER  = 'JK_Office_Files';     // 없으면 내 드라이브 최상위에 새로 만듭니다
@@ -195,7 +219,7 @@ function handle(p) {
       return out({ ok: false, error: 'unauthorized' });
     }
     if (action === 'ping') {
-      return out({ ok: true, time: now(), tz: tz(), version: '3.12', notionConfigured: notionOn(), crmConfigured: crmOn(), contractConfigured: crmOn(), autoConfigured: autoOn(), fileFolder: FILE_FOLDER, fileMaxMB: MAX_FILE_MB, fileMaxCount: MAX_FILE_COUNT });
+      return out({ ok: true, time: now(), tz: tz(), version: '3.13', notionConfigured: notionOn(), crmConfigured: crmOn(), contractConfigured: crmOn(), autoConfigured: autoOn(), callConfigured: true, fileFolder: FILE_FOLDER, fileMaxMB: MAX_FILE_MB, fileMaxCount: MAX_FILE_COUNT });
     }
     if (action === 'calendar') {
       return out({ ok: true, time: now(), events: readCalendar(p.start, p.end, Number(p.days || DEFAULT_DAYS)) });
@@ -262,6 +286,21 @@ function handle(p) {
     }
     if (action === 'update_auto_renewal') {
       return out(autoUpdate(p));
+    }
+    if (action === 'call_list') {
+      return out(callList());
+    }
+    if (action === 'call_add') {
+      return out(callAdd(p));
+    }
+    if (action === 'call_edit') {
+      return out(callEdit(p));
+    }
+    if (action === 'call_done') {
+      return out(callDone(p));
+    }
+    if (action === 'call_delete') {
+      return out(callDelete(p));
     }
     return out({ ok: false, error: 'unknown_action' });
   } catch (err) {
@@ -738,6 +777,241 @@ function deleteTask(p) {
     sh.deleteRow(r);
     SpreadsheetApp.flush();
     return { ok: true, id: String(rowValues[0] || ''), row: r, deleted: true, time: now() };
+  } catch (err2) {
+    return { ok: false, error: 'delete_failed', message: String(err2) };
+  } finally {
+    try { lock.releaseLock(); } catch (err3) {}
+  }
+}
+
+/* ===================== 📞 전화할 사람 (v3.13) ===================== */
+/*
+ * 오피스의 '📞 전화할 사람' 탭이 부릅니다. 피클 미니앱 '전화할 사람'과 같은 시트 탭을 씁니다.
+ *   A id | B name | C phone | D memo | E due_at | F done | G created_at
+ *   H done_at | I notified_10 | J notified_5 | K parse_note | L owner
+ * 읽기: call_list — DELETED 행은 빼고, 미완료 전체 + 최근 3일 안에 끝낸 완료(되돌리기용).
+ * 쓰기: call_add · call_edit · call_done · call_delete (모두 스크립트 잠금 안에서).
+ * 삭제는 행을 지우지 않고 F열에 'DELETED' — 미니앱·flush.py 와 같은 규칙입니다(행 번호가 밀리지 않게).
+ */
+function callSheet() {
+  var ss = SpreadsheetApp.openById(SHEET_ID);
+  var sh = ss.getSheetByName(CALL_TAB);
+  if (!sh) throw new Error("'전화할사람' 탭을 찾을 수 없습니다 — 'Pickle Desk 작업함' 시트에 탭이 있는지 확인해 주세요");
+  return sh;
+}
+
+function callTel(v) {
+  return String(v === null || v === undefined ? '' : v).replace(/[^0-9+]/g, '');
+}
+
+/* 시트 셀을 문자열로 (Date 셀도 안전하게) */
+function callCell(v) {
+  if (v === null || v === undefined || v === '') return '';
+  if (Object.prototype.toString.call(v) === '[object Date]') return cellTime(v);
+  return String(v).replace(/^\s+|\s+$/g, '');
+}
+
+/* due_at — 날짜만('2026-12-08') 또는 ISO('2026-12-08T14:00:00+09:00') 로 통일합니다 */
+function callDueInput(v) {
+  var s = String(v === null || v === undefined ? '' : v).replace(/^\s+|\s+$/g, '');
+  if (!s) return '';
+  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?([+-]\d{2}:?\d{2}|Z)$/.test(s)) return s;
+  var m = s.match(/^(\d{4})[-./]\s*(\d{1,2})[-./]\s*(\d{1,2})(?:[T\s]+(\d{1,2}):(\d{2}))?/);
+  if (!m) return '';
+  var day = m[1] + '-' + pad2(Number(m[2])) + '-' + pad2(Number(m[3]));
+  if (m[4] === undefined) return day;
+  var d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]), 0);
+  var off = -d.getTimezoneOffset(), a = Math.abs(off);
+  return day + 'T' + pad2(Number(m[4])) + ':' + pad2(Number(m[5])) + ':00'
+    + (off >= 0 ? '+' : '-') + pad2(Math.floor(a / 60)) + ':' + pad2(a % 60);
+}
+
+function callItem(r, row) {
+  var raw = String(r[5] === null || r[5] === undefined ? '' : r[5]).replace(/^\s+|\s+$/g, '').toUpperCase();
+  return {
+    id: String(r[0] === null || r[0] === undefined ? '' : r[0]).replace(/^\s+|\s+$/g, ''),
+    row: row,
+    name: String(r[1] === null || r[1] === undefined ? '' : r[1]).replace(/^\s+|\s+$/g, ''),
+    phone: String(r[2] === null || r[2] === undefined ? '' : r[2]).replace(/^\s+|\s+$/g, ''),
+    tel: callTel(r[2]),
+    memo: String(r[3] === null || r[3] === undefined ? '' : r[3]),
+    dueAt: callCell(r[4]),
+    done: raw === 'TRUE' || raw === '1' || raw === 'Y' || raw === 'YES',
+    deleted: raw === 'DELETED',
+    createdAt: callCell(r[6]),
+    doneAt: callCell(r[7]),
+    notified10: callCell(r[8]),
+    notified5: callCell(r[9]),
+    parseNote: String(r[10] === null || r[10] === undefined ? '' : r[10]),
+    owner: String(r[11] === null || r[11] === undefined ? '' : r[11]).replace(/^\s+|\s+$/g, '') || 'j'
+  };
+}
+
+/* 최근 3일 안에 끝낸 완료만 목록에 남깁니다(되돌리기용). done_at 이 비었거나 못 읽으면 최근으로 봅니다. */
+function callRecentDone(s) {
+  var t = String(s === null || s === undefined ? '' : s).replace(/^\s+|\s+$/g, '');
+  if (!t) return true;
+  var d = parseWhen(t);
+  if (!d) return true;
+  return (new Date().getTime() - d.getTime()) <= 3 * 24 * 60 * 60 * 1000;
+}
+
+function callList() {
+  var sh = callSheet();
+  var last = sh.getLastRow();
+  if (last < 2) return { ok: true, time: now(), tab: CALL_TAB, count: 0, items: [] };
+  var values = sh.getRange(2, 1, last - 1, CALL_COLS).getValues();
+  var items = [];
+  for (var i = 0; i < values.length; i++) {
+    var it = callItem(values[i], i + 2);
+    if (!it.id && !it.name && !it.phone) continue;   // 빈 행
+    if (it.deleted) continue;                        // 지운 항목
+    if (it.done && !callRecentDone(it.doneAt)) continue;
+    items.push(it);
+  }
+  return { ok: true, time: now(), tab: CALL_TAB, count: items.length, items: items };
+}
+
+function callFindRow(sh, id) {
+  var want = String(id === null || id === undefined ? '' : id).replace(/^\s+|\s+$/g, '');
+  if (!want) return 0;
+  var last = sh.getLastRow();
+  if (last < 2) return 0;
+  var ids = sh.getRange(2, 1, last - 1, 1).getValues();
+  for (var i = 0; i < ids.length; i++) {
+    if (String(ids[i][0]).replace(/^\s+|\s+$/g, '') === want) return i + 2;
+  }
+  return 0;
+}
+
+function callClean(v, n) {
+  return String(v === null || v === undefined ? '' : v)
+    .replace(/[\s\u00A0\u3000]+/g, ' ').replace(/^\s+|\s+$/g, '').slice(0, n);
+}
+
+function callNewId(sh) {
+  var last = sh.getLastRow(), used = {};
+  if (last >= 2) {
+    var ids = sh.getRange(2, 1, last - 1, 1).getValues();
+    for (var i = 0; i < ids.length; i++) used[String(ids[i][0]).replace(/^\s+|\s+$/g, '')] = true;
+  }
+  for (var n = 0; n < 8; n++) {
+    var id = String(Utilities.getUuid()).replace(/-/g, '').slice(0, 12);
+    if (id && !used[id]) return id;
+  }
+  return 'c' + new Date().getTime();
+}
+
+function callAdd(p) {
+  var name = callClean(p.name, 60);
+  var phone = callClean(p.phone, 40);
+  var memo = callClean(p.memo, 300);
+  var due = callDueInput(p.dueAt !== undefined ? p.dueAt : p.due_at);
+  if (!name && !phone) return { ok: false, error: '이름이나 전화번호가 필요합니다.' };
+  if (!name) name = phone;
+
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(10000);
+  } catch (err) {
+    return { ok: false, error: 'busy' };
+  }
+  try {
+    var sh = callSheet();
+    var row = Math.max(2, sh.getLastRow() + 1);
+    var id = callNewId(sh);
+    var values = [[id, name, phone, memo, due, 'FALSE', now(), '', '', '', '', 'j']];
+    sh.getRange(row, 1, 1, CALL_COLS).setValues(values);
+    SpreadsheetApp.flush();
+    return { ok: true, time: now(), item: callItem(values[0], row) };
+  } catch (err2) {
+    return { ok: false, error: 'write_failed', message: String(err2) };
+  } finally {
+    try { lock.releaseLock(); } catch (err3) {}
+  }
+}
+
+function callEdit(p) {
+  var id = String(p.id === null || p.id === undefined ? '' : p.id).replace(/^\s+|\s+$/g, '');
+  if (!id) return { ok: false, error: 'id 가 필요합니다.' };
+
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(10000);
+  } catch (err) {
+    return { ok: false, error: 'busy' };
+  }
+  try {
+    var sh = callSheet();
+    var r = callFindRow(sh, id);
+    if (!r) return { ok: false, error: '항목을 찾지 못했습니다. 새로고침 후 다시 시도해 주세요.' };
+    var cur = sh.getRange(r, 1, 1, CALL_COLS).getValues()[0];
+    var it = callItem(cur, r);
+    var name = has(p, 'name') ? callClean(p.name, 60) : it.name;
+    var phone = has(p, 'phone') ? callClean(p.phone, 40) : it.phone;
+    var memo = has(p, 'memo') ? callClean(p.memo, 300) : it.memo;
+    var due = it.dueAt;
+    if (has(p, 'dueAt')) due = callDueInput(p.dueAt);
+    else if (has(p, 'due_at')) due = callDueInput(p.due_at);
+    if (!name && !phone) return { ok: false, error: '이름이나 전화번호가 필요합니다.' };
+    if (!name) name = phone;
+    sh.getRange(r, 2, 1, 4).setValues([[name, phone, memo, due]]);
+    SpreadsheetApp.flush();
+    var after = sh.getRange(r, 1, 1, CALL_COLS).getValues()[0];
+    return { ok: true, time: now(), item: callItem(after, r) };
+  } catch (err2) {
+    return { ok: false, error: 'save_failed', message: String(err2) };
+  } finally {
+    try { lock.releaseLock(); } catch (err3) {}
+  }
+}
+
+function callDone(p) {
+  var id = String(p.id === null || p.id === undefined ? '' : p.id).replace(/^\s+|\s+$/g, '');
+  if (!id) return { ok: false, error: 'id 가 필요합니다.' };
+  var undo = truthy(p.undo) || String(p.done === undefined ? '' : p.done).toLowerCase() === 'false';
+
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(10000);
+  } catch (err) {
+    return { ok: false, error: 'busy' };
+  }
+  try {
+    var sh = callSheet();
+    var r = callFindRow(sh, id);
+    if (!r) return { ok: false, error: '항목을 찾지 못했습니다. 새로고침 후 다시 시도해 주세요.' };
+    var at = undo ? '' : now();
+    sh.getRange(r, 6).setValue(undo ? 'FALSE' : 'TRUE');
+    sh.getRange(r, 8).setValue(at);
+    SpreadsheetApp.flush();
+    var after = sh.getRange(r, 1, 1, CALL_COLS).getValues()[0];
+    return { ok: true, id: id, row: r, done: !undo, doneAt: at, time: now(), item: callItem(after, r) };
+  } catch (err2) {
+    return { ok: false, error: 'save_failed', message: String(err2) };
+  } finally {
+    try { lock.releaseLock(); } catch (err3) {}
+  }
+}
+
+function callDelete(p) {
+  var id = String(p.id === null || p.id === undefined ? '' : p.id).replace(/^\s+|\s+$/g, '');
+  if (!id) return { ok: false, error: 'id 가 필요합니다.' };
+
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(10000);
+  } catch (err) {
+    return { ok: false, error: 'busy' };
+  }
+  try {
+    var sh = callSheet();
+    var r = callFindRow(sh, id);
+    if (!r) return { ok: false, error: '항목을 찾지 못했습니다. 새로고침 후 다시 시도해 주세요.' };
+    sh.getRange(r, 6).setValue('DELETED');    // 행을 지우지 않습니다 — 행 번호가 밀리면 안 되니까
+    sh.getRange(r, 8).setValue(now());
+    SpreadsheetApp.flush();
+    return { ok: true, id: id, row: r, deleted: true, time: now() };
   } catch (err2) {
     return { ok: false, error: 'delete_failed', message: String(err2) };
   } finally {
