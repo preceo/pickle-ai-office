@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>JK's AI 오피스 v3.16.0</title>
-<meta name="description" content="프라임에셋 지사장 정진규 대표님의 비주얼 AI 오피스 — 통합 스마트 검색, 월·주·일 캘린더(등록/수정/삭제·PDF), 고객 CRM·계약진행·전화할 사람·보험금 청구, 노션 업무 매뉴얼, 4개 방과 5개 루틴." />
+<meta name="description" content="프라임에셋 지사장 정진규 대표님의 비주얼 AI 오피스 — 통합 스마트 검색, 월·주·일 캘린더(등록/수정/삭제·PDF), 고객 CRM·계약진행·보장분석·전화할 사람·보험금 청구, 노션 업무 매뉴얼, 4개 방과 5개 루틴." />
 <meta name="theme-color" content="#FAF7F2" />
 <meta name="color-scheme" content="light" />
 <meta name="robots" content="noindex, nofollow" />
@@ -10791,11 +10791,14 @@ function baAnalyze(raw){
     });
   }
 
+  function baTabOn(){
+    var t = document.querySelector('.tab[data-tab="analysis"]');
+    return !!(t && t.classList.contains('active'));
+  }
   function baBind(){
     var drop = $('#baDrop');
     var input = $('#baFile');
-    if(!drop || !input) return;
-    drop.addEventListener('click', function(){
+    if(!drop || !input) return;    drop.addEventListener('click', function(){
       if(baState.busy) return;
       input.click();
     });
@@ -10814,14 +10817,12 @@ function baAnalyze(raw){
       var dt = e.dataTransfer;
       if(dt && dt.files && dt.files.length) baHandleFiles(dt.files);
     });
-    /* 브라우저 창에 그냥 떨어뜨려도 탭이 열려 있으면 받습니다 */
-    window.addEventListener('dragover', function(e){ if(e.target && e.target.id === 'baDrop') return; e.preventDefault(); });
+    /* 브라우저 창에 그냥 떨어뜨려도 — 보장분석 탭이 열려 있을 때만 받습니다 (다른 탭 드래그는 건드리지 않음) */
+    window.addEventListener('dragover', function(e){ if(baTabOn()) e.preventDefault(); });
     window.addEventListener('drop', function(e){
-      var tabEl = document.querySelector('.tab[data-tab="analysis"]');
-      if(tabEl && tabEl.classList.contains('active')){
-        var dt = e.dataTransfer;
-        if(dt && dt.files && dt.files.length){ e.preventDefault(); baHandleFiles(dt.files); }
-      }
+      if(!baTabOn()) return;
+      var dt = e.dataTransfer;
+      if(dt && dt.files && dt.files.length){ e.preventDefault(); baHandleFiles(dt.files); }
     });
     input.addEventListener('change', function(){
       if(input.files && input.files.length) baHandleFiles(input.files);
