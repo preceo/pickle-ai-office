@@ -833,6 +833,8 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
 .ba-money b{display:block;font-family:var(--display);font-size:14px;color:#B07A4A}
 .ba-money span{font-size:10px;color:var(--muted)}
 .ba-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+.ba-meta{font-size:10.5px;color:var(--muted);margin-top:7px;line-height:1.5}
+.ba-meta b{color:#6B5B45;font-weight:400}
 .ba-badge{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;border-radius:999px;padding:4px 8px;background:#FBF3E4;border:1px solid #EFDCBC;color:#8A6435;line-height:1.3}
 .ba-badge.info{background:#EEF4F8;border-color:#D6E5EF;color:#4A7A9B}
 .ba-badge.good{background:var(--green-soft);border-color:#DDEBD1;color:#4C7C3E}
@@ -10591,10 +10593,11 @@ function baAnalyze(raw){
       + '<div class="ba-h">'
       +   '<span class="ba-av" aria-hidden="true">' + esc(String(x.name || '?').slice(0, 1)) + '</span>'
       +   '<div class="ba-who"><b>' + esc(x.name) + '</b><span>'
-      +     (x.age ? x.age + '세 · ' : '') + esc(x.gender || '') + ' · 분석 ' + esc(x.analysisDate || '')
+      +     (x.age ? x.age + '세 · ' : '') + esc(x.gender || '')
       +   '</span></div>'
       +   '<div class="ba-money"><b>' + baWon(s.premium || 0) + '</b><span>원/월</span></div>'
       + '</div>'
+      + '<div class="ba-meta">정상계약 <b>' + (s.contracts || 0) + '건</b> · 분석 ' + esc(x.analysisDate || '') + '</div>'
       + '<div class="ba-tags">' + (tags || '<span class="ba-badge good">✅ 큰 공백 없음</span>') + '</div>'
       + '</article>';
   }
