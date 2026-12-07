@@ -4352,6 +4352,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     if(!hasConn()) return;
     if(kind === 'tasks' && Date.now() - live.lastTasks > TASK_STALE) syncTasks(true);
     if(kind === 'cal' && Date.now() - live.lastCal > CAL_STALE) syncCalendar(true);
+    if(kind === 'calls' && Date.now() - (live.lastCl || 0) > CL_STALE) syncCalls(true);
   }
 
   function connectTest(){
@@ -9328,6 +9329,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
       if(document.hidden || !hasConn()) return;
       refreshIfStale('tasks');
       refreshIfStale('cal');
+      refreshIfStale('calls');
     });
     if(hasConn()) setTimeout(syncAll, 500);
 
