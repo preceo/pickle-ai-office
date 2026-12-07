@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>JK's AI 오피스 v3.16.0</title>
+<title>JK's AI 오피스 v3.16.1</title>
 <meta name="description" content="프라임에셋 지사장 정진규 대표님의 비주얼 AI 오피스 — 통합 스마트 검색, 월·주·일 캘린더(등록/수정/삭제·PDF), 고객 CRM·계약진행·보장분석·전화할 사람·보험금 청구, 노션 업무 매뉴얼, 4개 방과 5개 루틴." />
 <meta name="theme-color" content="#FAF7F2" />
 <meta name="color-scheme" content="light" />
@@ -821,17 +821,22 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
 .ba-chip b{font-size:11.5px;color:var(--green-dark)}
 .ba-chip.on{background:var(--green-soft);border-color:#CFE0C2;color:#3F6B32;box-shadow:0 3px 10px rgba(104,163,87,.13)}
 .ba-list{display:grid;gap:9px;margin-top:10px}
-.ba-card{background:#fff;border:1px solid var(--line);border-radius:17px;padding:12px 13px;box-shadow:var(--shadow);cursor:pointer;transition:.16s}
+.ba-card{position:relative;background:#fff;border:1px solid var(--line);border-radius:17px;padding:12px 13px;box-shadow:var(--shadow);cursor:pointer;transition:.16s}
 .ba-card:hover{box-shadow:var(--shadow-lift);transform:translateY(-1px);border-color:#DFD4C2}
 .ba-card:focus-visible{outline:2px solid var(--green);outline-offset:2px}
 .ba-h{display:flex;align-items:center;gap:10px}
 .ba-av{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;font-family:var(--display);font-size:16px;background:var(--green-soft);color:#4C7C3E;border:1px solid #DDEBD1;flex:0 0 auto}
 .ba-who{flex:1;min-width:0}
-.ba-who b{font-size:14.5px;font-family:var(--display);font-weight:400}
-.ba-who span{display:block;font-size:11px;color:var(--muted)}
+.ba-who b{display:block;font-size:14.5px;font-family:var(--display);font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ba-who span{display:block;font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ba-money{text-align:right;flex:0 0 auto}
 .ba-money b{display:block;font-family:var(--display);font-size:14px;color:#B07A4A}
 .ba-money span{font-size:10px;color:var(--muted)}
+/* v3.16.1 — 목록 카드에서 바로 지우기 (한 번 누르면 확인, 한 번 더 누르면 삭제) */
+.ba-del{flex:0 0 auto;width:27px;height:27px;padding:0;border:1px solid var(--line);border-radius:9px;background:#fff;color:#BCAF9F;font-size:12px;line-height:1;display:grid;place-items:center;cursor:pointer;transition:width .14s,background .14s,border-color .14s,color .14s}
+.ba-del:hover{border-color:#EDD3C3;background:#FDF7EE;color:#B4644F}
+.ba-del:focus-visible{outline:2px solid #EDD3C3;outline-offset:2px}
+.ba-del.on{width:50px;background:#B4644F;border-color:#B4644F;color:#fff;font-family:'Gowun Dodum',sans-serif;font-size:10.5px;font-weight:700}
 .ba-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
 .ba-meta{font-size:10.5px;color:var(--muted);margin-top:7px;line-height:1.5}
 .ba-meta b{color:#6B5B45;font-weight:400}
@@ -1775,7 +1780,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
       </div>
 
       <div class="about">
-        JK's AI 오피스 · v3.16.0<br />
+        JK's AI 오피스 · v3.16.1<br />
         <a href="https://github.com/preceo/pickle-ai-office" target="_blank" rel="noopener">github.com/preceo/pickle-ai-office</a>
       </div>
     </section>
@@ -5546,7 +5551,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     if(!total) rows = '<tr class="pr-empty"><td colspan="5">이 기간에는 등록된 일정이 없습니다.</td></tr>';
     var html = '<div class="pr-doc">'
       + '<div class="pr-top"><h1>일정표</h1><span class="pr-sub">' + esc(title) + '</span></div>'
-      + '<div class="pr-meta">출력 ' + nowLabel().full + ' · 총 ' + total + '건 · JK\'s AI 오피스 v3.16.0</div>'
+      + '<div class="pr-meta">출력 ' + nowLabel().full + ' · 총 ' + total + '건 · JK\'s AI 오피스 v3.16.1</div>'
       + '<table class="pr-table"><thead><tr><th>날짜</th><th>시간</th><th>일정</th><th>장소</th><th>캘린더</th></tr></thead><tbody>' + rows + '</tbody></table>'
       + '<div class="pr-foot"><span>프라임에셋 · 센텀마크 양양 관리단</span><span>JK\'s AI 오피스</span></div>'
       + '</div>';
@@ -10596,6 +10601,7 @@ function baAnalyze(raw){
       +     (x.age ? x.age + '세 · ' : '') + esc(x.gender || '')
       +   '</span></div>'
       +   '<div class="ba-money"><b>' + baWon(s.premium || 0) + '</b><span>원/월</span></div>'
+      +   '<button class="ba-del" type="button" data-badel="' + esc(x.id) + '" title="삭제" aria-label="' + esc(x.name) + ' 보장분석 삭제">🗑</button>'
       + '</div>'
       + '<div class="ba-meta">정상계약 <b>' + (s.contracts || 0) + '건</b> · 분석 ' + esc(x.analysisDate || '') + '</div>'
       + '<div class="ba-tags">' + (tags || '<span class="ba-badge good">✅ 큰 공백 없음</span>') + '</div>'
@@ -10604,6 +10610,7 @@ function baAnalyze(raw){
   function baRenderList(){
     var host = $('#baBody');
     if(!host) return;
+    baCardAskReset();
     if(!baState.items.length){
       host.innerHTML = '<div class="ba-empty">아직 분석한 고객이 없어요.<br />위에 <b>KB손해보험 보장분석 PDF</b>를 올리면 가망 포인트를 자동으로 찾아 드립니다.</div>';
       return;
@@ -10750,6 +10757,47 @@ function baAnalyze(raw){
     toast('보장분석 1건을 지웠어요');
   }
 
+  /* ---------- 목록 카드에서 바로 지우기 (v3.16.1) ----------
+     한 번 누르면 '삭제?' 확인 상태(3초 뒤 원래대로), 한 번 더 누르면 바로 삭제.
+     카드 전체가 상세 모달을 열기 때문에 버튼 클릭은 거기까지만 전달합니다. */
+  var baCardAsk = { id:'', timer:0 };
+  function baCardAskReset(){
+    if(baCardAsk.timer){ clearTimeout(baCardAsk.timer); baCardAsk.timer = 0; }
+    baCardAsk.id = '';
+  }
+  function baCardAskPaint(btn, on, name){
+    if(!btn) return;
+    btn.textContent = on ? '삭제?' : '🗑';
+    btn.classList[on ? 'add' : 'remove']('on');
+    btn.setAttribute('aria-label', on ? (name || '') + ' 보장분석 삭제 — 한 번 더 누르면 지웁니다' : (name || '') + ' 보장분석 삭제');
+    btn.title = on ? '한 번 더 누르면 지워요' : '삭제';
+  }
+  function baCardDelete(id, btn){
+    if(!id) return;
+    var x = baState.items.filter(function(v){ return v.id === id; })[0];
+    if(!x) return;
+    if(baCardAsk.id !== id){
+      var other = document.querySelector('.ba-del.on');
+      if(other && other !== btn) baCardAskPaint(other, false, '');
+      baCardAskReset();
+      baCardAsk.id = id;
+      baCardAskPaint(btn, true, x.name);
+      baCardAsk.timer = setTimeout(function(){
+        baCardAsk.timer = 0;
+        baCardAsk.id = '';
+        baCardAskPaint(btn, false, x.name);
+      }, 3000);
+      return;
+    }
+    baCardAskReset();
+    var before = baState.items.length;
+    baState.items = baState.items.filter(function(v){ return v.id !== id; });
+    if(baState.items.length === before) return;
+    baSave();
+    baRenderAll();
+    toast('보장분석 1건을 지웠어요');
+  }
+
   /* ---------- PDF 올리기 ---------- */
   function baHandleFiles(files){
     var list = Array.prototype.slice.call(files || []).filter(function(f){
@@ -10841,11 +10889,14 @@ function baAnalyze(raw){
     });
     var body = $('#baBody');
     if(body) body.addEventListener('click', function(e){
+      var del = e.target.closest('[data-badel]');
+      if(del){ e.preventDefault(); e.stopPropagation(); baCardDelete(del.getAttribute('data-badel'), del); return; }
       var card = e.target.closest('[data-baid]');
       if(card) baOpen(card.getAttribute('data-baid'));
     });
     if(body) body.addEventListener('keydown', function(e){
       if(e.key !== 'Enter' && e.key !== ' ') return;
+      if(e.target.closest('[data-badel]')) return; /* 버튼은 스스로 click을 보냅니다 */
       var card = e.target.closest('[data-baid]');
       if(card){ e.preventDefault(); baOpen(card.getAttribute('data-baid')); }
     });
@@ -10929,7 +10980,7 @@ function baAnalyze(raw){
 
   /* 배포 자동 검증용 훅 (화면에는 아무 영향 없음 · 비밀 정보 없음) */
   window.__hennyTest = {
-    version: '3.16.0',
+    version: '3.16.1',
     /* v3.9.1 — 🧾 보험금 청구 탭 검증용 */
     claimFrame: function(){ return document.getElementById('claimFrame'); },
     claimHeight: function(){ var b = document.getElementById('claimFrame'); return b ? b.style.height : ''; },
@@ -11336,12 +11387,18 @@ function baAnalyze(raw){
 
   /* v3.16 — 📊 보장분석 검증 훅 (실제 PDF 없이도 파서·화면 확인) */
   window.__hennyTest.analysis = {
-    version: '3.16.0',
+    version: '3.16.1',
     parse: function(raw){ return baAnalyze(raw); },
     open: function(id){ baOpen(id); return baState.openId; },
     close: baClose,
     filter: function(k){ baState.tag = k || 'all'; baRenderChips(); baRenderList(); return baShown().length; },
     remove: function(id){ baState.openId = id; baState.delAsk = id; baDelete(); return baState.items.length; },
+    /* v3.16.1 — 카드의 🗑 버튼을 실제로 누른 것과 같은 경로 */
+    cardDelete: function(id){
+      var btn = document.querySelector('.ba-del[data-badel="' + id + '"]');
+      if(btn) btn.click();
+      return { items: baState.items.length, ask: baCardAsk.id, label: btn ? btn.textContent : '', btnOn: !!(btn && btn.classList.contains('on')) };
+    },
     reset: function(){ baState.items = []; baSave(); baRenderAll(); return 0; },
     add: function(obj){ obj.addedAt = obj.addedAt || new Date().toISOString(); var m = baUpsert(obj); baSave(); baRenderAll(); return m; },
     state: function(){
@@ -11349,12 +11406,16 @@ function baAnalyze(raw){
         count: baState.items.length,
         tag: baState.tag,
         openId: baState.openId,
+        cardAsk: baCardAsk.id,
         busy: baState.busy,
         modalOpen: !!($('#baModal') && $('#baModal').classList.contains('open')),
         status: ($('#baStatus') ? $('#baStatus').textContent : ''),
         cards: $$('.ba-card').map(function(el){
           var x = baState.items.filter(function(v){ return v.id === el.getAttribute('data-baid'); })[0] || {};
-          return { id: el.getAttribute('data-baid'), text: el.textContent.replace(/\s+/g, ' ').trim(), tags: x.tags || [] };
+          var d = el.querySelector('.ba-del');
+          return { id: el.getAttribute('data-baid'), text: el.textContent.replace(/\s+/g, ' ').trim(), tags: x.tags || [],
+            del: d ? d.textContent.trim() : '', delOn: !!(d && d.classList.contains('on')),
+            delBox: d ? (function(r){ return { w: Math.round(r.width), h: Math.round(r.height), right: Math.round(r.right) }; })(d.getBoundingClientRect()) : null };
         }),
         detail: (function(){ var d = $('#baDetail'); return d ? d.textContent.replace(/\s+/g, ' ').trim() : ''; })(),
         chips: $$('.ba-chip').map(function(el){ return el.textContent.replace(/\s+/g, ' ').trim(); })
