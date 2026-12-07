@@ -766,7 +766,9 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
   transform:translate(-50%,-47%) scale(.97);transition:opacity .2s,transform .2s;
 }
 .modal.open{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
-.modal.ba-modal{width:min(560px,calc(100% - 16px))}
+.modal.ba-modal{width:min(560px,calc(100% - 16px));display:flex;flex-direction:column;max-height:88vh;overflow:hidden}
+.modal.ba-modal #baDetail{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-right:2px}
+.modal.ba-modal .md-foot{flex:0 0 auto;margin-top:10px;padding-top:9px;border-top:1px solid var(--line-soft)}
 .md-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
 .md-head h3{font-size:16px;flex:0 0 auto}
 .md-head .ev-cal{margin-left:2px}
@@ -10695,8 +10697,16 @@ function baAnalyze(raw){
 
     var src = x.source || {};
     h += '<p class="ba-src">원본 ' + esc(src.file || '-') + ' · ' + (src.pages || 0) + '쪽'
-      + (x.addedAt ? ' · 분석 ' + esc(String(x.addedAt).slice(0, 16).replace('T', ' ')) : '') + '</p>';
+      + (x.addedAt ? ' · 분석 ' + esc(baWhen(x.addedAt)) : '') + '</p>';
     return h;
+  }
+  function baWhen(iso){
+    try{
+      var d = new Date(iso);
+      if(isNaN(d.getTime())) return String(iso).slice(0, 16).replace('T', ' ');
+      var p = function(n){ return (n < 10 ? '0' : '') + n; };
+      return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+    }catch(e){ return String(iso || ''); }
   }
   function baOpen(id){
     var x = baState.items.filter(function(v){ return v.id === id; })[0];
@@ -10807,7 +10817,8 @@ function baAnalyze(raw){
     /* 브라우저 창에 그냥 떨어뜨려도 탭이 열려 있으면 받습니다 */
     window.addEventListener('dragover', function(e){ if(e.target && e.target.id === 'baDrop') return; e.preventDefault(); });
     window.addEventListener('drop', function(e){
-      if(document.querySelector('.tab[data-tab="analysis"]').classList.contains('active')){
+      var tabEl = document.querySelector('.tab[data-tab="analysis"]');
+      if(tabEl && tabEl.classList.contains('active')){
         var dt = e.dataTransfer;
         if(dt && dt.files && dt.files.length){ e.preventDefault(); baHandleFiles(dt.files); }
       }
