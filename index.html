@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>JK's AI 오피스 v3.14.0</title>
+<title>JK's AI 오피스 v3.15.0</title>
 <meta name="description" content="프라임에셋 지사장 정진규 대표님의 비주얼 AI 오피스 — 통합 스마트 검색, 월·주·일 캘린더(등록/수정/삭제·PDF), 고객 CRM·계약진행·전화할 사람·보험금 청구, 노션 업무 매뉴얼, 4개 방과 5개 루틴." />
 <meta name="theme-color" content="#FAF7F2" />
 <meta name="color-scheme" content="light" />
@@ -925,6 +925,18 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
 .ct-pprev{font-size:11.5px;color:#A09383;line-height:1.5;margin-top:6px;word-break:break-word}
 .ct-pprev b{color:var(--green-dark);font-weight:700}
 .ct-pprev .keep{color:#A09383}
+/* v3.15 — 고객 CRM 상담 등록에서 📝 계약진행에도 함께 등록 */
+.ct-add{margin-top:12px}
+.ct-add[hidden]{display:none}
+.ct-add b{color:#6E8F5C}
+.crm-ct{margin-top:2px;border:1px solid #E4EBD9;background:#FAFCF6;border-radius:16px;padding:11px 12px 4px}
+.crm-ct[hidden]{display:none}
+.crm-ct-head{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:11.5px;color:#8B7F73;margin-bottom:8px;line-height:1.5}
+.crm-ct-head b{font-size:12.5px;color:#3E5A31}
+.crm-ct-head .who b{color:var(--green-dark);font-size:12px}
+.crm-ct .fld{margin-bottom:8px}
+.crm-ct .fld > span em{font-style:normal;font-weight:600;font-size:10px;color:#8FA97D;background:#F2F7EC;border:1px solid #E2ECD8;border-radius:999px;padding:1px 7px;margin-left:3px}
+.crm-ct .ct-pprev{margin:4px 0 0}
 .ct-tools{display:inline-flex;gap:6px;flex-wrap:wrap;min-width:0}
 .ct-pick{position:relative;display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:0 8px 0 10px;box-shadow:var(--shadow);min-width:0;overflow:hidden;transition:border-color .16s,box-shadow .16s,background .16s}
 .ct-pick .ic{font-size:11px;line-height:1;opacity:.72;flex:0 0 auto}
@@ -1654,7 +1666,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
       </div>
 
       <div class="about">
-        JK's AI 오피스 · v3.14.0<br />
+        JK's AI 오피스 · v3.15.0<br />
         <a href="https://github.com/preceo/pickle-ai-office" target="_blank" rel="noopener">github.com/preceo/pickle-ai-office</a>
       </div>
     </section>
@@ -1815,6 +1827,35 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     <label class="fld"><span>해야할일</span><textarea id="crmTodo" maxlength="3000" placeholder="다음에 할 일·청구서류 등"></textarea></label>
     <label class="chk qi-cal" id="crmQuickCalRow" hidden><input type="checkbox" id="crmQuickCal" /> <span>저장 후 내 Google Calendar에 <b>종일 일정</b> 등록(마감일 기준)</span></label>
     <label class="chk qi-cal" id="crmQuickTickRow" hidden><input type="checkbox" id="crmQuickTick" /> <span>저장 후 <b>틱틱(TickTick)</b> 할 일에도 자동 등록(마감일 없으면 오늘)</span></label>
+    <label class="chk qi-cal ct-add" id="crmCtRow" hidden><input type="checkbox" id="crmCtOn" /> <span><b>계약진행에도 함께 등록</b> — 이 상담을 <b>계약진행</b> 시트에도 한 행 더 넣어요</span></label>
+    <div class="crm-ct" id="crmCtBox" hidden>
+      <div class="crm-ct-head"><b>📝 계약진행 함께 등록</b><span class="who" id="crmCtWho">고객명은 위 고객명 칸 그대로 저장돼요</span></div>
+      <div class="fld-row">
+        <label class="fld"><span>진행단계</span>
+          <select id="crmCtStage">
+            <option value="상담중">상담중</option>
+            <option value="설계중" selected>설계중</option>
+            <option value="청약대기">청약대기</option>
+            <option value="심사중">심사중</option>
+            <option value="계약완료">계약완료</option>
+            <option value="보류·취소">보류·취소</option>
+          </select>
+        </label>
+        <label class="fld"><span>보험사</span><input id="crmCtInsurer" type="text" maxlength="60" list="ctInsurers" placeholder="예) 삼성생명" /></label>
+      </div>
+      <div class="fld ct-prodfld">
+        <span>상품명 / 보종 <em>여러 개 선택</em></span>
+        <div class="ct-ptypes" id="crmCtPtypes" role="group" aria-label="보종 선택 (여러 개 가능)"></div>
+        <input id="crmCtProduct" type="text" maxlength="200" placeholder="기타 내용 / 세부 상품명 (예: KB 5.10.10, 펫보험 등)" />
+        <p class="ct-pprev" id="crmCtPPrev" aria-live="polite"></p>
+      </div>
+      <div class="fld-row">
+        <label class="fld"><span>예상 월납보험료(원)</span><input id="crmCtPremium" type="number" inputmode="numeric" min="0" step="1000" placeholder="예) 120000" /></label>
+        <label class="fld"><span>계약예정일</span><input id="crmCtExpectDate" type="date" /></label>
+      </div>
+      <label class="fld"><span>다음 할 일 <em>위 ‘해야할일’ 그대로</em></span><textarea id="crmCtNext" maxlength="1000" placeholder="비우면 위 ‘해야할일’이 그대로 들어갑니다"></textarea></label>
+      <label class="fld"><span>메모 / 특이사항 <em>위 ‘상담요약’ 그대로</em></span><textarea id="crmCtMemo" maxlength="2000" placeholder="비우면 위 ‘상담요약’이 그대로 들어갑니다"></textarea></label>
+    </div>
     <p class="md-note" id="crmFormNote"></p>
     <div class="md-foot">
       <button class="btn primary" type="submit" id="crmSave">시트에 등록</button>
@@ -2097,12 +2138,12 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     for(var i=0;i<ROOMS.length;i++) if(ROOMS[i].id === id) return ROOMS[i];
     return ROOMS[0];
   }
-  function toast(msg){
+  function toast(msg, ms){
     var el = $('#toast');
     el.textContent = msg;
     el.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2000);
+    toastTimer = setTimeout(function(){ el.classList.remove('show'); }, Math.max(1200, Number(ms) || 2000));
   }
   function nowLabel(date){
     var d = date || new Date();
@@ -2761,6 +2802,8 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
   var taskEdit = null;   /* { key, text, del, busy, err } */
   var taskFakeApi = null; /* 배포 검증용 (window.__hennyTest.tasks.fakeApi) */
   var callFakeApi = null; /* v3.13 배포 검증용 (window.__hennyTest.calls.fakeApi) */
+  var crmFakeApi = null;  /* v3.15 배포 검증용 (window.__hennyTest.crm.together.fakeApi) — 고객 CRM·계약진행 저장 응답 대신 */
+  var CRM_FAKE_ACTIONS = ['crm_add', 'crm_update', 'add_contract', 'get_contracts', 'create_event', 'add_ticktick'];
   function isPendingTask(t){ return String((t && t.status) || '') === 'pending'; }
   function taskCanEdit(t){ return !!(t && hasConn() && isPendingTask(t)); }
   function taskFind(key){
@@ -4258,6 +4301,8 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
       call = Promise.resolve(taskFakeApi(action, extra || {}));
     } else if(callFakeApi && action.indexOf('call_') === 0){
       call = Promise.resolve(callFakeApi(action, extra || {}));
+    } else if(crmFakeApi && CRM_FAKE_ACTIONS.indexOf(action) >= 0){
+      call = Promise.resolve(crmFakeApi(action, extra || {}));
     } else {
       call = withTimeout(conn.url, {
         method: 'POST',
@@ -5373,7 +5418,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     if(!total) rows = '<tr class="pr-empty"><td colspan="5">이 기간에는 등록된 일정이 없습니다.</td></tr>';
     var html = '<div class="pr-doc">'
       + '<div class="pr-top"><h1>일정표</h1><span class="pr-sub">' + esc(title) + '</span></div>'
-      + '<div class="pr-meta">출력 ' + nowLabel().full + ' · 총 ' + total + '건 · JK\'s AI 오피스 v3.14</div>'
+      + '<div class="pr-meta">출력 ' + nowLabel().full + ' · 총 ' + total + '건 · JK\'s AI 오피스 v3.15</div>'
       + '<table class="pr-table"><thead><tr><th>날짜</th><th>시간</th><th>일정</th><th>장소</th><th>캘린더</th></tr></thead><tbody>' + rows + '</tbody></table>'
       + '<div class="pr-foot"><span>프라임에셋 · 센텀마크 양양 관리단</span><span>JK\'s AI 오피스</span></div>'
       + '</div>';
@@ -5752,6 +5797,8 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     var rawQuick = quickEl ? String(quickEl.value || '').trim() : '';
     var wantCal = mode === 'add' && !!($('#crmQuickCal') && $('#crmQuickCal').checked);
     var wantTick = mode === 'add' && !!($('#crmQuickTick') && $('#crmQuickTick').checked) && tickReady();
+    /* v3.15 — ‘계약진행에도 함께 등록’이면 시트 저장이 끝난 뒤 add_contract 도 부릅니다 */
+    var ctReq = (mode === 'add' && ctTOn()) ? ctTPayload() : null;
     /* 모달을 닫기 전에 캘린더·틱틱 요청을 만들어 둡니다 */
     var evReq = null, tickReq = null;
     if(mode === 'add'){
@@ -5790,19 +5837,33 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
         toast('수정했어요 · 시트에 반영됐어요');
         return;
       }
-      if(!wantCal && !wantTick){
+      if(!wantCal && !wantTick && !ctReq){
         toast('상담을 등록했어요 · 시트에 반영됐어요');
         qiResetAfterSave();
         return;
       }
-      /* 시트 저장 후 구글 캘린더 종일 일정 + 틱틱 할 일을 차례로 등록 */
+      /* 시트 저장 후 계약진행 · 구글 캘린더 종일 일정 · 틱틱 할 일을 차례로 등록 */
       var jobs = [];
-      if(evReq) jobs.push({ label: '캘린더', run: function(){ return apiCall('create_event', evReq); } });
-      if(tickReq) jobs.push({ label: '틱틱', run: function(){ return apiCall('add_ticktick', tickReq); } });
+      if(ctReq) jobs.push({ key: 'ct', label: '계약진행', run: function(){ return apiCall('add_contract', ctReq); } });
+      if(evReq) jobs.push({ key: 'cal', label: '캘린더', run: function(){ return apiCall('create_event', evReq); } });
+      if(tickReq) jobs.push({ key: 'tick', label: '틱틱', run: function(){ return apiCall('add_ticktick', tickReq); } });
       var doneLs = [], failLs = [];
+      var okCt = false, okCal = false, okTick = false, ctErr = '';
       function step(i){
         if(i >= jobs.length){
           qiResetAfterSave();
+          if(ctReq){
+            /* 두 시트 결과를 한 줄로 — 어느 쪽이 저장됐고 어느 쪽이 실패했는지 분명하게 */
+            if(okCt) syncContracts(true);
+            var cmsg = okCt
+              ? '상담·계약 모두 등록했어요 · 고객 CRM ✓ · 계약진행 ✓'
+              : ('상담은 고객 CRM에 등록했어요 · 계약진행은 저장하지 못했어요 — ‘📝 계약진행’ 탭에서 다시 등록해 주세요' + (ctErr ? ' (' + ctErr + ')' : ''));
+            if(evReq) cmsg += okCal ? ' · 캘린더 ✓' : ' · 캘린더 ✕';
+            if(tickReq) cmsg += okTick ? ' · 틱틱 ✓' : ' · 틱틱 ✕';
+            if(wantCal && !payload.dueDate) cmsg += ' · 캘린더는 마감일이 없어 건너뜀';
+            toast(cmsg, okCt ? 4500 : 7000);
+            return;
+          }
           var msg = '상담 등록 완료 · ' + (doneLs.length ? doneLs.join(' · ') : '시트만 저장');
           if(wantCal && !payload.dueDate) msg += ' · 캘린더는 마감일이 없어 건너뜀';
           if(failLs.length) msg += ' · ' + failLs.join(' · ');
@@ -5810,18 +5871,26 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
           return;
         }
         var job = jobs[i];
-        job.run().then(function(){
+        job.run().then(function(d){
+          if(job.key === 'ct'){
+            okCt = true;
+            if(d && d.item) applyCtItem(d.item);
+          }
+          if(job.key === 'cal') okCal = true;
+          if(job.key === 'tick') okTick = true;
           doneLs.push(job.label + ' ✓');
           step(i + 1);
         }).catch(function(err){
-          failLs.push(job.label + ' ✕ ' + ((err && err.message) || '등록 실패'));
+          var why = (err && err.message) || '등록 실패';
+          if(job.key === 'ct'){ okCt = false; ctErr = why; }
+          failLs.push(job.label + ' ✕ ' + why);
           step(i + 1);
         });
       }
       step(0);
     }).catch(function(err){
       if(btn){ btn.disabled = false; btn.textContent = label; }
-      toast('저장하지 못했어요 · ' + ((err && err.message) || '연결을 확인해 주세요'));
+      toast('저장하지 못했어요 · ' + ((err && err.message) || '연결을 확인해 주세요') + (ctReq ? ' · 계약진행에도 넣지 않았어요' : ''));
     });
   }
 
@@ -5874,6 +5943,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     if(back) back.addEventListener('click', closeCrmModal);
     var form = $('#crmForm');
     if(form) form.addEventListener('submit', saveCrmForm);
+    ctTBind();
   }
 
   /* =========================================================
@@ -6297,32 +6367,41 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     });
     return { types: types, extra: rest.join(', ') };
   }
-  /* 칩 + 직접 입력값 → 시트에 넣을 한 줄. 예: 암, 실손 (미니암) */
-  function ctProdCompose(){
-    var sel = CT_PTYPES.filter(function(t){ return ctState.ptypes.indexOf(t) >= 0; });
-    var inp = $('#ctProduct');
-    var extra = inp ? String(inp.value || '').replace(/\s+/g, ' ').trim() : '';
+  /* 칩 목록 + 직접 입력값 → 시트에 넣을 한 줄. 예: 암, 실손 (미니암)
+     v3.15 — 계약진행 모달과 고객 CRM ‘함께 등록’이 같은 규칙을 쓰도록 분리 */
+  function ctProdJoin(types, extraRaw){
+    var list = types || [];
+    var sel = CT_PTYPES.filter(function(t){ return list.indexOf(t) >= 0; });
+    var extra = String(extraRaw == null ? '' : extraRaw).replace(/\s+/g, ' ').trim();
     var parts = sel.filter(function(t){ return t !== '기타'; });
     if(!extra && sel.indexOf('기타') >= 0) parts.push('기타');
     var head = parts.join(', ');
     if(extra) return head ? (head + ' (' + extra + ')') : extra;
     return head;
   }
+  function ctProdCompose(){
+    var inp = $('#ctProduct');
+    return ctProdJoin(ctState.ptypes, inp ? inp.value : '');
+  }
   /* 수정 모달을 열었을 뿐 상품명을 건드리지 않았다면 시트 원래 글자를 그대로 저장합니다 */
   function ctProductSave(){
     if(ctState.mode === 'edit' && !ctState.prodTouched) return ctState.origProduct || '';
     return ctProdCompose();
   }
-  function ctRenderPtypes(){
-    var host = $('#ctPtypes');
-    if(!host) return;
+  function ctChipsHtml(types){
+    var list = types || [];
     var html = [];
     CT_PTYPES.forEach(function(t){
-      var on = ctState.ptypes.indexOf(t) >= 0;
+      var on = list.indexOf(t) >= 0;
       html.push('<button type="button" class="' + (t === '기타' ? 'oth' : '') + (on ? ' on' : '')
         + '" data-ctp="' + attrEsc(t) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(t) + '</button>');
     });
-    host.innerHTML = html.join('');
+    return html.join('');
+  }
+  function ctRenderPtypes(){
+    var host = $('#ctPtypes');
+    if(!host) return;
+    host.innerHTML = ctChipsHtml(ctState.ptypes);
   }
   function ctProdPreview(){
     var el = $('#ctPPrev');
@@ -6351,6 +6430,149 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     if(inp) inp.value = '';
     ctRenderPtypes();
     ctProdPreview();
+  }
+
+  /* =========================================================
+     12-b2b. v3.15 — 고객 CRM 상담 등록에서 📝 계약진행에도 함께 등록
+     · 상담 저장(crm_add)이 끝난 뒤 add_contract 를 이어서 부른다
+     · 고객명·다음 할 일·메모는 고객 CRM 입력값을 그대로 이어받는다
+     ========================================================= */
+  var ctTState = { ptypes: [], lastNext: null, lastMemo: null };
+
+  function ctTOn(){
+    var el = $('#crmCtOn');
+    return !!(el && el.checked);
+  }
+  /* 계약진행을 부를 수 있는 서버인가 (v3.8 미만이거나 시트 미설정이면 안 됨) */
+  function ctTAvail(){
+    return !(ctServerOld() || live.ctOld) && live.ctConfigured !== false;
+  }
+  function ctTProd(){
+    var inp = $('#crmCtProduct');
+    return ctProdJoin(ctTState.ptypes, inp ? inp.value : '');
+  }
+  function ctTRenderChips(){
+    var host = $('#crmCtPtypes');
+    if(host) host.innerHTML = ctChipsHtml(ctTState.ptypes);
+  }
+  function ctTPreview(){
+    var el = $('#crmCtPPrev');
+    if(!el) return;
+    var val = ctTProd();
+    if(!val){ el.innerHTML = ''; el.hidden = true; return; }
+    el.hidden = false;
+    el.innerHTML = '계약진행 D열에 저장될 값 · <b>' + esc(val) + '</b>';
+  }
+  function ctTWho(){
+    var el = $('#crmCtWho');
+    if(!el) return;
+    var name = String(($('#crmName') || {}).value || '').trim();
+    el.innerHTML = name
+      ? ('고객명 · <b>' + esc(name) + '</b> (위 고객명 그대로)')
+      : '고객명은 위 고객명 칸 그대로 저장돼요';
+  }
+  /* 고객 CRM의 해야할일·상담요약을 이어받습니다 — 직접 고친 칸은 그대로 둡니다 */
+  function ctTSyncFromCrm(){
+    if(!ctTOn()) return;
+    var nextEl = $('#crmCtNext'), memoEl = $('#crmCtMemo');
+    var todo = String(($('#crmTodo') || {}).value || '').trim();
+    var summ = String(($('#crmSummary') || {}).value || '').trim();
+    if(nextEl && (nextEl.value === '' || nextEl.value === ctTState.lastNext)){
+      nextEl.value = todo.slice(0, 1000);
+      ctTState.lastNext = nextEl.value;
+    }
+    if(memoEl && (memoEl.value === '' || memoEl.value === ctTState.lastMemo)){
+      memoEl.value = summ.slice(0, 2000);
+      ctTState.lastMemo = memoEl.value;
+    }
+    ctTWho();
+  }
+  function ctTNote(){
+    var note = $('#crmFormNote');
+    if(!note || crmState.mode !== 'add') return;
+    note.textContent = ctTOn()
+      ? '저장하면 상담기록 + 계약진행 시트 두 곳에 바로 추가됩니다.'
+      : '저장하면 상담기록 시트 마지막 행에 바로 추가됩니다.';
+  }
+  function ctTToggle(){
+    var on = ctTOn();
+    if(on && !ctTAvail()){
+      var el = $('#crmCtOn');
+      if(el) el.checked = false;
+      on = false;
+      toast(live.ctConfigured === false
+        ? '계약진행 시트가 설정되지 않았어요 · Apps Script의 CRM_SHEET_ID를 확인해 주세요'
+        : '계약진행은 Apps Script를 v3.10으로 다시 배포한 뒤 함께 등록할 수 있어요', 4200);
+    }
+    var box = $('#crmCtBox');
+    if(box) box.hidden = !on;
+    if(on) ctTSyncFromCrm();
+    ctTNote();
+  }
+  function ctTReset(){
+    ctTState.ptypes = [];
+    ctTState.lastNext = null;
+    ctTState.lastMemo = null;
+    var on = $('#crmCtOn');
+    if(on) on.checked = false;
+    var box = $('#crmCtBox');
+    if(box) box.hidden = true;
+    ['#crmCtInsurer', '#crmCtProduct', '#crmCtPremium', '#crmCtExpectDate', '#crmCtNext', '#crmCtMemo'].forEach(function(sel){
+      var el = $(sel);
+      if(el) el.value = '';
+    });
+    var stage = $('#crmCtStage');
+    if(stage) stage.value = '설계중';
+    var prev = $('#crmCtPPrev');
+    if(prev){ prev.innerHTML = ''; prev.hidden = true; }
+    ctTRenderChips();
+    ctTWho();
+  }
+  /* 저장할 계약진행 1행 — 비어 있는 다음 할 일·메모는 고객 CRM 입력값으로 채웁니다 */
+  function ctTPayload(){
+    var nextEl = $('#crmCtNext'), memoEl = $('#crmCtMemo');
+    var todo = String(($('#crmTodo') || {}).value || '').trim();
+    var summ = String(($('#crmSummary') || {}).value || '').trim();
+    return {
+      customer: String(($('#crmName') || {}).value || '').trim(),
+      date: String(($('#crmDate') || {}).value || ''),
+      insurer: String(($('#crmCtInsurer') || {}).value || '').trim(),
+      product: ctTProd(),
+      stage: String(($('#crmCtStage') || {}).value || '').trim() || '설계중',
+      premium: String(($('#crmCtPremium') || {}).value || '').trim(),
+      expectDate: String(($('#crmCtExpectDate') || {}).value || ''),
+      nextAction: String((nextEl && nextEl.value) || '').trim() || todo,
+      memo: String((memoEl && memoEl.value) || '').trim() || summ
+    };
+  }
+  function ctTBind(){
+    var on = $('#crmCtOn');
+    if(on) on.addEventListener('change', ctTToggle);
+    var chips = $('#crmCtPtypes');
+    if(chips) chips.addEventListener('click', function(e){
+      var b = e.target.closest('[data-ctp]');
+      if(!b) return;
+      e.preventDefault();
+      var t = b.getAttribute('data-ctp');
+      var i = ctTState.ptypes.indexOf(t);
+      if(i >= 0) ctTState.ptypes.splice(i, 1); else ctTState.ptypes.push(t);
+      ctTRenderChips();
+      ctTPreview();
+      if(t === '기타' && i < 0){
+        var pin = $('#crmCtProduct');
+        if(pin){ try{ pin.focus(); }catch(err){} }
+      }
+    });
+    var prod = $('#crmCtProduct');
+    if(prod) prod.addEventListener('input', ctTPreview);
+    /* 고객 CRM 칸을 고치면 이어받은 칸도 따라갑니다(직접 고친 칸은 그대로) */
+    ['#crmName', '#crmTodo', '#crmSummary'].forEach(function(sel){
+      var el = $(sel);
+      if(!el) return;
+      el.addEventListener('input', function(){ ctTSyncFromCrm(); });
+    });
+    ctTRenderChips();
+    ctTWho();
   }
 
   function openCtModal(){
@@ -8681,6 +8903,8 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     }
     qiFitTextarea(qiFieldEl('crmSummary'), 168);
     qiFitTextarea(qiFieldEl('crmTodo'), 124);
+    /* v3.15 — 계약진행 함께 등록을 켜 둔 상태면 이어받은 칸도 따라갑니다 */
+    if(typeof ctTSyncFromCrm === 'function') ctTSyncFromCrm();
     if (!parsed.dueDate) empty.push('마감일');
     if (!parsed.name) empty.push('고객명');
     return { filled: filled, kept: kept, empty: empty, values: values, parsed: parsed };
@@ -8737,6 +8961,10 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     var tick = $('#crmQuickTick');
     var ready = tickReady();
     if (tick){ tick.disabled = !ready; tick.checked = ready ? qiTickPref() : false; }
+    /* v3.15 — 계약진행에도 함께 등록 (등록 모드에서만) */
+    var ctRow = $('#crmCtRow');
+    if (ctRow) ctRow.hidden = false;
+    ctTReset();
     qiResetState();
     qiStatus(ready ? '' : '틱틱 자동 등록은 Apps Script v3.7 재배포 후 켜져요 (지금은 캘린더만 등록)', 'warn');
   }
@@ -8747,6 +8975,9 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     if (row) row.hidden = true;
     var tRow = $('#crmQuickTickRow');
     if (tRow) tRow.hidden = true;
+    var ctRow = $('#crmCtRow');
+    if (ctRow) ctRow.hidden = true;
+    ctTReset();
     qiStatus('');
   }
   /* 캘린더 종일 일정 제목에 쓸 '할 일 한 줄' — 보험·업무 낱말이 있는 줄을 고릅니다 */
@@ -9509,7 +9740,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
 
   /* 배포 자동 검증용 훅 (화면에는 아무 영향 없음 · 비밀 정보 없음) */
   window.__hennyTest = {
-    version: '3.14.0',
+    version: '3.15.0',
     /* v3.9.1 — 🧾 보험금 청구 탭 검증용 */
     claimFrame: function(){ return document.getElementById('claimFrame'); },
     claimHeight: function(){ var b = document.getElementById('claimFrame'); return b ? b.style.height : ''; },
@@ -9665,6 +9896,42 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
       toggle: crmToggle,
       modalOpen: function(){ var m = $('#crmModal'); return !!(m && m.classList.contains('open')); },
       oldHtml: crmOldHtml,
+      /* v3.15 — 상담 등록에서 📝 계약진행 함께 등록 검증용 */
+      together: {
+        on: function(v){
+          var el = $('#crmCtOn');
+          if(!el) return null;
+          el.checked = (v !== false);
+          el.dispatchEvent(new Event('change'));
+          return { on: !!el.checked, open: !($('#crmCtBox') || {}).hidden };
+        },
+        open: function(){ var b = $('#crmCtBox'); return !!(b && !b.hidden); },
+        rowVisible: function(){ var r = $('#crmCtRow'); return !!(r && !r.hidden); },
+        values: function(){
+          return {
+            stage: ($('#crmCtStage') || {}).value || '',
+            insurer: ($('#crmCtInsurer') || {}).value || '',
+            product: ctTProd(),
+            productPreview: ($('#crmCtPPrev') || {}).textContent || '',
+            premium: ($('#crmCtPremium') || {}).value || '',
+            expectDate: ($('#crmCtExpectDate') || {}).value || '',
+            next: ($('#crmCtNext') || {}).value || '',
+            memo: ($('#crmCtMemo') || {}).value || '',
+            who: ($('#crmCtWho') || {}).textContent || ''
+          };
+        },
+        set: function(k, v){ var el = $('#' + k); if(!el) return null; el.value = String(v == null ? '' : v); if(k === 'crmCtProduct') ctTPreview(); return el.value; },
+        ptypes: function(){ return ctTState.ptypes.slice(); },
+        togglePtype: function(t){
+          var i = ctTState.ptypes.indexOf(t);
+          if(i >= 0) ctTState.ptypes.splice(i, 1); else ctTState.ptypes.push(t);
+          ctTRenderChips(); ctTPreview(); return ctTState.ptypes.slice();
+        },
+        sync: function(){ ctTSyncFromCrm(); return this.values(); },
+        payload: ctTPayload,
+        note: function(){ return ($('#crmFormNote') || {}).textContent || ''; },
+        fakeApi: function(fn){ crmFakeApi = (typeof fn === 'function') ? fn : null; return !!crmFakeApi; }
+      },
       /* v3.8 — 📝 계약진행 검증용 */
       contracts: {
         render: renderContracts,
