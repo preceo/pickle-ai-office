@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>JK's AI 오피스 v3.15.0</title>
+<title>JK's AI 오피스 v3.15.1</title>
 <meta name="description" content="프라임에셋 지사장 정진규 대표님의 비주얼 AI 오피스 — 통합 스마트 검색, 월·주·일 캘린더(등록/수정/삭제·PDF), 고객 CRM·계약진행·전화할 사람·보험금 청구, 노션 업무 매뉴얼, 4개 방과 5개 루틴." />
 <meta name="theme-color" content="#FAF7F2" />
 <meta name="color-scheme" content="light" />
@@ -1666,7 +1666,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
       </div>
 
       <div class="about">
-        JK's AI 오피스 · v3.15.0<br />
+        JK's AI 오피스 · v3.15.1<br />
         <a href="https://github.com/preceo/pickle-ai-office" target="_blank" rel="noopener">github.com/preceo/pickle-ai-office</a>
       </div>
     </section>
@@ -1826,8 +1826,8 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     <label class="fld"><span>상담요약 *</span><textarea id="crmSummary" maxlength="5000" placeholder="상담 내용을 적어 주세요"></textarea></label>
     <label class="fld"><span>해야할일</span><textarea id="crmTodo" maxlength="3000" placeholder="다음에 할 일·청구서류 등"></textarea></label>
     <label class="chk qi-cal" id="crmQuickCalRow" hidden><input type="checkbox" id="crmQuickCal" /> <span>저장 후 내 Google Calendar에 <b>종일 일정</b> 등록(마감일 기준)</span></label>
-    <label class="chk qi-cal" id="crmQuickTickRow" hidden><input type="checkbox" id="crmQuickTick" /> <span>저장 후 <b>틱틱(TickTick)</b> 할 일에도 자동 등록(마감일 없으면 오늘)</span></label>
-    <label class="chk qi-cal ct-add" id="crmCtRow" hidden><input type="checkbox" id="crmCtOn" /> <span><b>계약진행에도 함께 등록</b> — 이 상담을 <b>계약진행</b> 시트에도 한 행 더 넣어요</span></label>
+    <label class="chk qi-cal" id="crmQuickTickRow"><input type="checkbox" id="crmQuickTick" /> <span>저장 후 <b>틱틱(TickTick)</b> 할 일에도 자동 등록(마감일 없으면 오늘)</span></label>
+    <label class="chk qi-cal ct-add" id="crmCtRow"><input type="checkbox" id="crmCtOn" /> <span><b>계약진행에도 함께 등록</b> — 이 상담을 <b>계약진행</b> 시트에도 한 행 더 넣어요</span></label>
     <div class="crm-ct" id="crmCtBox" hidden>
       <div class="crm-ct-head"><b>📝 계약진행 함께 등록</b><span class="who" id="crmCtWho">고객명은 위 고객명 칸 그대로 저장돼요</span></div>
       <div class="fld-row">
@@ -5419,7 +5419,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     if(!total) rows = '<tr class="pr-empty"><td colspan="5">이 기간에는 등록된 일정이 없습니다.</td></tr>';
     var html = '<div class="pr-doc">'
       + '<div class="pr-top"><h1>일정표</h1><span class="pr-sub">' + esc(title) + '</span></div>'
-      + '<div class="pr-meta">출력 ' + nowLabel().full + ' · 총 ' + total + '건 · JK\'s AI 오피스 v3.15</div>'
+      + '<div class="pr-meta">출력 ' + nowLabel().full + ' · 총 ' + total + '건 · JK\'s AI 오피스 v3.15.1</div>'
       + '<table class="pr-table"><thead><tr><th>날짜</th><th>시간</th><th>일정</th><th>장소</th><th>캘린더</th></tr></thead><tbody>' + rows + '</tbody></table>'
       + '<div class="pr-foot"><span>프라임에셋 · 센텀마크 양양 관리단</span><span>JK\'s AI 오피스</span></div>'
       + '</div>';
@@ -5797,7 +5797,9 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     var quickEl = $('#crmQuickText');
     var rawQuick = quickEl ? String(quickEl.value || '').trim() : '';
     var wantCal = mode === 'add' && !!($('#crmQuickCal') && $('#crmQuickCal').checked);
-    var wantTick = mode === 'add' && !!($('#crmQuickTick') && $('#crmQuickTick').checked) && tickReady();
+    /* v3.15.1 — 틱틱 체크는 서버 준비 여부와 별개로 사용자의 의사로 기록해, 결과에 항상 알려 줍니다 */
+    var tickWant = mode === 'add' && !!($('#crmQuickTick') && $('#crmQuickTick').checked);
+    var wantTick = tickWant && tickReady();
     /* v3.15 — ‘계약진행에도 함께 등록’이면 시트 저장이 끝난 뒤 add_contract 도 부릅니다 */
     var ctReq = (mode === 'add' && ctTOn()) ? ctTPayload() : null;
     /* 모달을 닫기 전에 캘린더·틱틱 요청을 만들어 둡니다 */
@@ -5849,7 +5851,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
       if(evReq) jobs.push({ key: 'cal', label: '캘린더', run: function(){ return apiCall('create_event', evReq); } });
       if(tickReq) jobs.push({ key: 'tick', label: '틱틱', run: function(){ return apiCall('add_ticktick', tickReq); } });
       var doneLs = [], failLs = [];
-      var okCt = false, okCal = false, okTick = false, ctErr = '';
+      var okCt = false, okCal = false, okTick = false, ctErr = '', tickErr = '';
       function step(i){
         if(i >= jobs.length){
           qiResetAfterSave();
@@ -5860,15 +5862,17 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
               ? '상담·계약 모두 등록했어요 · 고객 CRM ✓ · 계약진행 ✓'
               : ('상담은 고객 CRM에 등록했어요 · 계약진행은 저장하지 못했어요 — ‘📝 계약진행’ 탭에서 다시 등록해 주세요' + (ctErr ? ' (' + ctErr + ')' : ''));
             if(evReq) cmsg += okCal ? ' · 캘린더 ✓' : ' · 캘린더 ✕';
-            if(tickReq) cmsg += okTick ? ' · 틱틱 ✓' : ' · 틱틱 ✕';
+            if(tickReq) cmsg += okTick ? ' · 틱틱 ✓' : (' · 틱틱 등록 실패' + (tickErr ? ' (' + tickErr + ')' : ''));
+            if(tickWant && !tickReady()) cmsg += ' · 틱틱은 Apps Script v3.7 재배포 후 등록돼요';
             if(wantCal && !payload.dueDate) cmsg += ' · 캘린더는 마감일이 없어 건너뜀';
-            toast(cmsg, okCt ? 4500 : 7000);
+            toast(cmsg, (okCt && failLs.length === 0) ? 4500 : 7000);
             return;
           }
           var msg = '상담 등록 완료 · ' + (doneLs.length ? doneLs.join(' · ') : '시트만 저장');
+          if(tickWant && !tickReady()) msg += ' · 틱틱은 Apps Script v3.7 재배포 후 등록돼요';
           if(wantCal && !payload.dueDate) msg += ' · 캘린더는 마감일이 없어 건너뜀';
           if(failLs.length) msg += ' · ' + failLs.join(' · ');
-          toast(msg);
+          toast(msg, failLs.length ? 6500 : 2000);
           return;
         }
         var job = jobs[i];
@@ -5884,7 +5888,9 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
         }).catch(function(err){
           var why = (err && err.message) || '등록 실패';
           if(job.key === 'ct'){ okCt = false; ctErr = why; }
-          failLs.push(job.label + ' ✕ ' + why);
+          if(job.key === 'tick'){ okTick = false; tickErr = why; }
+          /* 틱틱 실패는 무엇이 실패했는지 토스트에 그대로 적습니다 */
+          failLs.push(job.key === 'tick' ? ('틱틱 자동 등록 실패 · ' + why) : (job.label + ' ✕ ' + why));
           step(i + 1);
         });
       }
@@ -8959,9 +8965,10 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     var sumEl = $('#crmSummary'), todoEl = $('#crmTodo');
     if (sumEl) sumEl.style.height = '';
     if (todoEl) todoEl.style.height = '';
+    /* v3.15.1 — ⚡ 스마트 입력을 거치지 않고 ＋ 상담 등록을 바로 열어도 틱틱 자동 등록은 항상 보이고 기본 켜짐 */
     var tick = $('#crmQuickTick');
     var ready = tickReady();
-    if (tick){ tick.disabled = !ready; tick.checked = ready ? qiTickPref() : false; }
+    if (tick){ tick.disabled = false; tick.checked = qiTickPref(); }
     /* v3.15 — 계약진행에도 함께 등록 (등록 모드에서만) */
     var ctRow = $('#crmCtRow');
     if (ctRow) ctRow.hidden = false;
@@ -8976,6 +8983,8 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     if (row) row.hidden = true;
     var tRow = $('#crmQuickTickRow');
     if (tRow) tRow.hidden = true;
+    var tick = $('#crmQuickTick');
+    if (tick) tick.checked = false;
     var ctRow = $('#crmCtRow');
     if (ctRow) ctRow.hidden = true;
     ctTReset();
@@ -9741,7 +9750,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
 
   /* 배포 자동 검증용 훅 (화면에는 아무 영향 없음 · 비밀 정보 없음) */
   window.__hennyTest = {
-    version: '3.15.0',
+    version: '3.15.1',
     /* v3.9.1 — 🧾 보험금 청구 탭 검증용 */
     claimFrame: function(){ return document.getElementById('claimFrame'); },
     claimHeight: function(){ var b = document.getElementById('claimFrame'); return b ? b.style.height : ''; },
