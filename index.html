@@ -7512,6 +7512,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     var q = String(nameEl ? nameEl.value : '').trim();
     var digits = q.replace(/[^0-9]/g, '');
     var list = clCandidates();
+    var pool = list.slice();     /* 중복 제거는 화면에 걸러지기 전 전체 후보와 비교합니다 */
     if(q){
       list = list.filter(function(c){
         if((c.name || '').indexOf(q) >= 0) return true;
@@ -7543,16 +7544,19 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
     }
     var gItems = [];
     if(got && got.items && got.items.length){
-      var seen = {}, named = {};
-      list.forEach(function(c){
+      var seen = {}, namedPhone = {}, namedAny = {};
+      pool.forEach(function(c){
         seen[clContactKey(c.name, c.phone)] = 1;
-        if(c.phone) named[String(c.name || '').replace(/\s+/g, '').toLowerCase()] = 1;
+        var nm = String(c.name || '').replace(/\s+/g, '').toLowerCase();
+        namedAny[nm] = 1;
+        if(c.phone) namedPhone[nm] = 1;
       });
       gItems = got.items.filter(function(c){
         var k = clContactKey(c.name, c.phone);
         var nm = String(c.name || '').replace(/\s+/g, '').toLowerCase();
         if(seen[k]) return false;
-        if(c.phone && named[nm]) return false;   /* CRM에 같은 이름·번호가 이미 있으면 한 번만 */
+        if(!c.phone && namedAny[nm]) return false;      /* 번호 없는 같은 이름은 CRM 것으로 충분 */
+        if(c.phone && namedPhone[nm]) return false;     /* 같은 이름·번호가 CRM에 이미 있으면 한 번만 */
         seen[k] = 1;
         return true;
       }).slice(0, CL_CONTACT_SHOW);
