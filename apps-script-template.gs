@@ -1,5 +1,5 @@
 /**
- * JK's AI 오피스 v3.13 — Google Apps Script 백엔드 (공개 템플릿)
+ * JK's AI 오피스 v3.14 — Google Apps Script 백엔드 (공개 템플릿)
  * ------------------------------------------------------------------
  * 이 파일은 공개 저장소(preceo/pickle-ai-office)에 올라가는 "빈 템플릿"입니다.
  * 실제 시트 ID·비밀번호·노션 토큰은 아래 상수에 직접 채워 넣으세요.
@@ -26,6 +26,16 @@
  *  3) [저장] → [배포] → [배포 관리] → 연필(수정) → 버전: "새 버전" → [배포]
  *     ← 이 단계를 빠뜨리면 앱은 계속 옛 버전을 봅니다.
  *  4) 앱에서 [연결 테스트] → 설정에 "v3.5" 가 보이면 완료
+ *
+ * v3.13 → v3.14 업데이트 (📇 전화할 사람 — 내 구글 주소록 검색)
+ *  1) Code.gs 전체를 이 파일로 교체 — PASSCODE·SHEET_ID·CRM_SHEET_ID·AUTO_SHEET_ID 값은 그대로 유지
+ *  2) [저장] → [배포] → [배포 관리] → 연필(수정) → 버전: "새 버전" → [배포]
+ *  3) 내 구글 주소록까지 검색하려면 서비스 추가가 필요합니다(선택):
+ *     편집기 왼쪽 [서비스 +] → 'Google People API' → [추가] → 저장 → 새 버전 배포
+ *     ← 추가하지 않아도 앱은 그대로 동작합니다(최근 이름·고객 CRM 후보만 표시).
+ *  4) 앱에서 [연결 테스트] → "v3.14" 가 보이면 완료
+ *  ※ 새로 승인할 권한은 People API를 추가했을 때만 생깁니다(주소록 읽기).
+ *     action 1개만 추가했습니다 — call_contacts (q 2글자 이상 → 주소록에서 최대 15건).
  *
  * v3.12 → v3.13 업데이트 (📞 전화할 사람 탭)
  *  1) Code.gs 전체를 이 파일로 교체 — PASSCODE·SHEET_ID·CRM_SHEET_ID·AUTO_SHEET_ID 값은 그대로 유지
@@ -150,6 +160,9 @@
  *   action=call_edit     id 로 찾아 name/phone/memo/dueAt 수정 (보낸 칸만)
  *   action=call_done     id 로 찾아 done=TRUE·done_at 기록 (undo=1 이면 되돌리기)
  *   action=call_delete   id 로 찾아 done='DELETED' 기록 (행 삭제 아님)
+ *   action=call_contacts q(2글자 이상)로 내 구글 주소록(People API)에서 이름·전화번호 검색
+ *                        → { ok, items:[{name, phone, source:'google'}], peopleEnabled }
+ *                        ※ People API 서비스가 없으면 items:[]·peopleEnabled:false 로 조용히 돌려줍니다.
  *
  * 참고: 브라우저에서 POST application/json 을 보내면 preflight(OPTIONS)가 막혀
  *       CORS 오류가 납니다. 그래서 오피스 앱은 text/plain POST 를 먼저 시도하고
@@ -182,6 +195,10 @@ var AUTO_TAB      = '종합장';             // 만기 목록이 있는 탭 이�
 /* 전화할 사람 (v3.13 · SHEET_ID 의 '전화할사람' 탭 — 피클 미니앱과 같은 탭) */
 var CALL_TAB  = '전화할사람';
 var CALL_COLS = 12;                       // A~L
+
+/* 내 구글 주소록 검색 (v3.14 · Google People API 서비스가 있으면 동작) */
+var CONTACT_MIN_LEN = 2;                  // 이 글자 수부터 검색 (앱과 같은 값)
+var CONTACT_MAX     = 15;                 // 한 번에 돌려줄 최대 인원
 
 /* 첨부 파일 (v3.9 · 선택) — 드라이브에 이 이름의 폴더를 만들어 둡니다 */
 var FILE_FOLDER  = 'JK_Office_Files';     // 없으면 내 드라이브 최상위에 새로 만듭니다
@@ -219,7 +236,7 @@ function handle(p) {
       return out({ ok: false, error: 'unauthorized' });
     }
     if (action === 'ping') {
-      return out({ ok: true, time: now(), tz: tz(), version: '3.13', notionConfigured: notionOn(), crmConfigured: crmOn(), contractConfigured: crmOn(), autoConfigured: autoOn(), callConfigured: true, fileFolder: FILE_FOLDER, fileMaxMB: MAX_FILE_MB, fileMaxCount: MAX_FILE_COUNT });
+      return out({ ok: true, time: now(), tz: tz(), version: '3.14', notionConfigured: notionOn(), crmConfigured: crmOn(), contractConfigured: crmOn(), autoConfigured: autoOn(), callConfigured: true, fileFolder: FILE_FOLDER, fileMaxMB: MAX_FILE_MB, fileMaxCount: MAX_FILE_COUNT });
     }
     if (action === 'calendar') {
       return out({ ok: true, time: now(), events: readCalendar(p.start, p.end, Number(p.days || DEFAULT_DAYS)) });
@@ -301,6 +318,9 @@ function handle(p) {
     }
     if (action === 'call_delete') {
       return out(callDelete(p));
+    }
+    if (action === 'call_contacts') {
+      return out(callContacts(p));
     }
     return out({ ok: false, error: 'unknown_action' });
   } catch (err) {
@@ -1017,6 +1037,68 @@ function callDelete(p) {
   } finally {
     try { lock.releaseLock(); } catch (err3) {}
   }
+}
+
+/* ===================== 내 구글 주소록 검색 (v3.14 · People API) =====================
+ * 전화할 사람 추가·수정 창에서 이름을 두 글자 이상 넣으면 앱이 이 액션을 부릅니다.
+ * People API 서비스(편집기 왼쪽 [서비스 +] → Google People API)가 없거나 호출이 실패해도
+ * 전체 요청이 죽지 않게 항상 ok:true 로 돌려주고, 앱은 그때 조용히 CRM 후보만 보여 줍니다.
+ */
+function callContacts(p) {
+  var q = String(p.q === null || p.q === undefined ? '' : p.q).replace(/^\s+|\s+$/g, '');
+  if (q.length < CONTACT_MIN_LEN) return { ok: true, items: [], peopleEnabled: true, query: q };
+
+  if (typeof People === 'undefined' || !People || !People.People ||
+      typeof People.People.searchContacts !== 'function') {
+    return {
+      ok: true, items: [], peopleEnabled: false, query: q,
+      hint: '구글 주소록 전체 검색을 쓰려면 Apps Script에서 서비스(+) → Google People API를 추가해 주세요.'
+    };
+  }
+
+  var res = null;
+  try {
+    /* 연락처 + Gmail에서 자동 저장된 '기타 연락처'까지 함께 찾습니다. */
+    res = People.People.searchContacts({
+      query: q,
+      readMask: 'names,phoneNumbers',
+      pageSize: CONTACT_MAX,
+      sources: ['READ_SOURCE_TYPE_CONTACT', 'READ_SOURCE_TYPE_OTHER_CONTACT']
+    });
+  } catch (err1) {
+    try {
+      res = People.People.searchContacts({ query: q, readMask: 'names,phoneNumbers', pageSize: CONTACT_MAX });
+    } catch (err2) {
+      return {
+        ok: true, items: [], peopleEnabled: false, query: q,
+        hint: '구글 주소록 검색이 아직 켜지지 않았어요 · Apps Script 서비스(+)에 Google People API를 추가해 주세요.'
+      };
+    }
+  }
+
+  var items = [], at = {};
+  var list = (res && res.results) || [];
+  for (var i = 0; i < list.length && items.length < CONTACT_MAX; i++) {
+    var person = (list[i] && list[i].person) || {};
+    var names = person.names || [];
+    var name = names.length ? String(names[0].displayName || names[0].unstructuredName || '').replace(/^\s+|\s+$/g, '') : '';
+    if (!name) continue;
+    var phone = '';
+    var phones = person.phoneNumbers || [];
+    for (var j = 0; j < phones.length; j++) {
+      var v = String(phones[j].value || '').replace(/^\s+|\s+$/g, '');
+      if (v) { phone = v; break; }
+    }
+    var key = name.toLowerCase().replace(/\s+/g, '');
+    if (at[key] !== undefined) {
+      var had = items[at[key]];
+      if (!had.phone && phone) had.phone = phone;      // 같은 이름이면 번호 있는 쪽으로 채웁니다
+      continue;
+    }
+    at[key] = items.length;
+    items.push({ name: name, phone: phone, source: 'google' });
+  }
+  return { ok: true, items: items, peopleEnabled: true, query: q, time: now() };
 }
 
 function sheet() {
