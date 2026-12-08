@@ -1,5 +1,5 @@
 /**
- * JK's AI 오피스 v3.14 — Google Apps Script 백엔드 (공개 템플릿)
+ * JK's AI 오피스 v3.15 — Google Apps Script 백엔드 (공개 템플릿)
  * ------------------------------------------------------------------
  * 이 파일은 공개 저장소(preceo/pickle-ai-office)에 올라가는 "빈 템플릿"입니다.
  * 실제 시트 ID·비밀번호·노션 토큰은 아래 상수에 직접 채워 넣으세요.
@@ -8,6 +8,7 @@
  *   var NOTION_TOKEN   = '';                    // 선택 (노션 매뉴얼 연동)
  *   var NOTION_PAGE_ID = '여기에_노션_페이지ID';  // 선택
  *   var CRM_SHEET_ID   = '여기에_CRM_시트ID';     // 선택 (고객 CRM 탭)
+ *   var TICKTICK_TOKEN = '';                    // 선택 (틱틱 직접 등록 · v3.15)
  *
  * 설치 (처음 한 번만)
  * 1) https://script.google.com → 새 프로젝트
@@ -26,6 +27,22 @@
  *  3) [저장] → [배포] → [배포 관리] → 연필(수정) → 버전: "새 버전" → [배포]
  *     ← 이 단계를 빠뜨리면 앱은 계속 옛 버전을 봅니다.
  *  4) 앱에서 [연결 테스트] → 설정에 "v3.5" 가 보이면 완료
+ *
+ * v3.14 → v3.15 업데이트 (✅ 틱틱 직접 등록 — 지메일 발송 없이 API 로 바로)
+ *  1) Code.gs 전체를 이 파일로 교체 — PASSCODE·SHEET_ID·CRM_SHEET_ID·AUTO_SHEET_ID 값은 그대로 유지
+ *     ★ 교체한 뒤 TICKTICK_TOKEN 한 줄만 채우세요 —
+ *       틱틱 앱 → Settings → Account → API Token 에서 발급한 tp_… 값을 그대로 붙여넣습니다.
+ *     (그대로 두면 앱의 '틱틱 자동 등록'만 꺼지고 나머지 기능은 다 동작합니다. 토큰이 비어 있으면
+ *      등록할 때 "틱틱 토큰이 없습니다" 를 돌려줍니다.)
+ *  2) [저장] → [배포] → [배포 관리] → 연필(수정) → 버전: "새 버전" → [배포]
+ *  3) 앱에서 [연결 테스트] → "v3.15" 가 보이면 완료
+ *  ※ 이 버전부터 틱틱은 MailApp(지메일 발송)을 쓰지 않습니다
+ *    → 보낸메일함에 쌓이지 않고, 메일 발송 한도도 쓰지 않으며,
+ *      제목 끝 (YYYY-MM-DD) 대신 **실제 마감일 필드**(종일)로 들어갑니다.
+ *  ※ 새로 승인할 권한은 없습니다 (UrlFetchApp 은 v3.8 노션 연동 때 이미 승인).
+ *  ※ 확인용 — 할 일을 만들지 않고 연결만 봅니다:
+ *      {웹앱URL}?action=ticktick_check&passcode={비밀번호}
+ *      → "틱틱 연결 OK · 보험2 프로젝트에 등록합니다"
  *
  * v3.13 → v3.14 업데이트 (📇 전화할 사람 — 내 구글 주소록 검색)
  *  1) Code.gs 전체를 이 파일로 교체 — PASSCODE·SHEET_ID·CRM_SHEET_ID·AUTO_SHEET_ID 값은 그대로 유지
@@ -144,8 +161,11 @@
  *   action=crm_add       상담기록에 새 상담 1행 추가
  *   action=crm_toggle    recordId 로 찾아 체크·완료·상태·수정시간 토글
  *   action=crm_update    recordId 로 찾아 상담요약·해야할일·마감일·중요도·카테고리·상태 수정
- *   action=add_ticktick  틱틱 메일(todo+…@mail.ticktick.com)로 할 일 즉시 등록
- *                        (subject/customer+task+dueDate/body 또는 summary+todo)
+ *   action=add_ticktick  틱틱에 할 일 즉시 등록 (v3.15 — 지메일 발송 없이 API 직접 호출)
+ *                        (subject/customer+task+dueDate/body 또는 summary+todo
+ *                         → { ok, via:'openapi'|'mcp', id, subject, dueDate, projectId })
+ *   action=ticktick_check 틱틱 연결 확인 (읽기 전용 — 할 일을 만들지 않음)
+ *                        → { ok, projects, projectId, projectName, projectFound, message }
  *   action=get_contracts    계약진행 탭 목록 (최신 행이 먼저 · 월납보험료 합계 포함)
  *   action=add_contract     계약진행에 새 계약 1행 추가
  *   action=update_contract  rowIndex 로 찾아 단계·보험사·금액·날짜·할 일·메모 수정
@@ -196,6 +216,12 @@ var AUTO_TAB      = '종합장';             // 만기 목록이 있는 탭 이�
 var CALL_TAB  = '전화할사람';
 var CALL_COLS = 12;                       // A~L
 
+/* 틱틱 직접 등록 (v3.15 · 선택 — TICKTICK_TOKEN 을 채우면 동작) */
+var TICKTICK_TOKEN      = '';                          // 틱틱 → Settings → Account → API Token (tp_…) — 여기에 붙여넣기
+var TICKTICK_PROJECT_ID = '6a40aee3ebcf5a000000006f';  // '보험2'
+var TICKTICK_TZ         = 'Asia/Seoul';
+var TICKTICK_TITLE_DATE = false;                       // true 면 제목 끝에 (YYYY-MM-DD) 유지
+
 /* 내 구글 주소록 검색 (v3.14 · Google People API 서비스가 있으면 동작) */
 var CONTACT_MIN_LEN = 2;                  // 이 글자 수부터 검색 (앱과 같은 값)
 var CONTACT_MAX     = 15;                 // 한 번에 돌려줄 최대 인원
@@ -236,7 +262,7 @@ function handle(p) {
       return out({ ok: false, error: 'unauthorized' });
     }
     if (action === 'ping') {
-      return out({ ok: true, time: now(), tz: tz(), version: '3.14', notionConfigured: notionOn(), crmConfigured: crmOn(), contractConfigured: crmOn(), autoConfigured: autoOn(), callConfigured: true, fileFolder: FILE_FOLDER, fileMaxMB: MAX_FILE_MB, fileMaxCount: MAX_FILE_COUNT });
+      return out({ ok: true, time: now(), tz: tz(), version: '3.15', notionConfigured: notionOn(), crmConfigured: crmOn(), contractConfigured: crmOn(), autoConfigured: autoOn(), callConfigured: true, fileFolder: FILE_FOLDER, fileMaxMB: MAX_FILE_MB, fileMaxCount: MAX_FILE_COUNT, ticktickConfigured: Boolean(TICKTICK_TOKEN), ticktickProject: TICKTICK_PROJECT_ID });
     }
     if (action === 'calendar') {
       return out({ ok: true, time: now(), events: readCalendar(p.start, p.end, Number(p.days || DEFAULT_DAYS)) });
@@ -282,6 +308,9 @@ function handle(p) {
     }
     if (action === 'add_ticktick') {
       return out(addTickTick(p));
+    }
+    if (action === 'ticktick_check') {
+      return out(ticktickCheck());
     }
     if (action === 'get_contracts') {
       return out(ctList());
@@ -556,10 +585,155 @@ function locateEvent(calendarId, eventId) {
   return { ev: ev, cal: cal };
 }
 
-/* ===================== 틱틱 할 일 ===================== */
-/* 틱틱은 '메일로 할 일 추가' 주소로 메일을 보내면 제목을 할 일로, 본문을 메모로 등록합니다.
+/* ===================== 틱틱 할 일 (v3.15 — 직접 전송) ===================== */
+/* v3.15 부터는 지메일(MailApp)로 보내지 않고 틱틱 API 를 직접 부릅니다.
+   1순위 Open API(POST /open/v1/task) → 실패하면 MCP(tools/call create_task) 로 자동 폴백.
+   프로젝트는 TICKTICK_PROJECT_ID('보험2') 고정, 마감일은 실제 필드(종일)로 들어갑니다.
    앱 v3.7 의 고객 CRM '저장 후 틱틱 자동 등록'이 이 action 을 부릅니다. */
-var TICKTICK_MAIL = 'todo+w60ygvurju4b@mail.ticktick.com';
+
+/* 틱틱 API 한 번 호출 — 성공/실패를 예외 없이 돌려줍니다 */
+function ticktickPost(url, payload) {
+  var res;
+  try {
+    res = UrlFetchApp.fetch(url, {
+      method: 'post',
+      contentType: 'application/json',
+      headers: {
+        'Authorization': 'Bearer ' + String(TICKTICK_TOKEN || '').trim(),
+        'Accept': 'application/json'
+      },
+      payload: JSON.stringify(payload),
+      muteHttpExceptions: true
+    });
+  } catch (e) {
+    return { ok: false, code: 0, data: null, body: String(e) };
+  }
+  var code = res.getResponseCode();
+  var text = res.getContentText();
+  var data = null;
+  try { data = JSON.parse(text); } catch (e2) { data = null; }
+  return { ok: code >= 200 && code < 300, code: code, data: data, body: text };
+}
+
+function ticktickErr(r) {
+  if (!r) return '';
+  var d = r.data;
+  if (d) {
+    if (typeof d.error === 'string') return d.error;
+    if (d.error && d.error.message) return d.error.message;
+    if (d.errorMessage) return d.errorMessage;
+  }
+  return String(r.body || '').slice(0, 160);
+}
+
+/* MCP 응답(content[].text)에서 JSON 조각을 꺼냅니다 */
+function ticktickMcpItems(r) {
+  var out = [];
+  if (!r || !r.data || !r.data.result) return out;
+  var c = r.data.result.content || [];
+  for (var i = 0; i < c.length; i++) {
+    var t = c[i] && c[i].text;
+    if (!t) continue;
+    try { out.push(JSON.parse(t)); } catch (e) { out.push(t); }
+  }
+  return out;
+}
+
+/* 제목 — API 로 넣을 때는 마감일이 실제 필드로 들어가므로 제목 끝 날짜를 뗍니다 */
+function ticktickTitle(subject, due) {
+  var t = String(subject || '').replace(/\s+/g, ' ').trim();
+  if (!TICKTICK_TITLE_DATE) {
+    t = t.replace(/\s*\(\d{4}-\d{2}-\d{2}\)\s*$/, '').trim();
+  } else if (!/\(\d{4}-\d{2}-\d{2}\)\s*$/.test(t)) {
+    t += ' (' + due + ')';
+  }
+  return t.slice(0, 200);
+}
+
+/* 실제 등록 — Open API 1회, 실패하면 MCP 1회 */
+function ticktickCreate(title, body, due) {
+  var token = String(TICKTICK_TOKEN || '').trim();
+  if (!token) {
+    return { ok: false, code: 'no_token', error: '틱틱 토큰이 없습니다 · Code.gs 상수 TICKTICK_TOKEN 을 채우고 새 버전으로 배포해 주세요' };
+  }
+  var iso = due + 'T00:00:00+0900';
+
+  /* 1) Open API — POST /open/v1/task */
+  var r1 = ticktickPost('https://api.ticktick.com/open/v1/task', {
+    title: title,
+    projectId: TICKTICK_PROJECT_ID,
+    content: body || '',
+    dueDate: iso,
+    isAllDay: true,
+    timeZone: TICKTICK_TZ
+  });
+  if (r1.ok) {
+    /* 2xx 면 만들어진 것으로 봅니다 — 201 Created 처럼 본문이 비어 올 수도 있어
+       여기서 폴백을 타면 같은 할 일이 두 번 생깁니다 */
+    var id1 = (r1.data && r1.data.id) ? String(r1.data.id) : '';
+    return { ok: true, via: 'openapi', id: id1, dueDate: iso };
+  }
+
+  /* 2) MCP — tools/call create_task (Open API 가 막혔을 때만)
+        필드 이름 규칙이 서버 버전에 따라 camelCase / snake_case 두 가지라 순서대로 시도합니다 */
+  var shapes = [
+    { title: title, projectId: TICKTICK_PROJECT_ID, content: body || '', dueDate: iso, isAllDay: true },
+    { title: title, project_id: TICKTICK_PROJECT_ID, content: body || '', due_date: iso, is_all_day: true }
+  ];
+  var mErr = '';
+  for (var k = 0; k < shapes.length; k++) {
+    var r2 = ticktickPost('https://mcp.ticktick.com', {
+      jsonrpc: '2.0',
+      id: 1,
+      method: 'tools/call',
+      params: {
+        name: 'create_task',
+        arguments: { task: shapes[k], client_timezone: TICKTICK_TZ }
+      }
+    });
+    var items = ticktickMcpItems(r2);
+    for (var i = 0; i < items.length; i++) {
+      var o = items[i];
+      if (o && typeof o === 'object') {
+        var id = o.id || (o.task && o.task.id);
+        if (id) return { ok: true, via: 'mcp', id: String(id), dueDate: iso };
+      }
+    }
+    mErr = r2.data && r2.data.result && r2.data.result.isError
+      ? String((r2.data.result.content || [{}])[0].text || '').slice(0, 160)
+      : ticktickErr(r2);
+    /* 필드 이름 문제가 아니면(= 진짜 오류) 두 번째 모양은 시도하지 않습니다 */
+    if (!/field required|validation error/i.test(mErr)) break;
+  }
+  return {
+    ok: false, code: 'ticktick_failed',
+    error: ('틱틱 등록 실패 · Open API ' + r1.code + ' ' + ticktickErr(r1) + ' / MCP ' + mErr).slice(0, 200),
+    message: mErr
+  };
+}
+
+/* 연결 확인용 — 읽기만 합니다 (할 일을 만들지 않음) */
+function ticktickCheck() {
+  var r = ticktickPost('https://mcp.ticktick.com', {
+    jsonrpc: '2.0', id: 9, method: 'tools/call',
+    params: { name: 'list_projects', arguments: { limit: 100 } }
+  });
+  if (!r.ok) return { ok: false, code: r.code, error: 'ticktick_unreachable', message: ticktickErr(r) };
+  var items = ticktickMcpItems(r);
+  var name = '';
+  for (var i = 0; i < items.length; i++) {
+    if (items[i] && items[i].id === TICKTICK_PROJECT_ID) name = items[i].name || '';
+  }
+  return {
+    ok: true,
+    projects: items.length,
+    projectId: TICKTICK_PROJECT_ID,
+    projectName: name,
+    projectFound: !!name,
+    message: name ? ('틱틱 연결 OK · ' + name + ' 프로젝트에 등록합니다')
+                  : '틱틱은 연결됐지만 프로젝트 ID를 찾지 못했습니다'
+  };
+}
 
 function pad2(n) {
   var v = Number(n);
@@ -610,7 +784,8 @@ function tickSubject(p) {
   return out.slice(0, 200);
 }
 
-/* 본문: 상담 요약 + 해야 할 일 (Date:·마감일: 같은 접미사 없이) */
+/* 본문 — v3.15 부터는 addTickTick 이 직접 만듭니다 (아래 addTickTick 참고).
+   예전 메일 방식에서 쓰던 함수라 다른 곳에서 부르지 않으면 지워도 됩니다. */
 function tickBody(p, subject) {
   var body = String(p.body || '').trim();
   if (!body) {
@@ -624,27 +799,33 @@ function tickBody(p, subject) {
   return body.slice(0, 20000);
 }
 
+/* 등록 (기존 addTickTick 자리 — 응답 모양은 예전과 같고 via·id·dueDate 가 더해집니다) */
 function addTickTick(p) {
   p = p || {};
-  var subject = tickSubject(p);
-  var body = tickBody(p, subject);
-  if (!subject) return { ok: false, error: 'empty_title', message: '할 일 제목을 만들지 못했습니다' };
-  try {
-    if (MailApp.getRemainingDailyQuota && MailApp.getRemainingDailyQuota() <= 0) {
-      return { ok: false, error: 'mail_quota', message: '오늘 메일 발송 한도를 다 썼습니다 · 내일 다시 시도해 주세요' };
-    }
-  } catch (e0) {}
-  try {
-    MailApp.sendEmail({
-      to: TICKTICK_MAIL,
-      subject: subject,
-      body: body,
-      name: "JK's AI Office"
-    });
-  } catch (err) {
-    return { ok: false, error: 'mail_failed', message: '틱틱 메일을 보내지 못했습니다: ' + String(err) };
+  var subject = tickSubject(p);                 /* 기존 함수 그대로 사용 */
+  /* 본문 — 11/2 지시대로 메모가 없으면 비웁니다 (제목을 본문에 복사하지 않음) */
+  var body = String(p.body || '').trim();
+  if (!body) {
+    var parts = [];
+    if (p.summary) parts.push('상담 요약\n' + String(p.summary).trim());
+    if (p.todo) parts.push('해야 할 일\n' + String(p.todo).trim());
+    body = parts.join('\n\n').trim();
   }
-  return { ok: true, time: now(), to: TICKTICK_MAIL, subject: subject, bodyLength: body.length };
+  if (!subject) return { ok: false, code: 'empty_title', error: '할 일 제목을 만들지 못했어요 · 고객명이나 할 일을 적어 주세요' };
+  var due = tickDueDate(p.dueDate || p.date || '');
+  var title = ticktickTitle(subject, due);
+  var r = ticktickCreate(title, body, due);
+  if (!r.ok) return r;
+  return {
+    ok: true,
+    time: now(),
+    via: r.via,
+    id: r.id,
+    subject: title,
+    dueDate: r.dueDate,
+    projectId: TICKTICK_PROJECT_ID,
+    bodyLength: body.length
+  };
 }
 
 /* ===================== 작업함 ===================== */

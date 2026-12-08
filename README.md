@@ -8,6 +8,41 @@
 
 ---
 
+## ⚙️ Apps Script v3.15 (서버) — ✅ 틱틱 직접 등록 (지메일 발송 없이)
+
+> 화면(프런트)은 v3.16.1 그대로입니다. 이 절은 **대표님이 `script.google.com` 의 `Code.gs` 에 붙여 넣는 서버 코드** 이야기입니다.
+
+### 🔗 무엇이 바뀌었나
+- 틱틱 할 일을 **지메일(MailApp)로 보내지 않고 틱틱 API 를 직접 호출**해 등록합니다. 보낸메일함에 아무것도 쌓이지 않고, 메일 발송 한도도 쓰지 않습니다.
+- 등록 위치는 **`보험2` 프로젝트**(`6a40aee3ebcf5a000000006f`)로 고정 — 예전 메일 주소 방식과 같은 곳입니다.
+- 마감일이 **실제 마감일 필드**(종일 · `2026-12-11T00:00:00+0900`)로 들어가고, 제목 끝의 ` (YYYY-MM-DD)` 는 뗍니다. 제목에 날짜를 계속 남기고 싶으면 `TICKTICK_TITLE_DATE = true`.
+- 1순위 Open API(`POST /open/v1/task`) → 막히면 MCP(`tools/call create_task`)로 자동 폴백합니다. 어느 쪽으로 등록됐는지 응답 `via`(`openapi`/`mcp`)에 남습니다.
+- 메모가 없으면 본문은 **빈 값**(11/2 지시 그대로 — 제목을 본문에 복사하지 않음).
+- 실패하면 앱 토스트에 **`틱틱 등록 실패 · Open API 401 … / MCP …`** 처럼 이유가 그대로 뜹니다(앱 v3.15.1의 6.5초 토스트).
+- `ping` 에 **`ticktickConfigured: true/false`** 가 붙어 토큰이 들어갔는지 바로 보입니다.
+
+### 🔧 재배포 (한 번, 5분)
+1. `downloads/pickle_office_apps_script_v315.txt` 전체를 `Code.gs` 에 붙여넣기
+2. 그 파일에서 **3줄만** 채우기 — `PASSCODE`(지금 쓰는 비밀번호) · `NOTION_TOKEN`(기존 값) · `TICKTICK_TOKEN`(틱틱 → Settings → Account → API Token 의 `tp_…`)
+   - 시트 ID(`SHEET_ID`·`CRM_SHEET_ID`·`AUTO_SHEET_ID`·`NOTION_PAGE_ID`)는 파일에 채워져 있습니다. 공개 저장소의 `apps-script-template.gs` 는 자리표시자 그대로입니다.
+3. **배포 → 배포 관리 → 연필(수정) → 버전 `새 버전` → 배포**
+4. 앱 ⚙️ 설정 → [연결 테스트] → **v3.15** 확인
+- 새로 승인할 권한은 없습니다(`UrlFetchApp` 은 v3.8 노션 연동 때 이미 승인).
+
+### ✅ 확인 (할 일을 만들지 않음)
+주소창에 `{웹앱URL}?action=ticktick_check&passcode={비밀번호}` → **`틱틱 연결 OK · 보험2 프로젝트에 등록합니다`**.
+그다음 고객 CRM에서 상담 1건을 저장하며 `틱틱` 체크 → 틱틱 `보험2` 에 바로 뜨는지 보면 끝입니다.
+
+### 📄 `addTickTick` 블록만 바꾸고 싶을 때
+`downloads/pickle_office_ticktick_patch_v315.txt` — 상수 4줄 + 함수 6개(`ticktickPost`·`ticktickErr`·`ticktickMcpItems`·`ticktickTitle`·`ticktickCreate`·`ticktickCheck`) + `addTickTick` 교체본 + `ticktick_check` 라우팅 한 줄. `PASSCODE`·`NOTION_TOKEN` 을 건드리지 않고 이 블록만 바꿀 때 씁니다.
+
+### ✅ v3.15 검증 (단위 76/76 · 기존 시나리오 18/18)
+- 모의 시트 + 모의 틱틱 응답(`quickjs`)으로 확인: Open API 201 **1회 호출**과 payload(제목·`projectId`·`dueDate`·`isAllDay`·`timeZone`·`content`, `Authorization: Bearer`) / **201 빈 본문에도 중복 생성 없음** / Open API 403 → MCP camelCase 실패 → snake_case 성공(3회) / 둘 다 실패 시 한국어 오류(필드 이름 오류가 아니면 MCP 재시도 안 함) / 네트워크 예외에도 죽지 않음 / 토큰이 비면 **호출 0회** + 한국어 안내 / `ticktick_check`(프로젝트명·못 찾음·통신 실패) / `ping` v3.15·`ticktickConfigured` / 기존 작업함 수정·삭제·라우팅 회귀.
+- 문법: esprima 파싱 OK — 공개 템플릿과 배포용 사본 둘 다.
+- ※ **실제 틱틱 계정에 `POST /open/v1/task` 로 쓰기**는 재배포 뒤 상담 1건으로 확인하는 것이 유일한 방법입니다(검토 단계에서는 읽기만 확인, MCP 쓰기는 11/27 이후 실사용으로 증명됨).
+
+---
+
 ## v3.16.1 변경 — 📊 보장분석 목록 카드에서 바로 🗑 삭제
 
 ### 🔗 무엇이 바뀌었나
