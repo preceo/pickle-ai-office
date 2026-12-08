@@ -359,12 +359,13 @@ textarea{width:100%;resize:vertical}
   .dhead .back{display:inline-flex}
 }
 @media(max-width:560px){
-  .brand{font-size:18px}
-  .ver{font-size:10px;padding:1px 5px}
-  .topbar .row1{gap:6px}
-  .topbar{padding-left:10px;padding-right:10px}
-  .iconbtn{width:34px;height:34px}
-  #btnAdd{padding:0 10px!important;font-size:12.5px!important}
+  .brand{font-size:18px;white-space:nowrap}
+  .ver{display:none}
+  .topbar .row1{gap:5px;flex-wrap:nowrap}
+  .topbar{padding-left:9px;padding-right:9px}
+  .iconbtn{width:32px;height:32px;flex:0 0 auto}
+  #btnFold{white-space:nowrap;padding:0 7px!important}
+  #btnAdd{padding:0 9px!important;font-size:12.5px!important;white-space:nowrap}
   .topbar .chipbar{margin-top:2px}
 }
 
