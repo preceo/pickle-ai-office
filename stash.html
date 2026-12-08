@@ -108,8 +108,8 @@ aside.side{border-right:0}
 .mini.who{background:var(--brown-soft);color:var(--brown);border-color:#EADFCE}
 .mini.warn{background:#FFF6E8;color:#9A6B22;border-color:#F3E3C6}
 .mini.dim{background:#F4F1EC;color:var(--faint)}
-.shot{background:var(--bg-deep);line-height:0;position:relative}
-.shot img{width:100%;height:auto;display:block}       /* 자르지 않음 — 원본 비율 그대로 */
+.shot{background:var(--bg-deep);line-height:0;position:relative;max-height:72vh;overflow:auto;-webkit-overflow-scrolling:touch}
+.shot img{width:100%;height:auto;display:block}       /* 자르지 않음 — 원본 비율 그대로 (아주 길면 카드 안에서 스크롤) */
 .shot .ph{width:100%;padding:26px 0;text-align:center;color:var(--faint);font-size:12px;line-height:1.4}
 .caretogl{
   display:flex;align-items:center;justify-content:center;gap:6px;width:100%;border:0;border-top:1px solid var(--line-soft);
@@ -1177,7 +1177,11 @@ function demoImage(s){
         if (!it2) return { ok:false, error:'not_found' };
         return { ok:true, dataUrl: it2.img, mime:'image/jpeg', name: it2.id + '.jpg', bytes: 240000 };
       }
-      if (action === 'ping') return { ok:true, version: VERSION, items: 7, sheetTitle:'스냅함 색인 (데모)' };
+      if (action === 'ping') return { ok:true, version: VERSION, items: 7, sheetTitle:'스냅함 색인 (데모)', hasKey: false };
+      if (action === 'add_comment') return { ok:true, comment: { id:'c' + Date.now(), author: extra.author || '대표님', body: extra.body, at: '2026-12-08 10:40' } };
+      if (action === 'add_link') return { ok:true, link: { id:'l' + Date.now(), title: String(extra.url || '').replace(/^https?:\/\//,'').slice(0,30), url: extra.url } };
+      if (action === 'link_items') return { ok:true };
+      if (action === 'process') return { ok:true, processed: 0, remaining: 0, hasKey: false };
       return { ok: true };
     };
     $('#ver').textContent = 'v' + VERSION + ' · 데모';
