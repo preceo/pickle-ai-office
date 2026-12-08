@@ -208,6 +208,20 @@ textarea{width:100%;resize:vertical}
   .side-inner{padding:12px 14px 60px}
   .detail{height:calc(100vh - 118px);overflow:auto;padding-bottom:60px}
   .dhead .back{display:none}
+
+  /* 넓은 화면: 목록은 게시판 행(작은 썸네일 + 제목 + 요약) — 사진 전체는 오른쪽 상세에서 */
+  .card{display:flex;flex-direction:row;align-items:flex-start;gap:10px;padding:10px;margin-bottom:8px;border-radius:14px}
+  .card .card-top{order:2;flex:1;min-width:0;padding:0}
+  .card .shot{order:1;flex:0 0 62px;width:62px;background:var(--bg-deep);border-radius:9px;overflow:hidden}
+  .card .shot img{width:62px;height:auto;max-height:88px;object-fit:contain;object-position:top}
+  .card .shot .ph{padding:16px 2px;font-size:9px}
+  .card h3{font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .card .oneline{font-size:12.5px;font-weight:400;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .card .meta-chips{margin-top:6px;gap:4px}
+  .card .mini{font-size:10.5px;padding:1px 6px}
+  .card .caretogl,.card .detail-body,.card .idea{display:none}
+  .card .card-foot{padding:6px 0 0;font-size:11px}
+  .card.on{border-color:var(--green);box-shadow:0 0 0 2px var(--green-soft), var(--shadow)}
 }
 @media(max-width:899px){
   .detail{position:fixed;inset:0;z-index:50;overflow:auto;padding-top:0;background:var(--bg);display:none}
@@ -361,6 +375,9 @@ function loadList(reset){
     $('#loading').hidden = true;
     state.loading = false;
     if (state.hasMore) observeMore();
+    if (reset && !state.current && state.items.length && window.matchMedia('(min-width:900px)').matches) {
+      openDetail(state.items[0].id, false);
+    }
   }).catch(function(e){
     state.loading = false; $('#loading').hidden = true;
     $('#listEmpty').hidden = false;
@@ -476,10 +493,14 @@ function renderChips(){
 /* ============================================================
    상세
    ============================================================ */
-function openDetail(id){
+function openDetail(id, push){
   var box = $('#detail');
   box.classList.add('open');
-  if (history.state !== 'detail') { try { history.pushState({ v:'detail' }, ''); } catch(e){} }
+  var wide = window.matchMedia('(min-width:900px)').matches;
+  if (!wide && push !== false && history.state !== 'detail') { try { history.pushState({ v:'detail' }, ''); } catch(e){} }
+  document.querySelectorAll('.card.on').forEach(function(c){ c.classList.remove('on'); });
+  var hit = document.querySelector('.card[data-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]');
+  if (hit) hit.classList.add('on');
   $('#detailInner').innerHTML = '<div class="empty">불러오는 중…</div>';
   api('detail', { id: id }).then(function(d){
     state.current = d.item;
