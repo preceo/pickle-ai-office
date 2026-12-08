@@ -156,6 +156,7 @@ table.t td.n{text-align:right;white-space:nowrap}
   .duo{grid-template-columns:1fr 1fr;gap:6mm;break-inside:avoid}
   #haveBody{column-count:2;column-gap:7mm}
   .evcols{column-count:2;column-gap:7mm}
+  .grp-extra{display:none !important}
   .evlabel{font-size:8.4pt;margin:1pt 0 3pt}
   table.t th{background:#f4f6fb !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .focus,.cat,.stat,.need,.idchip{-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -260,7 +261,7 @@ table.t td.n{text-align:right;white-space:nowrap}
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="bojang/bojang-core.js?v=0.2.0"></script>
+<script src="bojang/bojang-core.js?v=0.2.1"></script>
 <script>
 (function(){
 'use strict';
@@ -398,16 +399,17 @@ function render(){
   });
   var extra = r.groups.filter(function(g){ return g.key==='extra'; })[0];
   if(extra && extra.items.length){
-    hb += '<div class="grp"><div class="gt">그 밖에</div>';
+    hb += '<div class="grp grp-extra"><div class="gt">그 밖에</div>';
     extra.items.slice(0,2).forEach(function(it){ hb += '<p class="msub">'+esc(it.lines[0].text)+'</p>'; });
     if(extra.items.length>2) hb += '<p class="msub">외 '+(extra.items.length-2)+'건</p>';
     hb += '</div>';
   }
+  hb = hb.replace('<div class="extra"></div>','');
   $('#haveBody').innerHTML = hb || '<p class="mline" style="color:#7a849b">확인된 담보가 없습니다</p>';
 
   /* ③ 비어 있는 것 */
   var gb='';
-  r.gaps.slice(0,5).forEach(function(h){
+  r.gaps.slice(0,4).forEach(function(h){
     gb += '<li><span class="cat '+esc(h.분류)+'">'+esc(h.분류)+'</span><span>'+esc(fillName(h.판단))
       + '<span class="idchip">'+esc(h.id)+'</span>'+(h.확인필요?'<span class="need">약관 확인</span>':'')+'</span></li>';
   });
