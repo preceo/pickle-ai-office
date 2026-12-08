@@ -473,7 +473,7 @@ function cardEl(it){
   if (it.summary) top.appendChild(el('p', 'oneline', esc(it.summary)));
 
   var chips = el('div', 'meta-chips');
-  if (it.category) chips.appendChild(el('span', 'mini cat', esc(it.category)));
+  if (it.category && !(it.type === '링크' && it.category === '기타')) chips.appendChild(el('span', 'mini cat', esc(it.category)));
   (it.tags || []).slice(0, 6).forEach(function(t){ chips.appendChild(el('span', 'mini', '#' + esc(t))); });
   (it.people || []).forEach(function(p){ chips.appendChild(el('span', 'mini who', esc(p))); });
   var when = it.captured || it.created;
