@@ -655,10 +655,12 @@
         byC[k].sum += r.amount;
       });
       var list = Object.keys(byC).map(function (k) { return byC[k]; }).sort(function (a, b) { return b.sum - a.sum; });
-      list.slice(0, 3).forEach(function (b) {
-        out.push({ text: (b.insurer || '') + ' ' + wonShort(b.sum) + ' (' + (b.startDate || '').slice(0, 4) + ' 가입)', sub: true });
-      });
-      if (list.length > 3) out.push({ text: '외 ' + (list.length - 3) + '건', sub: true });
+      if (list.length > 1) {
+        list.slice(0, 3).forEach(function (b) {
+          out.push({ text: (b.insurer || '') + ' ' + wonShort(b.sum) + ' (' + (b.startDate || '').slice(0, 4) + ' 가입)', sub: true });
+        });
+        if (list.length > 3) out.push({ text: '외 ' + (list.length - 3) + '건', sub: true });
+      }
     } else if (total) {
       out.push({ text: (m.받는말 || (name + ' 때')) + ' ' + wonShort(total) + (m.조건 ? ' · ' + m.조건 : ''), total: total });
     }
@@ -817,6 +819,7 @@
       if (cond.권장대비 != null) return cond.담보 + ' 권장의 ' + Math.round(cond.권장대비 * 100) + '% 미달';
       return cond.담보 + ' ' + (cond.값 ? wonShort(cond.값) : '') + ' 미달';
     }
+    if (kind === '이상') return cond.담보 + ' ' + cmpWord(cond.비교 || '>=') + ' ' + (cond.값 ? wonShort(cond.값) : '');
     if (kind === '가입시기') return cond.담보 + ' ' + (cond.이전 ? cond.이전 + ' 이전 가입' : cond.이후 + ' 이후 가입');
     if (kind === '담보명') return '담보명 ' + (cond.포함 || []).join('+');
     if (kind === '계약') return '계약 조건';
@@ -825,6 +828,7 @@
   }
 
   /* 문장 틀의 {{ }} 채우기 */
+  function cmpWord(c) { return ({ '<': '미만', '<=': '이하', '>': '초과', '>=': '이상', '==': '같음' })[c] || c; }
   function fill(text, model) {
     return String(text || '').replace(/\{\{([^}]+)\}\}/g, function (_, key) {
       key = key.trim();
@@ -989,7 +993,8 @@
   function buildMatrixRow(model, cfg) {
     var row = {};
     ((cfg && cfg.열들) || []).forEach(function (col) {
-      if (col.계산 === '고객명') row[col.키] = model.who.name || '';
+      if (col.계산 === '고객키') row[col.키] = clientKey(model);
+      else if (col.계산 === '고객명') row[col.키] = model.who.name || '';
       else if (col.계산 === '나이') row[col.키] = model.who.age || 0;
       else if (col.계산 === '성별') row[col.키] = model.who.gender || '';
       else if (col.계산 === '분석일') row[col.키] = model.analysisDate;
