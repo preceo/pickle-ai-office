@@ -1356,6 +1356,9 @@ html.nav-collapsed .nav-btn{display:inline-flex}
   .search-box{margin:7px auto 0;padding:7px 9px}
   .search-box input{font-size:12.5px}
   #view-claim{max-width:none}
+  /* 메뉴가 옆에 떠 있는 만큼, 본문 2단은 넉넉한 폭에서만 */
+  .map-layout{display:block}
+  .map-layout .side{margin-top:14px}
 }
 
 /* --- 폰: 더 얇게(124px) — 본문이 옆에 충분히 보이도록 --- */
@@ -1372,6 +1375,21 @@ html.nav-collapsed .nav-btn{display:inline-flex}
   .nav-group-head{font-size:9px;letter-spacing:.04em;padding:3px 4px}
   .sidenav .tab{font-size:11.5px;gap:4px;padding:5px 4px}
   .sidenav .tab .ti{width:14px;font-size:12.5px}
+  /* 픽셀 하나라도 본문에 — 상단 군더더기와 카드 여백을 더 조입니다 */
+  .now-group{display:none}
+  .now-name{font-size:14.5px}
+  .section-head{gap:6px;margin:0 1px 7px}
+  .section-head h2{font-size:15px}
+  .section-head p{font-size:11px;line-height:1.3}
+  .map-toolbar{padding:8px 8px 0;gap:5px;align-items:flex-start}
+  .chips{gap:4px}
+  .chip{font-size:10px;padding:3px 6px;gap:4px}
+  .switch{padding:3px 6px;gap:4px}
+  .switch .switch-label,.switch .switch-state{display:none}
+  .switch .track{width:32px;height:19px}
+  .switch .knob{width:15px;height:15px}
+  .switch[aria-pressed="true"] .knob{transform:translateX(13px)}
+  .map-foot{padding:6px 8px 8px;font-size:10px}
 }
 
 /* 📥 스냅함 — 넓은 화면에서는 앱 폭에 여유를 줌 */
