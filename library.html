@@ -759,10 +759,21 @@ function renderDetail(it){
     acts.appendChild(go);
   }
   if (it.fileId) {
-    var dl = el('a', 'btn ghost', '원본 내려받기');
-    dl.href = it.driveLink || '#'; dl.target = '_blank'; dl.rel = 'noopener';
-    dl.style.textDecoration = 'none';
+    /* 팀원은 드라이브 권한이 없으므로, 앱이 파일을 내려 받아 저장합니다 */
+    var dl = el('button', 'btn ghost', '원본 내려받기');
+    dl.type = 'button';
+    dl.addEventListener('click', function(){
+      dl.disabled = true;
+      downloadViaApi(it).catch(function(e){ toast('내려받지 못했습니다 · ' + e.message); })
+        .then(function(){ dl.disabled = false; });
+    });
     acts.appendChild(dl);
+    if (isMaster()) {
+      var drv = el('a', 'btn ghost', '드라이브 원본');
+      drv.href = it.driveLink; drv.target = '_blank'; drv.rel = 'noopener';
+      drv.style.textDecoration = 'none';
+      acts.appendChild(drv);
+    }
   }
   if (it.status && it.status !== '정상' && it.status !== '') {
     var aiBtn = el('button', 'btn ghost', '🤖 AI 요약 다시');
@@ -810,8 +821,7 @@ function renderDetail(it){
       attach.appendChild(im);
     } else if (it.fileId && MINI_APP) {
       var miniNote = el('p', 'quiet');
-      miniNote.innerHTML = '🖼 사진은 자료실 웹 화면에서 크게 볼 수 있습니다' +
-        (it.driveLink ? ' · <a href="' + esc(it.driveLink) + '" target="_blank" rel="noopener">원본 열기 ↗</a>' : '');
+      miniNote.innerHTML = '🖼 사진은 자료실 웹 화면에서 크게 볼 수 있습니다';
       attach.appendChild(miniNote);
     } else if (it.fileId) {
       if (it.thumb) { var th = el('img'); th.src = it.thumb; th.alt = it.title || ''; attach.appendChild(th); }
@@ -826,9 +836,15 @@ function renderDetail(it){
     if (it.thumb) { var pth = el('img'); pth.src = it.thumb; pth.alt = it.title || ''; pth.style.width = '100%'; box.appendChild(pth); }
     var nm = el('div', 'pdfname');
     nm.innerHTML = '<span>📄</span><span>' + esc(it.fileName || 'PDF') + '</span>';
-    if (it.driveLink) {
-      var a2 = el('a'); a2.href = it.driveLink; a2.target = '_blank'; a2.rel = 'noopener'; a2.textContent = '원본 열기 ↗';
+    if (it.fileId) {
+      var a2 = el('button', 'btn ghost small', 'PDF 내려받기');
+      a2.type = 'button';
       a2.style.marginLeft = 'auto';
+      a2.addEventListener('click', function(){
+        a2.disabled = true;
+        downloadViaApi(it).catch(function(e){ toast('내려받지 못했습니다 · ' + e.message); })
+          .then(function(){ a2.disabled = false; });
+      });
       nm.appendChild(a2);
     }
     box.appendChild(nm);
@@ -1454,6 +1470,18 @@ function blobToB64(blob){
     r.onload = function(){ resolve(String(r.result).split(',')[1] || ''); };
     r.onerror = reject;
     r.readAsDataURL(blob);
+  });
+}
+
+/** 중계에서 원본을 받아 기기에 저장합니다(팀원도 드라이브 권한 없이) */
+function downloadViaApi(it){
+  if (!it.fileId) return Promise.reject(new Error('파일이 없습니다'));
+  return getImage(it.id).then(function(g){
+    var a = document.createElement('a');
+    a.href = g.dataUrl;
+    a.download = it.fileName || ((it.title || '자료') + (it.type === 'PDF' ? '.pdf' : '.jpg'));
+    document.body.appendChild(a); a.click(); a.remove();
+    toast('내려받았습니다 · ' + a.download);
   });
 }
 function arrayBufferToB64(buf){
