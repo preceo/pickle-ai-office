@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>보장분석 요약 v0.1 — 프라임에셋 정진규</title>
+<meta name="description" content="KB손해보험 보장분석 PDF를 올리면 고객용 1장 요약과 설계사용 근거 1장을 만들어 주는 화면입니다. PDF는 브라우저 안에서만 읽습니다." />
+<style>
+:root{
+  --ink:#1c2230; --ink2:#46506a; --mut:#7a849b; --line:#e3e7f0; --bg:#f4f6fb; --card:#fff;
+  --accent:#1f5fbf; --accent2:#eaf1fd; --warn:#c2410c; --warnbg:#fff3ec; --good:#0f7a52; --goodbg:#eafaf2;
+  --gray:#6b7280; --graybg:#f1f3f7; --need:#8a5a00; --needbg:#fff8e6;
+  --f:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:var(--f);-webkit-text-size-adjust:100%}
+body{line-height:1.5;font-size:15px}
+button{font-family:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:18px 14px 60px}
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+ h1{font-size:19px;margin:0 0 2px;letter-spacing:-.02em}
+ .sub{color:var(--mut);font-size:12.5px}
+.tools{display:flex;gap:6px;flex-wrap:wrap}
+.btn{appearance:none;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:9px 13px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:#c8d2e4}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.45;cursor:default}
+.drop{border:2px dashed #c6d0e2;background:#fff;border-radius:16px;padding:26px 18px;text-align:center;cursor:pointer;transition:.15s}
+.drop.hot{border-color:var(--accent);background:var(--accent2)}
+.drop b{display:block;font-size:15px;margin-bottom:4px}
+.drop span{color:var(--mut);font-size:12.5px}
+#status{font-size:13px;color:var(--ink2);margin:10px 2px;min-height:18px}
+#status.err{color:#b42318}
+.hide{display:none !important}
+
+/* ---------- 화면 요약 카드 ---------- */
+.report{display:flex;flex-direction:column;gap:16px;margin-top:8px}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:22px 22px 18px;position:relative}
+.sheet.p2{background:#fcfcfe}
+.sheet .pgno{position:absolute;right:12px;bottom:8px;font-size:10.5px;color:#aab2c4}
+.sh-head{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:12px;gap:10px}
+.sh-head h2{margin:0;font-size:16.5px;letter-spacing:-.02em}
+.sh-head .who{font-size:12.5px;color:var(--ink2);text-align:right;line-height:1.35}
+.bigline{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.stat{flex:1 1 120px;min-width:110px;background:#f7f9fd;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.stat b{display:block;font-size:17px;letter-spacing:-.02em}
+.stat span{font-size:11px;color:var(--mut)}
+.sec{margin:0 0 14px}
+.sec > h3{font-size:13px;margin:0 0 7px;color:var(--ink);display:flex;align-items:center;gap:6px}
+.sec > h3 .no{display:inline-flex;width:18px;height:18px;border-radius:50%;background:var(--ink);color:#fff;font-size:11px;align-items:center;justify-content:center;font-weight:700}
+.focus{border:1px solid #f0c9a8;background:var(--warnbg);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.focus .ft{font-weight:700;font-size:13.5px;color:var(--warn);margin-bottom:3px}
+.focus p{margin:0 0 5px;font-size:12.8px}
+.focus ul{margin:4px 0 0;padding-left:16px;font-size:12.4px;color:var(--ink2)}
+.focus li{margin:1px 0}
+.mline{font-size:13px;margin:0 0 3px}
+.mline .amt{font-weight:700}
+.mline .tag{font-size:10.5px;color:var(--mut);margin-left:4px}
+.msub{font-size:11.8px;color:var(--mut);margin:0 0 2px;padding-left:12px}
+.grp{margin:0 0 9px}
+.grp .gt{font-size:11.5px;color:var(--mut);font-weight:700;margin-bottom:2px;letter-spacing:.02em}
+ul.gaps{list-style:none;margin:0;padding:0}
+ul.gaps li{display:flex;gap:7px;align-items:flex-start;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.6px}
+ul.gaps li:last-child{border-bottom:0}
+ul.gaps .cat{flex:0 0 auto;font-size:10px;font-weight:700;padding:1px 6px;border-radius:999px;background:var(--graybg);color:var(--gray);margin-top:2px}
+ul.gaps .cat.부족{background:var(--warnbg);color:var(--warn)}
+ul.gaps .cat.공백{background:#fdecec;color:#b42318}
+ul.gaps .cat.교체{background:var(--accent2);color:var(--accent)}
+.ask{counter-reset:a}
+.ask li{font-size:12.8px;margin-bottom:4px}
+.idchip{font-size:9.5px;color:var(--mut);background:var(--graybg);border-radius:4px;padding:0 4px;margin-left:4px;font-weight:600}
+.need{font-size:9.5px;color:var(--need);background:var(--needbg);border:1px solid #f0dfae;border-radius:4px;padding:0 4px;margin-left:4px;font-weight:700}
+.foot{margin-top:12px;padding-top:8px;border-top:1px solid var(--line);font-size:10.5px;color:var(--mut);line-height:1.5}
+/* 근거면 */
+.ev{border-left:3px solid var(--line);padding:2px 0 6px 10px;margin-bottom:9px}
+.ev b{font-size:12.6px;display:block}
+.ev p{margin:2px 0;font-size:11.8px;color:var(--ink2)}
+.ev .src{font-size:10.5px;color:var(--mut)}
+table.t{width:100%;border-collapse:collapse;font-size:11.5px}
+table.t th,table.t td{border-bottom:1px solid var(--line);padding:4px 5px;text-align:left;vertical-align:top}
+table.t th{color:var(--mut);font-weight:700;font-size:10.5px;background:#f7f9fd}
+table.t td.n{text-align:right;white-space:nowrap}
+/* 데이터 미리보기 */
+.data{margin-top:18px}
+.data h2{font-size:14px;margin:0 0 6px}
+.tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
+.tblwrap table{border-collapse:collapse;font-size:11.5px;min-width:100%;white-space:nowrap}
+.tblwrap th,.tblwrap td{border-bottom:1px solid var(--line);padding:5px 7px}
+.tblwrap th{background:#f7f9fd;color:var(--ink2);font-size:10.5px;position:sticky;top:0}
+.tblwrap td.z{color:#c0c6d4}
+.tblwrap td.num{text-align:right}
+.note{font-size:11.5px;color:var(--mut);margin:6px 0 0}
+.settings{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:14px}
+.settings label{font-size:12px;color:var(--ink2);display:block;margin:6px 0 3px;font-weight:600}
+.settings input{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-family:inherit;font-size:12.5px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:#1c2230;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:50;max-width:90vw}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+@media (max-width:560px){
+  .wrap{padding:12px 10px 50px}
+  .sheet{padding:15px 13px}
+  .sh-head{flex-direction:column;align-items:flex-start}
+  .sh-head .who{text-align:left}
+  .stat{flex:1 1 45%}
+  h1{font-size:17px}
+}
+/* ---------- 인쇄 (A4) ---------- */
+@page{size:A4;margin:12mm 12mm 10mm}
+@media print{
+  body{background:#fff;font-size:10pt}
+  .wrap{max-width:none;padding:0}
+  .top,.tools,.drop,#status,.data,.settings,.toast,.pgno{display:none !important}
+  .report{gap:0;margin:0}
+  .sheet{border:0;border-radius:0;padding:0;break-after:page;page-break-after:always}
+  .sheet.p2{break-before:page}
+  .sheet:last-child{break-after:auto;page-break-after:auto}
+  .sheet, .sec, .focus, .grp, .ev{break-inside:avoid;page-break-inside:avoid}
+  table.t th{background:#f4f6fb !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .focus,.cat,.stat,.need,.idchip{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  a{color:inherit;text-decoration:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>📊 보장분석 요약 <span style="font-size:12px;color:#7a849b;font-weight:600">v0.1</span></h1>
+      <div class="sub">KB손해보험 보장분석 PDF → 고객용 1장 + 설계사용 근거 1장 · PDF는 이 브라우저 안에서만 읽습니다</div>
+    </div>
+    <div class="tools">
+      <button class="btn" id="btnSample" type="button">샘플로 보기</button>
+      <button class="btn" id="btnPrint" type="button" disabled>인쇄 / PDF 저장</button>
+      <button class="btn ghost" id="btnMask" type="button" aria-pressed="false">이름 가리기</button>
+    </div>
+  </div>
+
+  <div class="drop" id="drop" role="button" tabindex="0" aria-label="보장분석 PDF 올리기">
+    <b>보장분석 PDF를 여기로 끌어다 놓으세요</b>
+    <span>또는 눌러서 파일 선택 · KB손해보험 보장분석(24쪽) 기준</span>
+    <input type="file" id="file" accept="application/pdf,.pdf" class="hide" />
+  </div>
+  <div id="status"></div>
+
+  <div class="report hide" id="report">
+    <!-- ===== 고객용 1장 ===== -->
+    <section class="sheet p1" id="p1">
+      <div class="sh-head">
+        <h2>보장 한눈 정리</h2>
+        <div class="who" id="who"></div>
+      </div>
+      <div class="bigline" id="stats"></div>
+      <div class="sec" id="secFocus">
+        <h3><span class="no">1</span><span>지금 이분에게 중요한 것</span></h3>
+        <div id="focusBody"></div>
+      </div>
+      <div class="sec" id="secHave">
+        <h3><span class="no">2</span><span>실제로 받는 돈</span></h3>
+        <div id="haveBody"></div>
+      </div>
+      <div class="sec" id="secGap">
+        <h3><span class="no">3</span><span>비어 있는 것</span></h3>
+        <ul class="gaps" id="gapBody"></ul>
+      </div>
+      <div class="sec" id="secAsk">
+        <h3><span class="no">4</span><span>상담에서 여쭐 것</span></h3>
+        <ol class="ask" id="askBody"></ol>
+      </div>
+      <div class="foot" id="foot1"></div>
+      <div class="pgno">1 / 2</div>
+    </section>
+
+    <!-- ===== 설계사용 근거 1장 ===== -->
+    <section class="sheet p2" id="p2">
+      <div class="sh-head">
+        <h2>설계사용 근거 <span style="font-size:11px;font-weight:600;color:#7a849b">— 이 판단이 나온 이유 (규칙 id·약관 근거)</span></h2>
+        <div class="who" id="who2"></div>
+      </div>
+      <div class="sec">
+        <h3><span class="no">A</span><span>부족·공백 판단</span></h3>
+        <div id="evGap"></div>
+      </div>
+      <div class="sec">
+        <h3><span class="no">B</span><span>교체·추가 후보</span></h3>
+        <div id="evSwap"></div>
+      </div>
+      <div class="sec">
+        <h3><span class="no">C</span><span>보유 계약</span></h3>
+        <div id="evContracts"></div>
+      </div>
+      <div class="foot" id="foot2"></div>
+      <div class="pgno">2 / 2</div>
+    </section>
+  </div>
+
+  <div class="data hide" id="data">
+    <h2>고객데이터 한 줄 (시트에 쌓이는 값)</h2>
+    <div class="tblwrap" id="matrixTable"></div>
+    <h2 style="margin-top:14px">계약상세</h2>
+    <div class="tblwrap" id="contractTable"></div>
+    <p class="note">금액은 원 단위 숫자입니다. 시트에서는 숫자로 정렬·필터됩니다. 빈 칸(0)은 공백 담보입니다.</p>
+
+    <div class="settings">
+      <b style="font-size:13px">시트에 저장 (선택)</b>
+      <p class="note" style="margin-top:4px">처음 한 번만 Apps Script 웹앱 주소와 비밀키를 넣으면 이 브라우저에만 기억합니다(공개 저장소에 저장되지 않음).</p>
+      <label for="sUrl">Apps Script 웹앱 URL</label>
+      <input id="sUrl" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" />
+      <label for="sKey">비밀키</label>
+      <input id="sKey" type="password" placeholder="Apps Script 속성 BOJANG_KEY 와 같은 값" autocomplete="off" />
+      <label for="sFam">가족대표 / 가족ID (선택)</label>
+      <input id="sFam" placeholder="예: 김민수 가족 / FAM-001 — 비워 두면 개인" autocomplete="off" />
+      <div class="row">
+        <button class="btn primary" id="btnSaveSheet" type="button">시트에 추가</button>
+        <button class="btn" id="btnTsv" type="button">표 복사(TSV)</button>
+        <button class="btn" id="btnCsv" type="button">CSV 내려받기</button>
+        <button class="btn ghost" id="btnCfgSave" type="button">연결 저장</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="bojang/bojang-core.js"></script>
+<script>
+(function(){
+'use strict';
+var $ = function(s){ return document.querySelector(s); };
+var CFG = { rules:null, focus:null, meanings:null, matrix:null };
+var PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+var state = { model:null, report:null, mask:false, pdf:null, busy:false };
+var LS = { url:'bojang.sheet.url', key:'bojang.sheet.key', fam:'bojang.family' };
+
+function toast(msg){ var t=$('#toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(t._tm); t._tm=setTimeout(function(){ t.classList.remove('on'); },2600); }
+function status(msg, isErr){ var s=$('#status'); s.textContent=msg||''; s.classList.toggle('err',!!isErr); }
+
+/* ---------- 설정(규칙표) 읽기 ---------- */
+function loadJson(path){
+  return fetch(path + '?v=' + Date.now(), { cache:'no-store' })
+    .then(function(r){ if(!r.ok) throw new Error(path+' '+r.status); return r.json(); });
+}
+function loadConfig(){
+  if(CFG.rules) return Promise.resolve(CFG);
+  return Promise.all([
+    loadJson('bojang/rules.json'), loadJson('bojang/focus.json'),
+    loadJson('bojang/meanings.json'), loadJson('bojang/matrix.json')
+  ]).then(function(a){
+    CFG.rules=a[0]; CFG.focus=a[1]; CFG.meanings=a[2]; CFG.matrix=a[3];
+    return CFG;
+  });
+}
+
+/* ---------- PDF 읽기 ---------- */
+function loadPdfLib(){
+  if(window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  if(loadPdfLib._p) return loadPdfLib._p;
+  loadPdfLib._p = new Promise(function(res,rej){
+    var s=document.createElement('script');
+    s.src=PDFJS+'pdf.min.js';
+    s.onload=function(){ try{ window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS+'pdf.worker.min.js'; }catch(e){} res(window.pdfjsLib); };
+    s.onerror=function(){ loadPdfLib._p=null; rej(new Error('PDF 엔진을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.')); };
+    document.head.appendChild(s);
+  });
+  return loadPdfLib._p;
+}
+function readPdf(file){
+  return loadPdfLib().then(function(lib){
+    return new Promise(function(res,rej){
+      var fr=new FileReader();
+      fr.onload=function(){ res(new Uint8Array(fr.result)); };
+      fr.onerror=function(){ rej(new Error('파일을 읽지 못했습니다.')); };
+      fr.readAsArrayBuffer(file);
+    }).then(function(buf){
+      return lib.getDocument({ data:buf, cMapUrl:PDFJS+'cmaps/', cMapPacked:true, isEvalSupported:false }).promise;
+    }).then(function(pdf){
+      var pages=[], chain=Promise.resolve();
+      var last=Math.min(pdf.numPages, 30);
+      for(var i=1;i<=last;i++){
+        (function(no){
+          chain=chain.then(function(){
+            return pdf.getPage(no).then(function(p){ return p.getTextContent(); }).then(function(tc){
+              pages.push({ page:no, items:(tc.items||[]).map(function(it){
+                var tr=it.transform||[];
+                return { s:it.str, x:tr[4]||0, y:tr[5]||0, w:it.width||0 };
+              })});
+            });
+          });
+        })(i);
+      }
+      return chain.then(function(){ return { name:file.name, numPages:pdf.numPages, pages:pages }; });
+    });
+  });
+}
+
+/* ---------- 렌더 ---------- */
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]; }); }
+function wonV(v){ return BojangCore.won(v); }
+function wonS(v){ return BojangCore.wonShort(v); }
+function dispName(){
+  var n = state.report.who.name || '고객';
+  return state.mask ? (n.slice(0,1) + '○○') : n;
+}
+function fillName(text){
+  if(!state.mask) return text;
+  var n = state.report.who.name;
+  return n ? String(text).split(n).join(dispName()) : text;
+}
+
+function render(){
+  var r = state.report, w = r.who;
+  $('#who').innerHTML = '<b>'+esc(dispName())+'</b>'
+    + (w.age? ' · '+w.age+'세' : '') + (w.gender? ' · '+esc(w.gender) : '')
+    + '<br>분석일 '+esc(r.analysisDate);
+  $('#who2').innerHTML = esc(dispName()) + (w.age? ' · '+w.age+'세 · '+esc(w.gender) : '') + '<br>규칙표 v0.1 · '+esc(r.analysisDate);
+
+  $('#stats').innerHTML =
+      stat(r.summary.contracts+'건','보유 계약')
+    + stat(r.summary.insurers+'곳','보험사')
+    + stat(wonV(r.summary.premium),'월 보험료')
+    + stat(r.empty.length+'개','37담보 중 빈 칸');
+
+  /* ① 포커스 */
+  var fb='';
+  if(!r.focus.length){ fb = '<p class="mline" style="color:#7a849b">이번 주 이슈 없음</p>'; }
+  r.focus.slice(0,2).forEach(function(f){
+    fb += '<div class="focus"><div class="ft">'+esc(f.제목)+'</div><p>'+fillName(esc(f.한줄))+'</p>';
+    var lines=[];
+    f.have.forEach(function(h){
+      h.lines.slice(0,2).forEach(function(l){ lines.push('· '+fillName(esc(l.text))+(l.note?' <span class="tag">'+esc(l.note)+'</span>':'')); });
+    });
+    if(lines.length) fb += '<ul>'+lines.map(function(x){ return '<li>'+x+'</li>'; }).join('')+'</ul>';
+    if(f.miss.length) fb += '<p style="font-size:12px;color:#b42318;margin:5px 0 0">✕ '+esc(f.miss.map(BojangCore.shortCov).join(' · '))+' 은(는) 없습니다</p>';
+    if(f.상담) fb += '<p style="font-size:12px;margin:5px 0 0;color:#46506a">💬 '+fillName(esc(f.상담))+'</p>';
+    fb += '</div>';
+  });
+  $('#focusBody').innerHTML = fb;
+
+  /* ② 실제 받는 것 */
+  var hb='';
+  r.groups.forEach(function(g){
+    if(g.key==='extra') return;
+    var items = g.items.slice(0,3);
+    hb += '<div class="grp"><div class="gt">'+esc(g.title)+'</div>';
+    items.forEach(function(it){
+      it.lines.forEach(function(l,i){
+        if(l.sub){ hb += '<p class="msub">'+esc(l.text)+'</p>'; return; }
+        hb += '<p class="mline">'+(i===0?'':'')+esc(fillName(l.text))+(l.note?'<span class="tag">'+esc(l.note)+'</span>':'')+'</p>';
+      });
+    });
+    hb += '</div>';
+  });
+  var extra = r.groups.filter(function(g){ return g.key==='extra'; })[0];
+  if(extra && extra.items.length){
+    hb += '<div class="grp"><div class="gt">그 밖에</div>';
+    extra.items.slice(0,5).forEach(function(it){ hb += '<p class="msub">'+esc(it.lines[0].text)+'</p>'; });
+    if(extra.items.length>5) hb += '<p class="msub">외 '+(extra.items.length-5)+'건</p>';
+    hb += '</div>';
+  }
+  $('#haveBody').innerHTML = hb || '<p class="mline" style="color:#7a849b">확인된 담보가 없습니다</p>';
+
+  /* ③ 비어 있는 것 */
+  var gb='';
+  r.gaps.forEach(function(h){
+    gb += '<li><span class="cat '+esc(h.분류)+'">'+esc(h.분류)+'</span><span>'+esc(fillName(h.판단))
+      + '<span class="idchip">'+esc(h.id)+'</span>'+(h.확인필요?'<span class="need">약관 확인</span>':'')+'</span></li>';
+  });
+  if(r.swaps.length){
+    r.swaps.slice(0,3).forEach(function(h){
+      gb += '<li><span class="cat 교체">교체</span><span>'+esc(fillName(h.판단))+'<span class="idchip">'+esc(h.id)+'</span></span></li>';
+    });
+  }
+  $('#gapBody').innerHTML = gb || '<li>큰 공백이 없습니다</li>';
+
+  /* ④ 여쭐 것 */
+  var ab='';
+  r.asks.slice(0,3).forEach(function(h){ if(h.질문) ab += '<li>'+esc(fillName(h.질문))+'</li>'; });
+  $('#askBody').innerHTML = ab || '<li>상담 질문이 규칙표에 없습니다</li>';
+
+  /* 근거 */
+  var eg='';
+  r.gaps.forEach(function(h){ eg += evBlock(h); });
+  $('#evGap').innerHTML = eg || '<p class="src">해당 없음</p>';
+  var es='';
+  r.swaps.concat(r.goods).forEach(function(h){ es += evBlock(h); });
+  $('#evSwap').innerHTML = es;
+
+  var ct='<table class="t"><thead><tr><th>#</th><th>보험사</th><th>상품</th><th>가입일</th><th>만기</th><th>월보험료</th><th>비고</th></tr></thead><tbody>';
+  BojangCore.analyze; /* noop */
+  state.model.contracts.forEach(function(c){
+    ct += '<tr><td>'+(c.no||'')+'</td><td>'+esc(c.insurer)+'</td><td>'+esc(c.product)+'</td><td>'+esc(c.startDate||'')+'</td><td>'+esc(c.endDate||c.maturity||'')+'</td><td class="n">'+(c.premium?wonS(c.premium):'-')+'</td><td>'+esc((c.hasIndem?'실손 '+(c.indem?c.indem.label:''):'')+(c.paidUp?' · 납입완료':''))+'</td></tr>';
+  });
+  ct += '</tbody></table>';
+  $('#evContracts').innerHTML = ct;
+
+  $('#foot1').innerHTML = '※ 이 정리는 보장분석 PDF에 적힌 가입금액을 기준으로 했습니다. 실제 지급액은 약관의 공제·자기부담·한도에 따라 달라지며, '
+    + '<b>약관 확인</b> 표시가 붙은 항목은 계약 약관으로 다시 확인해야 합니다.<br>'
+    + '출처: '+esc(state.model.source.file || '')+' · '+esc(r.summary.contracts)+'건 / '
+    + '프라임에셋 약관본부 · 정진규 지사장';
+  $('#foot2').innerHTML = '규칙 id는 <b>bojang/rules.json</b>의 항목과 같습니다. 이 파일만 고치면 다음 실행부터 판단이 바뀝니다. '
+    + '확인필요 항목은 <b>확인필요_목록.md</b>에 모아 두었습니다.';
+
+  $('#report').classList.remove('hide');
+  $('#data').classList.remove('hide');
+  $('#btnPrint').disabled = false;
+  renderData();
+}
+function stat(b, s){ return '<div class="stat"><b>'+esc(b)+'</b><span>'+esc(s)+'</span></div>'; }
+function evBlock(h){
+  return '<div class="ev"><b>'+esc(h.제목)+' <span class="idchip">'+esc(h.id)+'</span>'+(h.확인필요?'<span class="need">약관 확인</span>':'')+'</b>'
+    + '<p>'+esc(fillName(h.판단))+'</p>'
+    + (h.왜?'<p>'+esc(fillName(h.왜))+'</p>':'')
+    + (h.상담?'<p>💬 '+esc(fillName(h.상담))+'</p>':'')
+    + ((h.근거&&h.근거.length)?'<p class="src">근거: '+esc(h.근거.join(' · '))+'</p>':'')
+    + (h.근거조건?'<p class="src">조건: '+esc(h.근거조건)+'</p>':'')
+    + '</div>';
+}
+function renderData(){
+  var r = state.report, cols = CFG.matrix.열들;
+  var mt = '<table><thead><tr>' + cols.map(function(c){ return '<th>'+esc(c.제목)+'</th>'; }).join('') + '</tr></thead><tbody><tr>';
+  cols.forEach(function(c){
+    var v = r.matrix[c.키];
+    var cls = (v===0||v===''||v==null) ? (c.유형==='금액'?'z num':'z') : (c.유형==='금액'?'num':'');
+    var txt = (c.유형==='금액') ? (v?wonS(v):'0') : (v==null?'':v);
+    mt += '<td class="'+cls+'">'+esc(txt)+'</td>';
+  });
+  mt += '</tr></tbody></table>';
+  $('#matrixTable').innerHTML = mt;
+
+  var ct = '<table><thead><tr><th>보험사</th><th>상품</th><th>가입일</th><th>만기</th><th>월보험료</th><th>납입</th><th>실손</th><th>운전자</th><th>주요담보</th></tr></thead><tbody>';
+  r.contractRows.forEach(function(c){
+    ct += '<tr><td>'+esc(c.보험사)+'</td><td>'+esc(c.상품명)+'</td><td>'+esc(c.가입일||'')+'</td><td>'+esc(c.만기||'')+'</td>'
+      + '<td class="num">'+(c.월보험료?wonS(c.월보험료):'')+'</td><td>'+esc(c.납입완료)+'</td><td>'+esc(c.실손세대?('실손 '+c.실손세대+'세대'):'')+'</td>'
+      + '<td>'+esc(c.운전자)+'</td><td>'+esc(c.주요담보)+'</td></tr>';
+  });
+  ct += '</tbody></table>';
+  $('#contractTable').innerHTML = ct;
+  $('#sUrl').value = localStorage.getItem(LS.url) || '';
+  $('#sKey').value = localStorage.getItem(LS.key) || '';
+  $('#sFam').value = localStorage.getItem(LS.fam) || '';
+}
+
+/* ---------- 분석 실행 ---------- */
+function run(raw){
+  status('표를 읽고 판단하는 중…');
+  return loadConfig().then(function(){
+    var model = BojangCore.analyze(raw);
+    if(!model.contracts.length && !model.coverages.some(function(c){ return c.total; })){
+      throw new Error('보장분석 표를 찾지 못했습니다. KB손해보험 보장분석 PDF인지 확인해 주세요.');
+    }
+    state.model = model;
+    var fam = (localStorage.getItem(LS.fam)||'').split('/');
+    state.report = BojangCore.buildReport(model, {
+      rules:CFG.rules, focus:CFG.focus, meanings:CFG.meanings, matrix:CFG.matrix,
+      today: new Date().toISOString().slice(0,10),
+      familyId: (fam[0]||'').trim(), familyHead: (fam[1]||fam[0]||'').trim()
+    });
+    render();
+    var kinds = {};
+    model.source.kinds.forEach(function(k){ kinds[k]=(kinds[k]||0)+1; });
+    status('완료 — 담보 '+model.detail.length+'줄, 계약 '+model.contracts.length+'건, 판정 '+state.report.allHits.length+'건'
+      + ' (PDF '+model.source.pages+'쪽)');
+  });
+}
+
+/* ---------- 파일 ---------- */
+function handleFile(file){
+  if(!file) return;
+  if(state.busy) return;
+  state.busy = true;
+  status('PDF를 읽는 중… (' + file.name + ')');
+  readPdf(file).then(run).catch(function(e){
+    status(e.message || 'PDF를 처리하지 못했습니다.', true);
+  }).then(function(){ state.busy=false; });
+}
+var drop = $('#drop');
+drop.addEventListener('click', function(){ $('#file').click(); });
+drop.addEventListener('keydown', function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); $('#file').click(); } });
+document.addEventListener('dragover', function(e){ if(e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types||[],'Files')>=0){ e.preventDefault(); drop.classList.add('hot'); } });
+document.addEventListener('dragleave', function(){ drop.classList.remove('hot'); });
+document.addEventListener('drop', function(e){
+  if(!e.dataTransfer || !e.dataTransfer.files || !e.dataTransfer.files.length) return;
+  e.preventDefault(); drop.classList.remove('hot');
+  handleFile(e.dataTransfer.files[0]);
+});
+$('#file').addEventListener('change', function(e){ handleFile(e.target.files[0]); });
+
+/* ---------- 샘플 ---------- */
+$('#btnSample').addEventListener('click', function(){
+  status('샘플을 불러오는 중…');
+  fetch('bojang/sample.json?v='+Date.now(), { cache:'no-store' })
+    .then(function(r){ if(!r.ok) throw new Error('샘플 없음'); return r.json(); })
+    .then(run).catch(function(e){ status(e.message, true); });
+});
+$('#btnPrint').addEventListener('click', function(){ window.print(); });
+$('#btnMask').addEventListener('click', function(){
+  state.mask = !state.mask;
+  this.setAttribute('aria-pressed', String(state.mask));
+  this.textContent = state.mask ? '이름 보이기' : '이름 가리기';
+  if(state.report) render();
+});
+
+/* ---------- 내보내기 ---------- */
+function matrixTsv(){
+  var cols = CFG.matrix.열들, out = [];
+  out.push(cols.map(function(c){ return c.제목; }).join('\t'));
+  out.push(cols.map(function(c){ return state.report.matrix[c.키]==null?'':state.report.matrix[c.키]; }).join('\t'));
+  return out.join('\n');
+}
+$('#btnTsv').addEventListener('click', function(){
+  if(!state.report) return;
+  var t = matrixTsv();
+  (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function(){ toast('표를 복사했습니다 — 시트 첫 빈 줄에 붙여넣으세요'); })
+    .catch(function(){
+      var ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select();
+      try{ document.execCommand('copy'); toast('표를 복사했습니다'); }catch(e){ toast('복사하지 못했습니다'); }
+      document.body.removeChild(ta);
+    });
+});
+$('#btnCsv').addEventListener('click', function(){
+  if(!state.report) return;
+  var cols = CFG.matrix.열들;
+  var rows = [cols.map(function(c){ return c.제목; }), cols.map(function(c){ return state.report.matrix[c.키]==null?'':state.report.matrix[c.키]; })];
+  rows = rows.concat(state.report.contractRows.map(function(cr){ return ['','','','','','','','','',''].concat([]); }));
+  var csv = rows.map(function(r){ return r.map(function(v){ return '"'+String(v).replace(/"/g,'""')+'"'; }).join(','); }).join('\r\n');
+  var blob = new Blob(['\ufeff'+csv], { type:'text/csv;charset=utf-8' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '보장분석_'+(state.mask?dispName():(state.report.who.name||'고객'))+'_'+state.report.analysisDate+'.csv';
+  a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); },1500);
+});
+$('#btnCfgSave').addEventListener('click', function(){
+  localStorage.setItem(LS.url, $('#sUrl').value.trim());
+  localStorage.setItem(LS.key, $('#sKey').value.trim());
+  localStorage.setItem(LS.fam, $('#sFam').value.trim());
+  toast('연결 정보를 이 브라우저에만 저장했습니다');
+});
+$('#btnSaveSheet').addEventListener('click', function(){
+  if(!state.report) return;
+  var url = ($('#sUrl').value||'').trim(), key = ($('#sKey').value||'').trim();
+  if(!url){ toast('Apps Script 웹앱 URL을 먼저 넣어 주세요'); return; }
+  var fam = ($('#sFam').value||'').split('/');
+  this.disabled = true;
+  var self = this;
+  fetch(url, { method:'POST', mode:'no-cors', headers:{ 'Content-Type':'text/plain;charset=utf-8' },
+    body: JSON.stringify({ action:'bojang_add', key:key,
+      row: state.report.matrix, contracts: state.report.contractRows,
+      familyId:(fam[0]||'').trim(), familyHead:(fam[1]||'').trim() }) })
+    .then(function(){ toast('시트로 보냈습니다 — 잠시 뒤 시트를 확인해 주세요'); })
+    .catch(function(e){ toast('보내지 못했습니다: '+(e.message||'')); })
+    .then(function(){ self.disabled=false; });
+});
+
+/* 시작: 규칙표 미리 읽기 */
+loadConfig().catch(function(){ /* 오프라인 등 — PDF 올릴 때 다시 시도 */ });
+})();
+</script>
+</body>
+</html>
