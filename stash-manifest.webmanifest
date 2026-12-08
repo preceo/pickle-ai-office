@@ -1,7 +1,7 @@
 {
   "name": "스냅함",
   "short_name": "스냅함",
-  "description": "캡처·스크린샷을 한 곳에 모아 글자·태그·사람으로 찾고, 영업에 쓰는 수집함.",
+  "description": "캡처·PDF·링크를 한 곳에 모아 글자·태그·사람으로 찾고, 영업에 쓰는 수집함.",
   "lang": "ko",
   "dir": "ltr",
   "id": "stash",
@@ -28,8 +28,12 @@
       "text": "text",
       "url": "url",
       "files": [
-        { "name": "image", "accept": ["image/*"] }
+        { "name": "image", "accept": ["image/*", "application/pdf", ".pdf"] }
       ]
     }
-  }
+  },
+  "shortcuts": [
+    { "name": "링크 넣기", "url": "./stash.html?add=link" },
+    { "name": "PDF 넣기", "url": "./stash.html?add=pdf" }
+  ]
 }

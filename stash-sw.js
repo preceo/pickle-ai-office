@@ -1,12 +1,25 @@
 /* 스냅함 — 앱 셸 캐시 + 공유받기(share_target) 처리
- * 공유로 들어온 이미지는 'stash-share' 캐시에 잠깐 넣고, 앱이 읽어 올린 뒤 지웁니다.
+ * 공유로 들어온 사진·PDF·글은 'stash-share' 캐시에 잠깐 넣고, 앱이 읽어 올린 뒤 지웁니다.
  */
-const CACHE = 'stash-v0.1.0';
-const ASSETS = ['./stash.html', './stash-manifest.webmanifest', './stash-icon.svg',
-                './stash-icon-192.png', './stash-icon-512.png'];
+const CACHE = 'stash-v0.2.0';
+const ASSETS = [
+  './stash.html',
+  './stash-manifest.webmanifest',
+  './stash-icon.svg',
+  './stash-icon-192.png',
+  './stash-icon-512.png',
+  './stash-demo.json',
+  './vendor/pdfjs/pdf.min.js',
+  './vendor/pdfjs/pdf.worker.min.js',
+];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()).catch(() => {}));
+  e.waitUntil(
+    caches.open(CACHE)
+      .then((c) => Promise.all(ASSETS.map((u) => c.add(u).catch(() => {}))))
+      .then(() => self.skipWaiting())
+      .catch(() => {})
+  );
 });
 
 self.addEventListener('activate', (e) => {
@@ -17,6 +30,42 @@ self.addEventListener('activate', (e) => {
   );
 });
 
+async function readShared(req) {
+  const type = (req.headers.get('content-type') || '').toLowerCase();
+  const cache = await caches.open('stash-share');
+  if (type.indexOf('multipart/form-data') >= 0 || type.indexOf('x-www-form-urlencoded') >= 0) {
+    const form = await req.formData();
+    const file = form.get('image');           // share_target files[].name = image (사진·PDF)
+    const title = form.get('title') || '';
+    const text = form.get('text') || '';
+    const link = form.get('url') || '';
+    if (file && file.size) {
+      const name = file.name || ('share_' + Date.now() + (/pdf/i.test(file.type) ? '.pdf' : '.jpg'));
+      const res = new Response(file, { headers: {
+        'Content-Type': file.type || 'application/octet-stream',
+        'X-File-Name': encodeURIComponent(name),
+      } });
+      await cache.put('/__shared__', res);
+      return;
+    }
+    if (text || link) {
+      await cache.put('/__shared_text__', new Response(JSON.stringify({ text, url: link, title }),
+        { headers: { 'Content-Type': 'application/json' } }));
+    }
+    return;
+  }
+  /* text/uri-list · text/plain 원문으로 오는 공유 */
+  if (type.indexOf('text/') >= 0) {
+    const body = (await req.text()).trim();
+    const first = body.split(/\r?\n/).filter((l) => l && l[0] !== '#')[0] || body;
+    if (first) {
+      const isUrl = /^https?:\/\//i.test(first);
+      await cache.put('/__shared_text__', new Response(JSON.stringify(isUrl ? { url: first } : { text: first }),
+        { headers: { 'Content-Type': 'application/json' } }));
+    }
+  }
+}
+
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   const url = new URL(req.url);
@@ -25,23 +74,7 @@ self.addEventListener('fetch', (e) => {
   /* 공유 시트에서 넘어온 POST */
   if (req.method === 'POST' && /\/stash\.html$/.test(url.pathname)) {
     e.respondWith((async () => {
-      try {
-        const form = await req.formData();
-        const file = form.get('image');
-        const title = form.get('title') || '';
-        const text = form.get('text') || '';
-        const link = form.get('url') || '';
-        const cache = await caches.open('stash-share');
-        if (file && file.size) {
-          const name = file.name || ('share_' + Date.now() + '.jpg');
-          const res = new Response(file, { headers: { 'Content-Type': file.type || 'image/jpeg', 'X-File-Name': encodeURIComponent(name) } });
-          await cache.put('/__shared__', res);
-        } else if (text || link) {
-          const body = JSON.stringify({ text, url: link, title });
-          const res = new Response(body, { headers: { 'Content-Type': 'application/json', 'X-File-Name': '' } });
-          await cache.put('/__shared_text__', res);
-        }
-      } catch (err) { /* 무시하고 앱으로 보냄 */ }
+      try { await readShared(req); } catch (err) { /* 무시하고 앱으로 보냄 */ }
       return Response.redirect('./stash.html?shared=1', 303);
     })());
     return;
