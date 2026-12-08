@@ -669,6 +669,20 @@
 
   /* 담보명에서 괄호 속 구분어만 짧게 */
   function shortLabel(raw) {
+    var r = String(raw || '');
+    if (/일당/.test(r)) {
+      var bits = [];
+      if (/간호간병/.test(r)) bits.push('간호간병통합');
+      else if (/요양병원제외|요양,정신및한방병원제외/.test(r)) bits.push('일반병원');
+      else if (/요양병원/.test(r)) bits.push('요양병원');
+      if (/8시간/.test(r)) bits.push('8시간 이상');
+      if (/181일/.test(r)) bits.push('181일 이상');
+      if (/180일/.test(r)) bits.push('180일 한도');
+      if (bits.length) {
+        var base = /암입원/.test(r) ? '암입원일당' : (/간병인/.test(r) ? '간병인 일당' : '입원일당');
+        return base + ' ' + bits.join(' ');
+      }
+    }
     var s = String(raw || '');
     var inner = s.match(/\(([^)]*)\)\s*\(([^)]*)\)/);
     var parts = s.match(/\([^)]*\)/g) || [];
