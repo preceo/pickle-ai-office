@@ -140,6 +140,10 @@ aside.side{border-right:0}
 .idea .lbl{display:block;font-size:11.5px;color:var(--green-dark);margin-bottom:3px;font-weight:600}
 .card-foot{display:flex;gap:10px;padding:0 14px 12px;font-size:12px;color:var(--muted);flex-wrap:wrap}
 .footlink{display:none}
+.titlelink{color:inherit;text-decoration:none;display:block}
+.imglink{display:block;line-height:0}
+.footbtn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:2px 8px;
+  font-size:11.5px;color:var(--green-dark);cursor:pointer}
 .quiet{font-size:11.5px;color:var(--faint)}
 
 /* ---------- 상세 ---------- */
@@ -462,14 +466,17 @@ function cardEl(it){
   var top = el('div', 'card-top');
   var h = el('h3');
   var bd = typeBadge(it.type);
-  if (bd) { h.appendChild(bd); h.appendChild(document.createTextNode(' ')); }
-  h.appendChild(document.createTextNode(it.title || '(제목 없음)'));
-  top.appendChild(h);
   /* 링크 카드는 카톡처럼 제목·이미지를 탭하면 원문으로 (나머지 영역은 상세) */
+  var titleHost = h;
   if (it.type === '링크' && it.url) {
-    h.style.cursor = 'pointer';
-    h.addEventListener('click', function(ev){ ev.stopPropagation(); window.open(it.url, '_blank', 'noopener'); });
+    titleHost = el('a', 'titlelink');
+    titleHost.href = it.url; titleHost.target = '_blank'; titleHost.rel = 'noopener';
+    titleHost.addEventListener('click', function(ev){ ev.stopPropagation(); });
   }
+  if (bd) { titleHost.appendChild(bd); titleHost.appendChild(document.createTextNode(' ')); }
+  titleHost.appendChild(document.createTextNode(it.title || '(제목 없음)'));
+  if (titleHost !== h) h.appendChild(titleHost);
+  top.appendChild(h);
   if (it.summary) top.appendChild(el('p', 'oneline', esc(it.summary)));
 
   var chips = el('div', 'meta-chips');
@@ -497,10 +504,14 @@ function cardEl(it){
   if (it.thumb) {
     var wrap = el('div', 'thumbwrap');
     var img = el('img'); img.src = it.thumb; img.alt = it.title || ''; img.loading = 'lazy';
-    wrap.appendChild(img);
     if (it.type === '링크' && it.url) {
-      wrap.style.cursor = 'pointer';
-      wrap.addEventListener('click', function(ev){ ev.stopPropagation(); window.open(it.url, '_blank', 'noopener'); });
+      var ia = el('a', 'imglink');
+      ia.href = it.url; ia.target = '_blank'; ia.rel = 'noopener';
+      ia.addEventListener('click', function(ev){ ev.stopPropagation(); });
+      ia.appendChild(img);
+      wrap.appendChild(ia);
+    } else {
+      wrap.appendChild(img);
     }
     shot.appendChild(wrap);
   } else if (it.type === 'PDF') {
@@ -540,6 +551,11 @@ function cardEl(it){
   else foot.appendChild(el('span', '', '댓글 없음'));
   if (it.links) foot.appendChild(el('span', '', '연결 ' + it.links));
   if (it.app) foot.appendChild(el('span', '', esc(it.app)));
+  if (it.type === '링크') {
+    var fb = el('button', 'footbtn', '상세 · 댓글');
+    fb.addEventListener('click', function(ev){ ev.stopPropagation(); openDetail(it.id); });
+    foot.appendChild(fb);
+  }
   if (it.type === '링크' && it.url) {
     var fa = el('a', 'footlink');
     fa.href = it.url; fa.target = '_blank'; fa.rel = 'noopener'; fa.textContent = '원문 열기 ↗';
@@ -738,7 +754,7 @@ function renderDetail(it){
     var bDel = el('button', 'btn danger', '삭제');
     if (it.type === 'PDF' || it.fileId) acts.appendChild(bCopy);
     acts.appendChild(bShare);
-    if (it.fileId) { acts.appendChild(bDown); acts.appendChild(bOpen); }
+    if (it.fileId) { acts.appendChild(bDown); if (it.type !== 'PDF') acts.appendChild(bOpen); }
     acts.appendChild(bDel);
     inner.appendChild(acts);
 
