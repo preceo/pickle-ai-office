@@ -740,7 +740,18 @@ function getImage(id){
   return p;
 }
 
-/* 목록을 그린 뒤 최근 3건을 조용히 미리 받아 둔다 — 누르면 바로 뜨다 */
+/** 데이터를 아끼는 설정이거나 회선이 느리면 미리 받기를 건너뛴다 */
+function netAllowsPrefetch(){
+  try {
+    var c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    if (!c) return true;
+    if (c.saveData) return false;
+    if (c.effectiveType && /slow-2g|2g|3g/.test(c.effectiveType)) return false;
+  } catch(e){}
+  return true;
+}
+
+/* 목록을 그린 뒤 최근 3건을 조용히 미리 받아 둔다 — 누르면 바로 뜬다 */
 var prefetchQ = [], prefetchBusy = false, prefetchTimer = null;
 function prefetchTop(n){
   clearTimeout(prefetchTimer);
@@ -750,6 +761,7 @@ function prefetchTop(n){
 function pumpPrefetch(){
   if (prefetchBusy || !prefetchQ.length) return;
   if (document.hidden || !hasConn()) return;
+  if (!netAllowsPrefetch()) return;      // 데이터 절약 모드·느린 회선이면 미리 받지 않는다
   var id = prefetchQ.shift();
   var src = null;
   for (var i = 0; i < state.items.length; i++) { if (String(state.items[i].id) === String(id)) { src = state.items[i]; break; } }
