@@ -108,7 +108,7 @@ table.t td.n{text-align:right;white-space:nowrap}
 /* ---------- 인쇄 (A4) ---------- */
 @page{size:A4;margin:12mm 12mm 10mm}
 @media print{
-  body{background:#fff;font-size:10pt}
+  body{background:#fff;font-size:8.6pt;line-height:1.38}
   .wrap{max-width:none;padding:0}
   .top,.tools,.drop,#status,.data,.settings,.toast,.pgno{display:none !important}
   .report{gap:0;margin:0}
@@ -116,6 +116,39 @@ table.t td.n{text-align:right;white-space:nowrap}
   .sheet.p2{break-before:page}
   .sheet:last-child{break-after:auto;page-break-after:auto}
   .sheet, .sec, .focus, .grp, .ev{break-inside:avoid;page-break-inside:avoid}
+  .sh-head{margin-bottom:7pt;padding-bottom:4pt}
+  .sh-head h2{font-size:13pt}
+  .sh-head .who{font-size:8pt}
+  .bigline{gap:5pt;margin-bottom:7pt}
+  .stat{padding:4pt 6pt;border-radius:6pt}
+  .stat b{font-size:11.5pt}
+  .stat span{font-size:7.4pt}
+  .sec{margin-bottom:6pt}
+  .sec > h3{font-size:9.4pt;margin-bottom:4pt}
+  .sec > h3 .no{width:13pt;height:13pt;font-size:7.5pt}
+  .focus{padding:6pt 8pt;margin-bottom:5pt}
+  .focus .ft{font-size:9.4pt;margin-bottom:2pt}
+  .focus p{font-size:8.4pt;margin-bottom:2pt}
+  .focus ul{font-size:8.2pt;padding-left:12pt;margin-top:2pt}
+  .grp{margin-bottom:5pt;break-inside:avoid}
+  .grp .gt{font-size:7.6pt;margin-bottom:1pt}
+  .mline{font-size:8.6pt;margin-bottom:1.5pt}
+  .mline .tag{font-size:7.2pt}
+  .msub{font-size:7.6pt;padding-left:8pt;margin-bottom:1pt}
+  ul.gaps li{font-size:8.2pt;padding:2.5pt 0}
+  ul.gaps .cat{font-size:6.8pt;padding:0 4pt}
+  .ask li{font-size:8.4pt;margin-bottom:2pt}
+  .idchip{font-size:6.6pt}
+  .need{font-size:6.6pt}
+  .foot{font-size:7pt;margin-top:6pt;padding-top:4pt}
+  .ev{margin-bottom:6pt;padding-left:8pt}
+  .ev b{font-size:8.8pt}
+  .ev p{font-size:7.8pt;margin:1pt 0}
+  .ev .src{font-size:7.2pt}
+  table.t{font-size:7.6pt}
+  table.t th,table.t td{padding:2pt 4pt}
+  #haveBody{column-count:2;column-gap:7mm}
+  #evGap,#evSwap{column-count:2;column-gap:7mm}
   table.t th{background:#f4f6fb !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .focus,.cat,.stat,.need,.idchip{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   a{color:inherit;text-decoration:none}
@@ -541,10 +574,12 @@ $('#btnSaveSheet').addEventListener('click', function(){
   var fam = ($('#sFam').value||'').split('/');
   this.disabled = true;
   var self = this;
+  var m = state.report.matrix;
+  m['가족ID'] = (fam[0]||'').trim();
+  m['가족대표'] = (fam[1]||fam[0]||'').trim();
+  var values = CFG.matrix.열들.map(function(c){ var v = m[c.키]; return (v===undefined||v===null) ? '' : v; });
   fetch(url, { method:'POST', mode:'no-cors', headers:{ 'Content-Type':'text/plain;charset=utf-8' },
-    body: JSON.stringify({ action:'bojang_add', key:key,
-      row: state.report.matrix, contracts: state.report.contractRows,
-      familyId:(fam[0]||'').trim(), familyHead:(fam[1]||'').trim() }) })
+    body: JSON.stringify({ action:'bojang_add', key:key, values:values, contracts: state.report.contractRows }) })
     .then(function(){ toast('시트로 보냈습니다 — 잠시 뒤 시트를 확인해 주세요'); })
     .catch(function(e){ toast('보내지 못했습니다: '+(e.message||'')); })
     .then(function(){ self.disabled=false; });
