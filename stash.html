@@ -1956,9 +1956,10 @@ function openSettings(){
   $('#setUrl').value = cfg.url || '';
   $('#setPass').value = cfg.passcode || '';
   function secLine(){
-    $('#secLine').innerHTML = hasConn()
-      ? '🔒 비밀번호로 보호된 연결입니다 · 잘못된 비밀번호가 반복되면 서버가 잠시 차단합니다'
-      : '연결 전입니다 · 중계 웹앱 URL과 비밀번호를 넣어 주세요';
+    var verLine = '앱 <b>v' + VERSION + '</b> · ' + BUILD + '<br>';
+    $('#secLine').innerHTML = verLine + (hasConn()
+      ? '🔒 비밀번호로 보호된 연결입니다 · 틀린 비밀번호가 반복되면 잠시 차단됩니다'
+      : '연결 전입니다 · 중계 웹앱 URL과 비밀번호를 넣어 주세요');
   }
   secLine();
   function close(){ wrap.remove(); }
