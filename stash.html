@@ -465,6 +465,11 @@ function cardEl(it){
   if (bd) { h.appendChild(bd); h.appendChild(document.createTextNode(' ')); }
   h.appendChild(document.createTextNode(it.title || '(제목 없음)'));
   top.appendChild(h);
+  /* 링크 카드는 카톡처럼 제목·이미지를 탭하면 원문으로 (나머지 영역은 상세) */
+  if (it.type === '링크' && it.url) {
+    h.style.cursor = 'pointer';
+    h.addEventListener('click', function(ev){ ev.stopPropagation(); window.open(it.url, '_blank', 'noopener'); });
+  }
   if (it.summary) top.appendChild(el('p', 'oneline', esc(it.summary)));
 
   var chips = el('div', 'meta-chips');
@@ -492,9 +497,12 @@ function cardEl(it){
   var shot = el('div', 'shot' + (it.type === '링크' ? ' link' : ''));
   if (it.thumb) {
     var wrap = el('div', 'thumbwrap');
-    if (it.type === 'PDF') wrap.appendChild(el('span', 'badgetl badge pdf', 'PDF'));
     var img = el('img'); img.src = it.thumb; img.alt = it.title || ''; img.loading = 'lazy';
     wrap.appendChild(img);
+    if (it.type === '링크' && it.url) {
+      wrap.style.cursor = 'pointer';
+      wrap.addEventListener('click', function(ev){ ev.stopPropagation(); window.open(it.url, '_blank', 'noopener'); });
+    }
     shot.appendChild(wrap);
   } else if (it.type === 'PDF') {
     shot.appendChild(el('div', 'pdfph', '<span class="ic">📄</span><span>PDF · 1쪽 미리보기 없음</span><span class="nm">' + esc(it.fileName || it.title || '') + '</span>'));
@@ -634,7 +642,11 @@ function renderDetail(it){
   head.appendChild(el('span', 'quiet', it.captured || it.created || ''));
   inner.appendChild(head);
 
-  inner.appendChild(el('h2', 'dtitle', esc(it.title || '(제목 없음)')));
+  var dtitle = el('h2', 'dtitle');
+  var dbadge = typeBadge(it.type);
+  if (dbadge) { dtitle.appendChild(dbadge); dtitle.appendChild(document.createTextNode(' ')); }
+  dtitle.appendChild(document.createTextNode(it.title || '(제목 없음)'));
+  inner.appendChild(dtitle);
   if (it.summary) inner.appendChild(el('p', 'dsum', esc(it.summary)));
 
   var chips = el('div', 'meta-chips');
@@ -642,8 +654,8 @@ function renderDetail(it){
   else if (it.category) chips.appendChild(el('span', 'mini cat', esc(it.category)));
   (it.tags || []).forEach(function(t){ chips.appendChild(el('span', 'mini', '#' + esc(t))); });
   (it.people || []).forEach(function(p){ chips.appendChild(el('span', 'mini who', esc(p.name))); });
-  if (it.type && it.type !== '이미지') chips.appendChild(el('span', 'mini dim', esc(it.type)));
-  if (it.app) chips.appendChild(el('span', 'mini dim', esc(it.app)));
+  if (it.type && it.type !== '이미지' && it.app !== it.type) chips.appendChild(el('span', 'mini dim', esc(it.type)));
+  if (it.app && it.app !== it.type) chips.appendChild(el('span', 'mini dim', esc(it.app)));
   if (it.validTo) {
     if (it.state === 'past') chips.appendChild(el('span', 'mini warn', '기간 지남'));
     else if (it.state === 'soon') { var d = dday(it.validTo); chips.appendChild(el('span', 'mini warn', d >= 0 ? 'D-' + d : '오늘까지')); }
