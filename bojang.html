@@ -121,7 +121,8 @@ table.t td.n{text-align:right;white-space:nowrap}
   .sheet{border:0;border-radius:0;padding:0;break-after:page;page-break-after:always}
   .sheet.p2{break-before:page}
   .sheet:last-child{break-after:auto;page-break-after:auto}
-  .sheet, .sec, .focus, .grp, .ev{break-inside:avoid;page-break-inside:avoid}
+  .sheet, .focus, .grp, .ev{break-inside:avoid;page-break-inside:avoid}
+  .sec{break-inside:auto}
   .sh-head{margin-bottom:7pt;padding-bottom:4pt}
   .sh-head h2{font-size:13pt}
   .sh-head .who{font-size:8pt}
@@ -427,7 +428,7 @@ function render(){
 
   /* 근거 */
   var eg='<p class="evlabel">부족 · 공백</p>';
-  r.gaps.forEach(function(h){ eg += evBlock(h); });
+  r.gaps.slice(0,6).forEach(function(h){ eg += evBlock(h); });
   var es='<p class="evlabel">교체 · 추가 후보</p>';
   r.swaps.slice(0,2).forEach(function(h){ es += evBlock(h); });
   if(r.goods.length){
