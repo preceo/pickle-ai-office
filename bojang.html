@@ -134,11 +134,11 @@ table.t td.n{text-align:right;white-space:nowrap}
   .focus .ft{font-size:9.4pt;margin-bottom:2pt}
   .focus p{font-size:8.1pt;margin-bottom:1.5pt}
   .focus ul{font-size:7.9pt;padding-left:11pt;margin-top:1pt}
-  .grp{margin-bottom:5pt;break-inside:avoid}
+  .grp{margin-bottom:4pt;break-inside:avoid}
   .grp .gt{font-size:7.6pt;margin-bottom:1pt}
-  .mline{font-size:8.2pt;margin-bottom:1pt}
+  .mline{font-size:7.9pt;margin-bottom:.8pt}
   .mline .tag{font-size:7.2pt}
-  .msub{font-size:7.6pt;padding-left:8pt;margin-bottom:1pt}
+  .msub{font-size:7.3pt;padding-left:7pt;margin-bottom:.8pt}
   ul.gaps li{font-size:7.9pt;padding:2pt 0}
   ul.gaps .cat{font-size:6.8pt;padding:0 4pt}
   .ask li{font-size:8.4pt;margin-bottom:2pt}
@@ -261,7 +261,7 @@ table.t td.n{text-align:right;white-space:nowrap}
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="bojang/bojang-core.js?v=0.1.8"></script>
+<script src="bojang/bojang-core.js?v=0.1.9"></script>
 <script>
 (function(){
 'use strict';
@@ -361,13 +361,20 @@ function render(){
 
   /* ① 포커스 */
   var fb='';
+  var seenLine = {};
   if(!r.focus.length){ fb = '<p class="mline" style="color:#7a849b">이번 주 이슈 없음</p>'; }
   r.focus.slice(0,2).forEach(function(f){
     fb += '<div class="focus"><div class="ft">'+esc(f.제목)+'</div><p>'+fillName(esc(f.한줄))+'</p>';
     var lines=[];
     f.have.forEach(function(h){
       if(lines.length>=4) return;
-      h.lines.slice(0,2).forEach(function(l){ if(lines.length<4) lines.push(fillName(esc(l.text))+(l.note?' <span class="tag">· '+esc(l.note)+'</span>':'')); });
+      h.lines.slice(0,2).forEach(function(l){
+        if(lines.length>=4) return;
+        var key = l.text;
+        if(seenLine[key]) return;
+        seenLine[key] = 1;
+        lines.push(fillName(esc(l.text))+(l.note?' <span class="tag">· '+esc(l.note)+'</span>':''));
+      });
     });
     if(lines.length) fb += '<ul>'+lines.map(function(x){ return '<li>'+x+'</li>'; }).join('')+'</ul>';
     if(f.miss.length) fb += '<p style="font-size:12px;color:#b42318;margin:5px 0 0">✕ '+esc(f.miss.map(BojangCore.shortCov).join(' · '))+' 담보가 없습니다</p>';
