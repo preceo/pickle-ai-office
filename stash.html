@@ -139,6 +139,7 @@ aside.side{border-right:0}
 }
 .idea .lbl{display:block;font-size:11.5px;color:var(--green-dark);margin-bottom:3px;font-weight:600}
 .card-foot{display:flex;gap:10px;padding:0 14px 12px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.footlink{display:none}
 .quiet{font-size:11.5px;color:var(--faint)}
 
 /* ---------- 상세 ---------- */
@@ -257,7 +258,9 @@ textarea{width:100%;resize:vertical}
   .card .meta-chips{margin-top:6px;gap:4px}
   .card .mini{font-size:10.5px;padding:1px 6px}
   .card .caretogl,.card .detail-body,.card .idea{display:none}
+  .card .linkline{display:none}
   .card .card-foot{padding:6px 0 0;font-size:11px}
+  .footlink{display:inline!important;color:var(--green-dark);text-decoration:none;font-size:11.5px}
   .card.on{border-color:var(--green);box-shadow:0 0 0 2px var(--green-soft), var(--shadow)}
 }
 @media(max-width:899px){
@@ -266,6 +269,15 @@ textarea{width:100%;resize:vertical}
   .detail .inner{padding:10px 12px 140px}
   .dhead{position:sticky;top:0;background:rgba(250,247,242,.96);backdrop-filter:blur(8px);padding:8px 0;margin:0 0 6px;z-index:5}
   .dhead .back{display:inline-flex}
+}
+@media(max-width:560px){
+  .brand{font-size:18px}
+  .ver{display:none}
+  .topbar .row1{gap:6px}
+  .topbar{padding-left:10px;padding-right:10px}
+  .iconbtn{width:34px;height:34px}
+  #btnAdd{padding:0 10px!important;font-size:12.5px!important}
+  .topbar .chipbar{margin-top:2px}
 }
 @media(min-width:900px){.card{display:block}}
 </style>
@@ -521,6 +533,12 @@ function cardEl(it){
   else foot.appendChild(el('span', '', '댓글 없음'));
   if (it.links) foot.appendChild(el('span', '', '연결 ' + it.links));
   if (it.app) foot.appendChild(el('span', '', esc(it.app)));
+  if (it.type === '링크' && it.url) {
+    var fa = el('a', 'footlink');
+    fa.href = it.url; fa.target = '_blank'; fa.rel = 'noopener'; fa.textContent = '원문 열기 ↗';
+    fa.addEventListener('click', function(ev){ ev.stopPropagation(); });
+    foot.appendChild(fa);
+  }
   c.appendChild(foot);
 
   c.addEventListener('click', function(ev){
