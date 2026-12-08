@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="스냅함">
+  <rect x="31" y="31" width="450" height="450" rx="113" fill="#68A357"/>
+  <rect x="112" y="287" width="288" height="133" rx="31" fill="#FFFFFF"/>
+  <rect x="112" y="287" width="288" height="60" rx="30" fill="#F0F6EC"/>
+  <rect x="237" y="143" width="38" height="113" rx="13" fill="#FFFFFF"/>
+  <polygon points="180,240 332,240 256,290" fill="#FFFFFF"/>
+</svg>

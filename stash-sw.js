@@ -1,0 +1,70 @@
+/* 스냅함 — 앱 셸 캐시 + 공유받기(share_target) 처리
+ * 공유로 들어온 이미지는 'stash-share' 캐시에 잠깐 넣고, 앱이 읽어 올린 뒤 지웁니다.
+ */
+const CACHE = 'stash-v0.1.0';
+const ASSETS = ['./stash.html', './stash-manifest.webmanifest', './stash-icon.svg',
+                './stash-icon-192.png', './stash-icon-512.png'];
+
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()).catch(() => {}));
+});
+
+self.addEventListener('activate', (e) => {
+  e.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== 'stash-share').map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', (e) => {
+  const req = e.request;
+  const url = new URL(req.url);
+  if (url.origin !== location.origin) return;
+
+  /* 공유 시트에서 넘어온 POST */
+  if (req.method === 'POST' && /\/stash\.html$/.test(url.pathname)) {
+    e.respondWith((async () => {
+      try {
+        const form = await req.formData();
+        const file = form.get('image');
+        const title = form.get('title') || '';
+        const text = form.get('text') || '';
+        const link = form.get('url') || '';
+        const cache = await caches.open('stash-share');
+        if (file && file.size) {
+          const name = file.name || ('share_' + Date.now() + '.jpg');
+          const res = new Response(file, { headers: { 'Content-Type': file.type || 'image/jpeg', 'X-File-Name': encodeURIComponent(name) } });
+          await cache.put('/__shared__', res);
+        } else if (text || link) {
+          const body = JSON.stringify({ text, url: link, title });
+          const res = new Response(body, { headers: { 'Content-Type': 'application/json', 'X-File-Name': '' } });
+          await cache.put('/__shared_text__', res);
+        }
+      } catch (err) { /* 무시하고 앱으로 보냄 */ }
+      return Response.redirect('./stash.html?shared=1', 303);
+    })());
+    return;
+  }
+
+  if (req.method !== 'GET') return;
+
+  if (req.mode === 'navigate') {
+    e.respondWith(
+      fetch(req).then((res) => {
+        const copy = res.clone();
+        caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
+        return res;
+      }).catch(() => caches.match(req).then((r) => r || caches.match('./stash.html')))
+    );
+    return;
+  }
+
+  e.respondWith(
+    caches.match(req).then((hit) => hit || fetch(req).then((res) => {
+      const copy = res.clone();
+      caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
+      return res;
+    }).catch(() => hit))
+  );
+});
