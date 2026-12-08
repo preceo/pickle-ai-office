@@ -1294,7 +1294,7 @@ html.nav-collapsed .nav-btn{display:inline-flex}
 .sn-brand .mascot{width:30px;height:30px;border-radius:10px}
 .sn-brand .mascot svg{width:100%;height:100%;display:block}
 .sn-brand-tx{min-width:0;flex:1 1 auto}
-.sn-brand h1{font-size:15px;letter-spacing:-.02em;color:#33291F;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sn-brand h1{font-size:12.5px;letter-spacing:-.02em;color:#33291F;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sn-brand .sub{font-size:10px;color:var(--muted);margin-top:1px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* 접기 버튼 */
 .sn-fold{display:inline-flex;align-items:center;justify-content:center;gap:3px;flex:0 0 auto;height:24px;padding:0 6px;
@@ -1330,27 +1330,29 @@ html.nav-collapsed .nav-btn{display:inline-flex}
 /* --- 넓은 화면: 조금 더 여유 있는 폭 --- */
 @media(min-width:1200px){
   .sidenav .tab{font-size:13.5px;padding:7px 9px}
+  .sn-brand h1{font-size:13.5px}
 }
 @media(max-width:1199px){
   .app{--nav-w:188px}
+  /* 좀처럼 좁아지면 브랜드 옆 접기 버튼은 ◀ 아이콘만 (title·aria-label 은 그대로) */
+  .sn-fold .fold-lbl{display:none}
 }
 
 /* --- 좁은 화면(폴드·태블릿): 얇게 계속 떠 있음 --- */
 @media(max-width:899px){
   .app{--nav-w:148px}
   main{padding:0 10px 22px;max-width:none}
-  .topbar-wrap{padding:calc(5px + env(safe-area-inset-top)) 10px 5px}
+  .topbar-wrap{padding:calc(7px + env(safe-area-inset-top)) 10px 6px}
   .sidenav{padding:calc(7px + env(safe-area-inset-top)) 6px calc(7px + env(safe-area-inset-bottom))}
   .sidenav .tab{font-size:12px;gap:5px;padding:6px 6px;border-radius:8px}
   .sidenav .tab .ti{width:15px;font-size:13px}
   .sidenav .tab .tab-sub{display:none}
   .nav-group{margin-top:6px;padding-top:4px}
   .nav-group-head{font-size:9.5px;letter-spacing:.06em;padding:3px 5px}
-  .sn-brand h1{font-size:13px}
+  .sn-brand h1{font-size:11.5px}
   .sn-brand .sub{font-size:9.5px}
   .sn-brand .mascot{width:24px;height:24px;border-radius:8px}
   .sn-fold{padding:0 5px}
-  .sn-fold .fold-lbl{display:none}
   .sn-foot{display:none}
   .now-name{font-size:15px}
   .search-box{margin:7px auto 0;padding:7px 9px}
@@ -1369,7 +1371,7 @@ html.nav-collapsed .nav-btn{display:inline-flex}
   .sidenav{padding-left:4px;padding-right:4px}
   .sn-brand{padding-bottom:3px;gap:3px}
   .sn-brand .mascot{display:none}
-  .sn-brand h1{font-size:11.5px}
+  .sn-brand h1{font-size:11px}
   .sn-brand .sub{font-size:9px}
   .sn-fold{height:22px;padding:0 4px;border-radius:7px}
   .nav-group-head{font-size:9px;letter-spacing:.04em;padding:3px 4px}
