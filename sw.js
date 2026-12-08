@@ -4,7 +4,7 @@
  *   오피스 오프라인 셸이 스냅함 화면으로 바뀌는 문제가 생겨서, 스냅함의 공유받기(share_target)까지
  *   여기로 합쳤습니다. (stash.html 은 navigator.serviceWorker.register('sw.js') 로 이 파일을 씁니다)
  */
-const CACHE = 'jk-office-v3.17.0';
+const CACHE = 'jk-office-v3.17.1';
 const ASSETS = [
   './',
   './index.html',

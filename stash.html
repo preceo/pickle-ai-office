@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>스냅함 v1.1.0</title>
+<title>스냅함 v1.2.0</title>
 <meta name="description" content="캡처·스크린샷을 한 곳에 모아 글자로 찾고, 영업에 쓰는 수집함." />
 <meta name="theme-color" content="#FAF7F2" />
 <meta name="color-scheme" content="light dark" />
@@ -78,6 +78,33 @@ a{color:var(--green-dark)}
 .chipbar.types{gap:5px}
 .chipbar.types .chip{font-size:12.5px}
 .divider{width:1px;background:var(--line);margin:2px 4px;flex:0 0 1px}
+
+/* ---------- v1.2 — 선택 삭제 · 카드별 삭제 ---------- */
+#periodBar{align-items:center;gap:6px;overflow:visible}
+#periodBar .chips-scroll{display:flex;gap:6px;align-items:center;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+#periodBar .chips-scroll::-webkit-scrollbar{display:none}
+.chip.selbtn{flex:0 0 auto;color:var(--brown);border-color:var(--line)}
+.chip.selbtn.on{background:var(--brown-soft);border-color:var(--brown);color:var(--brown);font-weight:700}
+.selbar{display:flex;align-items:center;gap:7px;margin-top:7px;padding:7px 9px;border:1px solid var(--line);border-radius:12px;background:var(--brown-soft)}
+.selbar .cnt{font-size:12.5px;color:var(--brown);font-weight:700;white-space:nowrap}
+.selbar #selDel{margin-left:auto;padding:6px 10px;font-size:12.5px;border-radius:10px}
+.selbar #selCancel{padding:6px 10px;font-size:12.5px;border-radius:10px}
+.carddel{
+  border:1px solid var(--line);background:var(--card);border-radius:9px;font-family:inherit;
+  font-size:11.5px;padding:4px 7px;cursor:pointer;line-height:1.25;color:var(--faint);white-space:nowrap
+}
+.carddel:active{transform:scale(.96)}
+.carddel.arm{background:#FBEDEA;border-color:#E9B9B2;color:#A3443B;font-weight:700}
+.card .selbox{
+  display:none;flex:0 0 auto;width:19px;height:19px;border-radius:6px;border:1.5px solid var(--line);
+  background:var(--card);align-items:center;justify-content:center;font-size:11.5px;color:#fff;line-height:1
+}
+body.selectmode .card .selbox{display:inline-flex}
+body.selectmode .card .cbtns{display:none}
+body.selectmode .card.sel{border-color:var(--green);box-shadow:0 0 0 2px var(--green-soft),var(--shadow)}
+body.selectmode .card.sel .selbox{background:var(--green);border-color:var(--green)}
+.dshot{position:relative}
+.dloading{position:absolute;right:8px;bottom:8px;background:rgba(59,49,40,.72);color:#fff;font-size:11px;padding:3px 8px;border-radius:99px;line-height:1.3}
 
 /* ---------- 판 ---------- */
 .board{display:block;padding:0}
@@ -322,6 +349,7 @@ textarea{width:100%;resize:vertical}
   .topbar .row1{flex:0 0 auto}
   .searchrow{margin-top:0;flex:1;min-width:240px}
   .topbar .chipbar{width:100%}
+  .selbar{width:100%;margin-top:2px}
   .board{display:grid;grid-template-columns:368px minmax(0,1fr);align-items:start}
   aside.side{border-right:1px solid var(--line);height:calc(100vh - 118px);overflow:auto;position:sticky;top:118px}
   .side-inner{padding:12px 14px 60px}
@@ -399,6 +427,8 @@ textarea{width:100%;resize:vertical}
   .pickres .r:hover{background:var(--bg-deep)}
   .ocr{color:#CFC5B7}
   .card.past{opacity:.5}
+  .carddel.arm{background:#3A2622;border-color:#5A3B34;color:#E8A79D}
+  .selbar{background:#2F2620}
 }
 
 </style>
@@ -422,9 +452,17 @@ textarea{width:100%;resize:vertical}
   </div>
   <div class="chipbar types" id="typeBar" hidden></div>
   <div class="chipbar" id="periodBar">
-    <button class="chip on" data-period="all">전체</button>
-    <button class="chip" data-period="active">적용 중</button>
-    <span id="catChips" style="display:contents"></span>
+    <div class="chips-scroll">
+      <button class="chip on" data-period="all">전체</button>
+      <button class="chip" data-period="active">적용 중</button>
+      <span id="catChips" style="display:contents"></span>
+    </div>
+    <button class="chip selbtn" id="btnSelect" type="button" title="여러 자료를 골라 한 번에 지웁니다">☑️ 선택</button>
+  </div>
+  <div class="selbar" id="selBar" hidden>
+    <span class="cnt" id="selCount">0개 선택</span>
+    <button class="btn danger" id="selDel" type="button">🗑️ 선택 삭제</button>
+    <button class="btn ghost" id="selCancel" type="button">취소</button>
   </div>
 </header>
 
@@ -463,7 +501,7 @@ textarea{width:100%;resize:vertical}
 /* ============================================================
    스냅함 v0.1.0 — 캡처 자동 수집함
    ============================================================ */
-var VERSION = '1.1.0';
+var VERSION = '1.2.0';
 var BUILD = '2026-12-09';
 
 /* ---------- 설정 저장 ----------
@@ -640,6 +678,93 @@ var state = { q:'', category:'', bucket:'', tag:'', personId:'', period:'all', t
               items:[], hasMore:false, total:0,
               cats:{}, tags:{}, people:[], types:{}, current:null, loading:false };
 
+/* ============================================================
+   상세 빠른 열기 (v1.2) — 메모리 + sessionStorage 캐시
+   한 번 연 상세는 다시 0ms, 목록을 그리면 최근 3건을 미리 받아 둔다.
+   ============================================================ */
+var detailMem = new Map();     // id → 상세 item
+var imageMem  = new Map();     // id → { dataUrl, mime, name }
+var detailPend = {};
+var imagePend  = {};
+
+var DETAIL_SS = 'stash.detail.v2';
+(function loadDetailSS(){
+  try {
+    var o = JSON.parse(sessionStorage.getItem(DETAIL_SS) || '{}') || {};
+    Object.keys(o).forEach(function(id){ if (o[id] && o[id].item) detailMem.set(id, o[id].item); });
+  } catch(e){}
+})();
+function ssPutDetail(id, item){
+  try {
+    var o = JSON.parse(sessionStorage.getItem(DETAIL_SS) || '{}') || {};
+    var copy = {};
+    for (var k in item) { if (k === 'thumb' || k === '__orig' || k === '__parts') continue; copy[k] = item[k]; }
+    o[id] = { at: Date.now(), item: copy };
+    var keys = Object.keys(o).sort(function(a, b){ return (o[b].at || 0) - (o[a].at || 0); });
+    while (keys.length > 20) { delete o[keys.pop()]; }
+    sessionStorage.setItem(DETAIL_SS, JSON.stringify(o));
+  } catch(e){
+    try { sessionStorage.removeItem(DETAIL_SS); } catch(e2){}
+  }
+}
+function memPut(map, id, val, max){
+  map.set(id, val);
+  if (max && map.size > max) { var first = map.keys().next(); if (!first.done) map.delete(first.value); }
+}
+function getDetail(id){
+  id = String(id);
+  if (detailMem.has(id)) return Promise.resolve(detailMem.get(id));
+  if (detailPend[id]) return detailPend[id];
+  var p = api('detail', { id: id }, 30000).then(function(d){
+    var item = (d && d.item) || {};
+    item.bucket = bucketOf(item);
+    memPut(detailMem, id, item);
+    ssPutDetail(id, item);
+    delete detailPend[id];
+    return item;
+  }).catch(function(e){ delete detailPend[id]; throw e; });
+  detailPend[id] = p;
+  return p;
+}
+function getImage(id){
+  id = String(id);
+  if (imageMem.has(id)) return Promise.resolve(imageMem.get(id));
+  if (imagePend[id]) return imagePend[id];
+  var p = api('image', { id: id }, 60000).then(function(d){
+    var out = { dataUrl: (d && d.dataUrl) || '', mime: (d && d.mime) || 'image/jpeg', name: (d && d.name) || '' };
+    memPut(imageMem, id, out, 4);
+    delete imagePend[id];
+    return out;
+  }).catch(function(e){ delete imagePend[id]; throw e; });
+  imagePend[id] = p;
+  return p;
+}
+
+/* 목록을 그린 뒤 최근 3건을 조용히 미리 받아 둔다 — 누르면 바로 뜨다 */
+var prefetchQ = [], prefetchBusy = false, prefetchTimer = null;
+function prefetchTop(n){
+  clearTimeout(prefetchTimer);
+  prefetchQ = state.items.slice(0, n || 3).map(function(x){ return x.id; });
+  prefetchTimer = setTimeout(pumpPrefetch, 600);
+}
+function pumpPrefetch(){
+  if (prefetchBusy || !prefetchQ.length) return;
+  if (document.hidden || !hasConn()) return;
+  var id = prefetchQ.shift();
+  var src = null;
+  for (var i = 0; i < state.items.length; i++) { if (String(state.items[i].id) === String(id)) { src = state.items[i]; break; } }
+  /* PDF·링크·글은 원본이 큼직하거나 없어서 복사해 두지 않는다 */
+  var skipImg = !src || src.type === 'PDF' || src.type === '링크' || src.type === '글';
+  prefetchBusy = true;
+  getDetail(id).catch(function(){}).then(function(){
+    if (skipImg) return null;
+    return getImage(id).catch(function(){});
+  }).then(function(){
+    prefetchBusy = false;
+    setTimeout(pumpPrefetch, 120);
+  });
+}
+
 /* ---------- 분류 6칸 ----------
    시트의 '카테고리'(보험·영업자료·세무·생활 …)를 여섯 칸으로 접는다.
    칸에 없는 값은 제목·요약·태그의 낱말로 가른다(미니앱 v1.1 과 같은 규칙). */
@@ -721,6 +846,84 @@ function setCardOpen(c, on, save){
 }
 
 /* ============================================================
+   선택 모드 (v1.2) — 여러 자료를 골아 한 번에 지운다
+   ============================================================ */
+var selMode = false, selSet = {};
+function selIds(){ return Object.keys(selSet); }
+function updateSelBar(){
+  var n = selIds().length;
+  var c = $('#selCount'), d = $('#selDel');
+  if (c) c.textContent = n + '개 선택';
+  if (d) d.disabled = n === 0;
+}
+function paintSel(c){
+  if (!c) return;
+  var box = c.querySelector('.selbox');
+  var on = !!selSet[c.dataset.id];
+  c.classList.toggle('sel', on);
+  if (box) box.textContent = on ? '✓' : '';
+}
+function setSelMode(on){
+  selMode = !!on;
+  document.body.classList.toggle('selectmode', selMode);
+  if ($('#selBar')) $('#selBar').hidden = !selMode;
+  if ($('#btnSelect')) $('#btnSelect').classList.toggle('on', selMode);
+  if (!selMode) selSet = {};
+  document.querySelectorAll('.card').forEach(paintSel);
+  updateSelBar();
+}
+function toggleSel(id){
+  if (selSet[id]) delete selSet[id]; else selSet[id] = 1;
+  var c = document.querySelector('.card[data-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]');
+  paintSel(c);
+  updateSelBar();
+}
+/** 화면·목록·캐시에서 한 건을 지운다(서버는 이미 지운 뒤) */
+function dropCard(id){
+  var c = document.querySelector('.card[data-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]');
+  if (c) c.remove();
+  state.items = state.items.filter(function(x){ return String(x.id) !== String(id); });
+  state.total = Math.max(0, (state.total || 0) - 1);
+  delete openMap[id];
+  delete selSet[id];
+  detailMem.delete(String(id)); imageMem.delete(String(id));
+  try {
+    var bag = JSON.parse(sessionStorage.getItem(DETAIL_SS) || '{}') || {};
+    delete bag[id]; sessionStorage.setItem(DETAIL_SS, JSON.stringify(bag));
+  } catch(e){}
+  if (state.current && String(state.current.id) === String(id)) { state.current = null; closeDetail(); }
+  if ($('#listEmpty')) $('#listEmpty').hidden = state.items.length > 0;
+  updateSelBar();
+}
+/** 고른 자료들을 차례대로 지우고 결과를 알린다 */
+function deleteMany(ids){
+  var done = [], fail = [], i = 0;
+  function step(){
+    if (i >= ids.length) return finish();
+    var id = ids[i]; i++;
+    toast('지우는 중… ' + i + '/' + ids.length);
+    api('delete', { id: id }, 30000)
+      .then(function(){ done.push(id); })
+      .catch(function(){ fail.push(id); })
+      .then(step);
+  }
+  function finish(){
+    done.forEach(dropCard);
+    if (fail.length) {
+      selSet = {};
+      fail.forEach(function(id){ selSet[id] = 1; });
+      document.querySelectorAll('.card').forEach(paintSel);
+      updateSelBar();
+      toast(done.length + '건 지웠습니다 · ' + fail.length + '건은 실패해 남겼습니다');
+    } else {
+      setSelMode(false);
+      toast(done.length + '건을 지웠습니다');
+    }
+  }
+  step();
+}
+
+/* ============================================================
    목록 — 중계(list)에서 받아 화면에 그린다
    분류 칸은 중계에 없는 개념이라 화면에서 거르고, 한 번에 다 못 채우면
    다음 쪽을 이어 받아 채운다(썸네일은 중계가 붙여 준다).
@@ -775,7 +978,11 @@ function loadList(reset, quiet){
         : '아직 모인 자료가 없습니다.<br>휴대폰 스크린샷이 자동으로 올라오면 여기에 쌓입니다.<br><span class="quiet">＋ 넣기 로 사진·PDF·링크를 직접 넣을 수도 있습니다.</span>';
     }
     if (state.hasMore) observeMore();
-    if (reset) refreshBucketCounts();
+    if (reset) {
+      if (selMode) { selSet = {}; updateSelBar(); }
+      refreshBucketCounts();
+      prefetchTop(3);
+    }
   }).catch(function(e){
     state.loading = false; $('#loading').hidden = true;
     if (quiet) return;
@@ -809,8 +1016,9 @@ function cardEl(it){
   if (document.body.classList.contains('compact')) open = false;
   c.dataset.open = open ? '1' : '0';
 
-  /* ---- 1번 영역: 제목 줄 + 개별 접기/펼치기·상세 버튼 ---- */
+  /* ---- 1번 영역: 제목 줄 + 개별 접기/펼치기·상세·삭제 버튼 ---- */
   var head = el('div', 'card-head');
+  head.appendChild(el('span', 'selbox'));
   head.appendChild(el('span', 'cdate', esc(String(it.when || it.captured || it.created || '').slice(2, 10))));
 
   var h = el('h3');
@@ -821,7 +1029,10 @@ function cardEl(it){
     tlink.href = it.url; tlink.target = '_blank'; tlink.rel = 'noopener';
     tlink.style.display = 'inline';
     tlink.appendChild(document.createTextNode(it.title || '(제목 없음)'));
-    tlink.addEventListener('click', function(ev){ ev.stopPropagation(); });
+    tlink.addEventListener('click', function(ev){
+      if (selMode) { ev.preventDefault(); ev.stopPropagation(); toggleSel(it.id); return; }
+      ev.stopPropagation();
+    });
     h.appendChild(tlink);
   } else {
     h.appendChild(document.createTextNode(it.title || '(제목 없음)'));
@@ -845,10 +1056,40 @@ function cardEl(it){
     openDetail(it.id);
   });
   btns.appendChild(tg); btns.appendChild(det);
+
+  /* 🗑 이 자료 지우기 — 한 번 더 누르면 지운다(실수 방지) */
+  var del = el('button', 'carddel', '🗑');
+  del.type = 'button';
+  del.title = '이 자료를 지웁니다 (한 번 더 누르면 지워집니다)';
+  var armTimer = null;
+  del.addEventListener('click', function(ev){
+    ev.stopPropagation(); ev.preventDefault();
+    if (selMode) { toggleSel(it.id); return; }
+    if (del.dataset.arm !== '1') {
+      document.querySelectorAll('.carddel.arm').forEach(function(b){
+        b.dataset.arm = ''; b.classList.remove('arm'); b.textContent = '🗑';
+      });
+      del.dataset.arm = '1'; del.classList.add('arm'); del.textContent = '삭제?';
+      clearTimeout(armTimer);
+      armTimer = setTimeout(function(){ del.dataset.arm = ''; del.classList.remove('arm'); del.textContent = '🗑'; }, 4000);
+      return;
+    }
+    clearTimeout(armTimer);
+    del.disabled = true; del.textContent = '…';
+    api('delete', { id: it.id }, 30000).then(function(r){
+      dropCard(it.id);
+      toast('지웠습니다' + (r && r.file === 'permanent' ? ' (드라이브 원본까지)' : (r && r.file === 'trash' ? ' (휴지통으로)' : '')));
+    }).catch(function(e){
+      del.disabled = false; del.dataset.arm = ''; del.classList.remove('arm'); del.textContent = '🗑';
+      toast('지우지 못했습니다 · ' + e.message);
+    });
+  });
+  btns.appendChild(del);
   head.appendChild(btns);
 
   /* 제목 줄을 누르면 상세로 — 접힘/펼침은 오직 버튼으로만 */
   head.addEventListener('click', function(ev){
+    if (selMode) { ev.preventDefault(); toggleSel(it.id); return; }
     if (ev.target.closest('a') || ev.target.closest('button')) return;
     openDetail(it.id);
   });
@@ -955,6 +1196,7 @@ function cardEl(it){
   }
   body.appendChild(foot);
 
+  if (selMode && selSet[it.id]) paintSel(c);
   return c;
 }
 
@@ -1049,14 +1291,90 @@ function openDetail(id, push){
   document.querySelectorAll('.card.on').forEach(function(c){ c.classList.remove('on'); });
   var hit = document.querySelector('.card[data-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]');
   if (hit) hit.classList.add('on');
-  $('#detailInner').innerHTML = '<div class="empty">불러오는 중…</div>';
-  api('detail', { id: id }).then(function(d){
-    d.item.bucket = bucketOf(d.item);
-    state.current = d.item;
-    renderDetail(d.item);
+
+  var seq = ++detailSeq;
+  var t0 = nowMs();
+  var base = null;
+  for (var i = 0; i < state.items.length; i++) {
+    if (String(state.items[i].id) === String(id)) { base = state.items[i]; break; }
+  }
+  if (detailMem.has(String(id))) base = Object.assign({}, base || {}, detailMem.get(String(id)));
+  else if (base) base = Object.assign({}, base);
+
+  if (base) {
+    base.bucket = bucketOf(base);
+    state.current = base;
+    renderDetailShell(base);          // 0ms — 목록이 이미 가진 것만으로 바로 띄운다
+  } else {
+    $('#detailInner').innerHTML = '<div class="empty">불러오는 중…</div>';
+  }
+
+  var scroller = $('#detail');
+  var keep = scroller ? scroller.scrollTop : 0;
+
+  Promise.all([getDetail(String(id)), getImage(String(id)).catch(function(){ return null; })]).then(function(res){
+    if (seq !== detailSeq) return;                       // 그사이 다른 자료를 눌렀다
+    var it = Object.assign({}, base || {}, res[0] || {});
+    it.id = id;
+    it.bucket = bucketOf(it);
+    if (res[1] && res[1].dataUrl) it.__orig = res[1];
+    state.current = it;
+    renderDetail(it);
+    if (scroller) scroller.scrollTop = keep;
+    detailStats.push({ id: id, ms: Math.round(nowMs() - t0), at: Date.now() });
+    if (detailStats.length > 20) detailStats.shift();
   }).catch(function(e){
+    if (seq !== detailSeq) return;
+    if (base) { toast('자세한 내용을 불러오지 못했습니다 · ' + e.message); return; }
     $('#detailInner').innerHTML = '<div class="empty">' + esc(e.message) + '</div>';
   });
+}
+
+function nowMs(){ return (window.performance && performance.now) ? performance.now() : Date.now(); }
+var detailSeq = 0;
+var detailStats = [];      // 상세가 채워지기까지 걸린 시간(ms)
+
+/** 0ms 선렌더 — 제목·요약·분류·태그·날짜·썸네일을 바로 보여 주고,
+    고화질 그림·읽은 글자·댓글은 뒤에서 조용히 채운다. */
+function renderDetailShell(it){
+  var inner = $('#detailInner');
+  inner.innerHTML = '';
+  var head = el('div', 'dhead');
+  var back = el('button', 'btn ghost back', '← 목록');
+  back.addEventListener('click', closeDetail);
+  head.appendChild(back);
+  head.appendChild(el('span', 'quiet', it.captured || it.created || ''));
+  inner.appendChild(head);
+
+  var dtitle = el('h2', 'dtitle');
+  var dbadge = typeBadge(it.type);
+  if (dbadge) { dtitle.appendChild(dbadge); dtitle.appendChild(document.createTextNode(' ')); }
+  dtitle.appendChild(document.createTextNode(it.title || '(제목 없음)'));
+  inner.appendChild(dtitle);
+  if (it.summary) inner.appendChild(el('p', 'dsum', esc(it.summary)));
+
+  var chips = el('div', 'meta-chips');
+  if (it.category) chips.appendChild(el('span', 'mini cat', esc(it.category)));
+  (it.tags || []).slice(0, 6).forEach(function(t){ chips.appendChild(el('span', 'mini', '#' + esc(t))); });
+  (it.people || []).forEach(function(p){ chips.appendChild(el('span', 'mini who', esc(p.name || p))); });
+  if (it.type && it.type !== '이미지' && it.app !== it.type) chips.appendChild(el('span', 'mini dim', esc(it.type)));
+  inner.appendChild(chips);
+
+  var shot = el('div', 'dshot'); shot.style.marginTop = '12px';
+  if (it.thumb && it.type !== '글') {
+    var img = el('img'); img.src = it.thumb; img.alt = it.title || '';
+    shot.appendChild(img);
+    shot.appendChild(el('div', 'dloading', it.type === 'PDF' ? 'PDF 1쪽 불러오는 중…' : '고화질 불러오는 중…'));
+  } else if (it.fileId) {
+    shot.appendChild(el('div', 'pdfph', '<span class="ic">⏳</span><span>불러오는 중…</span>'));
+  } else {
+    shot.appendChild(el('div', 'pdfph', '<span class="ic">🖼</span><span>이미지 없이 저장된 자료</span>'));
+  }
+  inner.appendChild(shot);
+
+  var rest = el('div', 'sect');
+  rest.innerHTML = '<h4>불러오는 중…</h4><p class="quiet">읽은 글자·댓글·연결을 채우고 있습니다.</p>';
+  inner.appendChild(rest);
 }
 
 function renderDetail(it){
@@ -1099,14 +1417,15 @@ function renderDetail(it){
   }
   function getOriginal(){
     if (origCache) return origCache;
+    if (it.__orig && it.__orig.dataUrl) { origCache = Promise.resolve(it.__orig); return origCache; }
     if (!it.fileId) return Promise.reject(new Error('파일이 없습니다'));
-    origCache = api('image', { id: it.id }, 60000).then(function(d){
-      var bin = atob(String(d.dataUrl || '').split(',')[1] || '');
+    origCache = getImage(it.id).then(function(g){
+      var bin = atob(String(g.dataUrl || '').split(',')[1] || '');
       var arr = new Uint8Array(bin.length);
       for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-      var mime = d.mime || 'image/jpeg';
-      return { blob: new Blob([arr], { type: mime }), bytes: arr, dataUrl: d.dataUrl, mime: mime,
-               name: d.name || ((it.title || 'stash') + (it.type === 'PDF' ? '.pdf' : '.jpg')) };
+      var mime = g.mime || 'image/jpeg';
+      return { blob: new Blob([arr], { type: mime }), bytes: arr, dataUrl: g.dataUrl, mime: mime,
+               name: g.name || ((it.title || 'stash') + (it.type === 'PDF' ? '.pdf' : '.jpg')) };
     });
     return origCache;
   }
@@ -1125,12 +1444,27 @@ function renderDetail(it){
       shot.appendChild(canvas);
     });
   } else if (it.fileId) {
-    placeholder('원본 불러오는 중…', '⏳');
-    getOriginal().then(function(o){
-      shot.innerHTML = '';
-      var img = el('img'); img.src = o.dataUrl; img.alt = it.title || '';
-      shot.appendChild(img);
-    }).catch(function(e){ placeholder('원본을 불러오지 못했습니다 · ' + e.message); });
+    if (it.__orig && it.__orig.dataUrl) {
+      var imgO = el('img'); imgO.src = it.__orig.dataUrl; imgO.alt = it.title || '';
+      shot.appendChild(imgO);
+    } else {
+      /* 목록 썸네일을 먼저 띄우고 고화질은 뒤에서 바꿔 끼운다 */
+      if (it.thumb) {
+        var pv = el('img'); pv.src = it.thumb; pv.alt = it.title || ''; pv.className = 'preview';
+        shot.appendChild(pv);
+        shot.appendChild(el('div', 'dloading', '고화질 불러오는 중…'));
+      } else {
+        placeholder('원본 불러오는 중…', '⏳');
+      }
+      getOriginal().then(function(o){
+        shot.innerHTML = '';
+        var img = el('img'); img.src = o.dataUrl; img.alt = it.title || '';
+        shot.appendChild(img);
+      }).catch(function(e){
+        var lb = shot.querySelector('.dloading'); if (lb) lb.remove();
+        if (!it.thumb) placeholder('원본을 불러오지 못했습니다 · ' + e.message);
+      });
+    }
   } else {
     placeholder('이미지 없이 저장된 자료');
   }
@@ -2089,6 +2423,19 @@ function takeShared(){
     $('#railClose').addEventListener('click', closeRail);
     $('#btnFold').addEventListener('click', function(){
       setCompact(!document.body.classList.contains('compact'));
+    });
+    /* v1.2 — 선택 모드 · 일괄 삭제 */
+    $('#btnSelect').addEventListener('click', function(){
+      setSelMode(!selMode);
+      if (selMode) toast('지울 자료를 골라 주세요');
+    });
+    $('#selCancel').addEventListener('click', function(){ setSelMode(false); });
+    $('#selDel').addEventListener('click', function(){
+      var ids = selIds();
+      if (!ids.length) { toast('지울 자료를 먼저 골라 주세요'); return; }
+      askConfirm(ids.length + '건을 지울까요?',
+        '드라이브 원본·썸네일·시트 기록·댓글이 함께 지워집니다. 되돌릴 수 없습니다.',
+        '삭제', function(){ deleteMany(ids); });
     });
     try { if (sessionStorage.getItem('stash.compact') === '1') setCompact(true); } catch(e){}
     document.addEventListener('paste', onPasteUrl);
