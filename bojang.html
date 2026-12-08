@@ -261,7 +261,7 @@ table.t td.n{text-align:right;white-space:nowrap}
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="bojang/bojang-core.js?v=0.2.1"></script>
+<script src="bojang/bojang-core.js?v=0.2.2"></script>
 <script>
 (function(){
 'use strict';
@@ -428,7 +428,6 @@ function render(){
   /* 근거 */
   var eg='<p class="evlabel">부족 · 공백</p>';
   r.gaps.forEach(function(h){ eg += evBlock(h); });
-  $('#evGap').innerHTML = eg + es;
   var es='<p class="evlabel">교체 · 추가 후보</p>';
   r.swaps.slice(0,2).forEach(function(h){ es += evBlock(h); });
   if(r.goods.length){
@@ -436,7 +435,7 @@ function render(){
       + r.goods.map(function(h){ return esc(h.제목) + ' <span class="idchip">' + esc(h.id) + '</span>'; }).join(' · ')
       + '</p></div>';
   }
-  /* evSwap은 위로 합쳤습니다 */
+  $('#evGap').innerHTML = eg + es;
 
   var ct='<table class="t"><thead><tr><th>#</th><th>보험사</th><th>상품</th><th>가입일</th><th>만기</th><th>월보험료</th><th>비고</th></tr></thead><tbody>';
   BojangCore.analyze; /* noop */
