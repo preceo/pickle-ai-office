@@ -1075,7 +1075,7 @@ function buildMock(){
       c:'영업자료', tags:['간병보험','시니어','상담'], people:['김영석'],
       d:'간병보험은 ① 간병인 사용 여부와 ② 3대 질병(치매·중풍·말기암) 진단 시 지급 조건을 확인해야 합니다. 70대는 인수 가능 나이와 감액 기간(1~2년)을 반드시 함께 설명해야 합니다.',
       idea:'이번 주 시니어 상담 3건에 같은 구조로 설명하면 상담 시간을 10분 줄일 수 있습니다. "감액 기간"을 먼저 꺼내면 신뢰가 빨리 생깁니다.',
-      ocr:'김영석 07:12\n간병보험 70대도 가입 되나요?\n저 09:20\n네, 75세까지 가능한 상품이 있습니다 …', m:'2026-12-08 08:12' },
+      ocr:'김영석 07:12\n간병보험 70대도 가입 되나요?\n저 09:20\n네, 75세까지 가능한 상품이 있습니다.\n김영석 09:21\n보험료는 얼마 정도예요?\n저 09:22\n월 4만원대부터 있고, 3대 질병 특약 넣으면 6만원대입니다.\n김영석 09:24\n감액 기간은요?\n저 09:25\n가입 후 1~2년은 50%만 지급됩니다.\n김영석 09:27\n그럼 지금 드는 게 맞겠네요.\n저 09:28\n네, 나이가 있으셔서 75세 전에 드는 게 유리합니다.\n김영석 09:30\n아버지 74세인데 가능할까요?\n저 09:31\n74세도 가입 가능합니다. 다만 2년 감액이 적용됩니다.\n김영석 09:33\n알겠습니다. 내일 오후에 통화 가능하세요?\n저 09:34\n네, 내일 오후 2시에 전화드리겠습니다.\n김영석 09:34\n감사합니다.', m:'2026-12-08 08:12' },
     { t:'12월 시책 공지 - 생명 신계약', s:'12월 생명 신계약 건당 8만 원 추가 시상',
       c:'보험', tags:['시책','12월','생명'], people:[],
       d:'12월 한 달 생명보험 신계약에 대해 건당 8만 원이 추가 지급됩니다. 12월 31일까지 계약 체결 및 1차 보험료 납입 기준입니다.',
@@ -1100,7 +1100,7 @@ function buildMock(){
       validFrom: s.vf || '', validTo: s.vt || '',
       state: s.vt ? (s.vt < todayStr() ? 'past' : 'soon') : 'none',
       comments: { n: i === 0 ? 1 : 0, last: i === 0 ? '이 문자 그대로 보내면 되나요?' : '' },
-      links: 0, thumb: demoImage(s), fileId: ''
+      links: 0, thumb: demoImage(s), img: demoImage(s), fileId: 'demo' + i
     };
   });
   var cats = {}, tags = {}, people = {};
@@ -1119,7 +1119,8 @@ function buildMock(){
   };
 }
 function demoImage(s){
-  var w = 720, h = 1100;
+  var lines = String(s.ocr).split('\n');
+  var w = 760, h = Math.max(900, 300 + lines.length * 46 + 300);
   var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
   var g = cv.getContext('2d');
   g.fillStyle = '#F7F4EE'; g.fillRect(0, 0, w, h);
@@ -1130,15 +1131,14 @@ function demoImage(s){
   g.fillStyle = '#8E8175'; g.font = '22px "Noto Sans KR", sans-serif';
   g.fillText(s.c + ' · ' + s.m, 56, 150);
   g.fillStyle = '#3B3128'; g.font = '24px "Noto Sans KR", sans-serif';
-  var lines = String(s.ocr).split('\n');
   var y = 210;
   lines.forEach(function(ln){
     var chunk = ln;
     while (chunk.length > 26) { g.fillText(chunk.slice(0, 26), 56, y); chunk = chunk.slice(26); y += 40; }
-    g.fillText(chunk, 56, y); y += 44;
+    g.fillText(chunk, 56, y); y += 46;
   });
   g.strokeStyle = '#E8E1D5'; g.lineWidth = 2;
-  g.strokeRect(56, y + 10, w - 112, 240);
+  g.strokeRect(56, y + 10, w - 112, 220);
   g.fillStyle = '#B3A79A'; g.font = '20px "Noto Sans KR", sans-serif';
   g.fillText('(샘플 화면)', 76, y + 56);
   return cv.toDataURL('image/jpeg', 0.86);
@@ -1172,7 +1172,11 @@ function demoImage(s){
         c.driveLink = 'https://drive.google.com/';
         return { ok:true, item: c };
       }
-      if (action === 'image') return Promise.reject(new Error('데모 모드에서는 원본을 불러오지 않습니다'));
+      if (action === 'image') {
+        var it2 = m.list().items.filter(function(x){ return x.id === extra.id; })[0];
+        if (!it2) return { ok:false, error:'not_found' };
+        return { ok:true, dataUrl: it2.img, mime:'image/jpeg', name: it2.id + '.jpg', bytes: 240000 };
+      }
       if (action === 'ping') return { ok:true, version: VERSION, items: 7, sheetTitle:'스냅함 색인 (데모)' };
       return { ok: true };
     };
