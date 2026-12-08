@@ -1275,7 +1275,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
    ▶ 접기: 사이드바 위 ◀ 접기 → 상단 ▶ 메뉴 버튼만 남고, 상태는 localStorage 에 기억됩니다.
    ========================================================= */
 .app{max-width:1440px;padding:0;display:grid;--nav-w:208px;grid-template-columns:var(--nav-w) minmax(0,1fr);align-items:start}
-.shell{display:flex;flex-direction:column;min-width:0}
+.shell{display:flex;flex-direction:column;min-width:0;grid-column:2;grid-row:1}
 main{padding:0 12px 26px;width:100%;max-width:1120px;margin:0 auto}
 .topbar-wrap{margin:0;padding:calc(6px + env(safe-area-inset-top)) 12px 6px}
 
