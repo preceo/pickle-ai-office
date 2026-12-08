@@ -2127,8 +2127,11 @@ function takeShared(){
       loadList(true);
     }
 
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('stash-sw.js').catch(function(){});
+    /* v3.17.0 — 오피스와 같은 주소(pickle-ai-office/) 안에서 서비스워커가 둘이면
+       마지막에 등록된 쪽만 남아 오피스 오프라인 화면이 스냅함으로 바뀝니다.
+       그래서 오피스의 sw.js 하나가 오피스·스냅함·공유받기를 모두 맡습니다. */
+    if ('serviceWorker' in navigator && window.self === window.top) {
+      navigator.serviceWorker.register('sw.js').catch(function(){});
     }
     if (location.search.indexOf('shared=1') > -1) takeShared();
 

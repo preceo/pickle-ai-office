@@ -2,7 +2,7 @@
   "name": "JK's AI 오피스",
   "short_name": "JK 오피스",
   "description": "프라임에셋 지사장 정진규 대표님의 비주얼 AI 오피스 — 통합 스마트 검색, 월·주·일 캘린더(등록/수정/삭제·PDF), 고객 CRM·계약진행·보장분석, 노션 업무 매뉴얼, 4개 방·5개 루틴.",
-  "version": "3.16.1",
+  "version": "3.17.0",
   "lang": "ko",
   "dir": "ltr",
   "start_url": "./index.html",
