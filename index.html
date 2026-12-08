@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>JK's AI 오피스 v3.17.1</title>
+<title>JK's AI 오피스 v3.18.0</title>
 <meta name="description" content="프라임에셋 지사장 정진규 대표님의 비주얼 AI 오피스 — 통합 스마트 검색, 월·주·일 캘린더(등록/수정/삭제·PDF), 고객 CRM·계약진행·보장분석·전화할 사람·보험금 청구, 노션 업무 매뉴얼, 4개 방과 5개 루틴." />
 <meta name="theme-color" content="#FAF7F2" />
 <meta name="color-scheme" content="light" />
@@ -163,6 +163,35 @@ a{color:var(--green-dark)}
 .map-foot .legend{display:flex;gap:10px;flex-wrap:wrap}
 .map-foot .lg{display:inline-flex;align-items:center;gap:4px}
 .map-foot .sw{width:8px;height:8px;border-radius:3px;display:inline-block}
+
+/* ---------- v3.18.0 — 첫 화면 1페이지: 맵 그림 슬림 · 방 카드 컴팩트 ----------
+   대표님 요청: "중간 사진을 좀 줄이고, 지금 본부에서는 그걸 올려서 1페이지에 딱 보이게".
+   맵은 폭에 맞춰 그리되 높이에 상한을 두어 아래 카드 4개가 같은 화면에 올라오게 합니다. */
+.view{padding-top:6px}
+.map-toolbar{padding:8px 10px 0;gap:6px}
+.map-toolbar .chip{padding:3px 8px;font-size:10.5px}
+.map-wrap{padding:0 4px;max-width:560px;margin:0 auto}
+#officeMap{height:auto;width:100%}
+.map-foot{padding:5px 11px 8px;font-size:10.5px}
+.room-cards{gap:8px}
+.room-card{padding:9px 11px;gap:9px;border-radius:15px}
+.rc-emoji{width:34px;height:34px;font-size:17px;border-radius:11px}
+.rc-name{font-size:14px}
+.rc-tag{font-size:10.5px}
+.rc-now{font-size:10.5px;margin-top:1px}
+.rc-enter{padding:4px 8px;font-size:10.5px}
+@media(min-width:700px){
+  .room-cards{grid-template-columns:1fr 1fr}
+  #officeMap{height:clamp(200px,30vh,290px)}
+}
+@media(min-width:900px){
+  .room-cards{grid-template-columns:1fr}
+  .map-wrap{max-width:620px}
+}
+@media(min-width:1200px){
+  .map-wrap{max-width:700px}
+  #officeMap{height:clamp(250px,38vh,360px)}
+}
 
 /* ---------- 방 카드 ---------- */
 .room-cards{display:grid;gap:9px}
@@ -1404,6 +1433,7 @@ html.nav-collapsed .nav-btn{display:inline-flex}
 /* 📥 스냅함 — 넓은 화면에서는 앱 폭에 여유를 줌 */
 @media(min-width:760px){
   #view-stash{max-width:880px;margin:0 auto}
+  #view-library{max-width:1080px;margin:0 auto}
 }
 
 @media print{
@@ -1488,16 +1518,17 @@ html.nav-collapsed .nav-btn{display:inline-flex}
         <button class="tab" role="tab" data-tab="analysis" aria-selected="false"><span class="ti" aria-hidden="true">📊</span><span class="tab-name">보장분석</span><b class="tab-dot" id="baTabCount" hidden>0</b></button>
         <button class="tab" role="tab" data-tab="claim" aria-selected="false"><span class="ti" aria-hidden="true">🧾</span><span class="tab-name">보험금 청구</span></button>
       </div>
-      <!-- 5. 자료·설정 (📚 자료실은 이 묶음에 이어서 추가) -->
+      <!-- 5. 자료·설정 (v3.18.0 — 📚 자료실 추가) -->
       <div class="nav-group" data-group="library" data-label="자료·설정">
         <p class="nav-group-head">자료·설정</p>
+        <button class="tab" role="tab" data-tab="library" aria-selected="false"><span class="ti" aria-hidden="true">📚</span><span class="tab-name">자료실</span></button>
         <button class="tab" role="tab" data-tab="stash" aria-selected="false"><span class="ti" aria-hidden="true">📥</span><span class="tab-name">스냅함</span></button>
         <button class="tab" role="tab" data-tab="manuals" aria-selected="false"><span class="ti" aria-hidden="true">📚</span><span class="tab-name">업무 매뉴얼</span></button>
         <button class="tab" role="tab" data-tab="settings" aria-selected="false"><span class="ti" aria-hidden="true">⚙️</span><span class="tab-name">설정</span></button>
       </div>
     </nav>
 
-    <div class="sn-foot"><b>v3.17.1</b> · 5묶음 12개 화면</div>
+    <div class="sn-foot"><b>v3.18.0</b> · 5묶음 13개 화면</div>
   </aside>
 
   <div class="shell">
@@ -1786,6 +1817,22 @@ html.nav-collapsed .nav-btn{display:inline-flex}
         <iframe id="claimIframe" title="클레임메이트 · 보험금 청구서 자동 작성" data-src="https://preceo.github.io/insurance-claim-app/" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allow="clipboard-write; fullscreen"></iframe>
       </div>
       <p class="cal-foot">청구서 작성·서명·PDF 발행은 클레임메이트 안에서 진행돼요 · 고객 정보는 이 브라우저(또는 클레임메이트에 설정한 저장소)에만 저장됩니다</p>
+    </section>
+
+    <!-- ================= 📚 자료실 (v3.18.0) ================= -->
+    <section class="view" id="view-library" data-view="library">
+      <div class="claim-head">
+        <div>
+          <h2>📚 자료실</h2>
+          <p>팀 공유 게시판 · 영업자료 · 보상/청구 · 상품/시책 · 업무가이드</p>
+        </div>
+        <a class="claim-open" id="libraryOpen" href="https://preceo.github.io/pickle-ai-office/library.html" target="_blank" rel="noopener noreferrer" title="자료실을 새 창에서 엽니다">새 창으로 열기 ↗</a>
+      </div>
+      <div class="claim-frame" id="libraryFrame">
+        <div class="claim-loading" id="libraryLoading"><span class="sp" aria-hidden="true"></span>자료실을 불러오는 중…</div>
+        <iframe id="libraryIframe" title="자료실 · 팀 공유 게시판" data-src="https://preceo.github.io/pickle-ai-office/library.html?embed=1" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allow="clipboard-write; fullscreen"></iframe>
+      </div>
+      <p class="cal-foot">팀원에게는 자료실 주소와 팀원 비밀번호만 알려 주세요 · 수정·삭제는 마스터 비밀번호를 넣은 화면에서만 됩니다</p>
     </section>
 
     <!-- ================= 📥 스냅함 (v3.17) ================= -->
@@ -3496,6 +3543,10 @@ html.nav-collapsed .nav-btn{display:inline-flex}
       loadClaimFrame();
       fitClaimFrame();
     }
+    if(name === 'library'){
+      loadLibraryFrame();
+      fitLibraryFrame();
+    }
     if(name === 'stash'){
       loadStashFrame();
       fitStashFrame();
@@ -3505,6 +3556,7 @@ html.nav-collapsed .nav-btn{display:inline-flex}
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
     if(name === 'claim') setTimeout(fitClaimFrame, 60);
+    if(name === 'library') setTimeout(fitLibraryFrame, 60);
     if(name === 'stash') setTimeout(fitStashFrame, 60);
   }
 
@@ -3512,7 +3564,7 @@ html.nav-collapsed .nav-btn{display:inline-flex}
      7-b. 🧾 보험금 청구 · 📥 스냅함 (v3.17) — 앱 iframe
      탭을 처음 열 때 한 번만 불러 오고, 화면 높이에 맞춰 높이를 잡습니다.
      ========================================================= */
-  var embedLoaded = { claim: false, stash: false };
+  var embedLoaded = { claim: false, stash: false, library: false };
   var claimFitTimer = null;
   function loadEmbed(key){
     var f = document.getElementById(key + 'Iframe');
@@ -3533,6 +3585,7 @@ html.nav-collapsed .nav-btn{display:inline-flex}
   }
   function loadClaimFrame(){ loadEmbed('claim'); }
   function loadStashFrame(){ loadEmbed('stash'); }
+  function loadLibraryFrame(){ loadEmbed('library'); }
   function fitEmbed(key){
     var box = document.getElementById(key + 'Frame');
     if(!box) return;
@@ -3546,9 +3599,10 @@ html.nav-collapsed .nav-btn{display:inline-flex}
   }
   function fitClaimFrame(){ fitEmbed('claim'); }
   function fitStashFrame(){ fitEmbed('stash'); }
+  function fitLibraryFrame(){ fitEmbed('library'); }
   function scheduleFitClaim(){
     clearTimeout(claimFitTimer);
-    claimFitTimer = setTimeout(function(){ fitClaimFrame(); fitStashFrame(); }, 150);
+    claimFitTimer = setTimeout(function(){ fitClaimFrame(); fitStashFrame(); fitLibraryFrame(); }, 150);
   }
 
   /* =========================================================
@@ -11248,7 +11302,7 @@ function baAnalyze(raw){
 
   /* 배포 자동 검증용 훅 (화면에는 아무 영향 없음 · 비밀 정보 없음) */
   window.__hennyTest = {
-    version: '3.17.1',
+    version: '3.18.0',
     /* v3.9.1 — 🧾 보험금 청구 탭 검증용 */
     claimFrame: function(){ return document.getElementById('claimFrame'); },
     claimHeight: function(){ var b = document.getElementById('claimFrame'); return b ? b.style.height : ''; },
@@ -11285,6 +11339,13 @@ function baAnalyze(raw){
           collapsed: navCollapsed(), display: cs.display,
           overflowX: document.documentElement.scrollWidth > document.documentElement.clientWidth };
       }
+    },
+    library: {
+      frame: function(){ return document.getElementById('libraryFrame'); },
+      height: function(){ var b = document.getElementById('libraryFrame'); return b ? b.style.height : ''; },
+      loaded: function(){ var f = document.getElementById('libraryIframe'); return !!(f && f.getAttribute('src')); },
+      fit: fitLibraryFrame,
+      src: function(){ var f = document.getElementById('libraryIframe'); return f ? (f.getAttribute('src') || '') : ''; }
     },
     stash: {
       frame: function(){ return document.getElementById('stashFrame'); },
