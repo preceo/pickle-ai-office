@@ -1322,7 +1322,7 @@ function openDetail(id, push){
   }
 
   var scroller = $('#detail');
-  var keep = scroller ? scroller.scrollTop : 0;
+  if (scroller) scroller.scrollTop = 0;      // 새 자료는 맨 위부터
 
   Promise.all([getDetail(String(id)), getImage(String(id)).catch(function(){ return null; })]).then(function(res){
     if (seq !== detailSeq) return;                       // 그사이 다른 자료를 눌렀다
@@ -1331,8 +1331,9 @@ function openDetail(id, push){
     it.bucket = bucketOf(it);
     if (res[1] && res[1].dataUrl) it.__orig = res[1];
     state.current = it;
+    var at = scroller ? scroller.scrollTop : 0;   // 그사이 내려 둔 위치는 지킨다
     renderDetail(it);
-    if (scroller) scroller.scrollTop = keep;
+    if (scroller) scroller.scrollTop = at;
     detailStats.push({ id: id, ms: Math.round(nowMs() - t0), at: Date.now() });
     if (detailStats.length > 20) detailStats.shift();
   }).catch(function(e){
