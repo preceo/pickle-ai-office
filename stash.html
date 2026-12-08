@@ -473,8 +473,7 @@ function cardEl(it){
   if (it.summary) top.appendChild(el('p', 'oneline', esc(it.summary)));
 
   var chips = el('div', 'meta-chips');
-  if (it.type === '링크' && it.domain) chips.appendChild(el('span', 'mini cat', esc(it.domain)));
-  else if (it.category) chips.appendChild(el('span', 'mini cat', esc(it.category)));
+  if (it.category) chips.appendChild(el('span', 'mini cat', esc(it.category)));
   (it.tags || []).slice(0, 6).forEach(function(t){ chips.appendChild(el('span', 'mini', '#' + esc(t))); });
   (it.people || []).forEach(function(p){ chips.appendChild(el('span', 'mini who', esc(p))); });
   var when = it.captured || it.created;
@@ -507,7 +506,7 @@ function cardEl(it){
   } else if (it.type === 'PDF') {
     shot.appendChild(el('div', 'pdfph', '<span class="ic">📄</span><span>PDF · 1쪽 미리보기 없음</span><span class="nm">' + esc(it.fileName || it.title || '') + '</span>'));
   } else if (it.type === '링크') {
-    shot.appendChild(el('div', 'pdfph', '<span class="ic">🔗</span><span>미리보기 없음</span><span class="nm">' + esc(it.domain || it.url || '') + '</span>'));
+    shot.appendChild(el('div', 'pdfph', '<span class="ic">🔗</span><span>미리보기 없음</span>'));
   } else {
     shot.appendChild(el('div', 'ph', '이미지 없이 저장된 자료'));
   }
@@ -650,8 +649,7 @@ function renderDetail(it){
   if (it.summary) inner.appendChild(el('p', 'dsum', esc(it.summary)));
 
   var chips = el('div', 'meta-chips');
-  if (it.type === '링크' && it.domain) chips.appendChild(el('span', 'mini cat', esc(it.domain)));
-  else if (it.category) chips.appendChild(el('span', 'mini cat', esc(it.category)));
+  if (it.category) chips.appendChild(el('span', 'mini cat', esc(it.category)));
   (it.tags || []).forEach(function(t){ chips.appendChild(el('span', 'mini', '#' + esc(t))); });
   (it.people || []).forEach(function(p){ chips.appendChild(el('span', 'mini who', esc(p.name))); });
   if (it.type && it.type !== '이미지' && it.app !== it.type) chips.appendChild(el('span', 'mini dim', esc(it.type)));
