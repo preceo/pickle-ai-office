@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" data-wide>
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>스냅함 v0.2.0</title>
+<title>스냅함 v1.1.0</title>
 <meta name="description" content="캡처·스크린샷을 한 곳에 모아 글자로 찾고, 영업에 쓰는 수집함." />
 <meta name="theme-color" content="#FAF7F2" />
-<meta name="color-scheme" content="light" />
+<meta name="color-scheme" content="light dark" />
 <meta name="robots" content="noindex, nofollow" />
 <link rel="manifest" href="stash-manifest.webmanifest" />
 <link rel="icon" type="image/svg+xml" href="stash-icon.svg" />
@@ -33,7 +33,7 @@
 [hidden]{display:none!important}
 html,body{margin:0;padding:0}
 body{
-  overflow-x:hidden;
+  overflow-x:hidden; padding-bottom:env(safe-area-inset-bottom,0);
   font-family:'Gowun Dodum',-apple-system,'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;
   color:var(--text); background:var(--bg); line-height:1.6; min-height:100vh;
   -webkit-font-smoothing:antialiased; -webkit-tap-highlight-color:transparent;
@@ -41,6 +41,8 @@ body{
 h1,h2,h3,h4{margin:0;font-family:var(--display);font-weight:400;letter-spacing:-.01em;line-height:1.3}
 p{margin:0} button{font-family:inherit;color:inherit} ul,ol{margin:0;padding:0;list-style:none}
 a{color:var(--green-dark)}
+
+
 
 /* ---------- 머리 ---------- */
 .topbar{
@@ -93,13 +95,65 @@ aside.side{border-right:0}
 .tagrow{font-size:12.5px}
 .empty{padding:40px 18px;text-align:center;color:var(--muted);font-size:14px}
 
+/* ---------- 분류 레일(왼쪽) ---------- */
+.rail{
+  position:fixed;left:0;top:0;bottom:0;width:220px;z-index:70;background:var(--bg);
+  border-right:1px solid var(--line);padding:calc(14px + env(safe-area-inset-top,0)) 10px calc(20px + env(safe-area-inset-bottom,0));
+  transform:translateX(-103%);transition:transform .18s ease;overflow:auto;box-shadow:var(--shadow-lift);
+}
+.rail.open{transform:none}
+.railmask{position:fixed;inset:0;background:rgba(59,49,40,.42);z-index:65;border:0}
+.railtitle{font-family:var(--display);font-size:15px;color:var(--brown);padding:2px 8px 10px;display:flex;align-items:center}
+.railclose{margin-left:auto;border:0;background:none;color:var(--faint);font-size:15px;padding:4px 6px;cursor:pointer}
+.railitems{display:flex;flex-direction:column;gap:4px}
+.railitem{
+  display:flex;align-items:center;gap:8px;border:0;background:transparent;border-radius:11px;
+  padding:10px;font-size:14px;color:var(--text);cursor:pointer;text-align:left;width:100%;font-family:inherit;
+}
+.railitem .n{margin-left:auto;font-size:12px;color:var(--faint)}
+.railitem.on{background:var(--green-soft);color:var(--green-dark);font-weight:700}
+.railitem .ico{width:18px;text-align:center;font-size:14px}
+@media(min-width:900px){
+  .rail{position:sticky;top:0;height:calc(100vh - 118px);transform:none;width:auto;box-shadow:none;
+        padding:12px 6px 20px;background:transparent;border-right:1px solid var(--line-soft)}
+  .board{grid-template-columns:158px 392px minmax(0,1fr)!important}
+  #btnCats{display:none!important}
+  #railClose{display:none!important}
+  .railmask{display:none!important}
+}
+
+/* ---------- 접기: 카드마다(2번 영역만 접힌다) ---------- */
+/* 1번 영역(제목·요약·분류/태그/날짜)은 접혀도 남고, 2번 영역(이미지·자세히·아이디어·댓글)만 숨는다 */
+.card[data-open="0"] .card-body{display:none!important}
+/* 상단 '전체 접기'는 1줄 컴팩트 — 제목·날짜·분류만 */
+body.compact .card[data-open="0"] .oneline,
+body.compact .card[data-open="0"] .meta-chips{display:none!important}
+body.compact .card{padding:9px 11px;margin-bottom:7px;border-radius:12px;box-shadow:none}
+body.compact .card .card-head{padding:0}
+body.compact .card .card-head h3{font-size:14.5px;white-space:nowrap;text-overflow:ellipsis;display:block;overflow:hidden}
+body.compact .card[data-open="1"] .card-head{border-bottom:1px solid var(--line-soft);padding-bottom:7px;margin-bottom:2px}
+
 /* ---------- 카드 ---------- */
 .card{
   background:var(--card); border:1px solid var(--line); border-radius:var(--r);
-  box-shadow:var(--shadow); margin-bottom:12px; overflow:hidden; cursor:pointer;
+  box-shadow:var(--shadow); margin-bottom:12px; overflow:hidden;
 }
 .card.past{opacity:.62}
-.card-top{padding:12px 14px 10px}
+/* 1번 영역 — 제목 줄 + 개별 접기/펼치기 및 상세 버튼(오른쪽) */
+.card-head{display:flex;align-items:center;gap:7px;padding:11px 12px 8px;min-width:0}
+.card-head .cdate{display:none;font-size:11px;color:var(--faint);flex:0 0 auto}
+.card-head .ccat{display:none;font-size:10.5px;color:var(--green-dark);background:var(--green-soft);border:1px solid #D8EACB;border-radius:99px;padding:1px 7px;flex:0 0 auto}
+body.compact .card-head .cdate,body.compact .card-head .ccat{display:inline-block}
+.cbtns{display:flex;gap:5px;flex:0 0 auto;align-items:center;margin-left:auto}
+.cardtoggle,.cardopen{
+  border:1px solid var(--line);background:var(--card);border-radius:9px;font-family:inherit;
+  font-size:11.5px;padding:4px 8px;cursor:pointer;white-space:nowrap;line-height:1.25
+}
+.cardtoggle{color:var(--green-dark);border-color:#D8EACB;background:var(--green-soft);font-weight:600}
+.cardopen{color:var(--muted)}
+.cardtoggle:active,.cardopen:active{transform:scale(.96)}
+.card-meta{margin:0 12px}
+body.compact .card-meta{margin:0}
 .badge{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:700;letter-spacing:.02em;
   padding:2px 7px;border-radius:6px;background:#F1E7DA;color:#7A5B3B;border:1px solid #E6D8C4}
 .badge.link{background:#E9F0FB;color:#2F5B94;border-color:#D5E2F5}
@@ -114,9 +168,11 @@ aside.side{border-right:0}
   background:linear-gradient(180deg,#FBF7F1,#F3EDE3);color:#8E8175;font-size:12px}
 .pdfph .ic{font-size:26px}
 .pdfph .nm{font-size:11.5px;color:var(--faint);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.card h3{font-size:16.5px;color:var(--brown);margin-bottom:3px;word-break:keep-all}
-.oneline{font-size:14.5px;color:var(--text);font-weight:600;line-height:1.45;word-break:keep-all}
-.meta-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.card-head h3{flex:1;min-width:0;font-size:16px;color:var(--brown);margin:0;word-break:keep-all;line-height:1.35;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.oneline{font-size:13.5px;color:var(--muted);line-height:1.45;word-break:keep-all;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:1px}
+.meta-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
 .mini{
   font-size:11.5px;padding:2px 8px;border-radius:99px;background:var(--bg-deep);
   color:var(--muted);border:1px solid var(--line-soft);white-space:nowrap
@@ -125,26 +181,34 @@ aside.side{border-right:0}
 .mini.who{background:var(--brown-soft);color:var(--brown);border-color:#EADFCE}
 .mini.warn{background:#FFF6E8;color:#9A6B22;border-color:#F3E3C6}
 .mini.dim{background:#F4F1EC;color:var(--faint)}
-.shot{background:var(--bg-deep);line-height:0;position:relative;max-height:72vh;overflow:auto;-webkit-overflow-scrolling:touch}
-.shot img{width:100%;height:auto;display:block}       /* 자르지 않음 — 원본 비율 그대로 (아주 길면 카드 안에서 스크롤) */
-.shot .ph{width:100%;padding:26px 0;text-align:center;color:var(--faint);font-size:12px;line-height:1.4}
+/* 2번 영역 — 카드에서는 작은 미리보기(160px)만 */
+.card-body{padding-top:2px}
+.shot{margin:0 12px 9px;background:var(--bg-deep);border-radius:12px;overflow:hidden;line-height:0;position:relative;height:160px}
+.shot img{width:100%;height:160px;object-fit:cover;object-position:top;display:block}
+.shot .ph{height:160px;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--faint);font-size:12px;line-height:1.4;padding:0 14px}
+.shot .ph.plain{flex-direction:column;gap:5px}
+.shot .pdfph{height:100%;padding:8px 12px}
 .caretogl{
-  display:flex;align-items:center;justify-content:center;gap:6px;width:100%;border:0;border-top:1px solid var(--line-soft);
-  background:#FDFBF7;color:var(--brown);font-size:13px;padding:9px;cursor:pointer
+  display:flex;align-items:center;justify-content:center;gap:6px;margin:0 12px 9px;width:calc(100% - 24px);
+  border:1px solid var(--line-soft);border-radius:10px;
+  background:#FDFBF7;color:var(--brown);font-size:12.5px;padding:8px;cursor:pointer
 }
-.detail-body{padding:10px 14px 12px;font-size:13.5px;color:#5A4E42;white-space:pre-wrap;border-top:1px solid var(--line-soft);background:#FDFBF7}
+.detail-body{padding:10px 12px;margin:0 12px 10px;font-size:13px;color:#5A4E42;white-space:pre-wrap;
+  border:1px solid var(--line-soft);border-radius:10px;background:#FDFBF7;max-height:320px;overflow:auto}
 .idea{
-  margin:0 12px 12px;padding:10px 12px;border-radius:12px;background:var(--green-soft);
+  margin:0 12px 10px;padding:10px 12px;border-radius:12px;background:var(--green-soft);
   border:1px solid #DCEBCF;font-size:13px;color:#3F5A32;white-space:pre-wrap
 }
 .idea .lbl{display:block;font-size:11.5px;color:var(--green-dark);margin-bottom:3px;font-weight:600}
-.card-foot{display:flex;gap:10px;padding:0 14px 12px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.card-foot{display:flex;gap:10px;padding:0 12px 11px;font-size:12px;color:var(--muted);flex-wrap:wrap}
 .footlink{display:none}
 .titlelink{color:inherit;text-decoration:none;display:block}
 .imglink{display:block;line-height:0}
 .footbtn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:2px 8px;
   font-size:11.5px;color:var(--green-dark);cursor:pointer}
 .quiet{font-size:11.5px;color:var(--faint)}
+.urlshow{margin:8px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);
+  font-size:13px;color:var(--green-dark);word-break:break-all;-webkit-user-select:auto;user-select:text}
 
 /* ---------- 상세 ---------- */
 .detail{background:var(--bg);padding:0 0 120px}
@@ -187,15 +251,28 @@ textarea{width:100%;resize:vertical}
 .cmt .del{border:0;background:none;color:var(--faint);cursor:pointer;font-size:13px;padding:0 2px}
 .cmtform{display:flex;gap:7px;margin-top:10px;align-items:flex-end}
 .cmtform textarea{flex:1;min-height:42px;max-height:140px}
-.relitem{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:11px;background:var(--card);margin-bottom:6px;font-size:13.5px;cursor:pointer}
-.relitem .t{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 🔗 연결된 자료 칩 */
+.relgrid{display:flex;flex-wrap:wrap;gap:6px}
+.relchip{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:11px;background:var(--card);overflow:hidden;max-width:100%}
+.relchip .relgo{border:0;background:none;font-family:inherit;color:var(--green-dark);font-size:13px;padding:7px 4px 7px 10px;cursor:pointer;text-align:left;max-width:250px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.relchip .relx{border:0;background:none;color:var(--faint);font-size:14px;padding:6px 9px 6px 2px;cursor:pointer}
+.pickwrap{margin-top:10px;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:10px}
+.pickwrap input[type=search]{width:100%;padding:9px 11px;border-radius:11px;border:1px solid var(--line);background:var(--bg);font-size:14px;font-family:inherit}
+.pickres{margin-top:8px;max-height:300px;overflow:auto}
+.pickres .r{padding:9px 6px;font-size:13px;cursor:pointer;border-bottom:1px solid var(--line-soft)}
+.pickres .r:last-child{border-bottom:0}
+.pickres .r .rt{color:var(--brown);font-size:13.5px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pickres .r .rs{color:var(--muted);font-size:11.5px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:1px}
+.pickres .r.done{opacity:.55;cursor:default}
+.pickres .r.done .rt{color:var(--green-dark)}
+/* ✏️ 제목·요약 수정 */
+.editbox{margin:10px 0 4px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.editbox label{display:block;font-size:11.5px;color:var(--muted);margin:0 0 4px}
+.editbox input[type=text]{width:100%;font-size:16px;font-weight:700;color:var(--brown);padding:9px 10px;border-radius:10px;border:1px solid var(--line)}
+.editbox textarea{width:100%;font-size:14px;margin-top:8px;padding:9px 10px;border-radius:10px;border:1px solid var(--line);min-height:64px}
 .urlitem{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:11px;background:var(--card);margin-bottom:6px;font-size:13px}
 .urlitem a{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:none;color:var(--green-dark)}
 .picklist{position:relative}
-.pickres{border:1px solid var(--line);border-radius:12px;background:var(--card);margin-top:6px;max-height:230px;overflow:auto}
-.pickres .r{padding:9px 11px;font-size:13px;cursor:pointer;border-bottom:1px solid var(--line-soft)}
-.pickres .r:last-child{border-bottom:0}
-.pickres .r:hover{background:var(--bg-deep)}
 
 /* ---------- 넣기 창 ---------- */
 .tabs{display:flex;gap:6px;margin:2px 0 12px}
@@ -252,18 +329,25 @@ textarea{width:100%;resize:vertical}
   .dhead .back{display:none}
 
   /* 넓은 화면: 목록은 게시판 행(작은 썸네일 + 제목 + 요약) — 사진 전체는 오른쪽 상세에서 */
-  .card{display:flex;flex-direction:row;align-items:flex-start;gap:10px;padding:10px;margin-bottom:8px;border-radius:14px}
-  .card .card-top{order:2;flex:1;min-width:0;padding:0}
-  .card .shot{order:1;flex:0 0 62px;width:62px;background:var(--bg-deep);border-radius:9px;overflow:hidden}
-  .card .shot img{width:62px;height:auto;max-height:88px;object-fit:contain;object-position:top}
-  .card .shot .ph{padding:16px 2px;font-size:9px}
-  .card h3{font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .card .oneline{font-size:12.5px;font-weight:400;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  .card .meta-chips{margin-top:6px;gap:4px}
+  .card{display:grid;grid-template-columns:84px minmax(0,1fr);
+        grid-template-areas:"shot head" "shot meta" "shot foot";
+        gap:3px 10px;padding:10px 11px;margin-bottom:8px;border-radius:14px}
+  .card .card-head{grid-area:head;padding:0}
+  .card .card-head h3{font-size:14.5px}
+  .card .card-meta{grid-area:meta;margin:0}
+  .card .oneline{font-size:12.5px;color:var(--muted)}
+  .card .meta-chips{margin-top:4px;gap:4px}
   .card .mini{font-size:10.5px;padding:1px 6px}
-  .card .caretogl,.card .detail-body,.card .idea{display:none}
-  .card .linkline{display:none}
-  .card .card-foot{padding:6px 0 0;font-size:11px}
+  .card .meta-chips .mini:nth-child(n+5){display:none}
+  .card .card-body{display:contents}
+  .card[data-open="0"] .card-body{display:contents!important}
+  .card[data-open="0"] .card-foot{display:none!important}
+  .card[data-open="0"] .card-meta{display:none!important}
+  .card .shot{grid-area:shot;margin:0;width:84px;height:auto;align-self:start;background:var(--bg-deep);border-radius:9px;overflow:hidden}
+  .card .shot img{width:84px;height:76px;object-fit:cover;object-position:top}
+  .card .shot .ph{height:84px;padding:4px;font-size:9px}
+  .card .linkline,.card .caretogl,.card .detail-body,.card .idea{display:none!important}
+  .card .card-foot{grid-area:foot;padding:2px 0 0;font-size:11px}
   .footlink{display:inline!important;color:var(--green-dark);text-decoration:none;font-size:11.5px}
   .card.on{border-color:var(--green);box-shadow:0 0 0 2px var(--green-soft), var(--shadow)}
 }
@@ -276,23 +360,57 @@ textarea{width:100%;resize:vertical}
 }
 @media(max-width:560px){
   .brand{font-size:18px}
-  .ver{display:none}
+  .ver{font-size:10px;padding:1px 5px}
   .topbar .row1{gap:6px}
   .topbar{padding-left:10px;padding-right:10px}
   .iconbtn{width:34px;height:34px}
   #btnAdd{padding:0 10px!important;font-size:12.5px!important}
   .topbar .chipbar{margin-top:2px}
 }
-@media(min-width:900px){.card{display:block}}
+
+@media(min-width:900px){
+  .card .meta-chips .mini:nth-child(n+5){display:none}
+}
+/* ---------- 어두운 화면 ---------- */
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#1E1A16; --bg-deep:#26211B; --card:#2A251F;
+    --line:#3A332B; --line-soft:#332D26;
+    --green:#7FB86C; --green-dark:#A5D693; --green-soft:#2C3A26;
+    --brown:#EBDCC8; --brown-soft:#332B22;
+    --text:#EFE8DD; --muted:#B5A99B; --faint:#8E8175;
+    --shadow:0 8px 22px rgba(0,0,0,.35); --shadow-lift:0 14px 30px rgba(0,0,0,.45);
+  }
+  .topbar{background:rgba(30,26,22,.94)}
+  .caretogl{background:#26211B}
+  .detail-body{background:#26211B;color:#CFC5B7}
+  .pdfph{background:linear-gradient(180deg,#26211B,#221D18)}
+  .btn.danger{background:#2E2321;border-color:#4A3630;color:#E39C92}
+  .mini.warn{background:#302818;color:#E0B46C;border-color:#463A24}
+  .mini.dim{background:#282420;color:#9C9183}
+  .badge{background:#332A20;color:#D9B98E;border-color:#453728}
+  .badge.link{background:#22303F;color:#9CC2EC;border-color:#2C4054}
+  .badge.pdf{background:#3A2622;color:#E8A79D;border-color:#4B3129}
+  .addpane .big{background:#26211B;border-color:#453C31}
+  #toast{background:rgba(240,234,225,.96);color:#241F1A}
+  .idea{background:#2C3A26;border-color:#3B4C33;color:#D9E7CF}
+  .dshot{background:#241F1A;border-color:var(--line)}
+  .pickres .r:hover{background:var(--bg-deep)}
+  .ocr{color:#CFC5B7}
+  .card.past{opacity:.5}
+}
+
 </style>
 </head>
 <body>
 
 <header class="topbar">
   <div class="row1">
+    <button class="iconbtn" id="btnCats" title="분류">☰</button>
     <div class="brand">📥 스냅함</div>
     <span class="ver" id="ver">v0.2.0</span>
     <span class="spacer"></span>
+    <button class="iconbtn" id="btnFold" title="전체 접기" style="width:auto;padding:0 9px;font-size:12px">접기</button>
     <button class="iconbtn" id="btnReload" title="새로고침">⟳</button>
     <button class="iconbtn" id="btnGear" title="설정">⚙</button>
     <button class="iconbtn" id="btnAdd" title="자료 넣기" style="width:auto;padding:0 11px;gap:4px;font-size:13px;background:var(--green);border-color:var(--green);color:#fff">＋ 넣기</button>
@@ -309,7 +427,12 @@ textarea{width:100%;resize:vertical}
   </div>
 </header>
 
+<div class="railmask" id="railMask" hidden></div>
 <main class="board">
+  <nav class="rail" id="catRail">
+    <div class="railtitle">분류 <button class="railclose" id="railClose" aria-label="닫기">✕</button></div>
+    <div class="railitems" id="catList"></div>
+  </nav>
   <aside class="side">
     <div class="side-inner">
       <details class="foldbox" id="tagBox" hidden>
@@ -339,10 +462,12 @@ textarea{width:100%;resize:vertical}
 /* ============================================================
    스냅함 v0.1.0 — 캡처 자동 수집함
    ============================================================ */
-var VERSION = '0.2.0';
-var BUILD = '2026-12-08';
+var VERSION = '1.1.0';
+var BUILD = '2026-12-09';
 
-/* ---------- 설정 저장 ---------- */
+/* ---------- 설정 저장 ----------
+   중계 웹앱 주소·비밀번호는 이 기기(localStorage)에만 저장합니다.
+   공개 저장소(stash.html)에는 넣지 않습니다. */
 var CFG_KEY = 'stash.cfg.v1';
 var cfg = { url: '', passcode: '' };
 try { var raw = localStorage.getItem(CFG_KEY); if (raw) cfg = JSON.parse(raw) || cfg; } catch (e) {}
@@ -372,23 +497,132 @@ function withTimeout(url, opt, ms){
   });
 }
 
+/** 중계 웹앱(v0.2.0 Apps Script) 호출 — 비밀번호는 POST 본문으로만 보냅니다. */
 function api(action, extra, ms){
-  if (MOCK) return Promise.resolve(MOCK(action, extra || {}));
   if (!hasConn()) return Promise.reject(new Error('아직 연결 전입니다 · ⚙ 설정에서 웹앱 URL을 넣어 주세요'));
   var payload = { action: action, passcode: cfg.passcode };
   if (extra) for (var k in extra) payload[k] = extra[k];
-  var url = cfg.url;
-  return withTimeout(url, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(payload) }, ms || 30000)
+  return withTimeout(cfg.url, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(payload) }, ms || 30000)
     .then(function(d){
       if (!d || d.ok !== true) {
         var code = (d && d.error) || 'unknown';
-        var msg = code === 'unauthorized' ? '비밀번호(PASSCODE)가 맞지 않습니다'
-          : code === 'not_found' ? '자료를 찾지 못했습니다'
-          : '서버 오류(' + code + ') ' + String((d && d.message) || '').slice(0,120);
+        var KO = {
+          unauthorized: '비밀번호(PASSCODE)가 맞지 않습니다',
+          too_many_tries: '비밀번호를 여러 번 틀려 잠시 잠겼습니다 · 1~2분 뒤 다시 시도해 주세요',
+          not_found: '자료를 찾지 못했습니다',
+          too_large: '파일이 너무 큽니다(20MB 까지)',
+          empty: '넣을 내용이 없습니다',
+          bad_base64: '파일을 읽지 못했습니다',
+          no_file: '원본 파일이 없습니다',
+          no_id: '자료 번호가 없습니다'
+        };
+        var msg = KO[code] || ('서버 오류(' + code + ') ' + String((d && d.message) || '').slice(0, 120));
         var e = new Error(msg); e.code = code; throw e;
       }
       return d;
     });
+}
+
+function blobToB64(blob){
+  return new Promise(function(resolve, reject){
+    var r = new FileReader();
+    r.onload = function(){ resolve(String(r.result).split(',')[1] || ''); };
+    r.onerror = reject;
+    r.readAsDataURL(blob);
+  });
+}
+
+/** 복사가 안 되는 화면 — 주소를 골라서 길게 눌러 복사할 수 있게 보여 준다 */
+function showUrlBox(host, url){
+  var old = host.querySelector('.urlshow');
+  if (old) old.remove();
+  var box = el('div', 'urlshow');
+  box.textContent = url;
+  host.appendChild(box);
+  toast('주소를 길게 눌러 복사하세요');
+}
+
+/* ============================================================
+   PDF (PDF.js) — 1쪽 그림 · 본문 글자
+   ============================================================ */
+var pdfLibPromise = null;
+function loadPdfJs(){
+  if (pdfLibPromise) return pdfLibPromise;
+  pdfLibPromise = new Promise(function(resolve, reject){
+    function ready(){
+      try { window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdfjs/pdf.worker.min.js'; } catch(e){}
+      resolve(window.pdfjsLib);
+    }
+    if (window.pdfjsLib) { ready(); return; }
+    var s = document.createElement('script');
+    s.src = 'vendor/pdfjs/pdf.min.js';
+    s.onload = function(){ if (window.pdfjsLib) ready(); else reject(new Error('PDF 라이브러리를 불러오지 못했습니다')); };
+    s.onerror = function(){ reject(new Error('PDF 라이브러리를 불러오지 못했습니다(오프라인?)')); };
+    document.head.appendChild(s);
+  });
+  return pdfLibPromise;
+}
+
+function pdfOpen(bytes){
+  return loadPdfJs().then(function(lib){ return lib.getDocument({ data: bytes }).promise; });
+}
+
+function canvasToJpeg(cv, q){ return cv.toDataURL('image/jpeg', q || 0.82); }
+
+/** 1쪽을 캔버스로 그린다. 실패해도 앱을 막지 않고 null 을 돌려준다. */
+function renderPdfPage1(bytes, maxW){
+  return pdfOpen(bytes).then(function(doc){
+    return doc.getPage(1).then(function(page){
+      var vp0 = page.getViewport({ scale: 1 });
+      var scale = Math.min(2.2, Math.max(0.5, (maxW || 760) / vp0.width));
+      var vp = page.getViewport({ scale: scale });
+      var cv = document.createElement('canvas');
+      cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
+      return page.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise.then(function(){ return cv; });
+    });
+  });
+}
+
+/** 글자 층만 뽑는다(스캔본 OCR 은 하지 않는다). */
+function pdfTextFromBytes(bytes, maxPages){
+  return pdfOpen(bytes).then(function(doc){
+    var n = Math.min(doc.numPages, maxPages || 8);
+    var parts = [];
+    function step(i){
+      if (i > n) return Promise.resolve();
+      return doc.getPage(i).then(function(pg){ return pg.getTextContent(); }).then(function(tc){
+        parts.push(tc.items.map(function(x){ return x.str; }).join(' '));
+        return step(i + 1);
+      });
+    }
+    return step(1).then(function(){
+      var text = parts.join('\n').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+      return { text: text, pages: doc.numPages };
+    });
+  });
+}
+
+/** PDF 상세: 1쪽 그림을 그려 넘긴다 */
+function drawPdfFirstPage(it, getOriginal, done){
+  getOriginal().then(function(o){ return renderPdfPage1(o.bytes.slice(0), 820); })
+    .then(done).catch(function(){ done(null); });
+}
+
+/** PDF 본문을 브라우저에서 읽어 중계로 보내 요약을 채운다 */
+function extractPdfText(it, getOriginal){
+  if (it._x) return it._x;
+  it._x = getOriginal().then(function(o){
+    return pdfTextFromBytes(o.bytes.slice(0), 8).then(function(r){
+      return renderPdfPage1(o.bytes.slice(0), 640).then(function(cv){
+        var payload = { id: it.id, text: r.text, pages: r.pages };
+        if (!it.thumb && cv) payload.thumb = canvasToJpeg(cv, 0.8);
+        return api('pdf_text', payload, 60000).then(function(res){
+          return { text: r.text, status: res.status, summary: res.summary || '' };
+        });
+      });
+    });
+  });
+  return it._x;
 }
 
 /* ---------- 작은 도구 ---------- */
@@ -401,41 +635,149 @@ function dday(to){ if(!to) return ''; var t = new Date(String(to).slice(0,10) + 
 function todayStr(){ var d = new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 
 /* ---------- 상태 ---------- */
-var state = { q:'', category:'', tag:'', personId:'', period:'all', type:'', page:0, size:10, items:[], hasMore:false,
+var state = { q:'', category:'', bucket:'', tag:'', personId:'', period:'all', type:'', page:0, size:12,
+              items:[], hasMore:false, total:0,
               cats:{}, tags:{}, people:[], types:{}, current:null, loading:false };
 
+/* ---------- 분류 6칸 ----------
+   시트의 '카테고리'(보험·영업자료·세무·생활 …)를 여섯 칸으로 접는다.
+   칸에 없는 값은 제목·요약·태그의 낱말로 가른다(미니앱 v1.1 과 같은 규칙). */
+var BUCKETS = ['보험', 'AI', '주식', '부동산', '일상', '기타'];
+var BUCKET_ICON = { '전체': '🗂', '보험': '🛡', 'AI': '🤖', '주식': '📈', '부동산': '🏠', '일상': '☕', '기타': '📎' };
+var BUCKET_KEYWORDS = {
+  '보험': ['보험', '자동차보험', '생명', '손해', '보장', '보험료', '청구', '약관', '시책', '간병', '실손', '암', '수술', '진단', '인수', '설계', '증권', '갱신'],
+  'AI': ['ai', '인공지능', '자동화', '바이브코딩', '프롬프트', 'gpt', '클로드', '제미나이', 'gemini', '챗봇', 'llm', '코딩', '앱', '미니앱'],
+  '주식': ['주식', '투자', '증권사', '배당', 'etf', '펀드', '코인', '비트코인', '나스닥'],
+  '부동산': ['부동산', '아파트', '시세', '임대', '경매', '청약', '재개발', '전세', '월세', '분양'],
+  '일상': ['일상', '생활', '가족', '건강', '통신비', '세무', '세금', '병원', '여행', '음식', '운동']
+};
+function bucketOf(it){
+  it = it || {};
+  var cat = String(it.category || '').trim();
+  if (BUCKETS.indexOf(cat) >= 0) return cat;
+  var low = cat.toLowerCase();
+  for (var i = 0; i < 5; i++) { if (low && low === BUCKETS[i].toLowerCase()) return BUCKETS[i]; }
+  if (cat === '세무' || cat === '생활' || cat === '일상') return '일상';
+  if (cat === '부동산') return '부동산';
+  if (cat === '보험') return '보험';
+  var hay = [it.title || '', it.summary || '', cat].concat(it.tags || []).join(' ').toLowerCase();
+  for (var b = 0; b < 5; b++) {
+    var name = BUCKETS[b], keys = BUCKET_KEYWORDS[name];
+    for (var k = 0; k < keys.length; k++) { if (hay.indexOf(keys[k]) >= 0) return name; }
+  }
+  return '기타';
+}
+
+/* 칸별 개수 — 가벼운 목록(썸네일 없이)을 받아 전체 기준으로 센다 */
+var countsCache = { at: 0, buckets: null };
+function refreshBucketCounts(force){
+  if (!hasConn()) return Promise.resolve();
+  if (!force && countsCache.buckets && (Date.now() - countsCache.at) < 15000) return Promise.resolve();
+  var acc = [], page = 0;
+  function step(){
+    return api('list', { page: page, size: 30, thumbs: 0, period: 'all' }, 25000).then(function(d){
+      (d.items || []).forEach(function(it){ acc.push(it); });
+      page++;
+      if (d.hasMore && page < 4) return step();
+    });
+  }
+  return step().then(function(){
+    var b = { '보험': 0, 'AI': 0, '주식': 0, '부동산': 0, '일상': 0, '기타': 0 };
+    acc.forEach(function(it){ var k = bucketOf(it); b[k] = (b[k] || 0) + 1; });
+    b.__total = acc.length;
+    countsCache = { at: Date.now(), buckets: b };
+    renderChips();
+  }).catch(function(){});
+}
+
+function openRail(){ $('#catRail').classList.add('open'); $('#railMask').hidden = false; }
+function closeRail(){ $('#catRail').classList.remove('open'); $('#railMask').hidden = true; }
+function setCompact(on){
+  document.body.classList.toggle('compact', !!on);
+  var b = $('#btnFold');
+  if (b) {
+    b.textContent = on ? '펼치기' : '접기';
+    b.title = on ? '모든 자료를 펼칩니다' : '모든 자료를 한 줄로 접습니다';
+  }
+  /* 전체 접기/펼치기는 카드마다의 접힘도 함께 맞춘다 */
+  document.querySelectorAll('.card').forEach(function(c){ setCardOpen(c, !on); });
+  try { sessionStorage.setItem('stash.compact', on ? '1' : '0'); } catch(e){}
+}
+
+/* 카드마다의 접힘 — 2번 영역(이미지·자세히·아이디어·댓글)만 숨긴다.
+   스크롤·터칭으로는 절대 바뀌지 않고 오직 접기/펄치기 버튼으로만 바뀐다. */
+var openMap = (function(){ try { return JSON.parse(sessionStorage.getItem('stash.openmap') || '{}') || {}; } catch(e){ return {}; } })();
+function isOpen(id){ return openMap[id] !== 0; }
+function setCardOpen(c, on, save){
+  if (!c) return;
+  c.dataset.open = on ? '1' : '0';
+  var t = c.querySelector('.cardtoggle');
+  if (t) t.textContent = on ? '▴ 접기' : '▾ 펼치기';
+  if (save !== false) {
+    openMap[c.dataset.id] = on ? 1 : 0;
+    try { sessionStorage.setItem('stash.openmap', JSON.stringify(openMap)); } catch(e){}
+  }
+}
+
 /* ============================================================
-   목록
+   목록 — 중계(list)에서 받아 화면에 그린다
+   분류 칸은 중계에 없는 개념이라 화면에서 거르고, 한 번에 다 못 채우면
+   다음 쪽을 이어 받아 채운다(썸네일은 중계가 붙여 준다).
    ============================================================ */
-function loadList(reset){
+function loadList(reset, quiet){
   if (state.loading) return;
   state.loading = true;
-  if (reset) { state.page = 0; state.items = []; $('#list').innerHTML = ''; }
-  $('#loading').hidden = false;
-  var params = { page: state.page, size: state.size, q: state.q, category: state.category,
-                 tag: state.tag, personId: state.personId, period: state.period, type: state.type, thumbs: 1 };
-  api('list', params).then(function(d){
-    state.items = state.items.concat(d.items || []);
-    state.hasMore = !!d.hasMore;
-    state.cats = d.categories || {}; state.tags = d.tags || {}; state.people = d.people || [];
-    state.types = d.types || {};
+  if (reset) state.page = 0;
+  if (!quiet) $('#loading').hidden = false;
+
+  var want = state.size, got = [], meta = null;
+  var pagesLeft = state.bucket ? 6 : 1;
+
+  function step(){
+    var params = { page: state.page, size: state.size, q: state.q, category: state.category,
+                   tag: state.tag, personId: state.personId, period: state.period,
+                   type: state.type, thumbs: 1 };
+    return api('list', params, 30000).then(function(d){
+      meta = d;
+      (d.items || []).forEach(function(it){
+        it.bucket = bucketOf(it);
+        if (!state.bucket || it.bucket === state.bucket) got.push(it);
+      });
+      state.page++;
+      pagesLeft--;
+      if (state.bucket && d.hasMore && got.length < want && pagesLeft > 0) return step();
+    });
+  }
+
+  step().then(function(){
+    state.loading = false;
+    $('#loading').hidden = true;
+    state.cats = (meta && meta.categories) || {};
+    state.tags = (meta && meta.tags) || {};
+    state.people = (meta && meta.people) || [];
+    state.types = (meta && meta.types) || {};
+    state.hasMore = !!(meta && meta.hasMore);
     renderChips();
-    (d.items || []).forEach(function(it){ $('#list').appendChild(cardEl(it)); });
+
+    var sameIds = state.items.length && !reset &&
+      state.items.map(function(x){ return x.id; }).join(',') === got.map(function(x){ return x.id; }).join(',');
+    if (quiet && sameIds) return;
+
+    if (reset) { state.items = []; $('#list').innerHTML = ''; }
+    state.items = state.items.concat(got);
+    got.forEach(function(it){ $('#list').appendChild(cardEl(it)); });
+    state.total = (state.bucket ? state.items.length : ((meta && meta.total !== undefined) ? meta.total : state.items.length));
     $('#listEmpty').hidden = state.items.length > 0;
     if (!state.items.length) {
-      $('#listEmpty').innerHTML = (state.q || state.category || state.tag || state.personId)
+      $('#listEmpty').innerHTML = (state.q || state.category || state.bucket || state.tag || state.personId)
         ? '조건에 맞는 자료가 없습니다.'
-        : '아직 모인 자료가 없습니다.<br>휴대폰 스크린샷이 자동으로 올라오면 여기에 쌓입니다.';
+        : '아직 모인 자료가 없습니다.<br>휴대폰 스크린샷이 자동으로 올라오면 여기에 쌓입니다.<br><span class="quiet">＋ 넣기 로 사진·PDF·링크를 직접 넣을 수도 있습니다.</span>';
     }
-    state.page = state.page + 1;
-    $('#loading').hidden = true;
-    state.loading = false;
     if (state.hasMore) observeMore();
-    if (reset && !state.current && state.items.length && window.matchMedia('(min-width:900px)').matches) {
-      openDetail(state.items[0].id, false);
-    }
+    if (reset) refreshBucketCounts();
   }).catch(function(e){
     state.loading = false; $('#loading').hidden = true;
+    if (quiet) return;
     $('#listEmpty').hidden = false;
     $('#listEmpty').innerHTML = '자료를 불러오지 못했습니다.<br><span class="quiet">' + esc(e.message) + '</span>';
   });
@@ -462,26 +804,67 @@ function cardEl(it){
   var c = el('article', 'card' + (it.state === 'past' ? ' past' : '') + (it.type === '링크' ? ' is-link' : ''));
   c.dataset.id = it.id;
   c.dataset.type = it.type || '이미지';
+  var open = isOpen(it.id);
+  if (document.body.classList.contains('compact')) open = false;
+  c.dataset.open = open ? '1' : '0';
 
-  var top = el('div', 'card-top');
+  /* ---- 1번 영역: 제목 줄 + 개별 접기/펼치기·상세 버튼 ---- */
+  var head = el('div', 'card-head');
+  head.appendChild(el('span', 'cdate', esc(String(it.when || it.captured || it.created || '').slice(2, 10))));
+
   var h = el('h3');
   var bd = typeBadge(it.type);
-  /* 링크 카드는 카톡처럼 제목·이미지를 탭하면 원문으로 (나머지 영역은 상세) */
-  var titleHost = h;
+  if (bd) { h.appendChild(bd); h.appendChild(document.createTextNode(' ')); }
   if (it.type === '링크' && it.url) {
-    titleHost = el('a', 'titlelink');
-    titleHost.href = it.url; titleHost.target = '_blank'; titleHost.rel = 'noopener';
-    titleHost.addEventListener('click', function(ev){ ev.stopPropagation(); });
+    var tlink = el('a', 'titlelink');
+    tlink.href = it.url; tlink.target = '_blank'; tlink.rel = 'noopener';
+    tlink.style.display = 'inline';
+    tlink.appendChild(document.createTextNode(it.title || '(제목 없음)'));
+    tlink.addEventListener('click', function(ev){ ev.stopPropagation(); });
+    h.appendChild(tlink);
+  } else {
+    h.appendChild(document.createTextNode(it.title || '(제목 없음)'));
   }
-  if (bd) { titleHost.appendChild(bd); titleHost.appendChild(document.createTextNode(' ')); }
-  titleHost.appendChild(document.createTextNode(it.title || '(제목 없음)'));
-  if (titleHost !== h) h.appendChild(titleHost);
-  top.appendChild(h);
-  if (it.summary) top.appendChild(el('p', 'oneline', esc(it.summary)));
+  head.appendChild(h);
+  head.appendChild(el('span', 'ccat', esc(it.bucket || '기타')));
+
+  var btns = el('div', 'cbtns');
+  var tg = el('button', 'cardtoggle', open ? '▴ 접기' : '▾ 펼치기');
+  tg.type = 'button';
+  tg.title = '이 자료의 이미지·자세히·아이디어·댓글을 접거나 펼칩니다';
+  tg.addEventListener('click', function(ev){
+    ev.stopPropagation(); ev.preventDefault();
+    setCardOpen(c, c.dataset.open !== '1');
+  });
+  var det = el('button', 'cardopen', '상세');
+  det.type = 'button';
+  det.title = '이 자료를 자세히 보기';
+  det.addEventListener('click', function(ev){
+    ev.stopPropagation(); ev.preventDefault();
+    openDetail(it.id);
+  });
+  btns.appendChild(tg); btns.appendChild(det);
+  head.appendChild(btns);
+
+  /* 제목 줄을 누르면 상세로 — 접힘/펼침은 오직 버튼으로만 */
+  head.addEventListener('click', function(ev){
+    if (ev.target.closest('a') || ev.target.closest('button')) return;
+    openDetail(it.id);
+  });
+  c.appendChild(head);
+
+  /* ---- 1번 영역: 요약 · 분류/태그/날짜 ---- */
+  var meta = el('div', 'card-meta');
+  if (it.summary) {
+    var sm = el('p', 'oneline', esc(it.summary));
+    sm.title = '눌러서 자세히 보기';
+    sm.addEventListener('click', function(){ openDetail(it.id); });
+    meta.appendChild(sm);
+  }
 
   var chips = el('div', 'meta-chips');
   if (it.category && !(it.type === '링크' && it.category === '기타')) chips.appendChild(el('span', 'mini cat', esc(it.category)));
-  (it.tags || []).slice(0, 6).forEach(function(t){ chips.appendChild(el('span', 'mini', '#' + esc(t))); });
+  (it.tags || []).slice(0, 4).forEach(function(t){ chips.appendChild(el('span', 'mini', '#' + esc(t))); });
   (it.people || []).forEach(function(p){ chips.appendChild(el('span', 'mini who', esc(p))); });
   var when = it.captured || it.created;
   if (when) chips.appendChild(el('span', 'mini dim', esc(when)));
@@ -497,13 +880,18 @@ function cardEl(it){
   else if (it.status === '글자 흐림') chips.appendChild(el('span', 'mini dim', '글자 인식이 흐릴 수 있음'));
   else if (it.status === '미리보기 없음') chips.appendChild(el('span', 'mini warn', '미리보기 없음'));
   else if (it.status === '요약 안 됨' || it.status === '요약 실패') chips.appendChild(el('span', 'mini warn', '요약 안 됨'));
-  top.appendChild(chips);
-  c.appendChild(top);
+  meta.appendChild(chips);
+  c.appendChild(meta);
+
+  /* ---- 2번 영역: 이미지 · 원문 · 자세히 보기 · 아이디어 · 댓글 ---- */
+  var body = el('div', 'card-body');
+  c.appendChild(body);
 
   var shot = el('div', 'shot' + (it.type === '링크' ? ' link' : ''));
-  if (it.thumb) {
+  if (it.thumb || (it.type !== '글' && it.type !== '')) {
     var wrap = el('div', 'thumbwrap');
-    var img = el('img'); img.src = it.thumb; img.alt = it.title || ''; img.loading = 'lazy';
+    var img = el('img'); img.src = it.thumb || ''; img.alt = it.title || ''; img.loading = 'lazy';
+    img.addEventListener('error', function(){ wrap.style.display = 'none'; });
     if (it.type === '링크' && it.url) {
       var ia = el('a', 'imglink');
       ia.href = it.url; ia.target = '_blank'; ia.rel = 'noopener';
@@ -521,29 +909,31 @@ function cardEl(it){
   } else {
     shot.appendChild(el('div', 'ph', '이미지 없이 저장된 자료'));
   }
-  c.appendChild(shot);
+  body.appendChild(shot);
 
   if (it.type === '링크' && it.url) {
     var ll = el('div', 'linkline');
-    ll.style.padding = '0 14px';
+    ll.style.padding = '0 12px';
+    ll.style.marginBottom = '8px';
     ll.appendChild(el('span', 'dom', esc(it.domain || '')));
     var a = el('a'); a.href = it.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = '원문 열기 ↗';
     a.addEventListener('click', function(ev){ ev.stopPropagation(); });
     ll.appendChild(a);
-    c.appendChild(ll);
+    body.appendChild(ll);
   }
 
   if (it.detail) {
-    var tg = el('button', 'caretogl', '자세히 보기 ▾');
-    var body = el('div', 'detail-body'); body.textContent = it.detail; body.hidden = true;
-    tg.addEventListener('click', function(ev){ ev.stopPropagation(); body.hidden = !body.hidden; tg.textContent = body.hidden ? '자세히 보기 ▾' : '접기 ▴'; });
-    c.appendChild(tg); c.appendChild(body);
+    var db = el('button', 'caretogl', '자세히 보기 ▾');
+    db.type = 'button';
+    var dbody = el('div', 'detail-body'); dbody.textContent = it.detail; dbody.hidden = true;
+    db.addEventListener('click', function(ev){ ev && ev.stopPropagation(); dbody.hidden = !dbody.hidden; db.textContent = dbody.hidden ? '자세히 보기 ▾' : '자세히 접기 ▴'; });
+    body.appendChild(db); body.appendChild(dbody);
   }
 
   if (it.idea) {
     var idea = el('div', 'idea');
     idea.innerHTML = '<span class="lbl">영업 활용 아이디어</span>' + esc(it.idea);
-    c.appendChild(idea);
+    body.appendChild(idea);
   }
 
   var foot = el('div', 'card-foot');
@@ -562,12 +952,8 @@ function cardEl(it){
     fa.addEventListener('click', function(ev){ ev.stopPropagation(); });
     foot.appendChild(fa);
   }
-  c.appendChild(foot);
+  body.appendChild(foot);
 
-  c.addEventListener('click', function(ev){
-    if (ev.target.closest('.caretogl') || ev.target.closest('a')) return;
-    openDetail(it.id);
-  });
   return c;
 }
 
@@ -598,12 +984,36 @@ function renderChips(){
     tbar.hidden = true;
   }
 
-  Object.keys(state.cats).sort(function(a,b){ return state.cats[b]-state.cats[a]; }).forEach(function(name){
-    var b = el('button', 'chip' + (state.category === name ? ' on' : ''), esc(name) + '<span class="n">' + state.cats[name] + '</span>');
-    b.dataset.category = name;
-    b.addEventListener('click', function(){ state.category = (state.category === name ? '' : name); loadList(true); });
-    catChips.appendChild(b);
-  });
+  /* 분류 6칸 — 왼쪽 레일(넓은 화면)·서랍(폰)과 위쪽 칩이 같은 값을 쓴다 */
+  var counts = (countsCache.buckets ? countsCache.buckets : (function(){
+    var b = { '보험': 0, 'AI': 0, '주식': 0, '부동산': 0, '일상': 0, '기타': 0 }, t = 0;
+    var cats = state.cats || {};
+    for (var k in cats) { var bk = bucketOf({ category: k }); b[bk] += cats[k]; t += cats[k]; }
+    b.__total = t;
+    return b;
+  })());
+  var rail = $('#catList');
+  if (rail) {
+    rail.innerHTML = '';
+    ['전체'].concat(BUCKETS).forEach(function(name){
+      var n = (name === '전체') ? (counts.__total || 0) : (counts[name] || 0);
+      var on = (name === '전체') ? !state.bucket : (state.bucket === name);
+      var b = el('button', 'railitem' + (on ? ' on' : ''),
+                 '<span class="ico">' + BUCKET_ICON[name] + '</span>' + esc(name) + '<span class="n">' + n + '</span>');
+      b.type = 'button';
+      b.addEventListener('click', function(){
+        state.bucket = (name === '전체') ? '' : name;
+        closeRail();
+        loadList(true);
+      });
+      rail.appendChild(b);
+    });
+  }
+  if (state.bucket) {
+    var ac = el('button', 'chip on', esc(state.bucket) + ' <span style="opacity:.6">✕</span>');
+    ac.addEventListener('click', function(){ state.bucket = ''; loadList(true); });
+    catChips.appendChild(ac);
+  }
 
   var tagList = $('#tagList'), tagBox = $('#tagBox');
   tagList.innerHTML = '';
@@ -640,6 +1050,7 @@ function openDetail(id, push){
   if (hit) hit.classList.add('on');
   $('#detailInner').innerHTML = '<div class="empty">불러오는 중…</div>';
   api('detail', { id: id }).then(function(d){
+    d.item.bucket = bucketOf(d.item);
     state.current = d.item;
     renderDetail(d.item);
   }).catch(function(e){
@@ -676,7 +1087,7 @@ function renderDetail(it){
   }
   inner.appendChild(chips);
 
-  /* 원본 — 자르지 않고 전체 */
+  /* 원본 — 자르지 않고 원본 비율 그대로 크게 (목록은 160px 작게) */
   var shot = el('div', 'dshot'); shot.style.marginTop = '12px';
   inner.appendChild(shot);
 
@@ -685,19 +1096,16 @@ function renderDetail(it){
     shot.innerHTML = '';
     shot.appendChild(el('div', 'pdfph', '<span class="ic">' + (icon || '🖼') + '</span><span>' + esc(msg) + '</span>'));
   }
-
   function getOriginal(){
     if (origCache) return origCache;
     if (!it.fileId) return Promise.reject(new Error('파일이 없습니다'));
-    origCache = api('image', { id: it.id }).then(function(d){
-      return fetch(d.dataUrl).then(function(r){ return r.blob(); }).then(function(b){
-        var bin = atob(String(d.dataUrl).split(',')[1] || '');
-        var arr = new Uint8Array(bin.length);
-        for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-        return { blob: b, bytes: arr, dataUrl: d.dataUrl,
-                 name: d.name || ((it.title || 'stash') + (it.type === 'PDF' ? '.pdf' : '.jpg')),
-                 mime: d.mime || b.type || 'image/jpeg' };
-      });
+    origCache = api('image', { id: it.id }, 60000).then(function(d){
+      var bin = atob(String(d.dataUrl || '').split(',')[1] || '');
+      var arr = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      var mime = d.mime || 'image/jpeg';
+      return { blob: new Blob([arr], { type: mime }), bytes: arr, dataUrl: d.dataUrl, mime: mime,
+               name: d.name || ((it.title || 'stash') + (it.type === 'PDF' ? '.pdf' : '.jpg')) };
     });
     return origCache;
   }
@@ -728,17 +1136,17 @@ function renderDetail(it){
 
   /* 동작 단추 */
   var acts = el('div', 'actions');
+  var bEdit = el('button', 'btn', '✏️ 제목·요약 수정');
+  bEdit.addEventListener('click', function(){ openEditTitleSummary(it); });
   if (it.type === '링크') {
-    var bGo = el('button', 'btn primary', '원문 열기 ↗');
-    var bCopyUrl = el('button', 'btn', '링크 복사');
+    var bGo = el('a', 'btn primary', '원문 열기 ↗');
+    if (it.url) { bGo.href = it.url; bGo.target = '_blank'; bGo.rel = 'noopener'; }
+    bGo.style.textDecoration = 'none';
+    var bCopyUrl = el('button', 'btn', '주소 보기');
     var bDelL = el('button', 'btn danger', '삭제');
+    acts.appendChild(bEdit);
     acts.appendChild(bGo); acts.appendChild(bCopyUrl); acts.appendChild(bDelL);
-    bGo.addEventListener('click', function(){ if (it.url) window.open(it.url, '_blank', 'noopener'); });
-    bCopyUrl.addEventListener('click', function(){
-      (navigator.clipboard ? navigator.clipboard.writeText(it.url) : Promise.reject())
-        .then(function(){ toast('링크를 복사했습니다'); })
-        .catch(function(){ toast('복사가 안 돼요 · ' + it.url); });
-    });
+    bCopyUrl.addEventListener('click', function(){ showUrlBox(inner, it.url); });
     bDelL.addEventListener('click', function(){
       askConfirm('이 링크를 지울까요?', '카드·미리보기 이미지·댓글·연결이 함께 지워집니다. 원문 사이트는 그대로입니다.', '삭제', function(){
         api('delete', { id: it.id }).then(function(){ toast('지웠습니다'); closeDetail(); state.current = null; loadList(true); })
@@ -750,11 +1158,14 @@ function renderDetail(it){
     var bCopy = el('button', 'btn primary', it.type === 'PDF' ? 'PDF 열기' : '이미지 복사');
     var bShare = el('button', 'btn', '공유');
     var bDown = el('button', 'btn', '다운로드');
-    var bOpen = el('button', 'btn ghost', '새 탭에서 열기');
+    var bOpen = el('a', 'btn ghost', '드라이브 원본');
+    bOpen.style.textDecoration = 'none';
+    if (it.driveLink) { bOpen.href = it.driveLink; bOpen.target = '_blank'; bOpen.rel = 'noopener'; }
     var bDel = el('button', 'btn danger', '삭제');
-    if (it.type === 'PDF' || it.fileId) acts.appendChild(bCopy);
+    acts.appendChild(bEdit);
+    acts.appendChild(bCopy);
     acts.appendChild(bShare);
-    if (it.fileId) { acts.appendChild(bDown); if (it.type !== 'PDF') acts.appendChild(bOpen); }
+    if (it.fileId) { acts.appendChild(bDown); acts.appendChild(bOpen); }
     acts.appendChild(bDel);
     inner.appendChild(acts);
 
@@ -766,9 +1177,7 @@ function renderDetail(it){
     } else {
       bCopy.addEventListener('click', function(){
         getOriginal().then(function(o){
-          var isPng = o.blob.type === 'image/png';
-          if (isPng) return o.blob;
-          return toPng(o.blob);           // 화질 손실 없이 PNG로 (무손실 변환)
+          return (o.blob.type === 'image/png') ? o.blob : toPng(o.blob);
         }).then(function(png){
           if (!navigator.clipboard || !window.ClipboardItem) throw new Error('이 브라우저는 이미지 복사를 지원하지 않습니다');
           return navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]).then(function(){ return 'copied'; });
@@ -797,10 +1206,6 @@ function renderDetail(it){
         .catch(function(e){ toast(e.message); });
     });
 
-    bOpen.addEventListener('click', function(){
-      if (it.driveLink) window.open(it.driveLink, '_blank', 'noopener');
-    });
-
     bDel.addEventListener('click', function(){
       askConfirm('이 자료를 지울까요?', '드라이브 원본 파일·썸네일·시트 기록·댓글·연결이 모두 함께 지워지고, 앱과 드라이브에서 더 이상 조회되지 않습니다.', '삭제', function(){
         api('delete', { id: it.id }).then(function(r){
@@ -814,18 +1219,19 @@ function renderDetail(it){
   }
 
   /* PDF: 본문 글자가 아직 없으면 브라우저에서 읽어 요약을 채운다 */
-  if (it.type === 'PDF' && (!it.ocr || it.status === '텍스트 대기' || it.status === '요약 안 됨')) {
+  if (it.type === 'PDF' && !it._pdfDone &&
+      (!it.ocr || it.status === '텍스트 대기' || it.status === '요약 안 됨')) {
+    it._pdfDone = true;
     var note = el('p', 'quiet'); note.textContent = 'PDF 글자를 읽고 요약을 만드는 중…';
     inner.appendChild(note);
     extractPdfText(it, getOriginal).then(function(res){
-      if (!res) return;
+      if (!res) { note.remove(); return; }
       it.ocr = res.text || '';
       it.status = res.status || it.status;
       if (res.summary) it.summary = res.summary;
       renderDetail(it);
     }).catch(function(e){ note.textContent = 'PDF 글자를 읽지 못했습니다 · ' + e.message; });
   }
-
 
   /* OCR */
   var secOcr = el('div', 'sect');
@@ -879,6 +1285,30 @@ function renderDetail(it){
     api('update_item', p).then(function(){ it.makeDate = p.makeDate; it.validFrom = p.validFrom; it.validTo = p.validTo; toast('날짜를 저장했습니다'); })
       .catch(function(e){ toast(e.message); });
   }
+
+  /* 분류 바꾸기 — 6칸 중 하나로 */
+  (function(){
+    var secCat = el('div', 'sect');
+    secCat.innerHTML = '<h4>분류 <span class="quiet">' + esc(it.bucket || it.category || '기타') + '</span></h4>';
+    var wrapCat = el('div', 'rowwrap');
+    ['보험', 'AI', '주식', '부동산', '일상', '기타'].forEach(function(name){
+      var on = (it.bucket || '기타') === name;
+      var b = el('button', 'chip' + (on ? ' on' : ''), esc(name));
+      b.addEventListener('click', function(){
+        b.disabled = true;
+        api('update_item', { id: it.id, category: name }).then(function(){
+          it.category = name; it.bucket = name;
+          toast(name + ' 로 옮겼습니다');
+          renderDetail(it);
+          loadList(true, true);
+        }).catch(function(e){ b.disabled = false; toast(e.message); });
+      });
+      wrapCat.appendChild(b);
+    });
+    secCat.appendChild(wrapCat);
+    secCat.appendChild(el('p', 'quiet', '왼쪽 분류(보험·AI·주식·부동산·일상·기타)에서 이 자료가 놓일 자리를 고릅니다.'));
+    inner.appendChild(secCat);
+  })();
 
   /* 사람 */
   var secPpl = el('div', 'sect');
@@ -971,61 +1401,143 @@ function renderDetail(it){
   secCmt.appendChild(form);
   inner.appendChild(secCmt);
 
-  /* 관련 자료 */
+  /* 🔗 연결된 자료 — 검색해서 제한 없이(10개·20개 이상도) 연결 */
   var secRel = el('div', 'sect');
-  secRel.innerHTML = '<h4>관련 자료 <span class="quiet">' + ((it.links && it.links.related) || []).length + '</span></h4>';
-  var relWrap = el('div');
+  var relH = el('h4');
+  secRel.appendChild(relH);
+  var relWrap = el('div', 'relgrid');
+  secRel.appendChild(relWrap);
+  var addRel = el('button', 'btn ghost', '＋ 자료 검색해서 연결');
+  addRel.style.marginTop = '9px';
+  secRel.appendChild(addRel);
+  var pickWrap = el('div', 'pickwrap'); pickWrap.hidden = true;
+  secRel.appendChild(pickWrap);
+
+  function relOf(){
+    if (!it.links) it.links = { related: [], urls: [] };
+    if (!it.links.related) it.links.related = [];
+    return it.links.related;
+  }
+  function relIdSet(){
+    var m = {};
+    relOf().forEach(function(r){ if (r && r.targetId) m[r.targetId] = 1; });
+    return m;
+  }
+  var pickShown = false, lastResults = [], searchTimer = null, pendingLink = {};
+
   function drawRel(){
+    var list = relOf();
+    relH.innerHTML = '🔗 연결된 자료 <span class="quiet">' + (list.length ? list.length + '개 · 제한 없음' : '아직 없음') + '</span>';
     relWrap.innerHTML = '';
-    ((it.links && it.links.related) || []).forEach(function(r){
-      var row = el('div', 'relitem');
-      row.appendChild(el('span', '', '🔗'));
-      row.appendChild(el('span', 't', esc(r.title)));
-      var x = el('span', 'del', '×'); x.style.cursor = 'pointer'; x.style.color = '#B3A79A';
+    if (!list.length) relWrap.appendChild(el('p', 'quiet', '아직 연결된 자료가 없습니다. 아래에서 찾아 붙여 보세요.'));
+    list.forEach(function(r){
+      var chip = el('div', 'relchip');
+      var go = el('button', 'relgo', '🔗 ' + esc(r.title || '(정리된 자료)'));
+      go.type = 'button';
+      go.title = '이 자료로 이동';
+      go.addEventListener('click', function(ev){
+        ev.stopPropagation();
+        if (r.targetId) openDetail(r.targetId);
+      });
+      var x = el('button', 'relx', '×');
+      x.type = 'button'; x.title = '연결 해제';
       x.addEventListener('click', function(ev){
         ev.stopPropagation();
-        api('delete_link', { lid: r.id }).then(function(){ it.links.related = it.links.related.filter(function(y){ return y.id !== r.id; }); drawRel(); })
-          .catch(function(e){ toast(e.message); });
+        x.disabled = true;
+        api('delete_link', { lid: r.id }).then(function(){
+          it.links.related = relOf().filter(function(y){ return y.id !== r.id; });
+          drawRel();
+          if (pickShown) drawResults(lastResults);
+          toast('연결을 풀었습니다');
+        }).catch(function(e){ x.disabled = false; toast(e.message); });
       });
-      row.appendChild(x);
-      row.addEventListener('click', function(){ openDetail(r.targetId); });
-      relWrap.appendChild(row);
+      chip.appendChild(go); chip.appendChild(x);
+      relWrap.appendChild(chip);
     });
-    if (!((it.links && it.links.related) || []).length) relWrap.appendChild(el('p', 'quiet', '연결된 자료가 없습니다.'));
   }
   drawRel();
-  secRel.appendChild(relWrap);
-  var addRel = el('button', 'btn ghost', '＋ 관련 자료 추가');
-  addRel.style.marginTop = '8px';
-  secRel.appendChild(addRel);
-  var pickBox = el('div', 'picklist'); pickBox.hidden = true;
-  secRel.appendChild(pickBox);
-  addRel.addEventListener('click', function(){
-    pickBox.hidden = !pickBox.hidden;
-    if (pickBox.hidden) return;
-    pickBox.innerHTML = '<input type="text" placeholder="자료 검색 (제목·글자)" style="width:100%" /><div class="pickres"></div>';
-    var inp = pickBox.querySelector('input'), res = pickBox.querySelector('.pickres');
-    var timer = null;
-    inp.focus();
-    inp.addEventListener('input', function(){
-      clearTimeout(timer);
-      timer = setTimeout(function(){
-        var q = inp.value.trim();
-        api('list', { q: q, size: 8, thumbs: 0 }).then(function(d){
-          res.innerHTML = '';
-          (d.items || []).filter(function(x){ return x.id !== it.id; }).forEach(function(x){
-            var r = el('div', 'r', esc(x.title || '(제목 없음)'));
-            r.addEventListener('click', function(){
-              api('link_items', { id: it.id, targetId: x.id }).then(function(){ return api('detail', { id: it.id }); })
-                .then(function(dd){ it.links = dd.item.links; drawRel(); toast('연결했습니다'); pickBox.hidden = true; })
-                .catch(function(e){ toast(e.message); });
-            });
-            res.appendChild(r);
-          });
-          if (!res.children.length) res.appendChild(el('div', 'r quiet', '찾는 자료가 없습니다'));
-        }).catch(function(e){ toast(e.message); });
-      }, 260);
+
+  var pin = el('input'); pin.type = 'search';
+  pin.placeholder = '제목·요약·태그로 찾기 (비우면 최근 자료)';
+  pin.autocomplete = 'off';
+  var pcount = el('p', 'quiet'); pcount.style.marginTop = '6px';
+  var pres = el('div', 'pickres');
+  pickWrap.appendChild(pin); pickWrap.appendChild(pcount); pickWrap.appendChild(pres);
+
+  function drawResults(items){
+    lastResults = items || [];
+    pres.innerHTML = '';
+    if (!lastResults.length) { pres.appendChild(el('div', 'r quiet', '찾는 자료가 없습니다')); return; }
+    var linked = relIdSet();
+    lastResults.forEach(function(x){
+      var done = !!linked[x.id];
+      var row = el('div', 'r' + (done ? ' done' : ''));
+      row.appendChild(el('span', 'rt', esc(x.title || '(제목 없음)')));
+      var bits = [];
+      if (x.bucket) bits.push(x.bucket);
+      if (x.when) bits.push(String(x.when).slice(0, 10));
+      if (x.summary) bits.push(String(x.summary).slice(0, 70));
+      row.appendChild(el('span', 'rs', esc(bits.join(' · '))));
+      if (done) row.appendChild(el('span', 'rs', '✓ 연결됨'));
+      row.addEventListener('click', function(){
+        if (done || pendingLink[x.id]) return;
+        pendingLink[x.id] = 1;
+        row.classList.add('done');
+        row.style.opacity = '.55';
+        api('link_items', { id: it.id, targetId: x.id }).then(function(d){
+          var lid = (d.link && d.link.id) || ('l_' + x.id);
+          if (!relIdSet()[x.id]) relOf().push({ id: lid, targetId: x.id, title: x.title });
+          drawRel();
+          drawResults(lastResults);
+          toast('연결했습니다 · 모두 ' + relOf().length + '개');
+        }).catch(function(e){
+          delete pendingLink[x.id];
+          row.style.opacity = '';
+          drawResults(lastResults);
+          toast(e.message);
+        });
+      });
+      pres.appendChild(row);
     });
+  }
+
+  function runSearch(q){
+    pcount.textContent = '찾는 중…';
+    var acc = [], seen = {}, pages = 0, total = 0;
+    function step(){
+      var p = { page: pages, size: 30, thumbs: 0, period: 'all' };
+      if (q) p.q = q;
+      return api('list', p, 25000).then(function(d){
+        total = (d.total === undefined ? total : d.total);
+        (d.items || []).forEach(function(x){
+          if (x.id === it.id || seen[x.id]) return;
+          seen[x.id] = 1;
+          x.bucket = bucketOf(x);
+          acc.push(x);
+        });
+        pages++;
+        if (d.hasMore && pages < 3) return step();
+      });
+    }
+    step().then(function(){
+      acc.sort(function(a, b){
+        return String(b.when || b.captured || b.created || '').localeCompare(String(a.when || a.captured || a.created || ''));
+      });
+      pcount.textContent = (q ? '「' + q + '」 ' : '최근 자료 ') + acc.length + '건' +
+        (total > acc.length ? ' · 전체 ' + total + '건 중' : '');
+      drawResults(acc);
+    }).catch(function(e){ pcount.textContent = '검색하지 못했습니다 · ' + e.message; });
+  }
+  pin.addEventListener('input', function(){
+    clearTimeout(searchTimer);
+    var q = pin.value.trim();
+    searchTimer = setTimeout(function(){ runSearch(q); }, 180);
+  });
+  addRel.addEventListener('click', function(){
+    pickShown = !pickShown;
+    pickWrap.hidden = !pickShown;
+    addRel.textContent = pickShown ? '닫기' : '＋ 자료 검색해서 연결';
+    if (pickShown) { pin.focus(); runSearch(pin.value.trim()); }
   });
   inner.appendChild(secRel);
 
@@ -1070,6 +1582,64 @@ function renderDetail(it){
   inner.appendChild(foot);
 
   var spacer = el('div'); spacer.style.height = '40px'; inner.appendChild(spacer);
+}
+
+/* ✏️ 제목·요약 직접 수정 — AI가 만든 제목·요약을 대표님이 고쳐 저장한다 */
+function openEditTitleSummary(it){
+  var inner = $('#detailInner');
+  var old = inner.querySelector('.editbox');
+  if (old) { old.remove(); return; }
+  var wrap = el('div', 'editbox');
+  wrap.appendChild(el('label', '', '제목'));
+  var ti = el('input'); ti.type = 'text'; ti.value = it.title || ''; ti.placeholder = '제목';
+  ti.autocomplete = 'off';
+  wrap.appendChild(ti);
+  var l2 = el('label', '', '요약 (한 줄)'); l2.style.marginTop = '10px';
+  wrap.appendChild(l2);
+  var su = el('textarea'); su.value = it.summary || ''; su.placeholder = '한 줄 요약';
+  wrap.appendChild(su);
+  var row = el('div', 'rowwrap'); row.style.marginTop = '10px';
+  var save = el('button', 'btn primary', '저장');
+  var cancel = el('button', 'btn ghost', '취소');
+  row.appendChild(save); row.appendChild(cancel);
+  wrap.appendChild(row);
+  inner.insertBefore(wrap, inner.children[1] || null);
+  try { wrap.scrollIntoView({ block: 'center' }); } catch(e){}
+  ti.focus();
+
+  cancel.addEventListener('click', function(){ wrap.remove(); });
+  function doSave(){
+    var t = ti.value.trim();
+    var s = su.value.trim();
+    if (!t) { toast('제목을 넣어 주세요'); ti.focus(); return; }
+    save.disabled = true; save.textContent = '저장 중…';
+    api('update_item', { id: it.id, title: t, summary: s }, 25000).then(function(){
+      it.title = t; it.summary = s;
+      state.current = it;
+      (state.items || []).forEach(function(x){ if (x.id === it.id) { x.title = t; x.summary = s; } });
+      /* 목록 카드도 그 자리에서 바꿔 준다 */
+      var hit = document.querySelector('.card[data-id="' + it.id + '"]');
+      if (hit) {
+        var h3 = hit.querySelector('.card-head h3');
+        if (h3) {
+          h3.innerHTML = '';
+          var bd = typeBadge(it.type);
+          if (bd) { h3.appendChild(bd); h3.appendChild(document.createTextNode(' ')); }
+          h3.appendChild(document.createTextNode(t));
+        }
+        var om = hit.querySelector('.oneline');
+        if (om) om.textContent = s;
+      }
+      toast('제목·요약을 저장했습니다');
+      renderDetail(it);
+      loadList(true, true);
+    }).catch(function(e){
+      save.disabled = false; save.textContent = '저장';
+      toast('저장하지 못했습니다 · ' + e.message);
+    });
+  }
+  save.addEventListener('click', doSave);
+  su.addEventListener('keydown', function(ev){ if (ev.key === 'Enter' && (ev.metaKey || ev.ctrlKey)) { ev.preventDefault(); doSave(); } });
 }
 
 function closeDetail(){
@@ -1123,66 +1693,6 @@ function askConfirm(title, body, okLabel, onOk){
   ok.addEventListener('click', function(){ close(); onOk(); });
 }
 
-/* ============================================================
-   PDF (PDF.js) — 1쪽 그림 · 본문 글자
-   ============================================================ */
-var pdfLibPromise = null;
-function loadPdfJs(){
-  if (pdfLibPromise) return pdfLibPromise;
-  pdfLibPromise = new Promise(function(resolve, reject){
-    function ready(){
-      try { window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdfjs/pdf.worker.min.js'; } catch(e){}
-      resolve(window.pdfjsLib);
-    }
-    if (window.pdfjsLib) { ready(); return; }
-    var s = document.createElement('script');
-    s.src = 'vendor/pdfjs/pdf.min.js';
-    s.onload = function(){ if (window.pdfjsLib) ready(); else reject(new Error('PDF 라이브러리를 불러오지 못했습니다')); };
-    s.onerror = function(){ reject(new Error('PDF 라이브러리를 불러오지 못했습니다(오프라인?)')); };
-    document.head.appendChild(s);
-  });
-  return pdfLibPromise;
-}
-
-function pdfOpen(bytes){
-  return loadPdfJs().then(function(lib){ return lib.getDocument({ data: bytes }).promise; });
-}
-
-function canvasToJpeg(cv, q){ return cv.toDataURL('image/jpeg', q || 0.82); }
-
-/** 1쪽을 캔버스로 그린다. 실패해도 앱을 막지 않고 null 을 돌려준다. */
-function renderPdfPage1(bytes, maxW){
-  return pdfOpen(bytes).then(function(doc){
-    return doc.getPage(1).then(function(page){
-      var vp0 = page.getViewport({ scale: 1 });
-      var scale = Math.min(2.2, Math.max(0.5, (maxW || 760) / vp0.width));
-      var vp = page.getViewport({ scale: scale });
-      var cv = document.createElement('canvas');
-      cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
-      return page.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise.then(function(){ return cv; });
-    });
-  });
-}
-
-/** 글자 층만 뽑는다(스캔본 OCR 은 하지 않는다). */
-function pdfTextFromBytes(bytes, maxPages){
-  return pdfOpen(bytes).then(function(doc){
-    var n = Math.min(doc.numPages, maxPages || 8);
-    var parts = [];
-    function step(i){
-      if (i > n) return Promise.resolve();
-      return doc.getPage(i).then(function(pg){ return pg.getTextContent(); }).then(function(tc){
-        parts.push(tc.items.map(function(x){ return x.str; }).join(' '));
-        return step(i + 1);
-      });
-    }
-    return step(1).then(function(){
-      var text = parts.join('\n').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
-      return { text: text, pages: doc.numPages };
-    });
-  });
-}
-
 function fmtBytes(n){ return n > 1048576 ? (n / 1048576).toFixed(1) + 'MB' : Math.round(n / 1024) + 'KB'; }
 
 function arrayBufferToB64(buf){
@@ -1193,30 +1703,50 @@ function arrayBufferToB64(buf){
   return btoa(out);
 }
 
-/** PDF 상세: 1쪽 그림을 그려 넘긴다 */
-function drawPdfFirstPage(it, getOriginal, done){
-  getOriginal().then(function(o){ return renderPdfPage1(o.bytes.slice(0), 820); })
-    .then(done).catch(function(){ done(null); });
-}
-
-/** PDF 본문을 브라우저에서 읽어 중계로 보내 요약을 채운다 */
-function extractPdfText(it, getOriginal){
-  if (it._x) return it._x;
-  it._x = getOriginal().then(function(o){
-    return pdfTextFromBytes(o.bytes.slice(0), 8).then(function(r){
-      return renderPdfPage1(o.bytes.slice(0), 640).then(function(cv){
-        var payload = { id: it.id, text: r.text, pages: r.pages };
-        if (!it.thumb && cv) payload.thumb = canvasToJpeg(cv, 0.8);
-        return api('pdf_text', payload, 60000).then(function(res){
-          return { text: r.text, status: res.status, summary: res.summary || '' };
-        });
-      });
-    });
+/* ============================================================
+   올리기 — 화면에서 줄여 중계 웹앱(add_item / add_pdf)으로 바로 보낸다
+   ============================================================ */
+function shrinkImage(file, maxEdge, q){
+  return new Promise(function(resolve){
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function(){
+      try {
+        var w = img.naturalWidth, h = img.naturalHeight, m = Math.max(w, h);
+        var s = m > maxEdge ? maxEdge / m : 1;
+        var cv = document.createElement('canvas');
+        cv.width = Math.max(1, Math.round(w * s)); cv.height = Math.max(1, Math.round(h * s));
+        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        cv.toBlob(function(b){ URL.revokeObjectURL(url); resolve(b || file); }, 'image/jpeg', q || 0.86);
+      } catch(e){ URL.revokeObjectURL(url); resolve(file); }
+    };
+    img.onerror = function(){ URL.revokeObjectURL(url); resolve(file); };
+    img.src = url;
   });
-  return it._x;
 }
 
-/** PDF 파일 하나를 1쪽 그림·본문 글자와 함께 등록한다 */
+/** 사진 한 장을 스냅함 인박스로 보낸다(화면에서 줄여서) */
+function uploadImage(file, prog, onDone, label){
+  if (!file) return;
+  if (file.size > 20 * 1024 * 1024) { prog.textContent = '20MB보다 큰 사진은 넣을 수 없습니다'; return; }
+  if (prog) prog.textContent = (label ? label + ' · ' : '') + '사진 준비 중… (' + fmtBytes(file.size) + ')';
+  shrinkImage(file, 1600, 0.86).then(function(blob){
+    var name = (file.name || ('사진_' + Date.now() + '.jpg')).replace(/\.[^.]+$/, '') + '.jpg';
+    return blobToB64(blob).then(function(b64){
+      if (prog) prog.textContent = (label ? label + ' · ' : '') + '올리는 중… (' + fmtBytes(blob.size) + ')';
+      return api('add_item', { image: b64, name: name, mime: 'image/jpeg' }, 120000);
+    });
+  }).then(function(d){
+    if (!d || !d.ok) throw new Error((d && d.error) || '넣지 못했습니다');
+    if (prog) prog.textContent = (label ? label + ' · ' : '') + '넣었습니다 · 곧 정리되어 나타납니다';
+    toast('사진을 넣었습니다 · 잠시 뒤 정리됩니다');
+    if (onDone) onDone(d);
+  }).catch(function(e){
+    if (prog) prog.textContent = (label ? label + ' · ' : '') + '넣지 못했습니다 · ' + (e && e.message ? e.message : e);
+  });
+}
+
+/** PDF 한 개를 1쪽 그림·본문 글자와 함께 카드로 등록한다 */
 function uploadPdf(file, prog, onDone){
   if (!file) return;
   if (file.size > 20 * 1024 * 1024) { prog.textContent = '20MB보다 큰 PDF 는 넣을 수 없습니다 (' + fmtBytes(file.size) + ')'; return; }
@@ -1245,25 +1775,6 @@ function uploadPdf(file, prog, onDone){
   });
 }
 
-/** 사진 한 장을 인박스로 보낸다 */
-function uploadImage(file, prog, onDone){
-  if (!file) return;
-  if (file.size > 20 * 1024 * 1024) { prog.textContent = '20MB보다 큰 사진은 넣을 수 없습니다'; return; }
-  prog.textContent = '올리는 중… (' + fmtBytes(file.size) + ')';
-  var r = new FileReader();
-  r.onload = function(){
-    var b64 = String(r.result).split(',')[1] || '';
-    api('add_item', { image: b64, name: file.name || ('사진_' + Date.now() + '.jpg'), mime: file.type || 'image/jpeg' }, 90000)
-      .then(function(){
-        prog.textContent = '넣었습니다 · 곧 정리되어 나타납니다';
-        toast('사진을 넣었습니다 · 잠시 뒤 정리됩니다');
-        if (onDone) onDone();
-      }).catch(function(e){ prog.textContent = '넣지 못했습니다 · ' + e.message; });
-  };
-  r.onerror = function(){ prog.textContent = '파일을 읽지 못했습니다'; };
-  r.readAsDataURL(file);
-}
-
 /* ============================================================
    자료 넣기 (링크·PDF·사진)
    ============================================================ */
@@ -1283,7 +1794,7 @@ function openAdd(tab){
     '<div class="tabs">' +
       '<button class="tab on" data-tab="link">🔗 링크</button>' +
       '<button class="tab" data-tab="pdf">📄 PDF</button>' +
-      '<button class="tab" data-tab="img">🖼 사진</button>' +
+      '<button class="tab" data-tab="img">🖼️ 사진(갤러리)</button>' +
     '</div>' +
     '<div class="addpane" id="paneLink">' +
       '<p class="hint" style="margin-top:0">주소를 붙여넣으면 제목·설명·대표 이미지를 읽어 카톡처럼 카드로 만듭니다.</p>' +
@@ -1296,12 +1807,12 @@ function openAdd(tab){
       '<div class="prog" id="pdfProg"></div>' +
     '</div>' +
     '<div class="addpane" id="paneImg" hidden>' +
-      '<label class="big" for="addImgFile"><span class="ic">🖼</span>사진·스크린샷 고르기<br><span class="quiet" style="font-size:12px">인박스에 넣으면 곧 정리됩니다</span></label>' +
-      '<input id="addImgFile" type="file" accept="image/*" />' +
+      '<label class="big" for="addImgFile"><span class="ic">🖼️</span>갤러리에서 사진·스크린샷 고르기<br><span class="quiet" style="font-size:12px">여러 장을 한 번에 골라도 됩니다 · 넣으면 글자·태그·요약이 붙습니다</span></label>' +
+      '<input id="addImgFile" type="file" accept="image/*" multiple />' +
       '<div class="prog" id="imgProg"></div>' +
     '</div>' +
     '<div class="actions"><button class="btn ghost" id="addClose">닫기</button></div>' +
-    '<p class="hint">폰에서는 다른 앱에서 <b>공유 → 스냅함</b> 으로도 넣을 수 있습니다. 화면에 파일을 끌어다 놓아도 됩니다.</p>';
+    '<p class="hint">갤러리 사진·스크린샷은 사진(갤러리) 탭에서, PDF 는 PDF 탭에서 고르면 됩니다. 컴퓨터에서 열었다면 파일을 화면에 끌어다 놓아도 됩니다.</p>';
   wrap.appendChild(box);
   document.body.appendChild(wrap);
   function close(){ wrap.remove(); }
@@ -1354,9 +1865,21 @@ function openAdd(tab){
     });
   });
   box.querySelector('#addImgFile').addEventListener('change', function(){
-    var f = this.files && this.files[0];
-    if (!f) return;
-    uploadImage(f, box.querySelector('#imgProg'), function(){ setTimeout(close, 900); loadList(true); });
+    var files = Array.prototype.slice.call(this.files || []);
+    if (!files.length) return;
+    var prog = box.querySelector('#imgProg');
+    var i = 0;
+    (function next(){
+      if (i >= files.length) {
+        prog.textContent = files.length + '장을 넣었습니다 · 정리하는 중…';
+        api('process', { limit: 6 }).catch(function(){});
+        setTimeout(function(){ close(); loadList(true); }, 1500);
+        return;
+      }
+      var f = files[i++];
+      var label = files.length > 1 ? (i + '/' + files.length) : '';
+      uploadImage(f, prog, function(){ next(); }, label);
+    })();
   });
   return wrap;
 }
@@ -1491,6 +2014,7 @@ function openSettings(){
   });
 }
 
+
 /* ============================================================
    공유로 들어온 자료(share_target)
    ============================================================ */
@@ -1504,7 +2028,7 @@ function takeShared(){
       var mime = res.headers.get('Content-Type') || 'image/jpeg';
       return res.blob().then(function(blob){
         return c.delete('/__shared__').then(function(){
-          if (!hasConn() && !MOCK) { toast('공유로 받았지만 아직 연결 전입니다 · ⚙ 설정에서 URL을 넣어 주세요'); return; }
+          if (!hasConn()) { toast('공유로 받았지만 아직 연결 전입니다 · ⚙ 설정에서 URL을 넣어 주세요'); return; }
           var prog = { textContent: '' };
           var isPdf = /pdf/i.test(mime) || /\.pdf$/i.test(name);
           toast(isPdf ? '공유한 PDF 를 넣는 중…' : '공유한 사진을 넣는 중…');
@@ -1515,7 +2039,7 @@ function takeShared(){
           } else {
             blobToB64(blob).then(function(b64){
               api('add_item', { image: b64, name: name, mime: mime }, 90000)
-                .then(function(){ toast('넣었습니다 · 잠시 뒤 정리되어 나타납니다'); if (MOCK) loadList(true); })
+                .then(function(){ toast('넣었습니다 · 잠시 뒤 정리되어 나타납니다'); })
                 .catch(function(e){ toast('넣지 못했습니다 · ' + e.message); });
             });
           }
@@ -1528,7 +2052,7 @@ function takeShared(){
       if (!res) return null;
       return res.json().then(function(j){
         return c.delete('/__shared_text__').then(function(){
-          if (!hasConn() && !MOCK) { toast('공유로 받았지만 아직 연결 전입니다'); return; }
+          if (!hasConn()) { toast('공유로 받았지만 아직 연결 전입니다'); return; }
           var url = String(j.url || '').trim();
           var text = String(j.text || '').trim();
           var m = text.match(/https?:\/\/\S+/);
@@ -1549,185 +2073,41 @@ function takeShared(){
     }).catch(function(){});
   }).catch(function(){});
 }
-function blobToB64(blob){
-  return new Promise(function(resolve, reject){
-    var r = new FileReader();
-    r.onload = function(){ resolve(String(r.result).split(',')[1] || ''); };
-    r.onerror = reject;
-    r.readAsDataURL(blob);
-  });
-}
-
-/* ============================================================
-   데모 모드 (?demo=1) — 연결 전에 화면을 확인할 때
-   ============================================================ */
-var MOCK = null;
-var DEMO_FIX = null;
-
-/** 데모용 링크·PDF 카드 (실제 링크에서 읽은 메타데이터 + 샘플 PDF 1쪽 그림) */
-function demoExtraItems(){
-  var f = DEMO_FIX || {};
-  var out = [];
-  (f.links || []).forEach(function(l, i){
-    out.push({
-      id: 'demoL' + i, type: '링크', url: l.url, domain: l.domain, title: l.title,
-      summary: l.description, detail: l.detail || '', idea: l.idea || '', ocr: '',
-      category: l.category || '기타', tags: l.tags || [], people: [], personIds: [],
-      captured: '2026-12-08 1' + i + ':05', created: '2026-12-08 1' + i + ':05',
-      app: '링크', status: '정상', makeDate: '', validFrom: '', validTo: '', state: 'none',
-      comments: { n: 0, last: '' }, links: 0,
-      thumb: l.image || '', img: l.image || '', fileId: '', siteName: l.siteName || ''
-    });
-  });
-  if (f.failed) {
-    out.push({
-      id: 'demoLF', type: '링크', url: f.failed.url, domain: f.failed.domain,
-      title: f.failed.domain, summary: '', detail: '', idea: '', ocr: '',
-      category: '기타', tags: [], people: [], personIds: [],
-      captured: '2026-12-08 09:58', created: '2026-12-08 09:58',
-      app: '링크', status: '미리보기 없음', makeDate: '', validFrom: '', validTo: '', state: 'none',
-      comments: { n: 0, last: '' }, links: 0, thumb: '', img: '', fileId: ''
-    });
-  }
-  if (f.pdf) {
-    out.push({
-      id: 'demoP', type: 'PDF', title: f.pdf.title, summary: f.pdf.summary,
-      detail: f.pdf.detail, idea: f.pdf.idea, ocr: f.pdf.ocr,
-      category: '보험', tags: ['건강보험', '가입내역'], people: [], personIds: [],
-      captured: '2026-12-04 18:32', created: '2026-12-08 09:31',
-      app: 'PDF', status: '정상', makeDate: '2026-12-04', validFrom: '', validTo: '', state: 'none',
-      comments: { n: 0, last: '' }, links: 0,
-      thumb: f.pdf.page1, img: f.pdf.page1, fileId: 'demoPdf', fileName: f.pdf.name
-    });
-  }
-  return out;
-}
-
-function buildMock(){
-  var samples = [
-    { t:'2027년 자동차보험 갱신 안내', s:'1월 만기 차량은 12월 중 갱신 상담을 잡아야 합니다',
-      c:'보험', tags:['자동차보험','갱신','12월'], people:['홍길동'],
-      d:'보험사별 갱신 안내는 만기 30일 전부터 발송됩니다. 무사고 할인·주행거리 특약(주행거리 1,000km 이하 시 최대 12%)을 함께 비교해야 실제 인하 폭이 보입니다.',
-      idea:'12월 만기 고객에게 "갱신 전 주행거리 사진 한 장"을 요청하는 문자를 오늘 보내면, 특약 반영으로 보험료를 낮출 여지가 큽니다.',
-      ocr:'안녕하세요 고객님\n2027년 자동차보험 갱신 안내드립니다.\n만기일: 2027-01-08\n갱신 예상 보험료 684,200원\n무사고 할인 3년 적용\n주행거리 특약 안내 …', m:'2026-12-08 09:41' },
-    { t:'법인 보험 세무 처리 요점', s:'법인 경비로 처리되는 보험료와 대표 개인 보험을 구분해야 합니다',
-      c:'세무', tags:['법인','세무','비용처리'], people:[],
-      d:'법인이 계약자인 보험은 보험료 전액 손금 인정이 원칙이지만, 대표 개인 명의 보장성 보험은 대표 급여로 처리해야 합니다. 손해보험은 계정과목을 보험료(판관비)로, 생명보험은 임원 퇴직보험 여부를 확인해야 합니다.',
-      idea:'법인 고객 상담 때 "누구 이름으로 계약되어 있나"를 먼저 확인하면 세무 이슈로 다시 연락할 명분이 생깁니다.',
-      ocr:'법인의 보험료 손금 인정 범위\n- 계약자: 법인 → 전액 손금\n- 계약자: 대표 개인 → 급여 처리가 원칙\n- 임원 퇴직보험: 요건 충족 시 손금 …', m:'2026-12-07 15:02' },
-    { t:'아파트 실거래가 하락 구간', s:'분당 서현동 84㎡ 3개월 새 1억 2천 내렸습니다',
-      c:'부동산', tags:['분당','실거래가','아파트'], people:[],
-      d:'국토부 실거래가 기준 2026년 11월 신고분에서 서현동 주요 단지 84㎡가 12억 8천~13억 5천에 거래되었습니다. 거래량은 전월 대비 18% 줄었습니다.',
-      idea:'주택담보대출·화재보험 갱신 고객에게 "집값이 아니라 보장이 기준"이라는 화법으로 접근할 근거로 쓸 수 있습니다.',
-      ocr:'2026.11 실거래가 신고 현황\n서현동 A단지 84㎡ 12억 8,000만\n서현동 B단지 84㎡ 13억 5,000만\n거래량 전월 대비 -18% …', m:'2026-12-05 21:10' },
-    { t:'단톡방 - 간병보험 문의 정리', s:'70대 부모 간병보험, 3대 질병 특약이 핵심입니다',
-      c:'영업자료', tags:['간병보험','시니어','상담'], people:['김가온'],
-      d:'간병보험은 ① 간병인 사용 여부와 ② 3대 질병(치매·중풍·말기암) 진단 시 지급 조건을 확인해야 합니다. 70대는 인수 가능 나이와 감액 기간(1~2년)을 반드시 함께 설명해야 합니다.',
-      idea:'이번 주 시니어 상담 3건에 같은 구조로 설명하면 상담 시간을 10분 줄일 수 있습니다. "감액 기간"을 먼저 꺼내면 신뢰가 빨리 생깁니다.',
-      ocr:'김가온 07:12\n간병보험 70대도 가입 되나요?\n저 09:20\n네, 75세까지 가능한 상품이 있습니다.\n김가온 09:21\n보험료는 얼마 정도예요?\n저 09:22\n월 4만원대부터 있고, 3대 질병 특약 넣으면 6만원대입니다.\n김가온 09:24\n감액 기간은요?\n저 09:25\n가입 후 1~2년은 50%만 지급됩니다.\n김가온 09:27\n그럼 지금 드는 게 맞겠네요.\n저 09:28\n네, 나이가 있으셔서 75세 전에 드는 게 유리합니다.\n김가온 09:30\n아버지 74세인데 가능할까요?\n저 09:31\n74세도 가입 가능합니다. 다만 2년 감액이 적용됩니다.\n김가온 09:33\n알겠습니다. 내일 오후에 통화 가능하세요?\n저 09:34\n네, 내일 오후 2시에 전화드리겠습니다.\n김가온 09:34\n감사합니다.', m:'2026-12-08 08:12' },
-    { t:'12월 시책 공지 - 생명 신계약', s:'12월 생명 신계약 건당 8만 원 추가 시상',
-      c:'보험', tags:['시책','12월','생명'], people:[],
-      d:'12월 한 달 생명보험 신계약에 대해 건당 8만 원이 추가 지급됩니다. 12월 31일까지 계약 체결 및 1차 보험료 납입 기준입니다.',
-      idea:'12월 마지막 2주는 생명 신계약에 집중하는 게 효율적입니다. 팀원에게 "이번 달만 붙는 8만 원"으로 공유하면 동기 부여가 됩니다.',
-      ocr:'12월 시책 안내\n- 대상: 생명보험 신계약\n- 지급: 건당 8만 원\n- 기간: 2026.12.01 ~ 2026.12.31', m:'2026-12-01 09:05', vf:'2026-12-01', vt:'2026-12-31' },
-    { t:'유튜브 - 보험 상담 화법', s:'"보장이 부족합니다"보다 "이 경우 어떻게 하시겠어요"가 낫습니다',
-      c:'영업자료', tags:['화법','유튜브','상담'], people:[],
-      d:'질문형 화법은 고객이 스스로 필요를 말하게 만듭니다. 다만 질문이 3개를 넘으면 심문처럼 느껴지므로 2개 안에서 멈추는 것이 좋습니다.',
-      idea:'다음 상담 3건에서 질문을 2개로 제한해 보세요. 녹음 파일과 비교하면 화법 개선 폭이 눈에 보입니다.',
-      ocr:'상담에서 기억할 것\n"보장이 부족합니다" (X)\n"만약 지금 수술을 받으시면 어떻게 하시겠어요?" (O)', m:'2026-12-06 19:44' },
-    { t:'가족 통신비 자동이체 점검', s:'아이즈모바일 12월 청구가 평소보다 3천 원 많습니다',
-      c:'생활', tags:['통신비','가족','자동이체'], people:['이몽룡'],
-      d:'알뜰폰 요금제는 데이터 초과분이 다음 달에 합산 청구되는 경우가 있습니다. 12월 청구 19,800원 중 초과분 3,000원이 포함된 것으로 보입니다.',
-      idea:'가족 통신비 점검은 매달 반복되니, 요금제 변경 후보를 한 번 정리해 두면 매달 5분이 아낍니다.',
-      ocr:'아이즈모바일 이용요금 안내\n12월 청구 19,800원\n(데이터 초과 3,000원 포함)', m:'2026-12-08 07:20' }
-  ];
-  var items = samples.map(function(s, i){
-    return {
-      id: 'demo' + i, type: '이미지', title: s.t, summary: s.s, detail: s.d, idea: s.idea, ocr: s.ocr,
-      category: s.c, tags: s.tags, people: s.people, personIds: [],
-      captured: s.m, created: s.m, app: '카카오톡', status: '정상',
-      validFrom: s.vf || '', validTo: s.vt || '',
-      state: s.vt ? (s.vt < todayStr() ? 'past' : 'soon') : 'none',
-      comments: { n: i === 0 ? 1 : 0, last: i === 0 ? '이 문자 그대로 보내면 되나요?' : '' },
-      links: 0, thumb: demoImage(s), img: demoImage(s), fileId: 'demo' + i
-    };
-  });
-  items = items.concat(demoExtraItems());
-  var types = {};
-  items.forEach(function(it){ types[it.type] = (types[it.type] || 0) + 1; });
-  var cats = {}, tags = {}, people = {};
-  items.forEach(function(it){
-    cats[it.category] = (cats[it.category] || 0) + 1;
-    it.tags.forEach(function(t){ tags[t] = (tags[t] || 0) + 1; });
-    it.people.forEach(function(p){ people[p] = (people[p] || 0) + 1; });
-  });
-  return {
-    list: function(extra){
-      var filtered = items.slice();
-      if (extra && extra.type) filtered = filtered.filter(function(it){ return it.type === extra.type; });
-      return { ok: true, total: filtered.length, page: 0, size: 10, hasMore: false, items: filtered,
-               categories: cats, tags: tags, types: types,
-               people: Object.keys(people).map(function(n){ return { id: n, name: n, n: people[n] }; }), today: todayStr() };
-    },
-    find: function(id){ return items.filter(function(x){ return x.id === id; })[0]; },
-    add: function(it){ items.unshift(it); types[it.type] = (types[it.type] || 0) + 1; return it; },
-    has: function(url){ return items.some(function(x){ return x.url === url; }); }
-  };
-}
-function demoImage(s){
-  var lines = String(s.ocr).split('\n');
-  var w = 760, h = Math.max(900, 300 + lines.length * 46 + 300);
-  var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
-  var g = cv.getContext('2d');
-  g.fillStyle = '#F7F4EE'; g.fillRect(0, 0, w, h);
-  g.fillStyle = '#FFFFFF'; g.fillRect(24, 24, w - 48, h - 48);
-  g.fillStyle = '#68A357'; g.fillRect(24, 24, w - 48, 6);
-  g.fillStyle = '#3B3128'; g.font = 'bold 34px "Noto Sans KR", sans-serif';
-  g.fillText(s.t.slice(0, 18), 56, 110);
-  g.fillStyle = '#8E8175'; g.font = '22px "Noto Sans KR", sans-serif';
-  g.fillText(s.c + ' · ' + s.m, 56, 150);
-  g.fillStyle = '#3B3128'; g.font = '24px "Noto Sans KR", sans-serif';
-  var y = 210;
-  lines.forEach(function(ln){
-    var chunk = ln;
-    while (chunk.length > 26) { g.fillText(chunk.slice(0, 26), 56, y); chunk = chunk.slice(26); y += 40; }
-    g.fillText(chunk, 56, y); y += 46;
-  });
-  g.strokeStyle = '#E8E1D5'; g.lineWidth = 2;
-  g.strokeRect(56, y + 10, w - 112, 220);
-  g.fillStyle = '#B3A79A'; g.font = '20px "Noto Sans KR", sans-serif';
-  g.fillText('(샘플 화면)', 76, y + 56);
-  return cv.toDataURL('image/jpeg', 0.86);
-}
-
-/* ============================================================
-   시작
-   ============================================================ */
 (function init(){
   var params = new URLSearchParams(location.search);
-  var isDemo = params.get('demo') === '1';
 
   function startUi(){
-    $('#ver').textContent = 'v' + VERSION + (MOCK ? ' · 데모' : ' · ' + BUILD);
+    startUi._last = Date.now();
+    $('#ver').textContent = 'v' + VERSION + ' · ' + BUILD;
 
     $('#btnGear').addEventListener('click', openSettings);
     $('#btnAdd').addEventListener('click', function(){ openAdd('link'); });
+    $('#btnCats').addEventListener('click', openRail);
+    $('#railMask').addEventListener('click', closeRail);
+    $('#railClose').addEventListener('click', closeRail);
+    $('#btnFold').addEventListener('click', function(){
+      setCompact(!document.body.classList.contains('compact'));
+    });
+    try { if (sessionStorage.getItem('stash.compact') === '1') setCompact(true); } catch(e){}
     document.addEventListener('paste', onPasteUrl);
     $('#btnReload').addEventListener('click', function(){
-      if (!hasConn() || MOCK) { loadList(true); toast('새로고침'); return; }
       toast('새 캡처를 정리하는 중…');
       api('process', { limit: 4 }).then(function(r){
         if (r.processed) toast(r.processed + '건 정리했습니다' + (r.remaining ? ' · 남은 ' + r.remaining + '건 처리 중' : ''));
         else if (r.remaining) toast('남은 ' + r.remaining + '건 처리 중…');
         loadList(true);
-      }).catch(function(e){ toast('정리 실패 · ' + e.message); loadList(true); });
+      }).catch(function(e){ toast('정리 중입니다 · 잠시 뒤 목록을 새로 고쳐 주세요'); loadList(true); });
     });
     var qt = null;
     $('#q').addEventListener('input', function(){
       var v = this.value;
       $('#qClear').hidden = !v;
       clearTimeout(qt);
-      qt = setTimeout(function(){ state.q = v.trim(); loadList(true); }, 280);
+      qt = setTimeout(function(){
+        state.q = v.trim();
+        if (state.q) state.bucket = '';   // 검색은 전체에서(글자 검색은 중계가 함)
+        loadList(true);
+      }, 280);
     });
     $('#qClear').addEventListener('click', function(){ $('#q').value = ''; $('#qClear').hidden = true; state.q = ''; loadList(true); });
     document.querySelectorAll('#periodBar .chip[data-period]').forEach(function(b){
@@ -1738,7 +2118,7 @@ function demoImage(s){
       });
     });
 
-    if (!hasConn() && !MOCK) {
+    if (!hasConn()) {
       $('#listEmpty').hidden = false;
       $('#listEmpty').innerHTML = '아직 연결 전입니다.<br>오른쪽 위 ⚙ 를 눌러 중계 웹앱 URL과 비밀번호를 넣어 주세요.<br><br><span class="quiet">연결이 끝나면 폰 스크린샷·PDF·링크가 모입니다.</span>';
     } else {
@@ -1750,84 +2130,19 @@ function demoImage(s){
     }
     if (location.search.indexOf('shared=1') > -1) takeShared();
 
+    document.addEventListener('visibilitychange', function(){
+      if (document.visibilityState !== 'visible') return;
+      var now = Date.now();
+      if (now - (startUi._last || 0) < 60000) return;
+      startUi._last = now;
+      loadList(true, true);
+    });
+
     var addParam = params.get('add');
     if (addParam) setTimeout(function(){ openAdd(addParam === 'pdf' ? 'pdf' : 'link'); }, 500);
   }
 
-  if (!isDemo) { startUi(); return; }
-
-  function makeDemoMock(){
-    var m = buildMock();
-    MOCK = function(action, extra){
-      extra = extra || {};
-      if (action === 'list') {
-        var d = m.list(extra);
-        if (extra.q) {
-          var q = String(extra.q).toLowerCase();
-          d.items = d.items.filter(function(it){
-            return (it.title + ' ' + it.summary + ' ' + (it.detail || '') + ' ' + (it.ocr || '') + ' ' +
-                    it.tags.join(' ') + ' ' + it.category + ' ' + (it.domain || '')).toLowerCase().indexOf(q) >= 0;
-          });
-          d.total = d.items.length;
-        }
-        return d;
-      }
-      if (action === 'detail') {
-        var it = m.find(extra.id);
-        if (!it) return { ok: false, error: 'not_found' };
-        var c = JSON.parse(JSON.stringify(it));
-        c.comments = extra.id === 'demo0' ? [{ id:'c1', author:'대표님', body:'이 문자 그대로 보내면 되나요?', at:'2026-12-08 09:52' }]
-                    : (extra.id === 'demoP' ? [{ id:'c2', author:'헤니', body:'암 진단비 3천은 요즘 기준으로 낮은 편입니다. 다음 상담 때 비교표로 쓰기 좋습니다.', at:'2026-12-08 09:40' }] : []);
-        c.links = { related: extra.id === 'demo0' ? [{ id:'l1', targetId:'demo4', title:'12월 시책 공지 - 생명 신계약' }] : [],
-                    urls: extra.id === 'demo0' ? [{ id:'l2', title:'국토교통부 실거래가 공개시스템', url:'https://rt.molit.go.kr' }] : [] };
-        c.driveLink = (it.type === 'PDF' || it.type === '이미지') ? 'https://drive.google.com/' : '';
-        c.thumb = it.thumb || '';
-        return { ok: true, item: c };
-      }
-      if (action === 'image') {
-        var it2 = m.find(extra.id);
-        if (!it2) return { ok: false, error: 'not_found' };
-        return { ok: true, dataUrl: it2.img, mime: 'image/jpeg', name: it2.id + '.jpg', bytes: 240000 };
-      }
-      if (action === 'ping') return { ok: true, version: VERSION, items: m.list().total, sheetTitle: '스냅함 색인 (데모)', hasKey: false };
-      if (action === 'add_comment') return { ok: true, comment: { id: 'c' + Date.now(), author: extra.author || '대표님', body: extra.body, at: '2026-12-08 10:40' } };
-      if (action === 'add_link') return { ok: true, link: { id: 'l' + Date.now(), title: String(extra.url || '').replace(/^https?:\/\//, '').slice(0, 30), url: extra.url } };
-      if (action === 'link_items') return { ok: true };
-      if (action === 'process') return { ok: true, processed: 0, remaining: 0, hasKey: false };
-      if (action === 'pdf_text') return { ok: true, status: '정상', summary: '' };
-      if (action === 'add_pdf') {
-        var p = { id: 'demoNewP' + Date.now(), type: 'PDF', title: String(extra.name || 'PDF').replace(/\.pdf$/i, ''),
-                  summary: '', detail: '', idea: '', ocr: extra.text || '', category: '기타', tags: [],
-                  people: [], personIds: [], captured: '2026-12-08 11:10', created: '2026-12-08 11:10',
-                  app: 'PDF', status: (extra.text && extra.text.length >= 20) ? '정상' : '텍스트 없음(스캔본)',
-                  makeDate: '', validFrom: '', validTo: '', state: 'none', comments: { n: 0, last: '' }, links: 0,
-                  thumb: extra.thumb || '', img: extra.thumb || '', fileId: 'demoPdf' };
-        m.add(p);
-        return { ok: true, id: p.id, type: 'PDF', status: p.status, thumb: !!p.thumb, title: p.title };
-      }
-      if (action === 'add_item' && extra.url) {
-        var fx = (DEMO_FIX && DEMO_FIX.links && DEMO_FIX.links[0]) || {};
-        if (m.has(extra.url) && !extra.force) return { ok: true, duplicate: true, existing: { id: 'demoL0', title: (m.find('demoL0') || {}).title || '이미 넣은 링크' } };
-        var domain = String(extra.url).replace(/^https?:\/\//, '').split('/')[0].replace(/^www\./, '');
-        var n = { id: 'demoNew' + Date.now(), type: '링크', url: extra.url, domain: domain,
-                  title: fx.title || domain, summary: fx.description || '', detail: '', idea: '', ocr: '',
-                  category: '기타', tags: [], people: [], personIds: [], captured: '2026-12-08 11:05',
-                  created: '2026-12-08 11:05', app: '링크', status: fx.image ? '정상' : '미리보기 없음',
-                  makeDate: '', validFrom: '', validTo: '', state: 'none', comments: { n: 0, last: '' }, links: 0,
-                  thumb: fx.image || '', img: fx.image || '', fileId: '' };
-        m.add(n);
-        return { ok: true, id: n.id, type: '링크', title: n.title, status: n.status, url: n.url, domain: n.domain };
-      }
-      if (action === 'add_item') return { ok: true, queued: true };
-      return { ok: true };
-    };
-  }
-
-  fetch('stash-demo.json', { cache: 'no-store' })
-    .then(function(r){ return r.ok ? r.json() : null; })
-    .then(function(j){ DEMO_FIX = j; })
-    .catch(function(){ DEMO_FIX = null; })
-    .then(function(){ makeDemoMock(); startUi(); });
+  startUi();
 })();
 </script>
 </body>

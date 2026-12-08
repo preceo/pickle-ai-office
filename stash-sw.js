@@ -1,7 +1,7 @@
 /* 스냅함 — 앱 셸 캐시 + 공유받기(share_target) 처리
  * 공유로 들어온 사진·PDF·글은 'stash-share' 캐시에 잠깐 넣고, 앱이 읽어 올린 뒤 지웁니다.
  */
-const CACHE = 'stash-v0.2.0';
+const CACHE = 'stash-v1.1.0';
 const ASSETS = [
   './stash.html',
   './stash-manifest.webmanifest',

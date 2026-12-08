@@ -1,23 +1,49 @@
 {
   "name": "스냅함",
   "short_name": "스냅함",
-  "description": "캡처·PDF·링크를 한 곳에 모아 글자·태그·사람으로 찾고, 영업에 쓰는 수집함.",
+  "description": "캡처·PDF·링크를 한 곳에 모아 글자·태그·사람·분류로 찾고, 영업에 쓰는 수집함.",
   "lang": "ko",
   "dir": "ltr",
   "id": "stash",
   "start_url": "./stash.html",
   "scope": "./",
   "display": "standalone",
-  "display_override": ["standalone", "minimal-ui"],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "orientation": "portrait-primary",
   "background_color": "#FAF7F2",
   "theme_color": "#FAF7F2",
-  "categories": ["productivity", "business"],
+  "categories": [
+    "productivity",
+    "business"
+  ],
   "icons": [
-    { "src": "stash-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
-    { "src": "stash-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "stash-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "stash-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "stash-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "stash-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "stash-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "stash-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ],
   "share_target": {
     "action": "./stash.html",
@@ -28,12 +54,25 @@
       "text": "text",
       "url": "url",
       "files": [
-        { "name": "image", "accept": ["image/*", "application/pdf", ".pdf"] }
+        {
+          "name": "image",
+          "accept": [
+            "image/*",
+            "application/pdf",
+            ".pdf"
+          ]
+        }
       ]
     }
   },
   "shortcuts": [
-    { "name": "링크 넣기", "url": "./stash.html?add=link" },
-    { "name": "PDF 넣기", "url": "./stash.html?add=pdf" }
+    {
+      "name": "링크 넣기",
+      "url": "./stash.html?add=link"
+    },
+    {
+      "name": "PDF 넣기",
+      "url": "./stash.html?add=pdf"
+    }
   ]
 }
