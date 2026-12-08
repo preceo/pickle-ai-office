@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>JK's AI 오피스 v3.17.0</title>
+<title>JK's AI 오피스 v3.17.1</title>
 <meta name="description" content="프라임에셋 지사장 정진규 대표님의 비주얼 AI 오피스 — 통합 스마트 검색, 월·주·일 캘린더(등록/수정/삭제·PDF), 고객 CRM·계약진행·보장분석·전화할 사람·보험금 청구, 노션 업무 매뉴얼, 4개 방과 5개 루틴." />
 <meta name="theme-color" content="#FAF7F2" />
 <meta name="color-scheme" content="light" />
@@ -71,7 +71,7 @@ a{color:var(--green-dark)}
   -webkit-backdrop-filter:blur(10px);
   border-bottom:1px solid rgba(232,225,213,.55);
 }
-.topbar{display:flex;align-items:center;gap:10px;max-width:1080px;margin:0 auto}
+.topbar{display:flex;align-items:center;gap:8px;max-width:1080px;margin:0 auto}
 .brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
 .mascot{
   width:44px;height:44px;flex:0 0 auto;border-radius:14px;
@@ -109,14 +109,14 @@ a{color:var(--green-dark)}
 .tab:not(.active):hover{background:#FBF8F3}
 
 /* ---------- 뷰 ---------- */
-.view{display:none;padding-top:16px}
+.view{display:none;padding-top:10px}
 .view.active{display:block;animation:fadeUp .32s ease both}
 @keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
-.section-head{display:flex;align-items:baseline;gap:8px;margin:2px 2px 10px}
+.section-head{display:flex;align-items:baseline;gap:8px;margin:1px 2px 8px}
 .section-head h2{font-size:16.5px;color:#3B3128}
 .section-head p{font-size:12px;color:var(--muted)}
-.section-head.mt{margin-top:22px}
+.section-head.mt{margin-top:16px}
 
 /* ---------- 맵 ---------- */
 .map-card{
@@ -627,7 +627,7 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
 .set-select:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(104,163,87,.13);background:#fff}
 
 /* ---------- 통합 검색 ---------- */
-.search-box{display:flex;align-items:center;gap:8px;max-width:1080px;margin:9px auto 0;background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px 11px;box-shadow:0 3px 12px rgba(107,79,53,.05);transition:border-color .16s,box-shadow .16s}
+.search-box{display:flex;align-items:center;gap:8px;max-width:1080px;margin:7px auto 0;background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px 11px;box-shadow:0 3px 12px rgba(107,79,53,.05);transition:border-color .16s,box-shadow .16s}
 .search-box:focus-within{border-color:var(--green);box-shadow:0 0 0 3px rgba(104,163,87,.13)}
 .sb-ico{font-size:13px;line-height:1;flex:0 0 auto}
 .search-box input{flex:1;min-width:0;border:0;outline:none;background:transparent;font:inherit;font-size:13.5px;color:var(--text)}
@@ -1268,36 +1268,54 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
 }
 
 /* =========================================================
-   v3.17.0 — 5묶음 왼쪽 세로 메뉴 (PC) · ≡ 서랍 (모바일)
+   v3.17.1 — 5묶음 슬림 상시 메뉴 (폰·태블릿·PC 모두 기본으로 왼쪽에 떠 있음) · 여백 축소 · 묶음 제목 정리
    ▶ 메뉴를 늘릴 때: <nav class="tabs"> 안에 <div class="nav-group" data-label="묶음이름">
      블록을 하나 더 넣고 그 안에 .tab 버튼을 넣기만 하면
-     사이드바 · 모바일 서랍 · 빠른 전환 칩 · 현재 메뉴 이름이 모두 자동으로 따라옵니다.
+     사이드바 · 현재 메뉴 이름이 모두 자동으로 따라옵니다.
+   ▶ 접기: 사이드바 위 ◀ 접기 → 상단 ▶ 메뉴 버튼만 남고, 상태는 localStorage 에 기억됩니다.
    ========================================================= */
-.app{max-width:1400px;padding:0;display:block}
+.app{max-width:1440px;padding:0;display:grid;--nav-w:208px;grid-template-columns:var(--nav-w) minmax(0,1fr);align-items:start}
 .shell{display:flex;flex-direction:column;min-width:0}
-main{padding:0 14px 40px;width:100%;max-width:1120px;margin:0 auto}
-.topbar-wrap{margin:0;padding:calc(10px + env(safe-area-inset-top)) 14px 8px}
+main{padding:0 12px 26px;width:100%;max-width:1120px;margin:0 auto}
+.topbar-wrap{margin:0;padding:calc(6px + env(safe-area-inset-top)) 12px 6px}
 
-/* --- 사이드바 (모바일에선 서랍) --- */
-.sidenav{display:flex;flex-direction:column;gap:8px;background:linear-gradient(180deg,#FFFDF8 0%,#F7F2E8 100%)}
-.sn-brand{display:flex;align-items:center;gap:9px;padding:2px 4px 8px}
+/* --- 접힘: 메뉴는 사라지고 상단 ▶ 메뉴 버튼만 남습니다 --- */
+html.nav-collapsed .app{grid-template-columns:0 minmax(0,1fr)}
+html.nav-collapsed .sidenav{display:none}
+html.nav-collapsed .nav-btn{display:inline-flex}
+
+/* --- 사이드바 (모든 화면에서 기본으로 떠 있음) --- */
+.sidenav{position:sticky;top:0;z-index:6;height:100vh;height:100dvh;overflow-y:auto;overscroll-behavior:contain;
+  display:flex;flex-direction:column;gap:2px;
+  padding:calc(8px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,#FFFDF8 0%,#F7F2E8 100%);border-right:1px solid rgba(232,225,213,.9)}
+.sn-brand{display:flex;align-items:center;gap:5px;padding:0 0 4px}
+.sn-brand .brand{flex:1 1 auto;min-width:0;gap:7px;align-items:center}
+.sn-brand .mascot{width:30px;height:30px;border-radius:10px}
+.sn-brand .mascot svg{width:100%;height:100%;display:block}
 .sn-brand-tx{min-width:0;flex:1 1 auto}
-.sn-brand h1{font-size:16px;letter-spacing:-.02em;color:#33291F;line-height:1.2}
-.sn-brand .sub{font-size:10.5px;color:var(--muted);margin-top:2px;line-height:1.3}
-.sn-close{display:none;flex:0 0 auto;width:30px;height:30px;border:1px solid var(--line);border-radius:10px;background:#fff;color:#8B7F73;font-size:13px;line-height:1;cursor:pointer;align-items:center;justify-content:center}
-.sidenav .tabs{display:flex;flex-direction:column;gap:1px;overflow:visible;max-width:none;margin:0;background:transparent;border:0;border-radius:0;padding:0;box-shadow:none}
-.nav-group{margin-top:9px}
-.nav-group:first-child{margin-top:0}
-.nav-group-head{display:flex;align-items:center;gap:6px;padding:3px 9px 3px;margin:0;font-size:10.5px;font-weight:700;letter-spacing:.03em;color:#AD9B80}
-.nav-group-head .gi{font-size:11px;line-height:1}
-.sidenav .tab{width:100%;flex:0 0 auto;justify-content:flex-start;gap:8px;padding:8px 10px;border-radius:11px;font-size:13.5px;color:#8B7F73;text-align:left}
-.sidenav .tab .ti{width:18px;flex:0 0 auto;text-align:center;font-size:14.5px}
+.sn-brand h1{font-size:15px;letter-spacing:-.02em;color:#33291F;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sn-brand .sub{font-size:10px;color:var(--muted);margin-top:1px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 접기 버튼 */
+.sn-fold{display:inline-flex;align-items:center;justify-content:center;gap:3px;flex:0 0 auto;height:24px;padding:0 6px;
+  border:1px solid var(--line);border-radius:8px;background:#fff;color:#8B7F73;font-size:10.5px;line-height:1;cursor:pointer}
+.sn-fold:hover{background:#F5EFE3;color:#6C6156}
+.sn-fold .fold-ico{font-size:8px;line-height:1}
+.sidenav .tabs{display:flex;flex-direction:column;gap:0;overflow:visible;max-width:none;margin:0;background:transparent;border:0;border-radius:0;padding:0;box-shadow:none}
+/* 묶음 큰 제목 — 이모지 없이 굵고 진한 글씨 + 위 구분선 + 은은한 띠로 하위 메뉴와 확실히 구분 */
+.nav-group{margin-top:7px;padding-top:5px;border-top:1px solid #E4DAC9}
+.nav-group:first-child{margin-top:0;padding-top:0;border-top:0}
+.nav-group-head{display:block;padding:3px 8px 4px;margin:0 0 1px;border-radius:6px;
+  background:linear-gradient(90deg,#F1E8D8 0%,rgba(241,232,216,.15) 92%);
+  font-size:10px;font-weight:800;letter-spacing:.1em;color:#6A5638;line-height:1.25}
+.sidenav .tab{width:100%;flex:0 0 auto;justify-content:flex-start;gap:7px;padding:6px 8px;border-radius:9px;font-size:13px;color:#8B7F73;text-align:left}
+.sidenav .tab .ti{width:17px;flex:0 0 auto;text-align:center;font-size:14px}
 .sidenav .tab .tab-name{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .sidenav .tab .tab-sub{font-size:10.5px;color:#B6A88F}
 .sidenav .tab.active{background:var(--green-soft);color:var(--green-dark);font-weight:700;box-shadow:inset 0 0 0 1px rgba(104,163,87,.16)}
 .sidenav .tab.active .tab-sub{color:#7FA168}
 .sidenav .tab .tab-dot{margin-left:auto;flex:0 0 auto}
-.sn-foot{margin-top:auto;padding:12px 9px 2px;font-size:10px;color:#B6A88F;letter-spacing:.02em;line-height:1.5}
+.sn-foot{margin-top:auto;padding:8px 7px 0;font-size:9.5px;color:#B6A88F;letter-spacing:.02em;line-height:1.4}
 .sn-foot b{font-weight:700;color:#A2937A}
 
 /* --- 상단 바: ≡ 메뉴 + 지금 화면 --- */
@@ -1309,40 +1327,51 @@ main{padding:0 14px 40px;width:100%;max-width:1120px;margin:0 auto}
 .now-group{font-size:10px;color:#AE9C82;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .now-name{font-family:var(--display);font-size:16px;font-weight:400;color:#3B3128;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-/* --- 모바일 빠른 전환 (지금 묶음의 하위 메뉴 2~3개) --- */
-.quickbar{display:flex;gap:6px;max-width:1080px;margin:7px auto 0}
-.qchip{flex:1 1 0;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:6px 3px;border:1px solid var(--line);border-radius:999px;background:#fff;color:#8B7F73;font-size:11.5px;cursor:pointer;white-space:nowrap;overflow:hidden}
-.qchip .qm{overflow:hidden;text-overflow:ellipsis}
-.qchip.on{background:var(--green-soft);border-color:#D8E7CB;color:var(--green-dark);font-weight:700}
-
-/* --- 서랍 바깥 어둡게 --- */
-.nav-back{position:fixed;inset:0;z-index:80;background:rgba(45,36,25,.36);opacity:0;pointer-events:none;transition:opacity .22s}
-.nav-back.open{opacity:1;pointer-events:auto}
-
-/* --- 좁은 화면: 서랍 --- */
-.sidenav{position:fixed;top:0;left:0;bottom:0;z-index:81;width:min(85vw,320px);
-  padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));
-  overflow-y:auto;overscroll-behavior:contain;border-right:1px solid rgba(232,225,213,.9);
-  box-shadow:0 18px 50px rgba(52,40,26,.22);transform:translateX(-102%);transition:transform .26s ease}
-.sidenav.open{transform:none}
-.sidenav .sn-close{display:inline-flex}
-body.nav-open{overflow:hidden}
-
-/* --- 넓은 화면: 왼쪽 세로 메뉴 고정 --- */
-@media(min-width:900px){
-  .app{display:grid;grid-template-columns:236px minmax(0,1fr);align-items:start}
-  main{padding:0 20px 44px}
-  .topbar-wrap{padding-left:20px;padding-right:20px}
-  .sidenav{position:sticky;top:0;bottom:auto;left:auto;width:auto;height:100vh;height:100dvh;z-index:5;
-    padding:calc(14px + env(safe-area-inset-top)) 12px 14px;
-    border-right:1px solid rgba(232,225,213,.9);box-shadow:none;transform:none;transition:none}
-  .nav-btn,.quickbar,.nav-back,.sidenav .sn-close{display:none !important}
-  body.nav-open{overflow:auto}
-  .now-name{font-size:17px}
-}
+/* --- 넓은 화면: 조금 더 여유 있는 폭 --- */
 @media(min-width:1200px){
-  .app{grid-template-columns:244px minmax(0,1fr)}
-  .sidenav .tab{font-size:14px;padding:9px 11px}
+  .sidenav .tab{font-size:13.5px;padding:7px 9px}
+}
+@media(max-width:1199px){
+  .app{--nav-w:188px}
+}
+
+/* --- 좁은 화면(폴드·태블릿): 얇게 계속 떠 있음 --- */
+@media(max-width:899px){
+  .app{--nav-w:148px}
+  main{padding:0 10px 22px;max-width:none}
+  .topbar-wrap{padding:calc(5px + env(safe-area-inset-top)) 10px 5px}
+  .sidenav{padding:calc(7px + env(safe-area-inset-top)) 6px calc(7px + env(safe-area-inset-bottom))}
+  .sidenav .tab{font-size:12px;gap:5px;padding:6px 6px;border-radius:8px}
+  .sidenav .tab .ti{width:15px;font-size:13px}
+  .sidenav .tab .tab-sub{display:none}
+  .nav-group{margin-top:6px;padding-top:4px}
+  .nav-group-head{font-size:9.5px;letter-spacing:.06em;padding:3px 5px}
+  .sn-brand h1{font-size:13px}
+  .sn-brand .sub{font-size:9.5px}
+  .sn-brand .mascot{width:24px;height:24px;border-radius:8px}
+  .sn-fold{padding:0 5px}
+  .sn-fold .fold-lbl{display:none}
+  .sn-foot{display:none}
+  .now-name{font-size:15px}
+  .search-box{margin:7px auto 0;padding:7px 9px}
+  .search-box input{font-size:12.5px}
+  #view-claim{max-width:none}
+}
+
+/* --- 폰: 더 얇게(124px) — 본문이 옆에 충분히 보이도록 --- */
+@media(max-width:599px){
+  .app{--nav-w:124px}
+  main{padding:0 8px 20px}
+  .topbar-wrap{padding-left:8px;padding-right:8px}
+  .sidenav{padding-left:4px;padding-right:4px}
+  .sn-brand{padding-bottom:3px;gap:3px}
+  .sn-brand .mascot{display:none}
+  .sn-brand h1{font-size:11.5px}
+  .sn-brand .sub{font-size:9px}
+  .sn-fold{height:22px;padding:0 4px;border-radius:7px}
+  .nav-group-head{font-size:9px;letter-spacing:.04em;padding:3px 4px}
+  .sidenav .tab{font-size:11.5px;gap:4px;padding:5px 4px}
+  .sidenav .tab .ti{width:14px;font-size:12.5px}
 }
 
 /* 📥 스냅함 — 넓은 화면에서는 앱 폭에 여유를 줌 */
@@ -1351,7 +1380,8 @@ body.nav-open{overflow:hidden}
 }
 
 @media print{
-  .sidenav,.nav-back,.nav-btn,.quickbar{display:none !important}
+  .sidenav,.nav-btn,.sn-fold{display:none !important}
+  html.nav-collapsed .app,.app{display:block !important}
 }
 
 @media(prefers-reduced-motion:reduce){
@@ -1371,12 +1401,17 @@ body.nav-open{overflow:hidden}
     if(l.locked === true || (min > 0 && idle >= min * 60000)) document.documentElement.className += ' prelocked';
   }catch(e){}
 })();
+/* v3.17.1 — 왼쪽 메뉴를 접어 둔 상태를 첫 화면부터 반영(깜박임 없이) */
+(function(){
+  try{
+    var n = JSON.parse(localStorage.getItem('henny-office-nav.v1') || '{}') || {};
+    if(n.collapsed === true) document.documentElement.classList.add('nav-collapsed');
+  }catch(e){}
+})();
 </script>
 </head>
 <body>
 <div class="app" id="appRoot">
-
-  <div class="nav-back" id="navBack" aria-hidden="true"></div>
 
   <aside class="sidenav" id="sidenav" aria-label="오피스 메뉴">
     <div class="sn-brand">
@@ -1392,56 +1427,56 @@ body.nav-open{overflow:hidden}
             <path d="M10.2 6.6 q1 -3.6 4.2 -3 q-.5 3 -4.2 3z" fill="#7CB662"/>
           </svg>
         </span>
-        <div>
+        <div class="sn-brand-tx">
           <h1>JK's AI 오피스</h1>
-          <p class="sub">프라임에셋 · 센텀마크 양양 관리단</p>
+          <p class="sub">프라임에셋</p>
         </div>
       </div>
-      <button class="sn-close" id="navClose" type="button" aria-label="메뉴 닫기">✕</button>
+      <button class="sn-fold" id="navCollapse" type="button" aria-label="메뉴 접기" aria-controls="sidenav" aria-expanded="true" title="메뉴 접기"><span class="fold-ico" aria-hidden="true">◀</span><span class="fold-lbl">접기</span></button>
     </div>
 
     <nav class="tabs" role="tablist" aria-label="오피스 탭">
       <!-- 1. 오피스 -->
       <div class="nav-group" data-group="office" data-label="오피스">
-        <p class="nav-group-head"><span class="gi" aria-hidden="true">🏠</span><span class="gt">오피스</span></p>
+        <p class="nav-group-head">오피스</p>
         <button class="tab active" role="tab" data-tab="map" aria-selected="true"><span class="ti" aria-hidden="true">🗺️</span><span class="tab-name">맵</span><span class="tab-sub">(오피스)</span></button>
         <button class="tab" role="tab" data-tab="rooms" aria-selected="false"><span class="ti" aria-hidden="true">💬</span><span class="tab-name">방별 소통</span></button>
         <button class="tab" role="tab" data-tab="routines" aria-selected="false"><span class="ti" aria-hidden="true">🕒</span><span class="tab-name">루틴·일정</span></button>
       </div>
       <!-- 2. 일정 -->
       <div class="nav-group" data-group="schedule" data-label="일정">
-        <p class="nav-group-head"><span class="gi" aria-hidden="true">📅</span><span class="gt">일정</span></p>
+        <p class="nav-group-head">일정</p>
         <button class="tab" role="tab" data-tab="calendar" aria-selected="false"><span class="ti" aria-hidden="true">📅</span><span class="tab-name">캘린더</span></button>
         <button class="tab" role="tab" data-tab="call" aria-selected="false"><span class="ti" aria-hidden="true">📞</span><span class="tab-name">전화할 사람</span></button>
       </div>
       <!-- 3. 고객·계약 -->
       <div class="nav-group" data-group="biz" data-label="고객·계약">
-        <p class="nav-group-head"><span class="gi" aria-hidden="true">💼</span><span class="gt">고객·계약</span></p>
+        <p class="nav-group-head">고객·계약</p>
         <button class="tab" role="tab" data-tab="crm" aria-selected="false"><span class="ti" aria-hidden="true">📋</span><span class="tab-name">고객 CRM</span></button>
         <button class="tab" role="tab" data-tab="contracts" aria-selected="false"><span class="ti" aria-hidden="true">📝</span><span class="tab-name">계약진행</span></button>
       </div>
       <!-- 4. 영업 도구 -->
       <div class="nav-group" data-group="tools" data-label="영업 도구">
-        <p class="nav-group-head"><span class="gi" aria-hidden="true">🛠️</span><span class="gt">영업 도구</span></p>
+        <p class="nav-group-head">영업 도구</p>
         <button class="tab" role="tab" data-tab="analysis" aria-selected="false"><span class="ti" aria-hidden="true">📊</span><span class="tab-name">보장분석</span><b class="tab-dot" id="baTabCount" hidden>0</b></button>
         <button class="tab" role="tab" data-tab="claim" aria-selected="false"><span class="ti" aria-hidden="true">🧾</span><span class="tab-name">보험금 청구</span></button>
       </div>
       <!-- 5. 자료·설정 (📚 자료실은 이 묶음에 이어서 추가) -->
       <div class="nav-group" data-group="library" data-label="자료·설정">
-        <p class="nav-group-head"><span class="gi" aria-hidden="true">📚</span><span class="gt">자료·설정</span></p>
+        <p class="nav-group-head">자료·설정</p>
         <button class="tab" role="tab" data-tab="stash" aria-selected="false"><span class="ti" aria-hidden="true">📥</span><span class="tab-name">스냅함</span></button>
         <button class="tab" role="tab" data-tab="manuals" aria-selected="false"><span class="ti" aria-hidden="true">📚</span><span class="tab-name">업무 매뉴얼</span></button>
         <button class="tab" role="tab" data-tab="settings" aria-selected="false"><span class="ti" aria-hidden="true">⚙️</span><span class="tab-name">설정</span></button>
       </div>
     </nav>
 
-    <div class="sn-foot"><b>v3.17.0</b> · 5묶음 12개 화면</div>
+    <div class="sn-foot"><b>v3.17.1</b> · 5묶음 12개 화면</div>
   </aside>
 
   <div class="shell">
   <div class="topbar-wrap">
     <header class="topbar">
-      <button class="nav-btn" id="navBtn" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="sidenav"><span class="nb-ico" aria-hidden="true">≡</span><span class="nb-lbl">메뉴</span></button>
+      <button class="nav-btn" id="navBtn" type="button" aria-label="메뉴 펼치기" aria-expanded="true" aria-controls="sidenav"><span class="nb-ico" aria-hidden="true">▶</span><span class="nb-lbl">메뉴</span></button>
       <div class="now-bar">
         <span class="now-group" id="nowGroup">🏠 오피스</span>
         <span class="now-name" id="nowName">맵</span>
@@ -1456,7 +1491,6 @@ body.nav-open{overflow:hidden}
       <kbd>Ctrl K</kbd>
     </div>
 
-    <div class="quickbar" id="quickbar" role="group" aria-label="이 묶음 빠른 전환"></div>
   </div>
 
   <main>
@@ -1922,7 +1956,7 @@ body.nav-open{overflow:hidden}
       </div>
 
       <div class="about">
-        JK's AI 오피스 · v3.17.0<br />
+        JK's AI 오피스 · v3.17.1<br />
         <a href="https://github.com/preceo/pickle-ai-office" target="_blank" rel="noopener">github.com/preceo/pickle-ai-office</a>
       </div>
     </section>
@@ -3398,9 +3432,8 @@ body.nav-open{overflow:hidden}
     $$('.view').forEach(function(v){
       v.classList.toggle('active', v.getAttribute('data-view') === name);
     });
-    /* v3.17.0 — 왼쪽 세로 메뉴: 지금 화면 이름·빠른 전환 칩을 맞추고 모바일 서랍을 닫습니다 */
+    /* v3.17.1 — 왼쪽 세로 메뉴: 지금 화면 이름·묶음 이름을 맞춥니다 (메뉴는 계속 떠 있음) */
     syncNav();
-    closeNav();
     if(name === 'rooms'){
       renderRoomPanel();
       markSeen(activeRoom);
@@ -3492,7 +3525,7 @@ body.nav-open{overflow:hidden}
   }
 
   /* =========================================================
-     7-c. 🧭 5묶음 왼쪽 세로 메뉴 (v3.17.0)
+     7-c. 🧭 5묶음 슬림 상시 메뉴 (v3.17.1)
      HTML의 .nav-group 구조를 그대로 읽어 상단 현재 이름·모바일 빠른 전환 칩을 만듭니다.
      메뉴를 늘릴 때는 <nav class="tabs"> 안에 .nav-group 블록 하나만 더 넣으면 됩니다.
      ========================================================= */
@@ -3509,60 +3542,37 @@ body.nav-open{overflow:hidden}
     if(!btn) return null;
     return btn.closest ? btn.closest('.nav-group') : null;
   }
-  function renderQuickbar(g){
-    var bar = document.getElementById('quickbar');
-    if(!bar) return;
-    if(!g){ bar.innerHTML = ''; return; }
-    var act = navActiveTab();
-    var actKey = act ? act.getAttribute('data-tab') : '';
-    bar.innerHTML = $$('.tab', g).map(function(b){
-      var key = b.getAttribute('data-tab');
-      return '<button type="button" class="qchip' + (key === actKey ? ' on' : '') + '" data-qtab="' + esc(key) + '" aria-pressed="' + (key === actKey ? 'true' : 'false') + '">'
-        + '<span aria-hidden="true">' + esc(navTabIcon(b)) + '</span><span class="qm">' + esc(navTabLabel(b)) + '</span></button>';
-    }).join('');
-  }
   function syncNav(){
     var t = navActiveTab();
     var g = navGroupOf(t);
     var ng = document.getElementById('nowGroup');
     var nn = document.getElementById('nowName');
-    if(ng){
-      var gi = g ? g.querySelector('.gi') : null;
-      ng.textContent = g ? ((gi ? gi.textContent.trim() + ' ' : '') + (g.getAttribute('data-label') || '')).trim() : '';
-    }
+    if(ng) ng.textContent = g ? (g.getAttribute('data-label') || '') : '';
     if(nn) nn.textContent = t ? navTabLabel(t) : '';
-    renderQuickbar(g);
   }
-  function navBackdrop(){ return document.getElementById('navBack'); }
-  function isNavDrawer(){
-    if(window.matchMedia) return window.matchMedia('(max-width: 899px)').matches;
-    return window.innerWidth < 900;
+
+  /* v3.17.1 — 🧭 왼쪽 메뉴 접기/펼치기 · 접힘 상태는 localStorage 에 기억 */
+  var NAV_STATE_KEY = 'henny-office-nav.v1';
+  function navCollapsed(){
+    return document.documentElement.classList.contains('nav-collapsed');
   }
-  function openNav(){
-    var s = document.getElementById('sidenav');
-    if(!s) return;
-    s.classList.add('open');
-    var back = navBackdrop();
-    if(back) back.classList.add('open');
-    document.body.classList.add('nav-open');
+  function setNavCollapsed(on){
+    on = !!on;
+    document.documentElement.classList.toggle('nav-collapsed', on);
+    try{
+      var st = JSON.parse(localStorage.getItem(NAV_STATE_KEY) || '{}') || {};
+      st.collapsed = on;
+      localStorage.setItem(NAV_STATE_KEY, JSON.stringify(st));
+    }catch(e){}
     var btn = document.getElementById('navBtn');
-    if(btn) btn.setAttribute('aria-expanded', 'true');
-    var first = s.querySelector('.tab.active') || s.querySelector('.tab');
-    if(first) setTimeout(function(){ try{ first.focus({ preventScroll: true }); }catch(e){} }, 60);
-  }
-  function closeNav(){
-    var s = document.getElementById('sidenav');
-    if(!s || !s.classList.contains('open')) return;
-    s.classList.remove('open');
-    var back = navBackdrop();
-    if(back) back.classList.remove('open');
-    document.body.classList.remove('nav-open');
-    var btn = document.getElementById('navBtn');
-    if(btn) btn.setAttribute('aria-expanded', 'false');
-    if(isNavDrawer() && btn && document.activeElement && s.contains(document.activeElement)){
+    if(btn) btn.setAttribute('aria-expanded', on ? 'false' : 'true');
+    var fold = document.getElementById('navCollapse');
+    if(fold) fold.setAttribute('aria-expanded', on ? 'false' : 'true');
+    if(on && btn){
       try{ btn.focus({ preventScroll: true }); }catch(e){}
     }
   }
+  function toggleNav(){ setNavCollapsed(!navCollapsed()); }
 
   function enterRoom(id){
     activeRoom = id;
@@ -4222,22 +4232,15 @@ body.nav-open{overflow:hidden}
       t.addEventListener('click', function(){ switchTab(t.getAttribute('data-tab')); });
     });
 
-    /* v3.17.0 — ≡ 모바일 서랍 · 빠른 전환 칩 */
+    /* v3.17.1 — ◀ 접기 / ▶ 메뉴 */
     var navBtn = $('#navBtn');
-    if(navBtn) navBtn.addEventListener('click', function(){ openNav(); });
-    var navCloseBtn = $('#navClose');
-    if(navCloseBtn) navCloseBtn.addEventListener('click', closeNav);
-    var navBack = navBackdrop();
-    if(navBack) navBack.addEventListener('click', closeNav);
-    var qb = $('#quickbar');
-    if(qb) qb.addEventListener('click', function(e){
-      var b = e.target.closest ? e.target.closest('.qchip') : null;
-      if(b) switchTab(b.getAttribute('data-qtab'));
-    });
+    if(navBtn) navBtn.addEventListener('click', function(){ setNavCollapsed(false); });
+    var navFoldBtn = $('#navCollapse');
+    if(navFoldBtn) navFoldBtn.addEventListener('click', function(){ setNavCollapsed(true); });
+    /* Alt+M 으로도 접고 펼칩니다 */
     document.addEventListener('keydown', function(e){
-      if(e.key === 'Escape' || e.key === 'Esc') closeNav();
+      if(e.altKey && !e.ctrlKey && !e.metaKey && (e.key === 'm' || e.key === 'M')){ e.preventDefault(); toggleNav(); }
     });
-    window.addEventListener('resize', function(){ if(!isNavDrawer()) closeNav(); });
 
     /* v3.9.1 — 🧾 보험금 청구 iframe 높이를 화면·회전에 맞춤 */
     window.addEventListener('resize', scheduleFitClaim);
@@ -5788,7 +5791,7 @@ body.nav-open{overflow:hidden}
     if(!total) rows = '<tr class="pr-empty"><td colspan="5">이 기간에는 등록된 일정이 없습니다.</td></tr>';
     var html = '<div class="pr-doc">'
       + '<div class="pr-top"><h1>일정표</h1><span class="pr-sub">' + esc(title) + '</span></div>'
-      + '<div class="pr-meta">출력 ' + nowLabel().full + ' · 총 ' + total + '건 · JK\'s AI 오피스 v3.17.0</div>'
+      + '<div class="pr-meta">출력 ' + nowLabel().full + ' · 총 ' + total + '건 · JK\'s AI 오피스 v3.17.1</div>'
       + '<table class="pr-table"><thead><tr><th>날짜</th><th>시간</th><th>일정</th><th>장소</th><th>캘린더</th></tr></thead><tbody>' + rows + '</tbody></table>'
       + '<div class="pr-foot"><span>프라임에셋 · 센텀마크 양양 관리단</span><span>JK\'s AI 오피스</span></div>'
       + '</div>';
@@ -11218,13 +11221,13 @@ function baAnalyze(raw){
 
   /* 배포 자동 검증용 훅 (화면에는 아무 영향 없음 · 비밀 정보 없음) */
   window.__hennyTest = {
-    version: '3.17.0',
+    version: '3.17.1',
     /* v3.9.1 — 🧾 보험금 청구 탭 검증용 */
     claimFrame: function(){ return document.getElementById('claimFrame'); },
     claimHeight: function(){ var b = document.getElementById('claimFrame'); return b ? b.style.height : ''; },
     claimLoaded: function(){ var f = document.getElementById('claimIframe'); return !!(f && f.getAttribute('src')); },
     fitClaimFrame: fitClaimFrame,
-    /* v3.17.0 — 🧭 5묶음 왼쪽 세로 메뉴 · 📥 스냅함 */
+    /* v3.17.1 — 🧭 5묶음 슬림 상시 메뉴 · 📥 스냅함 */
     nav: {
       groups: function(){
         return $$('.nav-group').map(function(g){
@@ -11236,10 +11239,15 @@ function baAnalyze(raw){
         var g = document.getElementById('nowGroup'), n = document.getElementById('nowName');
         return { group: g ? g.textContent.trim() : '', name: n ? n.textContent.trim() : '', tab: (navActiveTab() || {}).getAttribute ? navActiveTab().getAttribute('data-tab') : '' };
       },
-      quickbar: function(){ return $$('#quickbar .qchip').map(function(b){ return { tab: b.getAttribute('data-qtab'), label: b.textContent.trim(), on: b.classList.contains('on') }; }); },
-      open: openNav,
-      close: closeNav,
-      isOpen: function(){ var s = document.getElementById('sidenav'); return !!(s && s.classList.contains('open')); },
+      heads: function(){ return $$('.nav-group-head').map(function(p){ return { text: p.textContent.trim(), emoji: /\p{Extended_Pictographic}/u.test(p.textContent) }; }); },
+      groupIcons: function(){ return $$('.nav-group .gi').length; },
+      collapsed: navCollapsed,
+      collapse: function(){ setNavCollapsed(true); },
+      expand: function(){ setNavCollapsed(false); },
+      toggle: toggleNav,
+      open: function(){ setNavCollapsed(false); },
+      close: function(){ setNavCollapsed(true); },
+      isOpen: function(){ return !navCollapsed(); },
       layout: function(){
         var s = document.getElementById('sidenav');
         if(!s) return null;
@@ -11247,7 +11255,7 @@ function baAnalyze(raw){
         var cs = getComputedStyle(s);
         return { w: Math.round(r.width), h: Math.round(r.height), left: Math.round(r.left), top: Math.round(r.top),
           position: cs.position, transform: cs.transform, tabs: $$('.tab').length,
-          drawer: isNavDrawer(), bodyLocked: document.body.classList.contains('nav-open'),
+          collapsed: navCollapsed(), display: cs.display,
           overflowX: document.documentElement.scrollWidth > document.documentElement.clientWidth };
       }
     },
