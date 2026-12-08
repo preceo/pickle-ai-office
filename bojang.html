@@ -254,7 +254,7 @@ table.t td.n{text-align:right;white-space:nowrap}
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="bojang/bojang-core.js?v=0.1.2"></script>
+<script src="bojang/bojang-core.js?v=0.1.3"></script>
 <script>
 (function(){
 'use strict';
@@ -377,7 +377,7 @@ function render(){
     items.forEach(function(it){
       it.lines.forEach(function(l,i){
         if(l.sub){ hb += '<p class="msub">'+esc(l.text)+'</p>'; return; }
-        hb += '<p class="mline">'+(i===0?'':'')+esc(fillName(l.text))+(l.note?'<span class="tag">'+esc(l.note)+'</span>':'')+'</p>';
+        hb += '<p class="mline">'+(i===0?'':'')+esc(fillName(l.text))+(l.note?' <span class="tag">· '+esc(l.note)+'</span>':'')+'</p>';
       });
     });
     hb += '</div>';
