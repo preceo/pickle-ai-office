@@ -71,6 +71,8 @@ ul.gaps .cat.교체{background:var(--accent2);color:var(--accent)}
 .ask li{font-size:12.8px;margin-bottom:4px}
 .idchip{font-size:9.5px;color:var(--mut);background:var(--graybg);border-radius:4px;padding:0 4px;margin-left:4px;font-weight:600}
 .need{font-size:9.5px;color:var(--need);background:var(--needbg);border:1px solid #f0dfae;border-radius:4px;padding:0 4px;margin-left:4px;font-weight:700}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:560px){ .duo{grid-template-columns:1fr} }
 .foot{margin-top:12px;padding-top:8px;border-top:1px solid var(--line);font-size:10.5px;color:var(--mut);line-height:1.5}
 /* 근거면 */
 .ev{border-left:3px solid var(--line);padding:2px 0 6px 10px;margin-bottom:9px}
@@ -147,6 +149,7 @@ table.t td.n{text-align:right;white-space:nowrap}
   .ev .src{font-size:7.2pt}
   table.t{font-size:7.6pt}
   table.t th,table.t td{padding:2pt 4pt}
+  .duo{grid-template-columns:1fr 1fr;gap:6mm;break-inside:avoid}
   #haveBody{column-count:2;column-gap:7mm}
   #evGap,#evSwap{column-count:2;column-gap:7mm}
   table.t th{background:#f4f6fb !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -192,13 +195,15 @@ table.t td.n{text-align:right;white-space:nowrap}
         <h3><span class="no">2</span><span>실제로 받는 돈</span></h3>
         <div id="haveBody"></div>
       </div>
-      <div class="sec" id="secGap">
-        <h3><span class="no">3</span><span>비어 있는 것</span></h3>
-        <ul class="gaps" id="gapBody"></ul>
-      </div>
-      <div class="sec" id="secAsk">
-        <h3><span class="no">4</span><span>상담에서 여쭐 것</span></h3>
-        <ol class="ask" id="askBody"></ol>
+      <div class="duo">
+        <div class="sec" id="secGap">
+          <h3><span class="no">3</span><span>비어 있는 것</span></h3>
+          <ul class="gaps" id="gapBody"></ul>
+        </div>
+        <div class="sec" id="secAsk">
+          <h3><span class="no">4</span><span>상담에서 여쭐 것</span></h3>
+          <ol class="ask" id="askBody"></ol>
+        </div>
       </div>
       <div class="foot" id="foot1"></div>
       <div class="pgno">1 / 2</div>
@@ -254,7 +259,7 @@ table.t td.n{text-align:right;white-space:nowrap}
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="bojang/bojang-core.js?v=0.1.6"></script>
+<script src="bojang/bojang-core.js?v=0.1.7"></script>
 <script>
 (function(){
 'use strict';
@@ -394,7 +399,7 @@ function render(){
 
   /* ③ 비어 있는 것 */
   var gb='';
-  r.gaps.slice(0,8).forEach(function(h){
+  r.gaps.slice(0,6).forEach(function(h){
     gb += '<li><span class="cat '+esc(h.분류)+'">'+esc(h.분류)+'</span><span>'+esc(fillName(h.판단))
       + '<span class="idchip">'+esc(h.id)+'</span>'+(h.확인필요?'<span class="need">약관 확인</span>':'')+'</span></li>';
   });
