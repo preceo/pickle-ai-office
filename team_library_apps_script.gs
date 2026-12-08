@@ -370,7 +370,8 @@ function list(p) {
   var start = page * size;
   var slice = all.slice(start, start + size);
   for (var s = 0; s < slice.length; s++) {
-    if (withThumbs && slice[s].thumbId) slice[s].thumb = thumbData(slice[s].thumbId);
+    /* 목록은 작은 썸네일(320px)만 — 15건을 한 번에 받아도 가볍게 */
+    if (withThumbs && slice[s].thumbId) slice[s].thumb = thumbData(slice[s].thumbId, 320);
     delete slice[s].thumbId;
   }
 
@@ -478,14 +479,17 @@ function linksOf(id, itemsData) {
 
 /* ---------------------------------------------------------------- 이미지 */
 
-function thumbData(fileId) {
+function thumbData(fileId, w) {
   if (!fileId) return '';
+  if (w) { var smallThumb = driveThumbData(fileId, w); if (smallThumb) return smallThumb; }
   try {
     var blob = DriveApp.getFileById(fileId).getBlob();
     var bytes = blob.getBytes();
-    if (bytes.length > 350 * 1024) {
-      var small = driveThumbData(fileId, 540);
+    var cap = w ? 120 * 1024 : 350 * 1024;
+    if (bytes.length > cap) {
+      var small = driveThumbData(fileId, w || 540);
       if (small) return small;
+      if (w) return '';
     }
     return 'data:' + blob.getContentType() + ';base64,' + Utilities.base64Encode(bytes);
   } catch (e) { return ''; }
