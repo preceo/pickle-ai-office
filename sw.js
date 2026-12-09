@@ -1,10 +1,10 @@
 /* JK's AI 오피스 — 오프라인 셸 캐시
- * v3.18.0 — 📚 자료실(library.html)까지 이 서비스워커 하나가 함께 맡습니다.
+ * v3.19.0 — 📚 자료실 v2(공지·게시판·매뉴얼)까지 이 서비스워커 하나가 함께 맡습니다.
  *   같은 주소(pickle-ai-office/) 안에서 서비스워커가 둘이면 마지막에 등록된 쪽만 남아
  *   오피스 오프라인 셸이 스냅함 화면으로 바뀌는 문제가 생겨서, 스냅함의 공유받기(share_target)까지
  *   여기로 합쳤습니다. (stash.html · library.html 은 navigator.serviceWorker.register('sw.js') 로 이 파일을 씁니다)
  */
-const CACHE = 'jk-office-v3.18.0';
+const CACHE = 'jk-office-v3.19.0';
 const ASSETS = [
   './',
   './index.html',

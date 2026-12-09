@@ -1,5 +1,5 @@
 /**
- * 📚 팀원 자료실 중계 서버 (v1.0.0)
+ * 📚 팀원 자료실 중계 서버 (v2.0.0 — 공지 · 게시판 · 업무 매뉴얼)
  * ==================================================================
  * 팀원 자료실 앱(GitHub Pages: /library.html)과 피클 미니앱이 이 웹앱을 불러
  * 글·사진·PDF·링크를 올리고, 검색하고, 댓글·연결을 답니다.
@@ -19,6 +19,17 @@
  *  4) (한 번) 편집기에서 setupCheck 실행 → 권한 승인
  *  5) 배포 → 새 배포 → 유형 '웹 앱' / 실행: 나 / 액세스: 모든 사용자
  *  6) 나온 웹 앱 URL 을 앱 ⚙ 설정에 넣고, 팀원 비밀번호로 접속
+ *
+ * v2.0.0 에서 더한 것
+ *  - 공지(대표님만) · 맨 위 고정 · 중요도 · 회사 · 마감일/매월 · 비공개
+ *  - 파일 여러 개(한 글 10개 · 한 개 20MB) — 드라이브 원본 그대로
+ *  - 조회수(같은 세션 중복 방지) · 정렬(최신/중요도/조회/마감임박)
+ *  - 업무 매뉴얼: 노션 '업무 매뉴얼 (GPT용)' 페이지를 읽기 전용으로 읽어 옵니다
+ *  - 수정·삭제: 작성자 본인과 대표님만
+ *
+ * ★ 노션 매뉴얼을 보려면 NOTION_TOKEN 을 채우세요(선택).
+ *   NOTION_PAGE_ID 를 비워 두면 제목이 '업무 매뉴얼 (GPT용)' 인 페이지를 찾습니다.
+ *   노션 페이지에 이 통합(Integration)이 연결(⋯ → 연결)되어 있어야 읽힙니다.
  * ==================================================================
  */
 
@@ -29,21 +40,34 @@ var INBOX_ID = '1ndoB9hT6c99nTHq4MFwwpctbHpYjDRGX';            // 드라이브 '
 var MEMBER_PASSCODE = 'CHANGE-ME-MEMBER';                       // 팀원 공용 비밀번호
 var MASTER_PASSCODE = 'CHANGE-ME-MASTER';                       // 마스터(대표님) 비밀번호
 
-var VERSION = '1.0.0';
+/* ★ 노션 업무 매뉴얼 (선택) — 없으면 매뉴얼 구역에 '연동 전'으로 표시됩니다 */
+var NOTION_TOKEN     = '';                       // notion.so/my-integrations 시크릿 토큰 (ntn_…)
+var NOTION_PAGE_ID   = '';                       // 비우면 아래 제목으로 찾습니다. URL의 32자리를 넣어도 됩니다
+var NOTION_VERSION   = '2022-06-28';
+var MANUAL_PAGE_TITLE = '업무 매뉴얼 (GPT용)';
+
+var VERSION = '2.0.0';
 var GEMINI_MODEL = 'gemini-2.5-flash';                          // 요약·OCR에 쓸 모델
 
-var CATEGORIES = ['영업자료', '보상/청구', '상품/시책', '업무가이드', '기타'];
+/* 말머리 — 자유 분류. 늘리면 앱(library.html)의 CATS 도 같이 고칩니다. */
+var CATEGORIES = ['상품·인수기준', '보상', '회사소식', '교육', '양식', '기타'];
+var COMPANIES = ['KB손보','메리츠화재','삼성화재','DB손보','현대해상','한화손보','롯데손보','흥국화재','농협손보',
+                 '교보생명','삼성생명','한화생명','신한라이프','KB라이프','라이나생명','동양생명','기타'];
 
 var TAB_ITEMS    = '자료';
 var TAB_COMMENTS = '댓글';
 var TAB_LINKS    = '연결';
+var TAB_MANUALS  = '매뉴얼캐시';
 
 var ITEM_HEADERS = ['id', '유형', '파일ID', '파일명', '제목', '작성자', '본문', '카테고리', '태그',
-                    'OCR텍스트', '요약', '상세요약', '썸네일', '상태', '등록시각', '수정시각', 'URL'];
+                    'OCR텍스트', '요약', '상세요약', '썸네일', '상태', '등록시각', '수정시각', 'URL',
+                    '회사', '마감일', '시작일', '공지', '고정', '비공개', '매월', '중요도', '조회수', '첨부'];
 var COMMENT_HEADERS = ['id', '자료ID', '작성자', '본문', '작성시각'];
 var LINK_HEADERS    = ['id', '자료ID', '대상ID', '종류', '제목', 'URL', '등록시각'];
+var MANUAL_HEADERS  = ['키', '시각', 'JSON'];
 
-var MAX_FILE_BYTES = 20 * 1024 * 1024;   // 20MB
+var MAX_FILE_BYTES = 20 * 1024 * 1024;   // 한 파일 20MB (Apps Script 1회 요청 50MB 안쪽)
+var MAX_FILES      = 10;                 // 한 글에 붙일 수 있는 파일 수
 var MAX_BODY_CHARS = 20000;
 var MAX_OCR_CHARS  = 40000;
 
@@ -105,7 +129,12 @@ function handle(e, method) {
       case 'auth':            return out(ping(role));
       case 'list':            return out(list(p, role));
       case 'detail':          return out(detail(p, role));
+      case 'view':            return out(addView(p, role));
+      case 'set_pin':         return out(setPin(p, role));
       case 'image':           return out(image(p));
+      case 'file':            return out(fileData(p, role));
+      case 'attach':          return out(attach(p, role));
+      case 'detach':          return out(detachFile(p, role));
       case 'add_post':        return out(addPost(p, role));
       case 'add_pdf':         return out(addPost(p, role));
       case 'pdf_text':        return out(pdfText(p));
@@ -117,6 +146,8 @@ function handle(e, method) {
       case 'link_items':      return out(linkItems(p, role));
       case 'delete_link':     return out(deleteLink(p, role));
       case 'summarize':       return out(summarize(p, role));
+      case 'manuals':         return out(readManuals(p));
+      case 'manual':          return out(readManualBlocks(p));
       case 'set_key':         return out(setKey(p, role));
       case 'key_status':      return out(keyStatus());
       default:                return out({ ok: false, error: 'unknown_action', action: action });
@@ -171,6 +202,7 @@ function sheetOf(name, headers) {
 function itemsSheet()    { var s = sheetOf(TAB_ITEMS, ITEM_HEADERS); ensureHeaders(s, ITEM_HEADERS); return s; }
 function commentsSheet() { var s = sheetOf(TAB_COMMENTS, COMMENT_HEADERS); ensureHeaders(s, COMMENT_HEADERS); return s; }
 function linksSheet()    { var s = sheetOf(TAB_LINKS, LINK_HEADERS); ensureHeaders(s, LINK_HEADERS); return s; }
+function manualsSheet()  { var s = sheetOf(TAB_MANUALS, MANUAL_HEADERS); ensureHeaders(s, MANUAL_HEADERS); return s; }
 
 function colMap(sheet) {
   var last = Math.max(sheet.getLastColumn(), 1);
@@ -256,12 +288,14 @@ function normCategory(c) {
   var s = String(c || '').trim();
   if (!s) return '기타';
   if (CATEGORIES.indexOf(s) >= 0) return s;
-  /* 흔한 표기 흔들림을 바로잡는다 */
+  /* v1 이름과 흔한 표기 흔들림을 v2 말머리로 옮긴다 */
   var flat = s.replace(/\s+/g, '');
-  if (flat === '보상청구' || flat === '보상' || flat === '청구' || flat === '보상/청구') return '보상/청구';
-  if (flat === '상품시책' || flat === '상품' || flat === '시책') return '상품/시책';
-  if (flat === '업무가이드' || flat === '가이드' || flat === '매뉴얼') return '업무가이드';
-  if (flat === '영업자료' || flat === '영업' || flat === '자료') return '영업자료';
+  if (flat === '영업자료' || flat === '업무가이드' || flat === '교육자료' || flat === '교육' || flat === '매뉴얼' || flat === '가이드') return '교육';
+  if (flat === '보상청구' || flat === '보상' || flat === '청구' || flat === '보상/청구') return '보상';
+  if (flat === '상품시책' || flat === '상품' || flat === '시책' || flat === '인수기준' ||
+      flat === '상품·인수기준' || flat === '상품/인수기준' || flat === '언더라이팅') return '상품·인수기준';
+  if (flat === '회사소식' || flat === '회사정보' || flat === '소식지') return '회사소식';
+  if (flat === '양식' || flat === '서식' || flat === '양식/서식') return '양식';
   return '기타';
 }
 
@@ -273,21 +307,45 @@ function ping(role) {
     ok: true, version: VERSION, role: role, sheetTitle: ss().getName(),
     items: Math.max(0, sh.getLastRow() - 1),
     categories: CATEGORIES,
+    companies: COMPANIES,
+    noticeCount: countNotices(),
+    boardCount: Math.max(0, sh.getLastRow() - 1),
+    notionConfigured: !!notionToken(),
+    notionPage: NOTION_PAGE_ID ? notionPageId() : '',
     hasKey: !!getKey(), model: GEMINI_MODEL
   };
+}
+
+/** 살아 있는 공지 수(마감 지난 것 제외) */
+function countNotices() {
+  var data = readItems(), map = data.map, n = 0;
+  var today = todayStr();
+  for (var i = 0; i < data.items.length; i++) {
+    var v = data.items[i].v;
+    if (String(cell(v, map, '공지')) !== '1') continue;
+    var due = cell(v, map, '마감일');
+    if (due && String(due).slice(0, 10) < today) continue;
+    n++;
+  }
+  return n;
 }
 
 /* ---------------------------------------------------------------- 목록 */
 
 function list(p) {
   var page = Math.max(0, parseInt(p.page || '0', 10) || 0);
-  var size = Math.min(50, Math.max(1, parseInt(p.size || '15', 10) || 15));
+  var size = Math.min(100, Math.max(1, parseInt(p.size || '15', 10) || 15));
   var q = String(p.q || '').trim().toLowerCase();
   var category = normCategoryIfGiven(p.category);
+  var company = String(p.company || '').trim();
   var tag = String(p.tag || '').trim().replace(/^#/, '');
   var typeWant = String(p.type || '').trim();
   var author = String(p.author || '').trim().toLowerCase();
   var withThumbs = String(p.thumbs || '1') !== '0';
+  var noticeOnly = String(p.notice || '') === '1';
+  var includePast = String(p.includePast || '') === '1';
+  var sort = String(p.sort || 'new');
+  var today = todayStr();
 
   var data = readItems(), map = data.map;
   var cmts = readComments(), cMap = cmts.map;
@@ -309,7 +367,7 @@ function list(p) {
     if (b) lBy[b] = (lBy[b] || 0) + 1;
   }
 
-  var all = [], catCount = {}, tCount = {}, typeCount = {}, authors = {};
+  var all = [], catCount = {}, coCount = {}, tCount = {}, typeCount = {}, authors = {};
 
   for (var k = 0; k < data.items.length; k++) {
     var v = data.items[k].v;
@@ -318,6 +376,7 @@ function list(p) {
     var fid = cell(v, map, '파일ID');
     var linkUrl = cell(v, map, 'URL');
     var cat = normCategory(cell(v, map, '카테고리'));
+    var att = parseAttach(cell(v, map, '첨부'));
     var it = {
       id: id,
       type: itemType(cell(v, map, '유형'), fid, fname, linkUrl),
@@ -326,6 +385,7 @@ function list(p) {
       title: cell(v, map, '제목') || fname || '(제목 없음)',
       author: cell(v, map, '작성자'),
       category: cat,
+      company: cell(v, map, '회사'),
       tags: splitTags(cell(v, map, '태그')),
       summary: cell(v, map, '요약'),
       status: cell(v, map, '상태'),
@@ -333,19 +393,33 @@ function list(p) {
       updated: cell(v, map, '수정시각'),
       thumbId: cell(v, map, '썸네일'),
       bodyChars: String(cell(v, map, '본문')).length,
+      notice: isOn(cell(v, map, '공지')) ? 1 : 0,
+      pinned: isOn(cell(v, map, '고정')) ? 1 : 0,
+      priv: isOn(cell(v, map, '비공개')) ? 1 : 0,
+      'private': isOn(cell(v, map, '비공개')) ? 1 : 0,
+      importance: parseInt(cell(v, map, '중요도') || '0', 10) || 0,
+      views: parseInt(cell(v, map, '조회수') || '0', 10) || 0,
+      deadline: String(cell(v, map, '마감일')).slice(0, 10),
+      start: String(cell(v, map, '시작일')).slice(0, 10),
+      monthly: String(cell(v, map, '매월')),
+      attachN: att.length || (fid ? 1 : 0),
       comments: { n: (cBy[id] || { n: 0 }).n, last: (cBy[id] || {}).last || '' },
       links: lBy[id] || 0
     };
     it.when = it.created;
-    typeCount[it.type] = (typeCount[it.type] || 0) + 1;
-    if (it.author) authors[it.author] = (authors[it.author] || 0) + 1;
+    it.daysLeft = daysLeft(it.deadline, today);
+    it.isPast = it.daysLeft !== null && it.daysLeft < 0;
+    it.isNew = String(it.created).slice(0, 10) === today;
 
+    if (noticeOnly && !it.notice) continue;
+    if (noticeOnly && it.isPast && !includePast) continue;
     if (category && it.category !== category) continue;
+    if (company && it.company !== company) continue;
     if (typeWant && it.type !== typeWant) continue;
     if (tag && it.tags.indexOf(tag) < 0) continue;
     if (author && String(it.author).toLowerCase() !== author) continue;
     if (q) {
-      var hay = (it.title + ' ' + it.summary + ' ' + it.author + ' ' + it.category + ' ' +
+      var hay = (it.title + ' ' + it.summary + ' ' + it.author + ' ' + it.category + ' ' + it.company + ' ' +
                  it.tags.join(' ') + ' ' + fname + ' ' + linkUrl + ' ' +
                  cell(v, map, '본문') + ' ' + cell(v, map, '상세요약') + ' ' + cell(v, map, 'OCR텍스트')).toLowerCase();
       if (hay.indexOf(q) < 0) continue;
@@ -353,10 +427,12 @@ function list(p) {
     all.push(it);
   }
 
-  /* 사이드 패널 개수는 걸러진 결과 기준으로 센다(하나를 고르면 나머지 후보가 줄어드는 탐색) */
+  /* 사이드 개수는 걸러진 결과 기준 */
   for (var m = 0; m < all.length; m++) {
     var itc = all[m];
     catCount[itc.category] = (catCount[itc.category] || 0) + 1;
+    if (itc.company) coCount[itc.company] = (coCount[itc.company] || 0) + 1;
+    if (itc.author) authors[itc.author] = (authors[itc.author] || 0) + 1;
     var seen = {};
     for (var t = 0; t < itc.tags.length; t++) {
       if (seen[itc.tags[t]]) continue;
@@ -365,12 +441,29 @@ function list(p) {
     }
   }
 
-  all.sort(function (x, y) { return String(y.when).localeCompare(String(x.when)); });
+  /* 정렬 — 공지/고정은 언제나 맨 위, 그 안에서는 마감 임박순 */
+  all.sort(function (x, y) {
+    var rx = (x.notice || x.pinned) ? 0 : 1, ry = (y.notice || y.pinned) ? 0 : 1;
+    if (rx !== ry) return rx - ry;
+    if (rx === 0) {
+      if (x.pinned !== y.pinned) return y.pinned - x.pinned;
+      var dx = x.daysLeft === null ? 9999 : x.daysLeft, dy = y.daysLeft === null ? 9999 : y.daysLeft;
+      if (dx !== dy) return dx - dy;
+      return String(y.created).localeCompare(String(x.created));
+    }
+    if (sort === 'importance' && y.importance !== x.importance) return y.importance - x.importance;
+    if (sort === 'views' && y.views !== x.views) return y.views - x.views;
+    if (sort === 'deadline') {
+      var ex = x.daysLeft === null ? 99999 : (x.daysLeft < 0 ? 99998 : x.daysLeft);
+      var ey = y.daysLeft === null ? 99999 : (y.daysLeft < 0 ? 99998 : y.daysLeft);
+      if (ex !== ey) return ex - ey;
+    }
+    return String(y.created).localeCompare(String(x.created));
+  });
 
   var start = page * size;
   var slice = all.slice(start, start + size);
   for (var s = 0; s < slice.length; s++) {
-    /* 목록은 작은 썸네일(320px)만 — 15건을 한 번에 받아도 가볍게 */
     if (withThumbs && slice[s].thumbId) slice[s].thumb = thumbData(slice[s].thumbId, 320);
     delete slice[s].thumbId;
   }
@@ -378,8 +471,11 @@ function list(p) {
   return {
     ok: true, total: all.length, page: page, size: size,
     hasMore: start + size < all.length, items: slice,
-    categories: catCount, tags: tCount, types: typeCount, authors: authors,
-    categoryOrder: CATEGORIES, today: todayStr()
+    categories: catCount, companies: coCount, tags: tCount, types: typeCount, authors: authors,
+    categoryOrder: CATEGORIES,
+    noticeCount: countNotices(),
+    boardCount: Math.max(0, itemsSheet().getLastRow() - 1),
+    today: today
   };
 }
 
@@ -419,6 +515,7 @@ function detail(p) {
     fileName: cell(v, map, '파일명'),
     fileId: fileId,
     category: normCategory(cell(v, map, '카테고리')),
+    company: cell(v, map, '회사'),
     tags: splitTags(cell(v, map, '태그')),
     summary: cell(v, map, '요약'),
     detail: cell(v, map, '상세요약'),
@@ -426,9 +523,19 @@ function detail(p) {
     status: cell(v, map, '상태'),
     created: cell(v, map, '등록시각'),
     updated: cell(v, map, '수정시각'),
+    notice: isOn(cell(v, map, '공지')) ? 1 : 0,
+    pinned: isOn(cell(v, map, '고정')) ? 1 : 0,
+    priv: isOn(cell(v, map, '비공개')) ? 1 : 0,
+    'private': isOn(cell(v, map, '비공개')) ? 1 : 0,
+    importance: parseInt(cell(v, map, '중요도') || '0', 10) || 0,
+    views: parseInt(cell(v, map, '조회수') || '0', 10) || 0,
+    deadline: String(cell(v, map, '마감일')).slice(0, 10),
+    start: String(cell(v, map, '시작일')).slice(0, 10),
+    monthly: String(cell(v, map, '매월')),
     driveLink: fileId ? 'https://drive.google.com/file/d/' + fileId + '/view' : '',
     thumb: (type !== '이미지' && String(p.withThumb || '1') !== '0') ? thumbData(cell(v, map, '썸네일')) : ''
   };
+  it.attachments = attachList(v, map);
   it.comments = commentsOf(id);
   it.links = linksOf(id, found.data);
   return { ok: true, item: it };
@@ -530,7 +637,6 @@ function image(p) {
 /* ---------------------------------------------------------------- 삭제 */
 
 function del(p, role) {
-  var deny = masterOnly(role); if (deny) return deny;
   var id = String(p.id || '');
   if (!id) return { ok: false, error: 'no_id' };
   var items = itemsSheet(), map = colMap(items);
@@ -538,9 +644,19 @@ function del(p, role) {
   if (row < 0) return { ok: false, error: 'not_found' };
 
   var v = items.getRange(row, 1, 1, Math.max(items.getLastColumn(), 1)).getValues()[0];
+  /* 삭제는 작성자 본인과 대표님만 */
+  if (role !== 'master') {
+    var owner = String(cell(v, map, '작성자')).trim();
+    var who = String(p.author || '').trim();
+    if (!who || who !== owner) {
+      return { ok: false, error: 'forbidden', message: '내가 쓴 글만 지울 수 있습니다(대표님은 모두 지울 수 있습니다).' };
+    }
+  }
+
   var fileId = cell(v, map, '파일ID');
   var thumbId = cell(v, map, '썸네일');
-  var report = { ok: true, id: id, file: 'none', thumb: 'none', comments: 0, links: 0 };
+  var att = parseAttach(cell(v, map, '첨부'));
+  var report = { ok: true, id: id, file: 'none', thumb: 'none', comments: 0, links: 0, attachments: 0 };
 
   var cmts = readComments(), cMap = cmts.map;
   for (var i = cmts.rows.length - 1; i >= 0; i--) {
@@ -554,6 +670,7 @@ function del(p, role) {
 
   if (thumbId) report.thumb = hardDelete(thumbId);
   if (fileId) report.file = hardDelete(fileId);
+  for (var k = 0; k < att.length; k++) { try { hardDelete(att[k].id); report.attachments++; } catch (e) {} }
   items.deleteRow(rowOfId(items, map, id));
   return report;
 }
@@ -600,12 +717,17 @@ function addComment(p, role) {
 }
 
 function deleteComment(p, role) {
-  var deny = masterOnly(role); if (deny) return deny;
   var cid = String(p.cid || '');
   if (!cid) return { ok: false, error: 'no_id' };
   var sh = commentsSheet(), map = colMap(sh);
   var row = rowOfId(sh, map, cid);
   if (row < 0) return { ok: false, error: 'not_found' };
+  if (role !== 'master') {
+    var who = String(sh.getRange(row, map['작성자']).getValue() || '').trim();
+    if (!p.author || who !== String(p.author).trim()) {
+      return { ok: false, error: 'forbidden', message: '내가 쓴 댓글만 지울 수 있습니다.' };
+    }
+  }
   sh.deleteRow(row);
   return { ok: true, cid: cid };
 }
@@ -613,12 +735,23 @@ function deleteComment(p, role) {
 /* ---------------------------------------------------------------- 수정 */
 
 function updateItem(p, role) {
-  var deny = masterOnly(role); if (deny) return deny;
   var id = String(p.id || '');
   if (!id) return { ok: false, error: 'no_id' };
   var sh = itemsSheet(), map = colMap(sh);
   var row = rowOfId(sh, map, id);
   if (row < 0) return { ok: false, error: 'not_found' };
+  var v = sh.getRange(row, 1, 1, Math.max(sh.getLastColumn(), 1)).getValues()[0];
+
+  /* 수정은 작성자 본인과 대표님만. 공지·고정은 대표님만. */
+  if (role !== 'master') {
+    var owner = String(cell(v, map, '작성자')).trim();
+    var who = String(p.author || '').trim();
+    if (!who || who !== owner) return { ok: false, error: 'forbidden', message: '내가 쓴 글만 고칠 수 있습니다.' };
+    if (p.notice !== undefined || p.pinned !== undefined) {
+      return { ok: false, error: 'forbidden', message: '공지 등록과 상단 고정은 대표님만 할 수 있습니다.' };
+    }
+  }
+
   var fields = {
     'title': '제목', 'body': '본문', 'author': '작성자', 'summary': '요약',
     'detail': '상세요약', 'category': '카테고리', 'tags': '태그'
@@ -638,6 +771,7 @@ function updateItem(p, role) {
     sh.getRange(row, map[col]).setValue(val);
     changed.push(col);
   }
+  applyMeta(row, map, p, role, sh);
   if (changed.length && map['수정시각']) sh.getRange(row, map['수정시각']).setValue(nowStr());
   return { ok: true, id: id, changed: changed };
 }
@@ -699,6 +833,188 @@ function linkItems(p) {
   return { ok: true, link: { id: lid, targetId: target } };
 }
 
+
+/* ---------------------------------------------------------------- 공지 · 마감 · 첨부 */
+
+function isOn(v) {
+  var s = String(v == null ? '' : v).trim().toLowerCase();
+  return s === '1' || s === 'true' || s === 'y' || s === '예' || s === 'on';
+}
+
+/** 마감일까지 남은 날 (오늘 0, 지났으면 음수, 없으면 null) */
+function daysLeft(deadline, today) {
+  var d = String(deadline || '').slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return null;
+  var t = String(today || todayStr()).slice(0, 10);
+  var a = Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10));
+  var b = Date.UTC(+t.slice(0, 4), +t.slice(5, 7) - 1, +t.slice(8, 10));
+  return Math.round((a - b) / 86400000);
+}
+
+function parseAttach(raw) {
+  var s = String(raw || '').trim();
+  if (!s) return [];
+  try {
+    var a = JSON.parse(s);
+    return Array.isArray(a) ? a.filter(function (x) { return x && x.id; }) : [];
+  } catch (e) { return []; }
+}
+function attachJson(list) { return JSON.stringify(list || []); }
+
+function kindOf(name, mime) {
+  var m = String(mime || ''), n = String(name || '');
+  if (m.indexOf('image/') === 0) return 'image';
+  if (/pdf/i.test(m) || /\.pdf$/i.test(n)) return 'pdf';
+  return 'file';
+}
+
+/** 상세용 첨부 목록 — 앞 6개의 사진·PDF는 작은 미리보기를 함께 준다 */
+function attachList(v, map) {
+  var list = parseAttach(cell(v, map, '첨부'));
+  if (!list.length) {
+    var fid = cell(v, map, '파일ID');
+    if (fid) list = [{ id: fid, name: cell(v, map, '파일명') || '첨부', mime: '', size: 0 }];
+  }
+  var out = [];
+  for (var i = 0; i < list.length; i++) {
+    var f = list[i];
+    var kind = kindOf(f.name, f.mime);
+    out.push({
+      id: f.id, name: f.name || '첨부', mime: f.mime || '', size: Number(f.size || 0), kind: kind,
+      thumb: (i < 6 && kind !== 'file') ? thumbData(f.id, 360) : ''
+    });
+  }
+  return out;
+}
+
+/** 공지·마감·회사·중요도 칸을 한 번에 채운다 (공지·고정은 대표님만) */
+function applyMeta(row, map, p, role, sh) {
+  function set(col, val) { if (map[col]) sh.getRange(row, map[col]).setValue(val); }
+  if (p.company !== undefined) set('회사', String(p.company || '').trim().slice(0, 30));
+  if (p.deadline !== undefined) set('마감일', String(p.deadline || '').slice(0, 10));
+  if (p.start !== undefined) set('시작일', String(p.start || '').slice(0, 10));
+  if (p.monthly !== undefined) set('매월', String(p.monthly || '').replace(/[^0-9]/g, '').slice(0, 2));
+  if (p.importance !== undefined) set('중요도', Math.max(0, Math.min(3, parseInt(p.importance || '0', 10) || 0)));
+  var priv = (p['private'] !== undefined ? p['private'] : p.priv);
+  if (priv !== undefined) set('비공개', isOn(priv) ? 1 : 0);
+  if (role === 'master') {
+    if (p.notice !== undefined) set('공지', isOn(p.notice) ? 1 : 0);
+    if (p.pinned !== undefined) set('고정', isOn(p.pinned) ? 1 : 0);
+  }
+}
+
+/** 첨부 한 개 올리기 — 글을 먼저 올린 뒤 파일을 하나씩 차례로 붙인다 */
+function attach(p, role) {
+  var id = String(p.id || '');
+  var found = findItem(id);
+  if (!found) return { ok: false, error: 'not_found' };
+  var sh = itemsSheet(), map = found.data.map, row = found.hit.row, v = found.hit.v;
+  if (role !== 'master' && String(cell(v, map, '작성자')).trim() !== String(p.author || '').trim()) {
+    return { ok: false, error: 'forbidden', message: '내가 쓴 글에만 파일을 붙일 수 있습니다.' };
+  }
+  var list = parseAttach(cell(v, map, '첨부'));
+  if (list.length >= MAX_FILES) {
+    return { ok: false, error: 'too_many_files', message: '한 글에 파일을 ' + MAX_FILES + '개까지 올릴 수 있습니다.' };
+  }
+
+  var b64 = String(p.data || '').replace(/^data:[^,]+,/, '');
+  var bytes;
+  try { bytes = Utilities.base64Decode(b64); } catch (e) { return { ok: false, error: 'bad_base64' }; }
+  if (!bytes.length) return { ok: false, error: 'empty' };
+  if (bytes.length > MAX_FILE_BYTES) {
+    return { ok: false, error: 'too_large',
+             message: '한 파일 ' + Math.round(MAX_FILE_BYTES / 1048576) + 'MB까지 올릴 수 있습니다. 압축하거나 나눠 올려 주세요.' };
+  }
+
+  var name = String(p.name || '').trim() || ('첨부_' + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyyMMdd_HHmmss'));
+  var mime = String(p.mime || '').trim() || 'application/octet-stream';
+  var file = DriveApp.getFolderById(INBOX_ID).createFile(Utilities.newBlob(bytes, mime, name));
+  var fid = file.getId();
+  var entry = { id: fid, name: name, mime: mime, size: bytes.length, kind: kindOf(name, mime) };
+  list.push(entry);
+  sh.getRange(row, map['첨부']).setValue(attachJson(list));
+
+  /* 첫 파일이면 옛 칸(파일ID·파일명·썸네일·유형)도 채워 둔다 */
+  var thumbId = '';
+  if (p.thumb) { try { thumbId = saveB64Image(fid + '_t', p.thumb); } catch (e2) {} }
+  if (!thumbId && entry.kind !== 'file') { try { thumbId = makeThumbFile(fid, fid); } catch (e3) {} }
+  if (!cell(v, map, '파일ID')) {
+    sh.getRange(row, map['파일ID']).setValue(fid);
+    sh.getRange(row, map['파일명']).setValue(name);
+    if (thumbId && map['썸네일']) sh.getRange(row, map['썸네일']).setValue(thumbId);
+    if (map['유형'] && !cell(v, map, '유형')) {
+      sh.getRange(row, map['유형']).setValue(entry.kind === 'image' ? '이미지' : (entry.kind === 'pdf' ? 'PDF' : '파일'));
+    }
+  }
+  /* 첫 PDF에서 읽은 글자 → OCR 칸(검색용) */
+  var text = String(p.text || '').trim();
+  if (text && !cell(v, map, 'OCR텍스트') && map['OCR텍스트']) {
+    sh.getRange(row, map['OCR텍스트']).setValue(text.slice(0, MAX_OCR_CHARS));
+  }
+  return { ok: true, id: id, n: list.length,
+           attachment: { id: fid, name: name, mime: mime, size: bytes.length, kind: entry.kind } };
+}
+
+function detachFile(p, role) {
+  var id = String(p.id || ''), fileId = String(p.fileId || '');
+  if (!id || !fileId) return { ok: false, error: 'no_id' };
+  var found = findItem(id);
+  if (!found) return { ok: false, error: 'not_found' };
+  var sh = itemsSheet(), map = found.data.map, row = found.hit.row, v = found.hit.v;
+  if (role !== 'master' && String(cell(v, map, '작성자')).trim() !== String(p.author || '').trim()) {
+    return { ok: false, error: 'forbidden' };
+  }
+  var list = parseAttach(cell(v, map, '첨부')).filter(function (x) { return String(x.id) !== fileId; });
+  sh.getRange(row, map['첨부']).setValue(attachJson(list));
+  hardDelete(fileId);
+  return { ok: true, id: id, n: list.length };
+}
+
+/** 첨부 원본 — 비밀번호를 아는 사람이면 드라이브 권한 없이도 받는다 */
+function fileData(p, role) {
+  var fileId = String(p.fileId || '');
+  if (!fileId) return { ok: false, error: 'no_file' };
+  try {
+    var f = DriveApp.getFileById(fileId);
+    var blob = f.getBlob();
+    var bytes = blob.getBytes();
+    if (bytes.length > 30 * 1024 * 1024) {
+      return { ok: false, error: 'too_large', message: '30MB가 넘는 파일은 앱에서 바로 열 수 없습니다. 드라이브에서 받아 주세요.' };
+    }
+    return {
+      ok: true, name: f.getName(), mime: blob.getContentType(), size: bytes.length,
+      dataUrl: 'data:' + blob.getContentType() + ';base64,' + Utilities.base64Encode(bytes)
+    };
+  } catch (e) {
+    return { ok: false, error: 'no_file', message: '파일을 열지 못했습니다.' };
+  }
+}
+
+/** 조회수 +1 (앱이 세션마다 한 번만 부른다) */
+function addView(p, role) {
+  var id = String(p.id || '');
+  if (!id) return { ok: false, error: 'no_id' };
+  var found = findItem(id);
+  if (!found) return { ok: false, error: 'not_found' };
+  var sh = itemsSheet(), map = found.data.map, row = found.hit.row;
+  var n = (parseInt(cell(found.hit.v, map, '조회수') || '0', 10) || 0) + 1;
+  if (map['조회수']) sh.getRange(row, map['조회수']).setValue(n);
+  return { ok: true, id: id, views: n };
+}
+
+/** 맨 위 고정 — 대표님만 */
+function setPin(p, role) {
+  var deny = masterOnly(role); if (deny) return deny;
+  var id = String(p.id || '');
+  if (!id) return { ok: false, error: 'no_id' };
+  var sh = itemsSheet(), map = colMap(sh), row = rowOfId(sh, map, id);
+  if (row < 0) return { ok: false, error: 'not_found' };
+  if (map['고정']) sh.getRange(row, map['고정']).setValue((isOn(p.pinned) || isOn(p.notice)) ? 1 : 0);
+  if (p.notice !== undefined && map['공지']) sh.getRange(row, map['공지']).setValue(isOn(p.notice) ? 1 : 0);
+  if (map['수정시각']) sh.getRange(row, map['수정시각']).setValue(nowStr());
+  return { ok: true, id: id, pinned: (isOn(p.pinned) || isOn(p.notice)) ? 1 : 0 };
+}
+
 /* ---------------------------------------------------------------- 유형 */
 
 function itemType(declared, fileId, fileName, url) {
@@ -717,7 +1033,25 @@ function itemType(declared, fileId, fileName, url) {
  *  - 링크 : url  (og 미리보기를 읽어 카드로)
  * 작성자·카테고리는 필수는 아니지만 넣는 것을 권장한다.
  */
+/* 새 자료 등록 — 앞에서 권한을 확인하고, 등록 뒤 공지·마감·회사 같은 칸을 채운다 */
 function addPost(p, role) {
+  var wantNotice = isOn(p.notice) || isOn(p.pinned);
+  if (wantNotice && role !== 'master') {
+    return { ok: false, error: 'forbidden', message: '공지 등록과 상단 고정은 대표님만 할 수 있습니다.' };
+  }
+  var res = addPostCore(p, role);
+  if (res && res.ok && res.id) {
+    try {
+      var sh = itemsSheet(), map = colMap(sh);
+      var row = rowOfId(sh, map, res.id);
+      if (row > 0) applyMeta(row, map, p, role, sh);
+      res.notice = wantNotice ? 1 : 0;
+    } catch (e) {}
+  }
+  return res;
+}
+
+function addPostCore(p, role) {
   var author = cleanAuthor(p.author, role);
   var title = String(p.title || '').trim().slice(0, 200);
   var body = String(p.body || '').trim().slice(0, MAX_BODY_CHARS);
@@ -1430,15 +1764,237 @@ function geminiAnalyze(fileId) {
   });
 }
 
+
+/* ===================== 📖 노션 업무 매뉴얼 (읽기 전용) ===================== */
+
+function notionToken() { return String(NOTION_TOKEN || '').trim(); }
+function notionOn() { return !!notionToken(); }
+function notionPageUrl() { return 'https://www.notion.so/' + String(notionPageId() || '').replace(/-/g, ''); }
+
+function notionPageId() {
+  var raw = String(NOTION_PAGE_ID || '').trim();
+  if (!raw) return '';
+  var m = raw.match(/([0-9a-fA-F]{32})/);
+  if (m) return m[1];
+  return raw.replace(/-/g, '').replace(/[^0-9a-fA-F]/g, '');
+}
+
+function notionReq(method, path, payload) {
+  var opt = {
+    method: method,
+    headers: {
+      'Authorization': 'Bearer ' + notionToken(),
+      'Notion-Version': NOTION_VERSION,
+      'Content-Type': 'application/json'
+    },
+    muteHttpExceptions: true
+  };
+  if (payload) opt.payload = JSON.stringify(payload);
+  var res = UrlFetchApp.fetch('https://api.notion.com/v1' + path, opt);
+  var body = res.getContentText();
+  var data = null;
+  try { data = JSON.parse(body); } catch (e) {}
+  return { code: res.getResponseCode(), data: data, body: body };
+}
+
+function notionErr(r) {
+  if (r && r.data && r.data.message) return ' · ' + r.data.message;
+  return '';
+}
+
+function nRichText(arr) {
+  if (!arr || !arr.length) return '';
+  var out = '';
+  for (var i = 0; i < arr.length; i++) {
+    var t = arr[i];
+    if (!t) continue;
+    if (t.plain_text) out += String(t.plain_text);
+    else if (t.text && t.text.content) out += String(t.text.content);
+  }
+  return out;
+}
+
+/** 노션 블록 → 화면용 {type, text, checked, url} */
+function nBlock(b) {
+  var type = String(b.type || 'paragraph');
+  var d = b[type] || {};
+  var text = '', url = '';
+  if (type === 'child_page' || type === 'child_database') text = String(d.title || '');
+  else if (type === 'image' || type === 'file' || type === 'pdf' || type === 'video' || type === 'bookmark' || type === 'embed') {
+    url = String(d.url || (d.external && d.external.url) || (d.file && d.file.url) || '');
+    text = nRichText(d.caption);
+  } else if (type === 'divider') { text = ''; }
+  else text = nRichText(d.rich_text || d.text || d.caption || []);
+  return { id: String(b.id || ''), type: type, text: text, url: url, checked: !!d.checked, hasChildren: !!b.has_children };
+}
+
+function nChildren(blockId, maxPages) {
+  var out = [], cursor = null;
+  for (var page = 0; page < (maxPages || 4); page++) {
+    var path = '/blocks/' + blockId + '/children?page_size=100' + (cursor ? ('&start_cursor=' + encodeURIComponent(cursor)) : '');
+    var r = notionReq('get', path, null);
+    if (r.code !== 200 || !r.data || !r.data.results) {
+      return { ok: false, code: r.code, message: '노션을 읽지 못했습니다 (HTTP ' + r.code + ')' + notionErr(r) };
+    }
+    var rs = r.data.results || [];
+    for (var i = 0; i < rs.length; i++) out.push(rs[i]);
+    if (!r.data.has_more || !r.data.next_cursor) break;
+    cursor = r.data.next_cursor;
+  }
+  return { ok: true, results: out };
+}
+
+/** 노션 페이지 찾기 — NOTION_PAGE_ID 가 비면 제목으로 검색 */
+function notionResolvePage() {
+  var id = notionPageId();
+  if (id) return { ok: true, id: id, url: notionPageUrl() };
+  var r = notionReq('post', '/search', {
+    query: MANUAL_PAGE_TITLE, page_size: 10,
+    filter: { property: 'object', value: 'page' }
+  });
+  if (r.code !== 200 || !r.data || !r.data.results) {
+    return { ok: false, message: '노션 페이지를 찾지 못했습니다 (HTTP ' + r.code + ')' + notionErr(r) };
+  }
+  var rs = r.data.results || [];
+  for (var i = 0; i < rs.length; i++) {
+    var t = nRichText((rs[i].properties && rs[i].properties.title && rs[i].properties.title.title) || []);
+    if (t && t.indexOf(MANUAL_PAGE_TITLE) >= 0) {
+      var pid = String(rs[i].id || '').replace(/-/g, '');
+      try { PropertiesService.getScriptProperties().setProperty('NOTION_PAGE_ID_FOUND', pid); } catch (e) {}
+      return { ok: true, id: pid, url: 'https://www.notion.so/' + pid };
+    }
+  }
+  return { ok: false, message: '노션에서 "' + MANUAL_PAGE_TITLE + '" 페이지를 찾지 못했습니다. 페이지에 이 통합을 연결했는지 확인해 주세요.' };
+}
+
+/* 매뉴얼 캐시 — 짧게(마지막 성공본은 시트에 두고, 실패하면 그것을 보여 준다) */
+function manualCacheGet() {
+  try {
+    var sh = manualsSheet(), map = colMap(sh);
+    var t = tableOf(sh, '키');
+    for (var i = 0; i < t.rows.length; i++) {
+      if (cell(t.rows[i].v, map, '키') !== 'manuals') continue;
+      var json = cell(t.rows[i].v, map, 'JSON');
+      return { at: cell(t.rows[i].v, map, '시각'), data: JSON.parse(json || '{}'), row: t.rows[i].row };
+    }
+  } catch (e) {}
+  return null;
+}
+function manualCachePut(obj) {
+  try {
+    var sh = manualsSheet(), map = colMap(sh);
+    var json = JSON.stringify(obj);
+    var hit = manualCacheGet();
+    if (hit && hit.row) {
+      sh.getRange(hit.row, map['시각']).setValue(nowStr());
+      sh.getRange(hit.row, map['JSON']).setValue(json);
+    } else {
+      var row = blankRow(map);
+      row[map['키'] - 1] = 'manuals';
+      row[map['시각'] - 1] = nowStr();
+      row[map['JSON'] - 1] = json;
+      sh.appendRow(row);
+    }
+  } catch (e) {}
+}
+
+/** 매뉴얼 목록 — 노션 페이지의 제목(heading)과 하위 페이지 */
+function readManuals(p) {
+  if (!notionOn()) {
+    return { ok: true, notionConfigured: false, items: [],
+             note: 'Apps Script 의 NOTION_TOKEN 을 채우면 노션 업무 매뉴얼이 여기에 나옵니다.' };
+  }
+  var pageId = notionPageId();
+  if (!pageId) {
+    try { pageId = PropertiesService.getScriptProperties().getProperty('NOTION_PAGE_ID_FOUND') || ''; } catch (e) {}
+  }
+  if (!pageId) {
+    var res = notionResolvePage();
+    if (res.ok) pageId = res.id;
+  }
+  if (!pageId) {
+    var c0 = manualCacheGet();
+    if (c0) return { ok: true, notionConfigured: true, stale: true, cachedAt: c0.at, items: c0.data.items || [], pageUrl: '' };
+    return { ok: false, error: 'not_found', message: '노션 페이지를 찾지 못했습니다.' };
+  }
+
+  var got = nChildren(pageId, 4);
+  if (!got.ok) {
+    var c = manualCacheGet();
+    if (c) return { ok: true, notionConfigured: true, stale: true, cachedAt: c.at,
+                    items: c.data.items || [], pageUrl: 'https://www.notion.so/' + pageId };
+    return { ok: false, error: 'notion_error', message: got.message };
+  }
+
+  var items = [], cur = null, preface = null;
+  for (var i = 0; i < got.results.length; i++) {
+    var b = nBlock(got.results[i]);
+    if (b.type === 'heading_1' || b.type === 'heading_2' || b.type === 'heading_3' || b.type === 'child_page') {
+      cur = { id: b.id, title: b.text || '(제목 없음)', kind: b.type === 'child_page' ? 'page' : 'heading', blocks: [] };
+      items.push(cur);
+      continue;
+    }
+    if (!cur) {
+      if (!preface) { preface = { id: 'preface', title: '머리말', kind: 'heading', blocks: [] }; items.push(preface); }
+      cur = preface;
+    }
+    cur.blocks.push({ type: b.type, text: b.text, url: b.url, checked: b.checked });
+  }
+
+  var outItems = items.map(function (it) {
+    var preview = '';
+    for (var k = 0; k < it.blocks.length; k++) {
+      if (it.blocks[k].text) { preview += (preview ? ' ' : '') + it.blocks[k].text; }
+      if (preview.length > 90) break;
+    }
+    return { id: it.id, title: it.title, kind: it.kind, count: it.blocks.length, preview: preview.slice(0, 90), blocks: it.blocks };
+  });
+
+  manualCachePut({ items: outItems });
+  return { ok: true, notionConfigured: true, stale: false, cachedAt: nowStr(),
+           pageId: pageId, pageUrl: 'https://www.notion.so/' + pageId, items: outItems };
+}
+
+/** 매뉴얼 하나의 본문 — 하위 페이지면 그 페이지를, 제목이면 저장해 둔 아래 블록을 */
+function readManualBlocks(p) {
+  var id = String(p.id || '');
+  if (!id) return { ok: false, error: 'no_id' };
+  if (!notionOn()) return { ok: false, error: 'notion_off', message: '노션 연동 전입니다.' };
+
+  var c = manualCacheGet();
+  var hit = null;
+  if (c && c.data && c.data.items) {
+    for (var i = 0; i < c.data.items.length; i++) if (String(c.data.items[i].id) === id) { hit = c.data.items[i]; break; }
+  }
+
+  /* 하위 페이지는 그 페이지의 블록을 읽는다 */
+  var got = nChildren(id, 4);
+  if (got.ok && got.results && got.results.length) {
+    var blocks = [];
+    for (var j = 0; j < got.results.length; j++) {
+      var b = nBlock(got.results[j]);
+      blocks.push({ type: b.type, text: b.text, url: b.url, checked: b.checked });
+    }
+    return { ok: true, title: (hit && hit.title) || '', blocks: blocks, stale: false, cachedAt: nowStr() };
+  }
+  if (hit) {
+    return { ok: true, title: hit.title, blocks: hit.blocks || [], stale: !got.ok, cachedAt: (c && c.at) || '',
+             note: got.ok ? '' : '노션에 연결하지 못해 마지막으로 받아 둔 내용입니다.' };
+  }
+  return { ok: false, error: 'not_found', message: got.message || '매뉴얼을 찾지 못했습니다.' };
+}
+
 /* ---------------------------------------------------------------- 진단용 */
 function setupCheck() {
-  var sh = itemsSheet(); commentsSheet(); linksSheet();
+  var sh = itemsSheet(); commentsSheet(); linksSheet(); manualsSheet();
   var out2 = [];
   out2.push('시트: ' + ss().getName());
   out2.push('드라이브 폴더: ' + DriveApp.getFolderById(INBOX_ID).getName());
   out2.push('자료 행: ' + Math.max(0, sh.getLastRow() - 1));
   out2.push('카테고리: ' + CATEGORIES.join(' · '));
   out2.push('Gemini 키: ' + (getKey() ? '있음' : '없음'));
+  out2.push('노션 매뉴얼: ' + (notionOn() ? ('토큰 있음 · 페이지 ' + (notionPageId() || '(제목으로 찾기: ' + MANUAL_PAGE_TITLE + ')')) : '연동 전 (NOTION_TOKEN 비어 있음)'));
+  out2.push('한 파일 상한: ' + Math.round(MAX_FILE_BYTES / 1048576) + 'MB · 한 글 파일 수: ' + MAX_FILES);
   out2.push('비밀번호 설정: ' + (configured() ? 'OK (팀원·마스터 분리됨)' : '★ 아직 안 됨 — MEMBER_PASSCODE / MASTER_PASSCODE 를 본인 값으로 바꾸세요'));
   out2.push('버전 ' + VERSION);
   Logger.log(out2.join('\n'));

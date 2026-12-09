@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>자료실</title>
-<meta name="description" content="프라임에셋 팀 자료실 — 영업자료·보상/청구·상품/시책·업무가이드를 한 곳에 모아 두는 게시판." />
+<meta name="description" content="프라임에셋 팀 자료실 — 공지·게시판(교육·보상·회사소식·상품/인수기준)·업무 매뉴얼을 한 곳에." />
 <meta name="theme-color" content="#FBF8F2" />
 <meta name="color-scheme" content="light" />
 <meta name="robots" content="noindex, nofollow" />
@@ -22,6 +22,7 @@
   --accent:#2F6B5E; --accent-dark:#215046; --accent-soft:#E5F0EB;
   --master:#8A5B12; --master-soft:#FBF1DE;
   --danger:#A3443B; --danger-soft:#FBEDEA;
+  --warn:#9A5A12; --warn-soft:#FDF2E1;
   --shadow:0 8px 22px rgba(72,60,40,.07);
   --shadow-lift:0 16px 34px rgba(72,60,40,.15);
   --r:16px;
@@ -67,6 +68,16 @@ html.embed .topbar{padding-top:8px}
 }
 .rolebadge.master{background:var(--master-soft);border-color:#E4C892;color:var(--master);font-weight:700}
 .rolebadge.member{background:var(--accent-soft);border-color:#BBD8CC;color:var(--accent-dark);font-weight:700}
+
+/* 구역 탭 */
+.zonetabs{display:flex;gap:4px;margin-top:9px;background:var(--paper-deep);padding:3px;border-radius:12px;border:1px solid var(--line-soft)}
+.zonetabs button{
+  flex:1; border:0; background:transparent; border-radius:9px; padding:7px 4px; font-size:13.5px;
+  color:var(--muted); cursor:pointer; font-weight:700; white-space:nowrap;
+}
+.zonetabs button.on{background:var(--card); color:var(--accent-dark); box-shadow:0 2px 8px rgba(72,60,40,.08)}
+.zonetabs button .n{font-size:10.5px;color:var(--faint);font-weight:400;margin-left:2px}
+
 .searchrow{margin-top:9px;position:relative}
 .searchrow input{
   width:100%; padding:11px 38px 11px 14px; border-radius:13px; border:1px solid var(--line);
@@ -82,6 +93,16 @@ html.embed .topbar{padding-top:8px}
 }
 .chip.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-dark);font-weight:700}
 .chip .n{color:var(--faint);font-size:11px;margin-left:3px;font-weight:400}
+.chip.sm{padding:4px 10px;font-size:12px}
+
+/* 도구 줄 (보기/정렬/묶기) */
+.toolbar{display:flex;gap:6px;align-items:center;margin-top:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:1px}
+.toolbar::-webkit-scrollbar{display:none}
+.seg{display:inline-flex;border:1px solid var(--line);background:var(--card);border-radius:10px;overflow:hidden;flex:0 0 auto}
+.seg button{border:0;background:transparent;padding:5px 9px;font-size:12px;color:var(--muted);cursor:pointer;white-space:nowrap}
+.seg button.on{background:var(--accent-soft);color:var(--accent-dark);font-weight:700}
+.tgl{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:5px 9px;font-size:12px;color:var(--muted);cursor:pointer;white-space:nowrap;flex:0 0 auto}
+.tgl.on{background:var(--master-soft);border-color:#E4C892;color:var(--master);font-weight:700}
 
 /* ---------- 본문 배치 ---------- */
 main.layout{display:block;padding:12px 12px 90px;max-width:1180px;margin:0 auto}
@@ -92,8 +113,8 @@ main.layout{display:block;padding:12px 12px 90px;max-width:1180px;margin:0 auto}
   overflow:auto; padding:0 0 calc(40px + env(safe-area-inset-bottom)); box-shadow:var(--shadow-lift);
 }
 @media(min-width:1000px){
-  main.layout{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:16px;align-items:start;padding:16px 18px 40px}
-  .detailcol{display:block;position:sticky;top:126px;height:calc(100vh - 146px);overflow:auto;
+  main.layout{display:grid;grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr);gap:16px;align-items:start;padding:16px 18px 40px}
+  .detailcol{display:block;position:sticky;top:150px;height:calc(100vh - 170px);overflow:auto;
     border:1px solid var(--line);border-radius:var(--r);background:var(--card);box-shadow:var(--shadow);padding:0 0 26px}
   .detailcol.open{position:sticky;inset:auto;box-shadow:var(--shadow)}
 }
@@ -108,6 +129,9 @@ main.layout{display:block;padding:12px 12px 90px;max-width:1180px;margin:0 auto}
   font-size:13px; padding:7px 12px; cursor:pointer; font-weight:700; white-space:nowrap;
 }
 .writebtn:active{transform:scale(.97)}
+.writebtn:disabled{background:var(--paper-deep);border-color:var(--line);color:var(--faint);cursor:default}
+#btnWrite{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+#btnWrite:disabled{background:var(--paper-deep);border-color:var(--line);color:var(--faint)}
 .notice{
   border:1px dashed var(--line); border-radius:12px; background:#FFFDF8; color:var(--muted);
   font-size:12.5px; padding:9px 11px; margin-bottom:10px;
@@ -119,11 +143,12 @@ main.layout{display:block;padding:12px 12px 90px;max-width:1180px;margin:0 auto}
 }
 .post:active{transform:scale(.995)}
 .post.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft),var(--shadow)}
+.post.pinned{border-left:3px solid var(--master)}
+.post.mine{border-color:#BBD8CC}
 .post-grid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start}
 .post-line{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11.5px;color:var(--muted)}
 .cat{color:var(--accent-dark);font-weight:700}
-.cat.c1{color:#2F6B5E}.cat.c2{color:#8A5B12}.cat.c3{color:#7A4B8A}.cat.c4{color:#2E5C8A}.cat.c5{color:#7C7468}
-.tbadge{border:1px solid var(--line);border-radius:6px;padding:1px 5px;font-size:10.5px;color:var(--faint)}
+.cat.k1{color:#2F6B5E}.cat.k2{color:#8A5B12}.cat.k3{color:#2E5C8A}.cat.k4{color:#7A4B8A}.cat.k5{color:#6E5A3A}.cat.k6{color:#7C7468}
 .post-title{font-family:var(--title);font-weight:700;font-size:16px;line-height:1.42;margin:4px 0 5px;color:var(--ink);word-break:keep-all}
 .post-sum{font-size:13px;color:var(--ink-soft);line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .post-foot{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:11.5px;color:var(--faint);flex-wrap:wrap}
@@ -132,6 +157,49 @@ main.layout{display:block;padding:12px 12px 90px;max-width:1180px;margin:0 auto}
 .post-thumb.none{display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--faint)}
 .empty{padding:44px 18px;text-align:center;color:var(--muted);font-size:14px}
 #loading{padding:18px;text-align:center;color:var(--faint);font-size:13px}
+
+/* 배지 */
+.b{display:inline-flex;align-items:center;gap:3px;border-radius:6px;padding:1px 6px;font-size:10.5px;line-height:1.7;border:1px solid var(--line);color:var(--muted);background:var(--card);white-space:nowrap}
+.b-co{background:#F2F5FA;border-color:#D6E0EE;color:#2E5C8A;font-weight:700}
+.b-pin{background:var(--master-soft);border-color:#E4C892;color:var(--master);font-weight:700}
+.b-dday{background:var(--accent-soft);border-color:#BBD8CC;color:var(--accent-dark);font-weight:700}
+.b-dday.soon{background:var(--warn-soft);border-color:#EDD3A8;color:var(--warn)}
+.b-dday.today{background:var(--danger-soft);border-color:#E9B9B2;color:var(--danger)}
+.b-dday.past{background:#F1EEE8;border-color:var(--line);color:var(--faint);font-weight:400}
+.b-star{color:#B8860B;border-color:#EBD9A8;background:#FFFBF0;letter-spacing:-1px}
+.b-new{background:var(--danger-soft);border-color:#E9B9B2;color:var(--danger);font-weight:700}
+.b-lock{background:#F1EEE8;color:var(--muted)}
+
+/* 게시판 표 */
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card);box-shadow:var(--shadow)}
+table.board{width:100%;border-collapse:collapse;font-size:12.5px;min-width:640px}
+table.board th{
+  text-align:left;font-weight:700;color:var(--muted);background:var(--paper-deep);
+  padding:8px 9px;border-bottom:1px solid var(--line);font-size:11.5px;white-space:nowrap;position:sticky;top:0;
+}
+table.board td{padding:8px 9px;border-bottom:1px solid var(--line-soft);vertical-align:middle}
+table.board tr:last-child td{border-bottom:0}
+table.board tr.row{cursor:pointer}
+table.board tr.row:hover td{background:#FCFAF5}
+table.board tr.row.on td{background:var(--accent-soft)}
+table.board tr.pinned td{background:#FFFCF3}
+table.board td.t{max-width:430px}
+table.board .tt{display:block;font-weight:700;color:var(--ink);font-size:13.5px;line-height:1.4;word-break:keep-all}
+table.board .tt .cnum{color:var(--accent);font-weight:700;font-size:11.5px;margin-left:3px}
+table.board tr.past td{opacity:.55}
+table.board .nowrap{white-space:nowrap}
+@media(max-width:760px){
+  table.board{min-width:0;table-layout:fixed;width:100%}
+  table.board .c-no,table.board .c-who,table.board .c-date,table.board .c-view,table.board .c-imp{display:none}
+  table.board th.c-co,table.board td.c-co{width:62px;padding:8px 5px}
+  table.board th.c-due,table.board td.c-due{width:42px;padding:8px 4px;font-size:11.5px}
+  table.board th.c-left,table.board td.c-left{width:58px;padding:8px 4px}
+  table.board th,table.board td{padding:8px 5px}
+  table.board td.t{max-width:none;width:auto}
+  table.board .tt{font-size:12.5px;line-height:1.42}
+  table.board .b{padding:0 4px;font-size:10px}
+  table.board td.c-co .b{max-width:58px;overflow:hidden;text-overflow:ellipsis;display:inline-block;vertical-align:middle}
+}
 
 /* ---------- 사이드(태그·작성자) ---------- */
 .foldbox{border:1px solid var(--line);border-radius:13px;background:var(--card);margin-bottom:10px;overflow:hidden}
@@ -163,8 +231,14 @@ main.layout{display:block;padding:12px 12px 90px;max-width:1180px;margin:0 auto}
 .btn.small{padding:5px 9px;font-size:12px}
 .btn:disabled{opacity:.5}
 .dbody{font-size:15.5px;line-height:1.86;color:var(--ink);white-space:pre-wrap;word-break:break-word;margin:2px 0 4px}
-.attach{margin:12px 0 4px}
-.attach img{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);display:block;background:var(--paper-deep)}
+.attach{margin:6px 0 4px;display:flex;flex-direction:column;gap:8px}
+.filecard{border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
+.filecard .fimg{display:block;width:100%;max-height:360px;object-fit:contain;background:var(--paper-deep)}
+.filecard .frow{display:flex;align-items:center;gap:8px;padding:9px 11px;font-size:12.5px;color:var(--ink-soft);flex-wrap:wrap}
+.filecard .frow .ic{font-size:17px}
+.filecard .frow .fn{font-weight:700;word-break:break-all}
+.filecard .frow .fs{color:var(--faint);font-size:11.5px}
+.filecard .frow .sp{flex:1}
 .attach .pdfbox{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--paper-deep)}
 .attach .pdfbox canvas{display:block;width:100%;height:auto}
 .attach .pdfname{display:flex;align-items:center;gap:8px;padding:9px 11px;font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);background:var(--card);flex-wrap:wrap}
@@ -194,22 +268,54 @@ main.layout{display:block;padding:12px 12px 90px;max-width:1180px;margin:0 auto}
 .pickres .r .rs{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
 .pickres .r.done{opacity:.55}
 
+/* 페이지 넘김 */
+.pager{display:flex;align-items:center;justify-content:center;gap:5px;margin:14px 0 4px;flex-wrap:wrap}
+.pager button{border:1px solid var(--line);background:var(--card);border-radius:9px;min-width:32px;height:32px;font-size:12.5px;color:var(--ink-soft);cursor:pointer;padding:0 8px}
+.pager button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.pager button:disabled{opacity:.4}
+
+/* 묶음 제목 */
+.grouphead{display:flex;align-items:center;gap:7px;margin:14px 2px 7px;font-size:12.5px;color:var(--ink-soft);font-weight:700}
+.grouphead .ln{flex:1;height:1px;background:var(--line-soft)}
+.grouphead .n{font-weight:400;color:var(--faint)}
+
+/* 매뉴얼 */
+.manual{padding:2px 0 0}
+.mitem{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;margin-bottom:8px;cursor:pointer;font-family:inherit;box-shadow:var(--shadow)}
+.mitem .mt{font-size:15px;font-weight:700;color:var(--ink);font-family:var(--title);line-height:1.4}
+.mitem .ms{font-size:12.5px;color:var(--muted);margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mitem .mk{font-size:10.5px;color:var(--faint)}
+.mblock{font-size:14.5px;line-height:1.85;color:var(--ink);white-space:pre-wrap;word-break:break-word;margin:0 0 7px}
+.mblock.h{font-family:var(--title);font-weight:700;font-size:17px;margin:18px 0 8px;padding-top:2px}
+.mblock.h2{font-size:15.5px;margin-top:14px;color:var(--accent-dark)}
+.mblock.li{padding-left:14px;position:relative}
+.mblock.li::before{content:'·';position:absolute;left:3px;color:var(--faint)}
+.mblock.quote{border-left:3px solid var(--line);padding-left:10px;color:var(--ink-soft)}
+.mblock.code{background:var(--paper-deep);border:1px solid var(--line-soft);border-radius:8px;padding:9px 10px;font-size:13px}
+.stale-note{border:1px solid #EDD3A8;background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:7px 10px;font-size:12px;margin-bottom:10px}
+.offcard{border:1px dashed var(--line);background:#FFFDF8;border-radius:14px;padding:22px 16px;text-align:center;color:var(--muted);font-size:13.5px;line-height:1.75}
+.offcard b{color:var(--ink-soft)}
+.offcard code{background:var(--paper-deep);border:1px solid var(--line-soft);border-radius:5px;padding:1px 5px;font-size:12px}
+
 /* ---------- 시트(모달) ---------- */
 .sheet{position:fixed;inset:0;z-index:95;background:rgba(44,40,34,.45);display:flex;align-items:flex-end;justify-content:center;padding:0}
 @media(min-width:720px){.sheet{align-items:center;padding:20px}}
 .sheet .box{
-  background:var(--paper); width:100%; max-width:560px; max-height:92vh; overflow:auto;
+  background:var(--paper); width:100%; max-width:600px; max-height:92vh; overflow:auto;
   border-radius:18px 18px 0 0; padding:16px 16px calc(18px + env(safe-area-inset-bottom)); box-shadow:var(--shadow-lift);
 }
 @media(min-width:720px){.sheet .box{border-radius:18px}}
 .sheet h3{font-size:17px;margin-bottom:10px}
 .sheet label{display:block;font-size:12.5px;color:var(--muted);margin:10px 0 5px}
-.sheet input[type=text],.sheet input[type=url],.sheet input[type=password],.sheet textarea,.sheet select{
+.sheet label .req{color:var(--danger)}
+.sheet input[type=text],.sheet input[type=url],.sheet input[type=password],.sheet input[type=date],.sheet input[type=number],.sheet textarea,.sheet select{
   width:100%; border:1px solid var(--line); border-radius:11px; padding:10px 12px; font-family:inherit;
   font-size:14.5px; background:var(--card); color:var(--ink);
 }
 .sheet textarea{min-height:130px;resize:vertical;line-height:1.7}
 .catpick{display:flex;flex-wrap:wrap;gap:6px}
+.row2{display:flex;gap:8px;flex-wrap:wrap}
+.row2>div{flex:1;min-width:130px}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .hint{font-size:12px;color:var(--muted);line-height:1.65;margin-top:8px}
 .filelabel{
@@ -219,8 +325,11 @@ main.layout{display:block;padding:12px 12px 90px;max-width:1180px;margin:0 auto}
 .filelabel .ic{font-size:20px}
 .filelabel input{display:none}
 .prog{font-size:12px;color:var(--accent-dark);margin-top:8px;min-height:16px}
-.pv{display:flex;gap:8px;align-items:center;margin-top:8px}
-.pv img{width:64px;height:64px;object-fit:cover;border-radius:9px;border:1px solid var(--line)}
+.pv{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.pv .fitem{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);border-radius:9px;padding:5px 8px;font-size:12px;max-width:100%}
+.pv .fitem img{width:40px;height:40px;object-fit:cover;border-radius:6px}
+.pv .fitem .nm{max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pv .fitem button{border:0;background:none;color:var(--faint);cursor:pointer;font-size:14px}
 
 #toast{
   position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);z-index:120;
@@ -241,29 +350,35 @@ main.layout{display:block;padding:12px 12px 90px;max-width:1180px;margin:0 auto}
     <span class="spacer"></span>
     <button class="iconbtn" id="btnReload" title="새로고침">⟳</button>
     <button class="iconbtn" id="btnGear" title="설정">⚙</button>
-    <button class="iconbtn" id="btnWrite" title="새 글 쓰기" style="background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700">✏️ 글쓰기</button>
+    <button class="iconbtn" id="btnWrite" title="새 글 쓰기">✏️ 쓰기</button>
   </div>
+  <nav class="zonetabs" id="zoneTabs" role="tablist">
+    <button type="button" data-zone="notice" role="tab">📢 공지<span class="n" id="nNotice"></span></button>
+    <button type="button" data-zone="board" role="tab">🗂 게시판<span class="n" id="nBoard"></span></button>
+    <button type="button" data-zone="manual" role="tab">📖 매뉴얼</button>
+  </nav>
   <div class="searchrow">
-    <input id="q" type="search" inputmode="search" placeholder="제목·본문·태그·사진 속 글자까지 찾기" autocomplete="off" />
+    <input id="q" type="search" inputmode="search" placeholder="제목·본문·작성자·태그 찾기" autocomplete="off" />
     <button class="clear" id="qClear" hidden>×</button>
   </div>
+  <div class="chipbar" id="coBar"></div>
   <div class="chipbar" id="catBar"></div>
-  <div class="chipbar" id="typeBar" hidden></div>
+  <div class="toolbar" id="toolbar"></div>
 </header>
 
 <main class="layout">
   <section class="listcol">
     <div class="listhead">
-      <h2 id="listTitle">전체</h2>
+      <h2 id="listTitle">공지</h2>
       <span class="cnt" id="listCount"></span>
       <span class="grow"></span>
-      <button class="writebtn" id="btnWrite2" type="button">＋ 새 글</button>
+      <button class="writebtn" id="btnWrite2" type="button">＋ 글쓰기</button>
     </div>
     <div id="notice"></div>
     <div id="list"></div>
     <div id="listEmpty" class="empty" hidden></div>
     <div id="loading" hidden>불러오는 중…</div>
-    <div id="sentinel" style="height:18px"></div>
+    <div id="pager" class="pager"></div>
   </section>
 
   <section class="detailcol" id="detail">
@@ -277,11 +392,11 @@ main.layout{display:block;padding:12px 12px 90px;max-width:1180px;margin:0 auto}
 
 <script>
 /* ============================================================
-   📚 자료실 v1.0.0 — 팀 공유 게시판
-   글·사진·PDF·링크를 올리면 Gemini가 제목·요약·태그를 붙이고,
-   사진·PDF 속 글자(OCR)로도 찾습니다.
+   📚 자료실 v2.0.0 — 공지 · 게시판 · 업무 매뉴얼
+   글·사진·PDF·파일을 여러 개 올리고, 공지로 띄우고, 마감일과
+   남은 날짜(D-9)를 한눈에 봅니다. 매뉴얼은 노션에서 읽어 옵니다.
    ============================================================ */
-var VERSION = '1.0.0';
+var VERSION = '2.0.0';
 var BUILD = '2026-12-09';
 /* 피클 미니앱 판은 중계 서버를 직접 부르지 못해(페이지가 네트워크에서 막힘)
    같은 폴더의 app.py(api/relay)를 거칩니다. 웹 라이브러리 판은 false. */
@@ -293,6 +408,16 @@ try { var rawCfg = localStorage.getItem(CFG_KEY); if (rawCfg) { var o = JSON.par
 function saveCfg(){ try { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); } catch (e) {} }
 function hasConn(){ return !!(cfg.url && cfg.passcode); }
 function isMaster(){ return cfg.role === 'master'; }
+
+/* ---------- 기준값 ---------- */
+/* 말머리 — 자유 분류. 늘리려면 여기와 Apps Script 의 CATEGORIES 를 같이 고친다. */
+var CATS = ['상품·인수기준', '보상', '회사소식', '교육', '양식', '기타'];
+var LEGACY_CAT = { '영업자료':'교육', '보상/청구':'보상', '상품/시책':'상품·인수기준', '업무가이드':'교육' };
+var COMPANIES = ['KB손보','메리츠화재','삼성화재','DB손보','현대해상','한화손보','롯데손보','흥국화재','농협손보',
+                 '교보생명','삼성생명','한화생명','신한라이프','KB라이프','라이나생명','동양생명','기타'];
+var LINE_TAGS = ['자동차','운전자','화재','간병','암','실손','연금·저축','종합'];
+var MAX_FILES = 10;
+var MAX_FILE_MB = 20;
 
 /* ---------- 통신 ---------- */
 function withTimeout(url, opt, ms){
@@ -320,17 +445,19 @@ function withTimeout(url, opt, ms){
 var ERR_KO = {
   unauthorized: '비밀번호가 맞지 않습니다',
   too_many_tries: '비밀번호를 여러 번 틀려 잠시 잠겼습니다 · 1~2분 뒤 다시 시도해 주세요',
-  forbidden: '마스터 모드에서만 할 수 있습니다',
+  forbidden: '권한이 없습니다 (공지·고정은 대표님만, 수정·삭제는 작성자와 대표님만)',
   not_configured: '서버 코드의 비밀번호 설정이 아직 끝나지 않았습니다',
   not_found: '자료를 찾지 못했습니다',
-  too_large: '파일이 너무 큽니다(20MB까지)',
+  too_large: '파일이 너무 큽니다(한 개 ' + MAX_FILE_MB + 'MB까지)',
+  too_many_files: '한 글에 파일을 ' + MAX_FILES + '개까지 올릴 수 있습니다',
   empty: '넣을 내용이 없습니다',
   bad_base64: '파일을 읽지 못했습니다',
   no_file: '원본 파일이 없습니다',
   no_id: '자료 번호가 없습니다',
   no_key: 'Gemini 키가 없습니다',
   private_host: '내부 주소는 넣을 수 없습니다',
-  use_post: '주소에 비밀번호를 넣지 마세요'
+  use_post: '주소에 비밀번호를 넣지 마세요',
+  notion_off: '노션 연동 전입니다'
 };
 
 /** 중계 웹앱 호출 — 비밀번호는 POST 본문으로만 보냅니다.
@@ -362,18 +489,47 @@ function el(tag, cls, html){ var n = document.createElement(tag); if (cls) n.cla
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
 var toastTimer = null;
 function toast(msg){ var t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.classList.remove('on'); }, 3000); }
-function fmtBytes(n){ return n > 1048576 ? (n/1048576).toFixed(1) + 'MB' : Math.round(n/1024) + 'KB'; }
+function fmtBytes(n){ n = Number(n || 0); return n > 1048576 ? (n/1048576).toFixed(1) + 'MB' : Math.max(1, Math.round(n/1024)) + 'KB'; }
 function shortDate(s){
   var t = String(s || '');
   if (!t) return '';
   if (t.length <= 10) return t;
   return t.slice(5, 10).replace('-', '/');   // 12/09
 }
+function fmtDateKo(s){ return String(s || '').replace(/-/g, '.').slice(0, 10); }
+function catOf(name){ var s = String(name || '').trim(); return LEGACY_CAT[s] || (CATS.indexOf(s) >= 0 ? s : '기타'); }
 function catClass(name){
-  var map = { '영업자료':'c1', '보상/청구':'c2', '상품/시책':'c3', '업무가이드':'c4', '기타':'c5' };
-  return map[name] || 'c5';
+  var i = CATS.indexOf(catOf(name));
+  return 'k' + (i >= 0 ? i + 1 : 7);
 }
-var CATS = ['영업자료', '보상/청구', '상품/시책', '업무가이드', '기타'];
+function todayStr(){
+  if (state.today) return state.today;
+  var d = new Date();
+  function p(n){ return (n < 10 ? '0' : '') + n; }
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+}
+function daysUntil(dateStr){
+  var s = String(dateStr || '').slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return null;
+  var a = new Date(s + 'T00:00:00');
+  var b = new Date(todayStr() + 'T00:00:00');
+  return Math.round((a - b) / 86400000);
+}
+/** 마감 표시 — {date:'12/19', dday:'D-9', cls:'soon|today|past|'} */
+function dueOf(deadline, monthly){
+  var d = daysUntil(deadline);
+  var dateTxt = String(deadline || '').slice(5).replace('-', '/');
+  var out = { date: dateTxt, dday: '', cls: '', text: '' };
+  if (monthly) out.monthly = '매월 ' + String(monthly).replace(/[^0-9]/g, '') + '일';
+  if (d === null) return out;
+  if (d < 0) { out.dday = '마감 지남'; out.cls = 'past'; }
+  else if (d === 0) { out.dday = '오늘 마감'; out.cls = 'today'; }
+  else if (d <= 3) { out.dday = 'D-' + d; out.cls = 'soon'; }
+  else if (d <= 10) { out.dday = 'D-' + d; out.cls = ''; }
+  else { out.dday = d + '일 남음'; out.cls = ''; }
+  return out;
+}
+function stars(n){ n = Number(n || 0); return n > 0 ? '★'.repeat(Math.min(3, n)) : ''; }
 
 /* ---------- PDF.js ---------- */
 var pdfLibPromise = null;
@@ -409,7 +565,7 @@ function renderPdfPage1(bytes, maxW){
 }
 function pdfTextFromBytes(bytes, maxPages){
   return pdfOpen(bytes).then(function(doc){
-    var n = Math.min(doc.numPages, maxPages || 12);
+    var n = Math.min(doc.numPages, maxPages || 8);
     var parts = [];
     function step(i){
       if (i > n) return Promise.resolve();
@@ -427,16 +583,22 @@ function pdfTextFromBytes(bytes, maxPages){
 
 /* ---------- 상태 ---------- */
 var state = {
-  q: '', cat: '', type: '', tag: '', author: '',
-  page: 0, size: 15, items: [], hasMore: false, total: 0,
-  cats: {}, tags: {}, authors: {}, types: {},
-  current: null, loading: false
+  zone: 'notice',
+  view: 'card',            // card | table
+  sort: 'new',             // new | importance | views | deadline
+  group: '',               // '' | company | date  (공지에서만)
+  q: '', cat: '', company: '', tag: '', type: '', author: '',
+  page: 0, size: 20, items: [], hasMore: false, total: 0,
+  cats: {}, companies: {}, tags: {}, authors: {}, types: {},
+  today: '', noticeCount: 0, boardCount: 0,
+  current: null, loading: false,
+  manual: null, manualItems: [], manualOpen: null
 };
 
-/* ---------- 상세 캐시 (0ms 선렌더) ---------- */
+/* ---------- 상세 캐시 ---------- */
 var detailMem = new Map();
 var imageMem = new Map();
-var detailPend = {}, imagePend = {};
+var detailPend = {}, imagePend = {}, filePend = {};
 function memPut(map, id, val, max){
   map.set(id, val);
   if (max && map.size > max) { var f = map.keys().next(); if (!f.done) map.delete(f.value); }
@@ -447,20 +609,34 @@ function getDetail(id){
   if (detailPend[id]) return detailPend[id];
   var p = api('detail', { id: id, withThumb: MINI_APP ? 0 : 1 }).then(function(d){
     var item = (d && d.item) || {};
-    memPut(detailMem, id, item, 25);
+    memPut(detailMem, id, item, 20);
     delete detailPend[id];
     return item;
   }).catch(function(e){ delete detailPend[id]; throw e; });
   detailPend[id] = p;
   return p;
 }
-function getImage(id){
+/** 첨부 원본 — fileId 로 받는다(팀원도 드라이브 권한 없이) */
+function getFile(fileId, name){
+  fileId = String(fileId);
+  if (imageMem.has(fileId)) return Promise.resolve(imageMem.get(fileId));
+  if (filePend[fileId]) return filePend[fileId];
+  var p = api('file', { fileId: fileId }, 60000).then(function(d){
+    var out = { dataUrl: (d && d.dataUrl) || '', mime: (d && d.mime) || 'application/octet-stream', name: (d && d.name) || name || '' };
+    memPut(imageMem, fileId, out, 3);
+    delete filePend[fileId];
+    return out;
+  }).catch(function(e){ delete filePend[fileId]; throw e; });
+  filePend[fileId] = p;
+  return p;
+}
+function getImage(id){    /* 옛 경로 호환 */
   id = String(id);
-  if (imageMem.has(id)) return Promise.resolve(imageMem.get(id));
+  if (imageMem.has('i' + id)) return Promise.resolve(imageMem.get('i' + id));
   if (imagePend[id]) return imagePend[id];
   var p = api('image', { id: id }, 60000).then(function(d){
     var out = { dataUrl: (d && d.dataUrl) || '', mime: (d && d.mime) || 'image/jpeg', name: (d && d.name) || '' };
-    memPut(imageMem, id, out, 3);
+    memPut(imageMem, 'i' + id, out, 3);
     delete imagePend[id];
     return out;
   }).catch(function(e){ delete imagePend[id]; throw e; });
@@ -474,37 +650,65 @@ function getImage(id){
 function paintRole(){
   var b = $('#roleBadge');
   if (!b) return;
-  if (!hasConn()) { b.textContent = '연결 전'; b.className = 'rolebadge'; b.title = '설정에서 연결해 주세요'; return; }
-  if (isMaster()) {
-    b.textContent = '👑 마스터 모드';
+  if (!hasConn()) { b.textContent = '연결 전'; b.className = 'rolebadge'; b.title = '설정에서 연결해 주세요'; }
+  else if (isMaster()) {
+    b.textContent = '👑 대표님';
     b.className = 'rolebadge master';
-    b.title = '모든 글·댓글을 고치고 지울 수 있습니다 · 눌러서 팀원 모드로';
+    b.title = '모든 글을 고치고 지울 수 있고, 공지를 올리고 맨 위에 고정할 수 있습니다 · 눌러서 팀원 모드로';
   } else {
-    b.textContent = '👥 팀원 모드';
+    b.textContent = '👥 팀원';
     b.className = 'rolebadge member';
-    b.title = '글·댓글 쓰기와 AI 요약을 할 수 있습니다 · 눌러서 마스터 모드로';
+    b.title = '글·댓글을 쓸 수 있습니다 · 공지 작성과 상단 고정은 대표님만 · 눌러서 대표님 모드로';
   }
   var n = $('#notice');
   if (n) {
-    if (isMaster()) n.innerHTML = '<div class="master-note">👑 마스터 모드 — 모든 글과 댓글을 수정·삭제할 수 있습니다.</div>';
-    else if (hasConn()) n.innerHTML = '<div class="member-note">👥 팀원 모드 — 글·댓글 쓰기와 AI 요약을 할 수 있고, 수정·삭제는 마스터만 합니다.</div>';
+    if (isMaster()) n.innerHTML = '<div class="master-note">👑 대표님 모드 — 공지를 올리고 맨 위에 고정할 수 있고, 모든 글을 수정·삭제할 수 있습니다.</div>';
+    else if (hasConn()) n.innerHTML = '<div class="member-note">👥 팀원 — 자료를 올리고 댓글을 달 수 있습니다. 공지 작성·상단 고정은 대표님만, 내가 쓴 글은 내가 고치고 지울 수 있습니다.</div>';
     else n.innerHTML = '';
   }
-  var w1 = $('#btnWrite'), w2 = $('#btnWrite2');
-  [w1, w2].forEach(function(b2){ if (b2) b2.hidden = !hasConn(); });
+  var w1 = $('#btnWrite'); if (w1) w1.hidden = !hasConn();
+  var w2 = $('#btnWrite2'); if (w2) w2.hidden = !hasConn();
+  paintWriteBtn();
+}
+function paintWriteBtn(){
+  var notice = state.zone === 'notice';
+  var label = notice ? '＋ 공지 쓰기' : '＋ 글쓰기';
+  [$('#btnWrite'), $('#btnWrite2')].forEach(function(b){
+    if (!b) return;
+    if (notice) {
+      b.textContent = label;
+      b.disabled = !isMaster();
+      b.title = isMaster() ? '공지를 씁니다' : '공지 작성은 대표님만 할 수 있습니다';
+    } else {
+      b.textContent = label;
+      b.disabled = !hasConn();
+      b.title = '글을 씁니다';
+    }
+  });
 }
 
 /* ============================================================
    목록
    ============================================================ */
+function pageSize(){
+  return (window.innerWidth && window.innerWidth < 760) ? 10 : 20;
+}
 function loadList(reset, quiet){
+  if (state.zone === 'manual') { loadManuals(reset); return; }
   if (state.loading) return;
   state.loading = true;
   if (reset) { state.page = 0; if (!quiet) $('#loading').hidden = false; }
+  state.size = pageSize();
   var params = {
-    page: state.page, size: state.size, q: state.q, category: state.cat,
-    tag: state.tag, author: state.author, type: state.type, thumbs: MINI_APP ? 0 : 1
+    page: state.page, size: state.size, q: state.q,
+    category: state.cat, company: state.company, tag: state.tag, author: state.author,
+    type: state.type, thumbs: MINI_APP ? 0 : 1,
+    notice: state.zone === 'notice' ? '1' : '',
+    includePast: (state.zone === 'notice' && state.includePast) ? '1' : '',
+    sort: state.sort,
+    group: state.group ? '1' : ''
   };
+  if (state.group) params.size = 100;
   api('list', params).then(function(d){
     state.loading = false;
     $('#loading').hidden = true;
@@ -512,60 +716,95 @@ function loadList(reset, quiet){
     state.hasMore = !!d.hasMore;
     state.total = (d.total === undefined ? 0 : d.total);
     state.cats = d.categories || {};
+    state.companies = d.companies || {};
     state.tags = d.tags || {};
     state.authors = d.authors || {};
     state.types = d.types || {};
+    state.today = d.today || state.today;
+    state.noticeCount = (d.noticeCount === undefined ? state.noticeCount : d.noticeCount);
+    state.boardCount = (d.boardCount === undefined ? state.boardCount : d.boardCount);
 
-    if (reset) { state.items = []; $('#list').innerHTML = ''; }
-    (d.items || []).forEach(function(it){
-      state.items.push(it);
-      $('#list').appendChild(postEl(it));
-    });
-    $('#listCount').textContent = state.total ? (state.total + '건') : '';
-    $('#listTitle').textContent = state.q ? ('검색 · ' + state.q)
-      : (state.cat || (state.author ? state.author + ' 님의 글' : (state.tag ? '#' + state.tag : '전체')));
-    $('#listEmpty').hidden = state.items.length > 0;
-    if (!state.items.length) {
-      $('#listEmpty').innerHTML = (state.q || state.cat || state.tag || state.author || state.type)
-        ? '조건에 맞는 글이 없습니다.'
-        : (hasConn() ? '아직 올라온 글이 없습니다.<br><span class="quiet">위의 ✏️ 글쓰기 로 첫 자료를 올려 보세요.</span>'
-                     : '아직 연결 전입니다.<br><span class="quiet">⚙ 설정에서 웹앱 URL과 비밀번호를 넣어 주세요.</span>');
-    }
-    renderCats();
-    if (state.hasMore) observeMore();
+    state.items = d.items || [];
+    drawList();
+    renderFilters();
+    paintZoneCounts();
   }).catch(function(e){
     state.loading = false;
     $('#loading').hidden = true;
     if (quiet) return;
+    state.items = [];
+    drawList();
     $('#listEmpty').hidden = false;
     $('#listEmpty').innerHTML = '글을 불러오지 못했습니다.<br><span class="quiet">' + esc(e.message) + '</span>';
   });
 }
 
-var io = null;
-function observeMore(){
-  if (io) io.disconnect();
-  if (typeof IntersectionObserver === 'undefined') return;
-  io = new IntersectionObserver(function(entries){
-    entries.forEach(function(en){ if (en.isIntersecting && state.hasMore && !state.loading) loadList(false, true); });
-  }, { rootMargin: '400px' });
-  var s = $('#sentinel'); if (s) io.observe(s);
+function paintZoneCounts(){
+  var nN = $('#nNotice'), nB = $('#nBoard');
+  if (nN) nN.textContent = state.noticeCount ? String(state.noticeCount) : '';
+  if (nB) nB.textContent = state.boardCount ? String(state.boardCount) : '';
 }
 
+function drawList(){
+  var box = $('#list');
+  box.innerHTML = '';
+  $('#listEmpty').hidden = state.items.length > 0;
+  $('#pager').innerHTML = '';
+  $('#listCount').textContent = state.total ? (state.total + '건') : '';
+  $('#listTitle').textContent = listTitleText();
+
+  if (!state.items.length) {
+    $('#listEmpty').innerHTML = emptyText();
+    return;
+  }
+  if (state.group) { drawGrouped(); return; }
+  if (state.view === 'table') { box.appendChild(boardTable(state.items, 0)); }
+  else state.items.forEach(function(it){ box.appendChild(postEl(it)); });
+  drawPager();
+}
+
+function listTitleText(){
+  if (state.q) return '검색 · ' + state.q;
+  if (state.zone === 'notice') return '공지';
+  if (state.company) return state.company;
+  if (state.cat) return state.cat;
+  if (state.tag) return '#' + state.tag;
+  if (state.author) return state.author + ' 님의 글';
+  return '게시판';
+}
+function emptyText(){
+  if (state.q || state.cat || state.company || state.tag || state.author || state.type)
+    return '조건에 맞는 글이 없습니다.<br><span class="quiet">검색어나 필터를 지우고 다시 보세요.</span>';
+  if (!hasConn()) return '아직 연결 전입니다.<br><span class="quiet">⚙ 설정에서 웹앱 URL과 비밀번호를 넣어 주세요.</span>';
+  if (state.zone === 'notice') return '아직 올린 공지가 없습니다.<br><span class="quiet">' + (isMaster() ? '위의 ＋ 공지 쓰기 로 첫 공지를 올려 보세요.' : '공지는 대표님이 올립니다.') + '</span>';
+  return '아직 올라온 글이 없습니다.<br><span class="quiet">위의 ＋ 글쓰기 로 첫 자료를 올려 보세요.</span>';
+}
+
+/** 카드 한 장 */
 function postEl(it){
   var b = el('button', 'post');
   b.type = 'button';
   b.dataset.id = it.id;
+  if (it.pinned || it.notice) b.classList.add('pinned');
   if (state.current && String(state.current.id) === String(it.id)) b.classList.add('on');
 
   var grid = el('div', 'post-grid');
   var left = el('div');
 
   var line = el('div', 'post-line');
-  line.appendChild(el('span', 'cat ' + catClass(it.category), esc(it.category || '기타')));
-  if (it.type && it.type !== '글') line.appendChild(el('span', 'tbadge', esc(it.type === '이미지' ? '사진' : it.type)));
-  if (it.status && it.status !== '정상' && it.status !== '') line.appendChild(el('span', 'tbadge', esc(it.status)));
-  line.appendChild(el('span', 'grow'));
+  if (it.notice) line.appendChild(el('span', 'b b-pin', '📢 공지'));
+  if (it.pinned && !it.notice) line.appendChild(el('span', 'b b-pin', '📌 고정'));
+  line.appendChild(el('span', 'cat ' + catClass(it.category), esc(catOf(it.category))));
+  if (it.company) line.appendChild(el('span', 'b b-co', esc(it.company)));
+  if (it.importance) line.appendChild(el('span', 'b b-star', stars(it.importance)));
+  var due = dueOf(it.deadline, it.monthly);
+  if (due.date) {
+    line.appendChild(el('span', 'b', esc(due.date) + ' 마감'));
+    if (due.dday) line.appendChild(el('span', 'b b-dday ' + due.cls, esc(due.dday)));
+    if (due.monthly) line.appendChild(el('span', 'b', esc(due.monthly)));
+  }
+  if (it.private) line.appendChild(el('span', 'b b-lock', '🔒 비공개'));
+  if (it.isNew) line.appendChild(el('span', 'b b-new', 'NEW'));
   left.appendChild(line);
 
   left.appendChild(el('h3', 'post-title', esc(it.title || '(제목 없음)')));
@@ -575,8 +814,9 @@ function postEl(it){
   foot.appendChild(el('b', '', esc(it.author || '이름 없음')));
   foot.appendChild(el('span', '', esc(shortDate(it.created))));
   if (it.comments && it.comments.n) foot.appendChild(el('span', '', '💬 ' + it.comments.n));
-  if (it.links) foot.appendChild(el('span', '', '🔗 ' + it.links));
-  (it.tags || []).slice(0, 2).forEach(function(t){ foot.appendChild(el('span', '', '#' + esc(t))); });
+  if (it.attachN) foot.appendChild(el('span', '', '📎 ' + it.attachN));
+  if (it.views) foot.appendChild(el('span', '', '👁 ' + it.views));
+  (it.tags || []).slice(0, 3).forEach(function(t){ foot.appendChild(el('span', '', '#' + esc(t))); });
   left.appendChild(foot);
 
   grid.appendChild(left);
@@ -585,51 +825,215 @@ function postEl(it){
     var img = el('img', 'post-thumb'); img.src = it.thumb; img.alt = ''; img.loading = 'lazy';
     grid.appendChild(img);
   } else {
-    var ph = el('div', 'post-thumb none', it.type === 'PDF' ? '📄' : (it.type === '링크' ? '🔗' : '📝'));
-    grid.appendChild(ph);
+    var ic = it.type === 'PDF' ? '📄' : (it.type === '링크' ? '🔗' : (it.attachN ? '📎' : '📝'));
+    grid.appendChild(el('div', 'post-thumb none', ic));
   }
   b.appendChild(grid);
   b.addEventListener('click', function(){ openDetail(it.id); });
   return b;
 }
 
-function renderCats(){
-  var bar = $('#catBar');
-  bar.innerHTML = '';
-  var total = 0;
-  for (var k in state.cats) total += state.cats[k];
-  var all = el('button', 'chip' + (state.cat === '' ? ' on' : ''), '전체<span class="n">' + total + '</span>');
-  all.type = 'button';
-  all.addEventListener('click', function(){ state.cat = ''; loadList(true); });
-  bar.appendChild(all);
-  CATS.forEach(function(name){
-    var n = state.cats[name] || 0;
-    var c = el('button', 'chip' + (state.cat === name ? ' on' : ''), esc(name) + '<span class="n">' + n + '</span>');
-    c.type = 'button';
-    c.addEventListener('click', function(){ state.cat = (state.cat === name ? '' : name); loadList(true); });
-    bar.appendChild(c);
+/** 게시판 표 — 모바일에서는 회사·제목·마감·남은일수 4열만 남는다 */
+function boardTable(items, offset){
+  var wrap = el('div', 'tablewrap');
+  var t = el('table', 'board');
+  var head = el('thead');
+  head.innerHTML = '<tr>' +
+    '<th class="c-no">번호</th>' +
+    '<th class="c-co">회사</th>' +
+    '<th>말머리 · 제목</th>' +
+    '<th class="c-due">마감</th>' +
+    '<th class="c-left">남은</th>' +
+    '<th class="c-who">작성자</th>' +
+    '<th class="c-date">날짜</th>' +
+    '<th class="c-view">조회</th>' +
+    '<th class="c-imp">중요</th>' +
+  '</tr>';
+  t.appendChild(head);
+  var tb = el('tbody');
+  var base = (state.page - 1) * (state.group ? 100 : state.size);
+  items.forEach(function(it, i){
+    var tr = el('tr', 'row' + (it.pinned || it.notice ? ' pinned' : ''));
+    var due = dueOf(it.deadline, it.monthly);
+    if (due.cls === 'past') tr.classList.add('past');
+    if (state.current && String(state.current.id) === String(it.id)) tr.classList.add('on');
+    tr.dataset.id = it.id;
+    var no = state.total - (base + offset + i);
+    var title = (it.notice ? '<span class="b b-pin">📢</span> ' : (it.pinned ? '<span class="b b-pin">📌</span> ' : '')) +
+      esc(it.title || '(제목 없음)') +
+      (it.comments && it.comments.n ? '<span class="cnum">[' + it.comments.n + ']</span>' : '') +
+      (it.attachN ? ' <span class="quiet">📎' + (it.attachN > 1 ? it.attachN : '') + '</span>' : '') +
+      (it.private ? ' <span class="b b-lock">🔒</span>' : '');
+    tr.innerHTML =
+      '<td class="c-no">' + (no > 0 ? no : '') + '</td>' +
+      '<td class="c-co nowrap">' + (it.company ? '<span class="b b-co">' + esc(it.company) + '</span>' : '<span class="quiet">—</span>') + '</td>' +
+      '<td class="t"><span class="cat ' + catClass(it.category) + '" style="font-size:11px">' + esc(catOf(it.category)) + '</span> ' +
+        '<span class="tt">' + title + '</span></td>' +
+      '<td class="c-due nowrap">' + (due.date ? esc(due.date) : '<span class="quiet">—</span>') + '</td>' +
+      '<td class="c-left nowrap">' + (due.dday ? '<span class="b b-dday ' + due.cls + '">' + esc(due.dday) + '</span>' : '') +
+        (due.monthly ? ' <span class="b">' + esc(due.monthly) + '</span>' : '') + '</td>' +
+      '<td class="c-who nowrap">' + esc(it.author || '') + '</td>' +
+      '<td class="c-date nowrap">' + esc(shortDate(it.created)) + '</td>' +
+      '<td class="c-view nowrap">' + (it.views || 0) + '</td>' +
+      '<td class="c-imp nowrap">' + (it.importance ? '<span class="b b-star">' + stars(it.importance) + '</span>' : '') + '</td>';
+    tr.addEventListener('click', function(){ openDetail(it.id); });
+    tb.appendChild(tr);
   });
+  t.appendChild(tb);
+  wrap.appendChild(t);
+  return wrap;
+}
 
-  var tbar = $('#typeBar');
-  tbar.innerHTML = '';
-  var types = state.types || {};
-  var keys = Object.keys(types);
-  if (keys.length >= 2 || state.type) {
-    tbar.hidden = false;
-    var allT = el('button', 'chip' + (state.type === '' ? ' on' : ''), '전체 종류');
-    allT.type = 'button';
-    allT.addEventListener('click', function(){ state.type = ''; loadList(true); });
-    tbar.appendChild(allT);
-    [['이미지','사진'], ['PDF','PDF'], ['링크','링크'], ['글','글']].forEach(function(pair){
-      var n = types[pair[0]] || 0;
-      if (!n && state.type !== pair[0]) return;
-      var t = el('button', 'chip' + (state.type === pair[0] ? ' on' : ''), pair[1] + '<span class="n">' + n + '</span>');
-      t.type = 'button';
-      t.addEventListener('click', function(){ state.type = (state.type === pair[0] ? '' : pair[0]); loadList(true); });
-      tbar.appendChild(t);
+/** 공지 묶기 — 회사별 / 날짜별 */
+function drawGrouped(){
+  var box = $('#list');
+  box.innerHTML = '';
+  var groups = {}, order = [];
+  state.items.forEach(function(it){
+    var k;
+    if (state.group === 'company') k = (it.company || '회사 미지정');
+    else k = String(it.deadline || '').slice(0, 7) || '마감일 없음';
+    if (!groups[k]) { groups[k] = []; order.push(k); }
+    groups[k].push(it);
+  });
+  if (state.group === 'date') {
+    order.sort(function(a, b){
+      if (a === '마감일 없음') return 1;
+      if (b === '마감일 없음') return -1;
+      return String(b).localeCompare(String(a));
     });
   } else {
-    tbar.hidden = true;
+    order.sort(function(a, b){
+      if (a === '회사 미지정') return 1;
+      if (b === '회사 미지정') return -1;
+      return String(a).localeCompare(String(b));
+    });
+  }
+  order.forEach(function(k){
+    var h = el('div', 'grouphead');
+    var label = state.group === 'company' ? k : (k === '마감일 없음' ? k : k.replace('-', '년 ') + '월');
+    h.innerHTML = '<span>' + esc(label) + '</span><span class="n">' + groups[k].length + '건</span><span class="ln"></span>';
+    box.appendChild(h);
+    var sub = el('div');
+    if (state.view === 'table') sub.appendChild(boardTable(groups[k], 0));
+    else groups[k].forEach(function(it){ sub.appendChild(postEl(it)); });
+    box.appendChild(sub);
+  });
+}
+
+function drawPager(){
+  var p = $('#pager');
+  p.innerHTML = '';
+  if (state.group || state.total <= state.size || state.size >= 100) return;
+  var pages = Math.ceil(state.total / state.size);
+  var cur = state.page;
+  var prev = el('button', '', '‹ 이전'); prev.type = 'button';
+  prev.disabled = cur <= 1;
+  prev.addEventListener('click', function(){ state.page = cur - 2; loadList(false); scrollTop(); });
+  p.appendChild(prev);
+  var from = Math.max(1, cur - 2), to = Math.min(pages, from + 4);
+  from = Math.max(1, to - 4);
+  for (var i = from; i <= to; i++) {
+    (function(n){
+      var b = el('button', n === cur ? 'on' : '', String(n));
+      b.type = 'button';
+      b.addEventListener('click', function(){ state.page = n - 1; loadList(false); scrollTop(); });
+      p.appendChild(b);
+    })(i);
+  }
+  var next = el('button', '', '다음 ›'); next.type = 'button';
+  next.disabled = cur >= pages;
+  next.addEventListener('click', function(){ state.page = cur; loadList(false); scrollTop(); });
+  p.appendChild(next);
+}
+function scrollTop(){ try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch(e){ window.scrollTo(0, 0); } }
+
+/* ---------- 필터 그리기 ---------- */
+function renderFilters(){
+  var co = $('#coBar'), cat = $('#catBar');
+  co.innerHTML = ''; cat.innerHTML = '';
+  if (state.zone === 'manual') { co.hidden = true; cat.hidden = true; return; }
+  co.hidden = false; cat.hidden = false;
+
+  var totalCo = 0;
+  for (var k in state.companies) totalCo += state.companies[k];
+  var allCo = el('button', 'chip sm' + (state.company === '' ? ' on' : ''), '회사 전체<span class="n">' + totalCo + '</span>');
+  allCo.type = 'button';
+  allCo.addEventListener('click', function(){ state.company = ''; state.page = 0; loadList(true); });
+  co.appendChild(allCo);
+
+  /* 내가 쓴 회사 + 기준 목록 순서로 */
+  var keys = [];
+  COMPANIES.forEach(function(c){ if (state.companies[c]) keys.push(c); });
+  Object.keys(state.companies).forEach(function(c){ if (keys.indexOf(c) < 0) keys.push(c); });
+  keys.forEach(function(name){
+    var c = el('button', 'chip sm' + (state.company === name ? ' on' : ''), esc(name) + '<span class="n">' + (state.companies[name] || 0) + '</span>');
+    c.type = 'button';
+    c.addEventListener('click', function(){ state.company = (state.company === name ? '' : name); state.page = 0; loadList(true); });
+    co.appendChild(c);
+  });
+
+  var totalCat = 0;
+  for (var k2 in state.cats) totalCat += state.cats[k2];
+  var allC = el('button', 'chip sm' + (state.cat === '' ? ' on' : ''), '말머리 전체<span class="n">' + totalCat + '</span>');
+  allC.type = 'button';
+  allC.addEventListener('click', function(){ state.cat = ''; state.page = 0; loadList(true); });
+  cat.appendChild(allC);
+  CATS.forEach(function(name){
+    var n = state.cats[name] || 0;
+    if (!n && state.cat !== name) return;
+    var c = el('button', 'chip sm' + (state.cat === name ? ' on' : ''), esc(name) + '<span class="n">' + n + '</span>');
+    c.type = 'button';
+    c.addEventListener('click', function(){ state.cat = (state.cat === name ? '' : name); state.page = 0; loadList(true); });
+    cat.appendChild(c);
+  });
+
+  renderToolbar();
+}
+
+function renderToolbar(){
+  var tb = $('#toolbar');
+  tb.innerHTML = '';
+  if (state.zone === 'manual') { tb.hidden = true; return; }
+  tb.hidden = false;
+
+  /* 정렬 */
+  var sortDefs = state.zone === 'notice'
+    ? [['deadline', '마감 임박순'], ['new', '최신순'], ['importance', '중요도순'], ['views', '조회순']]
+    : [['new', '최신순'], ['importance', '중요도순'], ['views', '조회순'], ['deadline', '마감 임박순']];
+  var sort = el('div', 'seg');
+  sortDefs.forEach(function(d){
+    var b = el('button', state.sort === d[0] ? 'on' : '', d[1]);
+    b.type = 'button';
+    b.addEventListener('click', function(){ state.sort = d[0]; state.page = 0; loadList(true); });
+    sort.appendChild(b);
+  });
+  tb.appendChild(sort);
+
+  /* 보기 */
+  var view = el('div', 'seg');
+  [['card', '카드'], ['table', '표']].forEach(function(d){
+    var b = el('button', state.view === d[0] ? 'on' : '', d[1]);
+    b.type = 'button';
+    b.addEventListener('click', function(){ state.view = d[0]; try { localStorage.setItem('library.view', d[0]); } catch(e2){} renderToolbar(); drawList(); });
+    view.appendChild(b);
+  });
+  tb.appendChild(view);
+
+  /* 공지에서만: 묶기 · 지난 공지 */
+  if (state.zone === 'notice') {
+    var grp = el('div', 'seg');
+    [['', '묶지 않음'], ['company', '회사별'], ['date', '날짜별']].forEach(function(d){
+      var b = el('button', state.group === d[0] ? 'on' : '', d[1]);
+      b.type = 'button';
+      b.addEventListener('click', function(){ state.group = d[0]; state.page = 0; loadList(true); });
+      grp.appendChild(b);
+    });
+    tb.appendChild(grp);
+    var past = el('button', 'tgl' + (state.includePast ? ' on' : ''), state.includePast ? '지난 공지 보는 중' : '지난 공지 보기');
+    past.type = 'button';
+    past.addEventListener('click', function(){ state.includePast = !state.includePast; state.page = 0; loadList(true); });
+    tb.appendChild(past);
   }
 }
 
@@ -637,11 +1041,16 @@ function renderCats(){
    상세
    ============================================================ */
 var detailSeq = 0;
+function canEdit(it){
+  if (!it) return false;
+  if (isMaster()) return true;
+  return !!(cfg.name && String(it.author || '').trim() === String(cfg.name).trim());
+}
 function openDetail(id){
   var box = $('#detail');
   box.classList.add('open');
-  document.querySelectorAll('.post.on').forEach(function(c){ c.classList.remove('on'); });
-  var hit = document.querySelector('.post[data-id="' + (window.CSS && CSS.escape ? CSS.escape(String(id)) : id) + '"]');
+  document.querySelectorAll('.post.on, table.board tr.on').forEach(function(c){ c.classList.remove('on'); });
+  var hit = document.querySelector('.post[data-id="' + cssId(id) + '"]');
   if (hit) hit.classList.add('on');
 
   var seq = ++detailSeq;
@@ -656,25 +1065,37 @@ function openDetail(id){
   else { $('#detailInner').innerHTML = '<div class="empty">불러오는 중…</div>'; }
   if (window.innerWidth < 1000) box.scrollTop = 0;
 
-  Promise.all([getDetail(String(id)), MINI_APP ? Promise.resolve(null) : getImage(String(id)).catch(function(){ return null; })])
-    .then(function(res){
-      if (seq !== detailSeq) return;
-      var it = Object.assign({}, base || {}, res[0] || {});
-      it.id = id;
-      if (res[1] && res[1].dataUrl) it.__orig = res[1];
-      state.current = it;
-      memPut(detailMem, String(id), it, 25);
-      if (base) prefetchNeighbors(id);
-      renderDetail(it);
-    })
-    .catch(function(e){
-      if (seq !== detailSeq) return;
-      if (base) { toast('자세한 내용을 불러오지 못했습니다 · ' + e.message); return; }
-      $('#detailInner').innerHTML = '<div class="empty">' + esc(e.message) + '</div>';
-    });
+  Promise.all([getDetail(String(id))]).then(function(res){
+    if (seq !== detailSeq) return;
+    var it = Object.assign({}, base || {}, res[0] || {});
+    it.id = id;
+    state.current = it;
+    memPut(detailMem, String(id), it, 20);
+    if (base) prefetchNeighbors(id);
+    renderDetail(it);
+    countView(it);
+  }).catch(function(e){
+    if (seq !== detailSeq) return;
+    if (base) { toast('자세한 내용을 불러오지 못했습니다 · ' + e.message); return; }
+    $('#detailInner').innerHTML = '<div class="empty">' + esc(e.message) + '</div>';
+  });
+}
+function cssId(id){ return (window.CSS && CSS.escape) ? CSS.escape(String(id)) : String(id).replace(/"/g, ''); }
+
+/** 조회수 — 같은 세션에서는 한 번만 */
+function countView(it){
+  if (!it || !it.id) return;
+  var key = 'library.seen.' + it.id;
+  try { if (sessionStorage.getItem(key)) { if (it.views !== undefined) return; } } catch(e){}
+  api('view', { id: it.id }).then(function(d){
+    it.views = d.views;
+    try { sessionStorage.setItem(key, '1'); } catch(e){}
+    detailMem.set(String(it.id), it);
+    var head = document.querySelector('#detail .dhead .quiet');
+    if (head && head.textContent.indexOf('👁') === 0) head.textContent = '👁 ' + (d.views || 0);
+  }).catch(function(){});
 }
 
-/* 목록에 이미 있는 이웃 글의 상세를 조용히 미리 받아 둔다 */
 var prefetchTimer = null;
 function prefetchNeighbors(id){
   clearTimeout(prefetchTimer);
@@ -695,10 +1116,10 @@ function dheadBlock(it){
   back.type = 'button';
   back.addEventListener('click', closeDetail);
   head.appendChild(back);
+  if (it && it.views !== undefined) head.appendChild(el('span', 'quiet', '👁 ' + (it.views || 0)));
   return head;
 }
 
-/** 0ms 선렌더 — 목록이 이미 가진 값으로 먼저 띄운다 */
 function renderShell(it){
   var inner = $('#detailInner');
   inner.innerHTML = '';
@@ -707,7 +1128,8 @@ function renderShell(it){
   wrap.appendChild(el('h2', 'dtitle', esc(it.title || '(제목 없음)')));
   var meta = el('div', 'dmeta');
   meta.appendChild(el('span', 'who', esc(it.author || '이름 없음')));
-  meta.appendChild(el('span', 'mchip', esc(it.category || '기타')));
+  meta.appendChild(el('span', 'mchip', esc(catOf(it.category))));
+  if (it.company) meta.appendChild(el('span', 'mchip', esc(it.company)));
   wrap.appendChild(meta);
   if (it.summary) wrap.appendChild(el('p', 'post-sum', esc(it.summary)));
   var rest = el('div', 'sect');
@@ -722,75 +1144,90 @@ function renderDetail(it){
   inner.appendChild(dheadBlock(it));
 
   var wrap = el('div', 'dinner');
+
+  var badges = el('div', 'post-line');
+  if (it.notice) badges.appendChild(el('span', 'b b-pin', '📢 공지'));
+  if (it.pinned && !it.notice) badges.appendChild(el('span', 'b b-pin', '📌 고정'));
+  if (it.company) badges.appendChild(el('span', 'b b-co', esc(it.company)));
+  if (it.importance) badges.appendChild(el('span', 'b b-star', stars(it.importance)));
+  if (it.private) badges.appendChild(el('span', 'b b-lock', '🔒 비공개'));
+  var due = dueOf(it.deadline, it.monthly);
+  if (due.date) {
+    badges.appendChild(el('span', 'b', esc(due.date) + ' 마감'));
+    if (due.dday) badges.appendChild(el('span', 'b b-dday ' + due.cls, esc(due.dday)));
+    if (due.monthly) badges.appendChild(el('span', 'b', esc(due.monthly)));
+  }
+  if (it.start) badges.appendChild(el('span', 'b', '적용 ' + esc(fmtDateKo(it.start).slice(5))));
+  wrap.appendChild(badges);
+
   wrap.appendChild(el('h2', 'dtitle', esc(it.title || '(제목 없음)')));
 
   var meta = el('div', 'dmeta');
   meta.appendChild(el('span', 'who', esc(it.author || '이름 없음')));
-  meta.appendChild(el('span', 'mchip on', esc(it.category || '기타')));
+  meta.appendChild(el('span', 'mchip on', esc(catOf(it.category))));
   meta.appendChild(el('span', '', esc(it.created || '')));
   if (it.updated && it.updated !== it.created) meta.appendChild(el('span', 'quiet', '수정 ' + esc(it.updated)));
+  if (it.views !== undefined) meta.appendChild(el('span', 'quiet', '👁 ' + (it.views || 0)));
   (it.tags || []).forEach(function(t){ meta.appendChild(el('span', 'mchip', '#' + esc(t))); });
   wrap.appendChild(meta);
 
-  /* 동작 단추 — 수정·삭제는 마스터만 */
+  /* 동작 단추 */
   var acts = el('div', 'dacts');
-  if (isMaster()) {
+  var mine = canEdit(it);
+  if (mine) {
     var edit = el('button', 'btn', '✏️ 수정');
     edit.type = 'button';
     edit.addEventListener('click', function(){ openEdit(it); });
     acts.appendChild(edit);
+  }
+  if (mine) {
     var del = el('button', 'btn danger', '🗑 삭제');
     del.type = 'button';
     del.addEventListener('click', function(){
       askConfirm('이 글을 지울까요?', '첨부 파일·댓글·연결이 함께 지워지고 되돌릴 수 없습니다.', '삭제', function(){
-        api('delete', { id: it.id }).then(function(r){
+        api('delete', { id: it.id, author: cfg.name || '' }).then(function(r){
           toast('지웠습니다' + (r.file === 'permanent' ? ' (드라이브 원본까지)' : r.file === 'trash' ? ' (휴지통으로)' : ''));
-          detailMem.delete(String(it.id)); imageMem.delete(String(it.id));
-          closeDetail(); state.current = null; loadList(true, true);
+          detailMem.delete(String(it.id)); closeDetail(); state.current = null; loadList(true, true);
         }).catch(function(e){ toast('지우지 못했습니다 · ' + e.message); });
       });
     });
     acts.appendChild(del);
   }
-  if (it.type === '링크' && it.url) {
+  if (isMaster()) {
+    var pin = el('button', 'btn' + (it.pinned ? ' primary' : ''), it.pinned ? '📌 고정 해제' : '📌 맨 위 고정');
+    pin.type = 'button';
+    pin.addEventListener('click', function(){
+      pin.disabled = true;
+      api('set_pin', { id: it.id, pinned: it.pinned ? 0 : 1, notice: it.notice ? 1 : 0 }).then(function(){
+        toast(it.pinned ? '고정을 풀었습니다' : '맨 위에 고정했습니다');
+        detailMem.delete(String(it.id));
+        openDetail(it.id); loadList(true, true);
+      }).catch(function(e){ pin.disabled = false; toast(e.message); });
+    });
+    acts.appendChild(pin);
+    if (!it.notice) {
+      var nb = el('button', 'btn ghost', '📢 공지로 올리기');
+      nb.type = 'button';
+      nb.addEventListener('click', function(){
+        askConfirm('공지로 올릴까요?', '공지는 공지 탭 맨 위에 배지와 함께 뜹니다.', '공지로 올리기', function(){
+          api('update_item', { id: it.id, notice: 1, pinned: 1, author: cfg.name || '' }).then(function(){
+            toast('공지로 올렸습니다'); detailMem.delete(String(it.id));
+            openDetail(it.id); loadList(true, true);
+          }).catch(function(e){ toast(e.message); });
+        });
+      });
+      acts.appendChild(nb);
+    }
+  }
+  var share = el('button', 'btn ghost', '🔗 공유');
+  share.type = 'button';
+  share.addEventListener('click', function(){ shareItem(it); });
+  acts.appendChild(share);
+  if (it.url) {
     var go = el('a', 'btn primary', '원문 열기 ↗');
     go.href = it.url; go.target = '_blank'; go.rel = 'noopener';
     go.style.textDecoration = 'none';
     acts.appendChild(go);
-  }
-  if (it.fileId) {
-    /* 팀원은 드라이브 권한이 없으므로, 앱이 파일을 내려 받아 저장합니다 */
-    var dl = el('button', 'btn ghost', '원본 내려받기');
-    dl.type = 'button';
-    dl.addEventListener('click', function(){
-      dl.disabled = true;
-      downloadViaApi(it).catch(function(e){ toast('내려받지 못했습니다 · ' + e.message); })
-        .then(function(){ dl.disabled = false; });
-    });
-    acts.appendChild(dl);
-    if (isMaster()) {
-      var drv = el('a', 'btn ghost', '드라이브 원본');
-      drv.href = it.driveLink; drv.target = '_blank'; drv.rel = 'noopener';
-      drv.style.textDecoration = 'none';
-      acts.appendChild(drv);
-    }
-  }
-  if (it.status && it.status !== '정상' && it.status !== '') {
-    var aiBtn = el('button', 'btn ghost', '🤖 AI 요약 다시');
-    aiBtn.type = 'button';
-    aiBtn.title = '사진·PDF 속 글자로 요약과 태그를 다시 만듭니다';
-    aiBtn.addEventListener('click', function(){
-      aiBtn.disabled = true; aiBtn.textContent = '요약하는 중…';
-      api('summarize', { id: it.id }, 60000).then(function(r){
-        it.summary = r.summary || it.summary;
-        if (r.tags && r.tags.length) it.tags = r.tags;
-        it.status = '정상';
-        detailMem.set(String(it.id), it);
-        renderDetail(it); loadList(true, true);
-        toast('요약을 새로 만들었습니다');
-      }).catch(function(e){ aiBtn.disabled = false; aiBtn.textContent = '🤖 AI 요약 다시'; toast('요약하지 못했습니다 · ' + e.message); });
-    });
-    acts.appendChild(aiBtn);
   }
   wrap.appendChild(acts);
 
@@ -799,109 +1236,56 @@ function renderDetail(it){
     wrap.appendChild(el('div', 'dbody', esc(it.body)));
   }
 
-  /* 첨부 */
-  var attach = el('div', 'attach');
-  wrap.appendChild(attach);
-
-  function getOriginal(){
-    if (it.__orig && it.__orig.dataUrl) return Promise.resolve(it.__orig);
-    if (!it.fileId) return Promise.reject(new Error('파일이 없습니다'));
-    return getImage(it.id).then(function(g){
-      var bin = atob(String(g.dataUrl || '').split(',')[1] || '');
-      var arr = new Uint8Array(bin.length);
-      for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-      return { bytes: arr, dataUrl: g.dataUrl, mime: g.mime || 'image/jpeg',
-               name: g.name || ((it.title || '자료') + (it.type === 'PDF' ? '.pdf' : '.jpg')) };
-    });
-  }
-
-  if (it.type === '이미지') {
-    if (it.__orig && it.__orig.dataUrl) {
-      var im = el('img'); im.src = it.__orig.dataUrl; im.alt = it.title || '';
-      attach.appendChild(im);
-    } else if (it.fileId && MINI_APP) {
-      var miniNote = el('p', 'quiet');
-      miniNote.innerHTML = '🖼 사진은 자료실 웹 화면에서 크게 볼 수 있습니다';
-      attach.appendChild(miniNote);
-    } else if (it.fileId) {
-      if (it.thumb) { var th = el('img'); th.src = it.thumb; th.alt = it.title || ''; attach.appendChild(th); }
-      getOriginal().then(function(o){
-        attach.innerHTML = '';
-        var im2 = el('img'); im2.src = o.dataUrl; im2.alt = it.title || '';
-        attach.appendChild(im2);
-      }).catch(function(){});
-    }
-  } else if (it.type === 'PDF') {
-    var box = el('div', 'pdfbox');
-    if (it.thumb) { var pth = el('img'); pth.src = it.thumb; pth.alt = it.title || ''; pth.style.width = '100%'; box.appendChild(pth); }
-    var nm = el('div', 'pdfname');
-    nm.innerHTML = '<span>📄</span><span>' + esc(it.fileName || 'PDF') + '</span>';
-    if (it.fileId) {
-      var a2 = el('button', 'btn ghost small', 'PDF 내려받기');
-      a2.type = 'button';
-      a2.style.marginLeft = 'auto';
-      a2.addEventListener('click', function(){
-        a2.disabled = true;
-        downloadViaApi(it).catch(function(e){ toast('내려받지 못했습니다 · ' + e.message); })
-          .then(function(){ a2.disabled = false; });
-      });
-      nm.appendChild(a2);
-    }
-    box.appendChild(nm);
-    attach.appendChild(box);
-    if (it.fileId && !MINI_APP) {
-      getOriginal().then(function(o){
-        return renderPdfPage1(o.bytes.slice(0), 900);
-      }).then(function(cv){
-        var old = box.querySelector('img'); if (old) old.remove();
-        box.insertBefore(cv, nm);
-      }).catch(function(){});
-    }
-  } else if (it.type === '링크') {
-    if (it.thumb) { var li = el('img'); li.src = it.thumb; li.alt = it.title || ''; attach.appendChild(li); }
-    var dom = el('p', 'quiet');
-    dom.innerHTML = '🔗 ' + esc(it.domain || '') + ' · <a href="' + esc(it.url || '#') + '" target="_blank" rel="noopener">' + esc(it.url || '') + '</a>';
-    attach.appendChild(dom);
+  /* 첨부 — 여러 개 */
+  var files = it.attachments || [];
+  if (files.length) {
+    var secF = el('div', 'sect');
+    secF.appendChild(el('h4', '', '📎 첨부 <span class="quiet">' + files.length + '개</span>'));
+    var box = el('div', 'attach');
+    files.forEach(function(f){ box.appendChild(fileCard(it, f)); });
+    secF.appendChild(box);
+    wrap.appendChild(secF);
+  } else if (it.fileId) {
+    /* 옛 글(첨부 칸 없이 파일ID만) 호환 */
+    var secO = el('div', 'sect');
+    secO.appendChild(el('h4', '', '📎 첨부'));
+    var ab = el('div', 'attach');
+    ab.appendChild(fileCard(it, { id: it.fileId, name: it.fileName || '첨부', mime: it.type === 'PDF' ? 'application/pdf' : 'image/jpeg', size: 0, kind: it.type === 'PDF' ? 'pdf' : 'image', thumb: it.thumb }));
+    secO.appendChild(ab);
+    wrap.appendChild(secO);
   }
 
   /* AI 요약 */
   var secAi = el('div', 'sect');
-  var hAi = el('h4', '', '🤖 AI 요약 <span class="quiet">' + (it.status && it.status !== '정상' ? esc(it.status) : '자동 정리') + '</span>');
-  secAi.appendChild(hAi);
+  secAi.appendChild(el('h4', '', '🤖 AI 요약 <span class="quiet">' + (it.status && it.status !== '정상' ? esc(it.status) : '자동 정리') + '</span>'));
   var aibox = el('div', 'aibox');
   aibox.appendChild(el('div', 'sum', it.summary ? esc(it.summary) : '<span class="quiet">아직 요약이 없습니다. 본문·사진 글자로 요약을 만들 수 있습니다.</span>'));
   if (it.detail) aibox.appendChild(el('div', 'det', esc(it.detail)));
   secAi.appendChild(aibox);
   wrap.appendChild(secAi);
 
-  /* 읽은 글자(OCR) — 사진·PDF 속 글자로도 검색됩니다 */
-  if (it.type === 'PDF' || it.type === '이미지' || (it.ocr && it.ocr.trim())) {
+  /* 읽은 글자(OCR) */
+  if (it.ocr && String(it.ocr).trim()) {
     var secOcr = el('div', 'sect');
     secOcr.appendChild(el('h4', '', '🔎 사진·PDF에서 읽은 글자 <span class="quiet">이 글자로도 검색됩니다</span>'));
-    if (it.ocr && it.ocr.trim()) {
-      var pre = el('div', 'ocrbox'); pre.textContent = it.ocr;
-      secOcr.appendChild(pre);
-      var more = el('button', 'btn ghost small', '글자 더 보기');
-      more.type = 'button'; more.style.marginTop = '7px';
-      more.addEventListener('click', function(){
-        pre.style.maxHeight = (pre.style.maxHeight === 'none' ? '200px' : 'none');
-        more.textContent = pre.style.maxHeight === 'none' ? '접기' : '글자 더 보기';
-      });
-      secOcr.appendChild(more);
-      var wordBtn = el('button', 'btn ghost small', '이 글자에서 찾기');
-      wordBtn.type = 'button'; wordBtn.style.marginLeft = '6px';
-      wordBtn.addEventListener('click', function(){
-        var w = String(it.ocr).replace(/\s+/g, ' ').trim().split(' ').filter(function(x){ return x.length >= 2; })[0] || '';
-        if (!w) return;
-        $('#q').value = w; state.q = w; state.cat = ''; closeDetail(); loadList(true);
-        toast('「' + w + '」로 찾았습니다');
-      });
-      secOcr.appendChild(wordBtn);
-    } else if (it.type === 'PDF' && it.status === '텍스트 없음(스캔본)') {
-      secOcr.appendChild(el('p', 'quiet', '스캔한 PDF라 글자 층이 없습니다. 사진으로 다시 올리면 AI가 글자를 읽습니다.'));
-    } else {
-      secOcr.appendChild(el('p', 'quiet', '이 자료에서는 글자를 읽지 못했습니다.'));
-    }
+    var pre = el('div', 'ocrbox'); pre.textContent = it.ocr;
+    secOcr.appendChild(pre);
+    var more = el('button', 'btn ghost small', '글자 더 보기');
+    more.type = 'button'; more.style.marginTop = '7px';
+    more.addEventListener('click', function(){
+      pre.style.maxHeight = (pre.style.maxHeight === 'none' ? '200px' : 'none');
+      more.textContent = pre.style.maxHeight === 'none' ? '접기' : '글자 더 보기';
+    });
+    secOcr.appendChild(more);
+    var wordBtn = el('button', 'btn ghost small', '이 글자에서 찾기');
+    wordBtn.type = 'button'; wordBtn.style.marginLeft = '6px';
+    wordBtn.addEventListener('click', function(){
+      var w = String(it.ocr).replace(/\s+/g, ' ').trim().split(' ').filter(function(x){ return x.length >= 2; })[0] || '';
+      if (!w) return;
+      $('#q').value = w; state.q = w; state.cat = ''; closeDetail(); loadList(true);
+      toast('「' + w + '」로 찾았습니다');
+    });
+    secOcr.appendChild(wordBtn);
     wrap.appendChild(secOcr);
   }
 
@@ -914,11 +1298,11 @@ function renderDetail(it){
     row.appendChild(el('span', 'who', esc(c.author || '팀원')));
     row.appendChild(el('span', 'body', esc(c.body)));
     row.appendChild(el('span', 'at', esc(String(c.at || '').slice(5))));
-    if (isMaster()) {
+    if (isMaster() || (cfg.name && String(c.author || '') === String(cfg.name))) {
       var d = el('button', 'del', '×');
       d.type = 'button'; d.title = '댓글 삭제';
       d.addEventListener('click', function(){
-        api('delete_comment', { cid: c.id }).then(function(){
+        api('delete_comment', { cid: c.id, author: cfg.name || '' }).then(function(){
           it.comments = (it.comments || []).filter(function(x){ return x.id !== c.id; });
           renderDetail(it); toast('댓글을 지웠습니다');
         }).catch(function(e){ toast(e.message); });
@@ -944,8 +1328,7 @@ function renderDetail(it){
     api('add_comment', { id: it.id, body: v, author: who }).then(function(d){
       it.comments = (it.comments || []).concat([d.comment]);
       renderDetail(it); toast('댓글을 남겼습니다');
-      var card = document.querySelector('.post[data-id="' + it.id + '"]');
-      if (card) { var f = card.querySelector('.post-foot'); if (f && !f.textContent.match(/💬/)) f.appendChild(el('span', '', '💬 1')); }
+      loadList(true, true);
     }).catch(function(e){ send.disabled = false; toast(e.message); });
   }
   send.addEventListener('click', submitComment);
@@ -954,7 +1337,7 @@ function renderDetail(it){
   secC.appendChild(form);
   wrap.appendChild(secC);
 
-  /* 연결된 글 — 제한 없이 */
+  /* 연결된 글 */
   var secRel = el('div', 'sect');
   var relH = el('h4');
   secRel.appendChild(relH);
@@ -974,9 +1357,9 @@ function renderDetail(it){
   function relIdSet(){ var m = {}; relOf().forEach(function(r){ if (r && r.targetId) m[r.targetId] = 1; }); return m; }
   function drawRel(){
     var list = relOf();
-    relH.innerHTML = '🔗 연결된 글 <span class="quiet">' + (list.length ? list.length + '개 · 제한 없음' : '아직 없음') + '</span>';
+    relH.innerHTML = '🔗 연결된 글 <span class="quiet">' + (list.length ? list.length + '개' : '아직 없음') + '</span>';
     relWrap.innerHTML = '';
-    if (!list.length) relWrap.appendChild(el('p', 'quiet', '아직 연결된 글이 없습니다. 같은 주제 자료를 찾아 붙여 보세요.'));
+    if (!list.length) relWrap.appendChild(el('p', 'quiet', '같은 주제 자료를 찾아 붙여 두면 나중에 찾기 쉽습니다.'));
     list.forEach(function(r){
       var chip = el('div', 'relchip');
       var go = el('button', 'relgo', '🔗 ' + esc(r.title || '(정리된 자료)'));
@@ -998,12 +1381,12 @@ function renderDetail(it){
   }
   drawRel();
 
-  var pin = el('input'); pin.type = 'search';
-  pin.placeholder = '제목·본문·태그·사진 글자로 찾기 (비우면 최근 글)';
-  pin.autocomplete = 'off';
+  var pin2 = el('input'); pin2.type = 'search';
+  pin2.placeholder = '제목·본문·태그·사진 글자로 찾기 (비우면 최근 글)';
+  pin2.autocomplete = 'off';
   var pcount = el('p', 'quiet'); pcount.style.marginTop = '6px';
   var pres = el('div', 'pickres');
-  pickWrap.appendChild(pin); pickWrap.appendChild(pcount); pickWrap.appendChild(pres);
+  pickWrap.appendChild(pin2); pickWrap.appendChild(pcount); pickWrap.appendChild(pres);
 
   var pickShown = false, lastResults = [], searchTimer = null, pending = {};
   function drawResults(items){
@@ -1016,8 +1399,8 @@ function renderDetail(it){
       var row = el('button', 'r' + (done ? ' done' : ''));
       row.type = 'button';
       row.appendChild(el('span', 'rt', esc(x.title || '(제목 없음)')));
-      var bits = [x.category, x.author, shortDate(x.created)];
-      if (x.summary) bits.push(String(x.summary).slice(0, 60));
+      var bits = [catOf(x.category), x.company, x.author, shortDate(x.created)];
+      if (x.summary) bits.push(String(x.summary).slice(0, 50));
       row.appendChild(el('span', 'rs', esc(bits.filter(String).join(' · '))));
       if (done) row.appendChild(el('span', 'rs', '✓ 연결됨'));
       row.addEventListener('click', function(){
@@ -1046,7 +1429,7 @@ function renderDetail(it){
           seen[x.id] = 1; acc.push(x);
         });
         pages++;
-        if (d.hasMore && pages < 6) return step();
+        if (d.hasMore && pages < 5) return step();
       });
     }
     step().then(function(){
@@ -1055,33 +1438,144 @@ function renderDetail(it){
       drawResults(acc);
     }).catch(function(e){ pcount.textContent = '검색하지 못했습니다 · ' + e.message; });
   }
-  pin.addEventListener('input', function(){
+  pin2.addEventListener('input', function(){
     clearTimeout(searchTimer);
-    var q = pin.value.trim();
+    var q = pin2.value.trim();
     searchTimer = setTimeout(function(){ runSearch(q); }, 200);
   });
   addRel.addEventListener('click', function(){
     pickShown = !pickShown;
     pickWrap.hidden = !pickShown;
     addRel.textContent = pickShown ? '닫기' : '＋ 관련 글 찾아 연결';
-    if (pickShown) { pin.focus(); runSearch(pin.value.trim()); }
+    if (pickShown) { pin2.focus(); runSearch(pin2.value.trim()); }
   });
   wrap.appendChild(secRel);
 
-  /* 안내 꼬리 */
   var tail = el('div', 'sect');
   tail.innerHTML = '<p class="quiet">' + esc(it.fileName || '') +
     (it.fileId ? ' · 드라이브 원본 저장됨' : '') +
-    ' · ' + (isMaster() ? '마스터 모드' : '팀원 모드') + '</p>';
+    ' · ' + (isMaster() ? '대표님 모드' : '팀원 모드') + '</p>';
   wrap.appendChild(tail);
 
   var spacer = el('div'); spacer.style.height = '28px'; wrap.appendChild(spacer);
   inner.appendChild(wrap);
 }
 
+/** 첨부 한 칸 — 사진은 미리보기, PDF는 첫 쪽, 나머지는 내려받기 */
+function fileCard(it, f){
+  var card = el('div', 'filecard');
+  var kind = f.kind || (String(f.mime || '').indexOf('image/') === 0 ? 'image' : (/pdf/i.test(f.mime || f.name || '') ? 'pdf' : 'file'));
+  if (kind === 'image') {
+    if (f.thumb) {
+      var img = el('img', 'fimg'); img.src = f.thumb; img.alt = f.name || ''; img.loading = 'lazy';
+      img.style.cursor = 'zoom-in';
+      img.addEventListener('click', function(){ viewFull(it, f); });
+      card.appendChild(img);
+    } else {
+      var box = el('div', 'fimg'); box.style.height = '120px';
+      card.appendChild(box);
+    }
+  } else if (kind === 'pdf') {
+    if (f.thumb) {
+      var pimg = el('img', 'fimg'); pimg.src = f.thumb; pimg.alt = f.name || ''; pimg.loading = 'lazy';
+      card.appendChild(pimg);
+    }
+  }
+  var row = el('div', 'frow');
+  var ic = kind === 'image' ? '🖼' : (kind === 'pdf' ? '📄' : '📎');
+  row.appendChild(el('span', 'ic', ic));
+  row.appendChild(el('span', 'fn', esc(f.name || '첨부')));
+  if (f.size) row.appendChild(el('span', 'fs', fmtBytes(f.size)));
+  row.appendChild(el('span', 'sp'));
+  if (kind === 'image') {
+    var big = el('button', 'btn ghost small', '크게 보기');
+    big.type = 'button';
+    big.addEventListener('click', function(){ viewFull(it, f); });
+    row.appendChild(big);
+  }
+  var dl = el('button', 'btn ghost small', '내려받기');
+  dl.type = 'button';
+  dl.addEventListener('click', function(){
+    dl.disabled = true;
+    downloadFile(f).catch(function(e){ toast('내려받지 못했습니다 · ' + e.message); })
+      .then(function(){ dl.disabled = false; });
+  });
+  row.appendChild(dl);
+  if (isMaster()) {
+    var drv = el('a', 'btn ghost small', '드라이브');
+    drv.href = 'https://drive.google.com/file/d/' + f.id + '/view';
+    drv.target = '_blank'; drv.rel = 'noopener'; drv.style.textDecoration = 'none';
+    row.appendChild(drv);
+  }
+  card.appendChild(row);
+  return card;
+}
+
+function viewFull(it, f){
+  toast('원본을 불러오는 중…');
+  getFile(f.id, f.name).then(function(g){
+    var w = window.open('', '_blank');
+    if (w) { w.document.write('<title>' + esc(f.name || '') + '</title><body style="margin:0;background:#222;display:flex;align-items:center;justify-content:center"><img src="' + g.dataUrl + '" style="max-width:100%;max-height:100vh"></body>'); w.document.close(); }
+    else window.location.href = g.dataUrl;
+  }).catch(function(e){ toast('불러오지 못했습니다 · ' + e.message); });
+}
+
+function downloadFile(f){
+  return getFile(f.id, f.name).then(function(g){
+    var a = document.createElement('a');
+    a.href = g.dataUrl;
+    a.download = g.name || f.name || '첨부';
+    document.body.appendChild(a); a.click(); a.remove();
+    toast('내려받았습니다 · ' + a.download);
+  });
+}
+
 function closeDetail(){
   $('#detail').classList.remove('open');
-  document.querySelectorAll('.post.on').forEach(function(c){ c.classList.remove('on'); });
+  document.querySelectorAll('.post.on, table.board tr.on').forEach(function(c){ c.classList.remove('on'); });
+}
+
+/* ---------- 공유 ---------- */
+function shareItem(it){
+  var url = location.origin + location.pathname + '?id=' + encodeURIComponent(it.id);
+  var head = (it.notice ? '[공지] ' : '') + (it.company ? '[' + it.company + '] ' : '') + (it.title || '');
+  if (it.private) {
+    askConfirm('비공개로 표시된 글입니다',
+      '제목과 링크만 공유하고, 본문·첨부는 보내지 않습니다.\n링크를 받은 사람도 자료실 비밀번호가 있어야 열 수 있습니다.',
+      '제목+링크 공유', function(){ doShare(head, '자료실에서 확인해 주세요.', url); });
+    return;
+  }
+  var text = head + (it.summary ? '\n' + it.summary : '');
+  var due = dueOf(it.deadline, it.monthly);
+  if (due.date) text += '\n마감 ' + due.date + (due.dday ? ' (' + due.dday + ')' : '');
+  doShare(head, text, url);
+}
+function doShare(title, text, url){
+  if (navigator.share) {
+    navigator.share({ title: title, text: text, url: url })
+      .then(function(){ toast('공유했습니다'); })
+      .catch(function(err){
+        if (err && err.name === 'AbortError') return;
+        fallbackCopy(title, text, url);
+      });
+    return;
+  }
+  fallbackCopy(title, text, url);
+}
+function fallbackCopy(title, text, url){
+  var body = text + '\n' + url;
+  function done(){ toast('공유 문구와 링크를 복사했습니다 · 카톡에 붙여넣기'); }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(body).then(done).catch(function(){ promptCopy(body); });
+  } else promptCopy(body);
+}
+function promptCopy(body){
+  var ta = el('textarea'); ta.value = body;
+  ta.style.position = 'fixed'; ta.style.left = '-9999px';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); toast('공유 문구와 링크를 복사했습니다'); }
+  catch(e){ toast('복사하지 못했습니다 · 주소창의 링크를 복사해 주세요'); }
+  ta.remove();
 }
 
 /* ============================================================
@@ -1089,33 +1583,46 @@ function closeDetail(){
    ============================================================ */
 function openCompose(){
   if (!hasConn()) { toast('먼저 ⚙ 설정에서 연결해 주세요'); openSettings(); return; }
+  var noticeMode = state.zone === 'notice';
+  if (noticeMode && !isMaster()) { toast('공지 작성은 대표님만 할 수 있습니다'); return; }
+
   var wrap = el('div', 'sheet');
   var box = el('div', 'box');
   box.innerHTML =
-    '<h3>새 글 쓰기</h3>' +
-    '<label>제목</label>' +
-    '<input id="cTitle" type="text" maxlength="120" placeholder="예) 12월 자동차보험 갱신 프로모션 정리" />' +
-    '<label>본문 · 설명 (사진·PDF에 덧붙일 설명이 있으면 적어 주세요)</label>' +
-    '<textarea id="cBody" maxlength="8000" placeholder="팀원에게 알릴 내용을 적어 주세요. 사진·PDF만 올리면 AI가 본문 글자로 요약을 만듭니다."></textarea>' +
-    '<label>분류</label>' +
-    '<div class="catpick" id="cCats"></div>' +
+    '<h3>' + (noticeMode ? '📢 새 공지' : '새 글 쓰기') + '</h3>' +
+    '<label>말머리</label><div class="catpick" id="cCats"></div>' +
+    '<label>회사 <span class="quiet">(선택 · 보험사)</span></label>' +
+    '<input id="cCompany" type="text" list="coList" maxlength="30" placeholder="예) KB손보 (비우면 회사 없음)" autocomplete="off" />' +
+    '<datalist id="coList">' + COMPANIES.map(function(c){ return '<option value="' + esc(c) + '"></option>'; }).join('') + '</datalist>' +
+    '<label>제목 <span class="req">*</span></label>' +
+    '<input id="cTitle" type="text" maxlength="120" placeholder="예) 12월 19일까지 판매 · 유병자 인수기준 변경" />' +
+    '<label>본문</label>' +
+    '<textarea id="cBody" maxlength="8000" placeholder="팀원에게 알릴 내용을 편하게 적어 주세요. 줄바꿈 그대로 보입니다."></textarea>' +
+    '<label>태그 <span class="quiet">(쉼표로 여러 개 · 눌러서 추가)</span></label>' +
+    '<input id="cTags" type="text" maxlength="200" placeholder="예) 유병자, 인수기준, 3개월" />' +
+    '<div class="catpick" id="cTagQuick" style="margin-top:6px"></div>' +
+    '<div class="row2">' +
+      '<div><label>마감일 <span class="quiet">(선택)</span></label><input id="cDue" type="date" /></div>' +
+      '<div><label>매월 반복</label><input id="cMonthly" type="number" min="1" max="31" placeholder="예) 25 (일자만)" /></div>' +
+    '</div>' +
+    '<label>중요도</label><div class="catpick" id="cImp"></div>' +
+    (isMaster() ? '<label style="display:flex;align-items:center;gap:8px;margin-top:12px"><input id="cNotice" type="checkbox" style="width:auto" /><span style="font-size:13.5px;color:var(--ink-soft)">📢 공지로 등록 <span class="quiet">(맨 위에 고정)</span></span></label>' : '') +
+    '<label style="display:flex;align-items:center;gap:8px;margin-top:10px"><input id="cPrivate" type="checkbox" style="width:auto" /><span style="font-size:13.5px;color:var(--ink-soft)">🔒 비공개 표시 <span class="quiet">(공유할 때 본문·첨부를 보내지 않음)</span></span></label>' +
+    '<label>파일 <span class="quiet">(' + MAX_FILES + '개까지 · 한 개 ' + MAX_FILE_MB + 'MB)</span></label>' +
+    '<label class="filelabel" for="cFiles"><span class="ic">📎</span><span id="cFileTx">사진 · PDF · 한글 · 엑셀 고르기 (여러 개)</span><input id="cFiles" type="file" multiple /></label>' +
+    '<div class="pv" id="cPv"></div>' +
     '<label>작성자 (팀원에게 보일 이름)</label>' +
     '<input id="cAuthor" type="text" maxlength="30" placeholder="예) 김팀원" />' +
-    '<label>첨부 (사진 1장 또는 PDF 1개 · 없어도 됩니다)</label>' +
-    '<label class="filelabel" for="cFile"><span class="ic">📎</span><span id="cFileTx">사진·PDF 고르기</span><input id="cFile" type="file" accept="image/*,application/pdf" /></label>' +
-    '<div class="pv" id="cPv" hidden></div>' +
-    '<label>링크 (자료 주소가 있으면)</label>' +
-    '<input id="cUrl" type="url" inputmode="url" placeholder="https://…" autocomplete="off" />' +
     '<div class="prog" id="cProg"></div>' +
     '<div class="actions"><button class="btn primary" id="cSave">올리기</button><button class="btn ghost" id="cClose">취소</button></div>' +
-    '<p class="hint">올리면 Gemini가 제목·요약·태그를 자동으로 붙입니다(⚙ 설정에 키가 있을 때). 사진·PDF 속 글자도 함께 저장되어 그 단어로도 검색됩니다.</p>';
+    '<p class="hint">파일은 드라이브 원본 그대로 저장되고, 앱에서는 비밀번호를 아는 사람만 내려받습니다. Apps Script 한 번 요청에 담을 수 있는 크기가 정해져 있어 <b>한 파일 ' + MAX_FILE_MB + 'MB · 한 글 ' + MAX_FILES + '개</b>까지 받습니다. 더 큰 파일은 압축하거나 나눠 올려 주세요.</p>';
   wrap.appendChild(box);
   document.body.appendChild(wrap);
   function close(){ wrap.remove(); }
   wrap.addEventListener('click', function(e){ if (e.target === wrap) close(); });
   box.querySelector('#cClose').addEventListener('click', close);
 
-  var cat = CATS[0];
+  var cat = noticeMode ? '기타' : (state.cat || CATS[0]);
   var catBox = box.querySelector('#cCats');
   CATS.forEach(function(name){
     var b = el('button', 'chip' + (name === cat ? ' on' : ''), esc(name));
@@ -1127,19 +1634,69 @@ function openCompose(){
     catBox.appendChild(b);
   });
 
+  /* 인기 태그 + 보종 빠른 태그 */
+  var qBox = box.querySelector('#cTagQuick');
+  var tagIn = box.querySelector('#cTags');
+  var quick = [];
+  LINE_TAGS.forEach(function(t){ quick.push(t); });
+  Object.keys(state.tags || {}).sort(function(a, b){ return state.tags[b] - state.tags[a]; }).slice(0, 8).forEach(function(t){
+    if (quick.indexOf(t) < 0) quick.push(t);
+  });
+  quick.forEach(function(t){
+    var b = el('button', 'chip sm', '#' + esc(t));
+    b.type = 'button';
+    b.addEventListener('click', function(){
+      var cur = tagIn.value.split(/[,\s]+/).filter(String);
+      if (cur.indexOf(t) < 0) cur.push(t);
+      tagIn.value = cur.join(', ');
+      b.classList.add('on');
+    });
+    qBox.appendChild(b);
+  });
+
+  /* 중요도 */
+  var imp = 0;
+  var impBox = box.querySelector('#cImp');
+  function drawImp(){
+    impBox.innerHTML = '';
+    [0, 1, 2, 3].forEach(function(n){
+      var b = el('button', 'chip' + (imp === n ? ' on' : ''), n ? ('★'.repeat(n)) : '보통');
+      b.type = 'button';
+      b.addEventListener('click', function(){ imp = n; drawImp(); });
+      impBox.appendChild(b);
+    });
+  }
+  drawImp();
+
   box.querySelector('#cAuthor').value = cfg.name || '';
-  var file = null;
-  box.querySelector('#cFile').addEventListener('change', function(){
-    file = (this.files && this.files[0]) || null;
-    var pv = box.querySelector('#cPv');
-    pv.innerHTML = ''; pv.hidden = !file;
-    if (!file) { box.querySelector('#cFileTx').textContent = '사진·PDF 고르기'; return; }
-    box.querySelector('#cFileTx').textContent = file.name + ' (' + fmtBytes(file.size) + ')';
-    if (String(file.type).indexOf('image/') === 0) {
-      var im = el('img'); im.src = URL.createObjectURL(file); pv.appendChild(im);
-    } else {
-      pv.innerHTML = '<span class="quiet">📄 PDF 1쪽을 그림으로 만들어 함께 보여 줍니다</span>';
-    }
+  var files = [];
+  var pv = box.querySelector('#cPv');
+  function drawFiles(){
+    pv.innerHTML = '';
+    files.forEach(function(f, i){
+      var item = el('div', 'fitem');
+      if (String(f.type || '').indexOf('image/') === 0) {
+        var im = el('img'); im.src = URL.createObjectURL(f); item.appendChild(im);
+      }
+      item.appendChild(el('span', 'nm', esc(f.name) + ' · ' + fmtBytes(f.size)));
+      var x = el('button', '', '×'); x.type = 'button';
+      x.addEventListener('click', function(){ files.splice(i, 1); drawFiles(); });
+      item.appendChild(x);
+      pv.appendChild(item);
+    });
+    box.querySelector('#cFileTx').textContent = files.length
+      ? (files.length + '개 고름 · 눌러서 더 고르기')
+      : ('사진 · PDF · 한글 · 엑셀 고르기 (여러 개)');
+  }
+  box.querySelector('#cFiles').addEventListener('change', function(){
+    var add = Array.prototype.slice.call(this.files || []);
+    add.forEach(function(f){
+      if (files.length >= MAX_FILES) { toast('파일은 ' + MAX_FILES + '개까지 올릴 수 있습니다'); return; }
+      if (f.size > MAX_FILE_MB * 1024 * 1024) { toast(f.name + ' — ' + MAX_FILE_MB + 'MB가 넘어 넣지 못했습니다 · 압축하거나 나눠 올려 주세요'); return; }
+      files.push(f);
+    });
+    this.value = '';
+    drawFiles();
   });
 
   var prog = box.querySelector('#cProg');
@@ -1148,114 +1705,115 @@ function openCompose(){
     var title = box.querySelector('#cTitle').value.trim();
     var body = box.querySelector('#cBody').value.trim();
     var author = box.querySelector('#cAuthor').value.trim();
-    var url = box.querySelector('#cUrl').value.trim();
-    if (!file && !title && !body && !url) { toast('제목이나 본문, 사진·PDF 중 하나는 넣어 주세요'); return; }
+    var company = box.querySelector('#cCompany').value.trim();
+    var tags = box.querySelector('#cTags').value.trim();
+    var due = box.querySelector('#cDue').value;
+    var monthly = box.querySelector('#cMonthly').value.trim();
+    var notice = isMaster() && box.querySelector('#cNotice') && box.querySelector('#cNotice').checked ? 1 : 0;
+    var priv = box.querySelector('#cPrivate').checked ? 1 : 0;
+    if (!title) { toast('제목을 넣어 주세요'); box.querySelector('#cTitle').focus(); return; }
     if (!author) { toast('작성자 이름을 넣어 주세요'); box.querySelector('#cAuthor').focus(); return; }
     cfg.name = author; saveCfg();
     save.disabled = true;
     prog.textContent = '올리는 중…';
 
-    var base = { action: 'add_post', passcode: cfg.passcode, title: title, body: body,
-                 author: author, category: cat, url: url };
+    var base = {
+      title: title, body: body, author: author, category: cat, tags: tags,
+      company: company, deadline: due || '', monthly: monthly || '',
+      importance: imp, notice: notice, pinned: notice, private: priv
+    };
+    api('add_post', base, 120000).then(function(d){
+      var id = d.id;
+      if (!files.length) {
+        prog.textContent = '올렸습니다';
+        toast(notice ? '공지를 올렸습니다' : '자료실에 올렸습니다');
+        close(); state.current = null; loadList(true);
+        if (id) setTimeout(function(){ openDetail(id); }, 350);
+        return;
+      }
+      uploadNext(id, 0);
+    }).catch(function(e){
+      prog.textContent = '올리지 못했습니다 · ' + e.message;
+      save.disabled = false;
+    });
 
-    function send(payload){
-      api('add_post', payload, 180000).then(function(d){
-        if (d.duplicate) {
-          prog.textContent = '이미 올라온 링크입니다';
-          askConfirm('이미 올라온 링크입니다', ((d.existing && d.existing.title) ? '「' + d.existing.title + '」\n\n' : '') + '그래도 하나 더 올릴까요?', '그래도 올리기', function(){
-            save.disabled = false; close(); openComposeAgain(payload);
-          });
-          return;
-        }
-        prog.textContent = '올렸습니다 · ' + (d.status && d.status !== '정상' ? d.status : '정리 완료');
-        toast('자료실에 올렸습니다');
-        close();
-        state.current = null;
-        loadList(true);
-        if (d.id) setTimeout(function(){ openDetail(d.id); }, 400);
+    function uploadNext(id, i){
+      if (i >= files.length) {
+        prog.textContent = '올렸습니다 · 파일 ' + files.length + '개';
+        toast(notice ? '공지를 올렸습니다' : '자료실에 올렸습니다');
+        close(); state.current = null; loadList(true);
+        setTimeout(function(){ openDetail(id); }, 350);
+        return;
+      }
+      var f = files[i];
+      prog.textContent = '파일 ' + (i + 1) + '/' + files.length + ' · ' + f.name + ' 올리는 중…';
+      prepareFile(f).then(function(pay){
+        return api('attach', Object.assign({ id: id, name: f.name, mime: f.type || '', author: author }, pay), 180000);
+      }).then(function(){
+        uploadNext(id, i + 1);
       }).catch(function(e){
-        prog.textContent = '올리지 못했습니다 · ' + e.message;
+        prog.textContent = '파일 ' + (i + 1) + ' 올리지 못했습니다 · ' + e.message + ' (글은 이미 올라갔습니다 — 수정에서 다시 붙여 주세요)';
+        toast('파일 올리기 실패 · ' + e.message);
         save.disabled = false;
-      });
-    }
-
-    if (!file) { send(base); return; }
-
-    var isPdf = /pdf/i.test(file.type || '') || /\.pdf$/i.test(file.name || '');
-    if (isPdf) {
-      if (MINI_APP) { prog.textContent = '미니앱에서는 PDF를 올릴 수 없습니다 · 자료실 웹 화면에서 올려 주세요'; save.disabled = false; return; }
-      if (file.size > 20 * 1024 * 1024) { prog.textContent = '20MB보다 큰 PDF는 올릴 수 없습니다'; save.disabled = false; return; }
-      prog.textContent = 'PDF 읽는 중… (' + fmtBytes(file.size) + ')';
-      file.arrayBuffer().then(function(buf){
-        return renderPdfPage1(buf.slice(0), 900).then(function(cv){
-          prog.textContent = '본문 글자 읽는 중…';
-          return pdfTextFromBytes(buf.slice(0), 12).then(function(r){
-            var payload = Object.assign({}, base, {
-              pdf: arrayBufferToB64(buf), name: file.name, text: r.text, pages: r.pages
-            });
-            if (cv) payload.thumb = canvasToJpeg(cv, 0.82);
-            prog.textContent = '올리고 요약하는 중… (글자 ' + r.text.length.toLocaleString() + '자 · ' + r.pages + '쪽)';
-            send(payload);
-          });
-        });
-      }).catch(function(e){
-        prog.textContent = 'PDF를 읽지 못했습니다 · ' + (e && e.message ? e.message : e);
-        save.disabled = false;
-      });
-    } else {
-      if (file.size > 20 * 1024 * 1024) { prog.textContent = '20MB보다 큰 사진은 올릴 수 없습니다'; save.disabled = false; return; }
-      prog.textContent = '사진 준비 중… (' + fmtBytes(file.size) + ')';
-      var bigEdge = MINI_APP ? 1080 : 1600, bigQ = MINI_APP ? 0.72 : 0.87;
-      shrinkImage(file, bigEdge, bigQ).then(function(small){
-        return shrinkImage(file, MINI_APP ? 420 : 720, 0.8).then(function(thumbBlob){
-          return Promise.all([blobToB64(small), blobToB64(thumbBlob)]).then(function(pair){
-            var name = (file.name || ('사진_' + Date.now() + '.jpg')).replace(/\.[^.]+$/, '') + '.jpg';
-            prog.textContent = '올리고 글자를 읽는 중…';
-            send(Object.assign({}, base, {
-              image: pair[0], thumb: pair[1], name: name, mime: 'image/jpeg'
-            }));
-          });
-        });
-      }).catch(function(e){
-        prog.textContent = '사진을 읽지 못했습니다 · ' + (e && e.message ? e.message : e);
-        save.disabled = false;
+        loadList(true, true);
       });
     }
   });
   setTimeout(function(){ var t = box.querySelector('#cTitle'); if (t) t.focus(); }, 60);
 }
 
-/** 중복 링크를 그래도 올릴 때 — 같은 내용으로 한 번 더 */
-function openComposeAgain(prev){
-  var wrap = el('div', 'sheet');
-  var box = el('div', 'box');
-  box.innerHTML = '<h3>링크 다시 올리기</h3><p class="quiet">같은 링크를 한 번 더 올립니다.</p><div class="prog" id="rp"></div><div class="actions"><button class="btn ghost" id="rx">취소</button></div>';
-  wrap.appendChild(box); document.body.appendChild(wrap);
-  box.querySelector('#rx').addEventListener('click', function(){ wrap.remove(); });
-  var p = { action: 'add_post', passcode: cfg.passcode, title: prev.title, body: prev.body,
-            author: prev.author, category: prev.category, url: prev.url, force: 1 };
-  api('add_post', p, 120000).then(function(d){
-    box.querySelector('#rp').textContent = '올렸습니다';
-    toast('올렸습니다');
-    wrap.remove(); loadList(true);
-  }).catch(function(e){ box.querySelector('#rp').textContent = '실패 · ' + e.message; });
+/** 파일 → 전송용 base64 (+ 사진 썸네일, PDF 첫 쪽 썸네일·글자) */
+function prepareFile(f){
+  var isPdf = /pdf/i.test(f.type || '') || /\.pdf$/i.test(f.name || '');
+  var isImg = String(f.type || '').indexOf('image/') === 0;
+  if (isImg) {
+    return shrinkImage(f, MINI_APP ? 1080 : 1600, 0.86).then(function(small){
+      return shrinkImage(f, 480, 0.8).then(function(thumbBlob){
+        return Promise.all([blobToB64(small), blobToB64(thumbBlob)]).then(function(pair){
+          return { data: pair[0], thumb: pair[1] };
+        });
+      });
+    });
+  }
+  if (isPdf) {
+    return f.arrayBuffer().then(function(buf){
+      return renderPdfPage1(buf.slice(0), 900).then(function(cv){
+        var thumb = canvasToJpeg(cv, 0.8);
+        return pdfTextFromBytes(buf.slice(0), 6).then(function(r){
+          return { data: arrayBufferToB64(buf), thumb: thumb, text: r.text };
+        }).catch(function(){ return { data: arrayBufferToB64(buf), thumb: thumb, text: '' }; });
+      }).catch(function(){
+        return f.arrayBuffer().then(function(buf2){ return { data: arrayBufferToB64(buf2) }; });
+      });
+    });
+  }
+  return f.arrayBuffer().then(function(buf){ return { data: arrayBufferToB64(buf) }; });
 }
 
 /* ============================================================
-   수정 (마스터)
+   수정
    ============================================================ */
 function openEdit(it){
-  if (!isMaster()) { toast('마스터 모드에서만 수정할 수 있습니다'); return; }
+  if (!canEdit(it)) { toast('수정은 작성자와 대표님만 할 수 있습니다'); return; }
+  var master = isMaster();
   var wrap = el('div', 'sheet');
   var box = el('div', 'box');
   box.innerHTML =
-    '<h3>글 수정 <span class="quiet">마스터</span></h3>' +
+    '<h3>글 수정</h3>' +
+    '<label>말머리</label><div class="catpick" id="eCats"></div>' +
+    '<label>회사</label><input id="eCompany" type="text" list="coList2" maxlength="30" />' +
+    '<datalist id="coList2">' + COMPANIES.map(function(c){ return '<option value="' + esc(c) + '"></option>'; }).join('') + '</datalist>' +
     '<label>제목</label><input id="eTitle" type="text" maxlength="120" />' +
     '<label>본문</label><textarea id="eBody" maxlength="8000"></textarea>' +
-    '<label>분류</label><div class="catpick" id="eCats"></div>' +
-    '<label>작성자</label><input id="eAuthor" type="text" maxlength="30" />' +
-    '<label>한 줄 요약</label><input id="eSummary" type="text" maxlength="200" />' +
-    '<label>태그 (띄어쓰기로 구분)</label><input id="eTags" type="text" />' +
+    '<label>태그 (쉼표로 구분)</label><input id="eTags" type="text" maxlength="200" />' +
+    '<div class="row2">' +
+      '<div><label>마감일</label><input id="eDue" type="date" /></div>' +
+      '<div><label>매월 반복(일자)</label><input id="eMonthly" type="number" min="1" max="31" /></div>' +
+    '</div>' +
+    '<label>중요도</label><div class="catpick" id="eImp"></div>' +
+    (master ? '<label style="display:flex;align-items:center;gap:8px;margin-top:12px"><input id="eNotice" type="checkbox" style="width:auto" /><span style="font-size:13.5px;color:var(--ink-soft)">📢 공지로 등록 (맨 위 고정)</span></label>' +
+      '<label style="display:flex;align-items:center;gap:8px;margin-top:10px"><input id="ePinned" type="checkbox" style="width:auto" /><span style="font-size:13.5px;color:var(--ink-soft)">📌 맨 위 고정</span></label>' : '') +
+    '<label style="display:flex;align-items:center;gap:8px;margin-top:10px"><input id="ePrivate" type="checkbox" style="width:auto" /><span style="font-size:13.5px;color:var(--ink-soft)">🔒 비공개 표시</span></label>' +
     '<div class="prog" id="eProg"></div>' +
     '<div class="actions"><button class="btn primary" id="eSave">저장</button><button class="btn ghost" id="eClose">취소</button></div>';
   wrap.appendChild(box); document.body.appendChild(wrap);
@@ -1265,11 +1823,17 @@ function openEdit(it){
 
   box.querySelector('#eTitle').value = it.title || '';
   box.querySelector('#eBody').value = it.body || '';
-  box.querySelector('#eAuthor').value = it.author || '';
-  box.querySelector('#eSummary').value = it.summary || '';
-  box.querySelector('#eTags').value = (it.tags || []).join(' ');
+  box.querySelector('#eCompany').value = it.company || '';
+  box.querySelector('#eTags').value = (it.tags || []).join(', ');
+  box.querySelector('#eDue').value = String(it.deadline || '').slice(0, 10);
+  box.querySelector('#eMonthly').value = String(it.monthly || '').replace(/[^0-9]/g, '');
+  box.querySelector('#ePrivate').checked = !!it.private;
+  if (master) {
+    box.querySelector('#eNotice').checked = !!it.notice;
+    box.querySelector('#ePinned').checked = !!it.pinned;
+  }
 
-  var cat = it.category || '기타';
+  var cat = catOf(it.category);
   var catBox = box.querySelector('#eCats');
   CATS.forEach(function(name){
     var b = el('button', 'chip' + (name === cat ? ' on' : ''), esc(name));
@@ -1281,24 +1845,165 @@ function openEdit(it){
     catBox.appendChild(b);
   });
 
+  var imp = Number(it.importance || 0);
+  var impBox = box.querySelector('#eImp');
+  function drawImp(){
+    impBox.innerHTML = '';
+    [0, 1, 2, 3].forEach(function(n){
+      var b = el('button', 'chip' + (imp === n ? ' on' : ''), n ? ('★'.repeat(n)) : '보통');
+      b.type = 'button';
+      b.addEventListener('click', function(){ imp = n; drawImp(); });
+      impBox.appendChild(b);
+    });
+  }
+  drawImp();
+
   box.querySelector('#eSave').addEventListener('click', function(){
     var btn = this; btn.disabled = true;
     var p = {
-      id: it.id,
+      id: it.id, author: cfg.name || '',
       title: box.querySelector('#eTitle').value.trim(),
       body: box.querySelector('#eBody').value,
-      author: box.querySelector('#eAuthor').value.trim(),
-      summary: box.querySelector('#eSummary').value.trim(),
+      company: box.querySelector('#eCompany').value.trim(),
       tags: box.querySelector('#eTags').value.trim(),
-      category: cat
+      category: cat,
+      deadline: box.querySelector('#eDue').value || '',
+      monthly: box.querySelector('#eMonthly').value.trim(),
+      importance: imp,
+      'private': box.querySelector('#ePrivate').checked ? 1 : 0
     };
+    if (master) {
+      p.notice = box.querySelector('#eNotice').checked ? 1 : 0;
+      p.pinned = (p.notice || box.querySelector('#ePinned').checked) ? 1 : 0;
+    }
     api('update_item', p).then(function(){
-      for (var k in p) if (k !== 'id') it[k] = p[k];
-      if (typeof it.tags === 'string') it.tags = String(it.tags).split(/[\s,]+/).filter(String);
-      detailMem.set(String(it.id), it);
-      close(); renderDetail(it); loadList(true, true);
+      detailMem.delete(String(it.id));
+      close();
       toast('수정했습니다');
+      openDetail(it.id);
+      loadList(true, true);
     }).catch(function(e){ btn.disabled = false; box.querySelector('#eProg').textContent = '저장하지 못했습니다 · ' + e.message; });
+  });
+}
+
+/* ============================================================
+   매뉴얼 (노션 읽기 전용)
+   ============================================================ */
+function loadManuals(force){
+  var box = $('#list');
+  if (!hasConn()) {
+    $('#listTitle').textContent = '업무 매뉴얼';
+    $('#listCount').textContent = '';
+    $('#pager').innerHTML = '';
+    box.innerHTML = '';
+    $('#listEmpty').hidden = false;
+    $('#listEmpty').innerHTML = '아직 연결 전입니다.<br><span class="quiet">⚙ 설정에서 웹앱 URL과 비밀번호를 넣어 주세요.</span>';
+    return;
+  }
+  if (!force && state.manualItems && state.manualItems.length) { drawManuals(); return; }
+  box.innerHTML = '';
+  $('#listEmpty').hidden = true;
+  $('#loading').hidden = false;
+  api('manuals', {}, 40000).then(function(d){
+    $('#loading').hidden = true;
+    state.manual = d;
+    state.manualItems = d.items || [];
+    drawManuals();
+  }).catch(function(e){
+    $('#loading').hidden = true;
+    box.innerHTML = '';
+    $('#listEmpty').hidden = false;
+    $('#listEmpty').innerHTML = '매뉴얼을 불러오지 못했습니다.<br><span class="quiet">' + esc(e.message) + '</span>';
+  });
+}
+function drawManuals(){
+  var box = $('#list');
+  var d = state.manual || {};
+  $('#listTitle').textContent = '업무 매뉴얼';
+  $('#listCount').textContent = state.manualItems.length ? (state.manualItems.length + '개') : '';
+  $('#pager').innerHTML = '';
+  box.innerHTML = '';
+  $('#listEmpty').hidden = true;
+
+  if (d.notionConfigured === false) {
+    var off = el('div', 'offcard');
+    off.innerHTML = '📖 <b>노션 연동 전</b><br>' +
+      '업무 매뉴얼은 노션 <b>업무 매뉴얼 (GPT용)</b> 페이지를 그대로 읽어 옵니다.<br>' +
+      'Apps Script 에 <code>NOTION_TOKEN</code> 을 넣고 새 버전으로 배포하면 여기에 목록이 나옵니다.<br>' +
+      '<span class="quiet">자료실은 읽기만 합니다 — 노션 내용을 고치지 않습니다.</span>';
+    box.appendChild(off);
+    return;
+  }
+  if (d.stale) {
+    box.appendChild(el('div', 'stale-note', '⚠ 노션에 지금 연결하지 못해 <b>마지막으로 받아 둔 내용</b>을 보여 줍니다 · ' + esc(d.cachedAt || '')));
+  }
+  if (state.q) {
+    var q = state.q.toLowerCase();
+    var hits = state.manualItems.filter(function(x){
+      return (String(x.title || '') + ' ' + String(x.preview || '')).toLowerCase().indexOf(q) >= 0;
+    });
+    state.manualItemsShown = hits;
+  } else {
+    state.manualItemsShown = state.manualItems;
+  }
+  if (!state.manualItemsShown.length) {
+    box.appendChild(el('div', 'empty', state.q ? '「' + esc(state.q) + '」에 맞는 매뉴얼이 없습니다.' : '노션 페이지에 아직 매뉴얼이 없습니다.'));
+    return;
+  }
+  state.manualItemsShown.forEach(function(m){
+    var b = el('button', 'mitem');
+    b.type = 'button';
+    b.appendChild(el('div', 'mt', esc(m.title || '(제목 없음)')));
+    if (m.preview) b.appendChild(el('div', 'ms', esc(m.preview)));
+    b.appendChild(el('div', 'mk', (m.kind === 'page' ? '📄 하위 페이지' : '📖 매뉴얼') + (m.count ? ' · ' + m.count + '줄' : '')));
+    b.addEventListener('click', function(){ openManual(m); });
+    box.appendChild(b);
+  });
+  var src = el('p', 'quiet');
+  src.style.marginTop = '12px';
+  src.innerHTML = '노션 원문: <a href="' + esc(d.pageUrl || 'https://www.notion.so/') + '" target="_blank" rel="noopener">업무 매뉴얼 (GPT용)</a> · 읽기 전용' +
+    (d.cachedAt ? ' · ' + esc(d.cachedAt) + '에 받음' : '');
+  box.appendChild(src);
+}
+function openManual(m){
+  var box = $('#detail');
+  box.classList.add('open');
+  $('#detailInner').innerHTML = '<div class="dhead"><button class="btn ghost small" id="mBack">← 목록</button></div><div class="dinner"><div class="empty">불러오는 중…</div></div>';
+  $('#mBack').addEventListener('click', closeDetail);
+  if (window.innerWidth < 1000) box.scrollTop = 0;
+  api('manual', { id: m.id }, 40000).then(function(d){
+    var inner = $('#detailInner');
+    inner.innerHTML = '';
+    inner.appendChild(dheadBlock({}));
+    var wrap = el('div', 'dinner');
+    wrap.appendChild(el('h2', 'dtitle', esc(d.title || m.title || '매뉴얼')));
+    var meta = el('div', 'dmeta');
+    meta.appendChild(el('span', 'quiet', '노션에서 읽음 · 읽기 전용'));
+    if (d.stale) meta.appendChild(el('span', 'b', '오래된 내용'));
+    wrap.appendChild(meta);
+    if (d.stale) wrap.appendChild(el('div', 'stale-note', '⚠ 노션에 연결하지 못해 마지막으로 받아 둔 내용입니다 · ' + esc(d.cachedAt || '')));
+    var body = el('div', 'sect');
+    (d.blocks || []).forEach(function(b){
+      var cls = 'mblock';
+      if (b.type === 'heading_1') cls += ' h';
+      else if (b.type === 'heading_2' || b.type === 'heading_3') cls += ' h h2';
+      else if (b.type === 'bulleted_list_item' || b.type === 'numbered_list_item' || b.type === 'to_do') cls += ' li';
+      else if (b.type === 'quote') cls += ' quote';
+      else if (b.type === 'code') cls += ' code';
+      if (b.type === 'divider') { body.appendChild(el('hr')); return; }
+      var txt = b.text || '';
+      if (b.type === 'to_do') txt = (b.checked ? '☑ ' : '☐ ') + txt;
+      if (!txt && b.type !== 'image') return;
+      if (b.type === 'image') { txt = '🖼 ' + (b.url || '이미지'); }
+      body.appendChild(el('div', cls, esc(txt)));
+    });
+    if (!(d.blocks || []).length) body.appendChild(el('p', 'quiet', '이 항목에는 본문이 없습니다.'));
+    wrap.appendChild(body);
+    wrap.appendChild(el('p', 'quiet', '노션 원문에서 고치면 새로고침할 때 여기에 반영됩니다.'));
+    inner.appendChild(wrap);
+  }).catch(function(e){
+    $('#detailInner').innerHTML = '<div class="dhead"><button class="btn ghost small" id="mBack2">← 목록</button></div><div class="dinner"><div class="empty">' + esc(e.message) + '</div></div>';
+    var b2 = $('#mBack2'); if (b2) b2.addEventListener('click', closeDetail);
   });
 }
 
@@ -1314,26 +2019,24 @@ function openSettings(){
     '<label>중계 웹앱 URL</label>' +
     '<input id="sUrl" type="url" inputmode="url" placeholder="https://script.google.com/macros/s/…/exec" />' +
     '<label>비밀번호</label>' +
-    '<input id="sPass" type="password" autocomplete="off" placeholder="팀원 또는 마스터 비밀번호" />' +
+    '<input id="sPass" type="password" autocomplete="off" placeholder="팀원 또는 대표님 비밀번호" />' +
     '<div class="actions"><button class="btn primary" id="sSave">저장하고 연결</button>' +
     '<button class="btn ghost" id="sTest">연결 확인</button></div>' +
     '<p class="hint" id="sMsg"></p>' +
     '<label>내 이름 (글·댓글에 표시)</label>' +
     '<input id="sName" type="text" maxlength="30" placeholder="예) 김팀원" />' +
     '<div class="actions"><button class="btn ghost" id="sNameSave">이름 저장</button></div>' +
-    '<label>Gemini API 키 (AI 요약·사진 글자 읽기 · 마스터만)</label>' +
+    '<label>Gemini API 키 (AI 요약·사진 글자 읽기 · 대표님만)</label>' +
     '<input id="sKey" type="text" placeholder="AIza…" autocomplete="off" spellcheck="false" />' +
     '<div class="actions"><button class="btn" id="sKeySave">키 저장</button><button class="btn ghost" id="sKeyDel">키 지우기</button></div>' +
     '<p class="hint" id="sKeyMsg"></p>' +
-    '<p class="hint">키가 있으면 새로 올린 사진·PDF에 <b>글자 읽기·한 줄 요약·상세 요약·태그·분류</b>가 자동으로 붙습니다. 발급: ' +
-    '<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. 키는 대표님 구글 계정(스크립트 속성)에만 저장되고 앱 코드·공개 저장소에는 넣지 않습니다.</p>' +
     '<div class="actions"><button class="btn ghost" id="sClose">닫기</button></div>' +
-    '<p class="hint"><b>처음 한 번만</b> 하면 되는 준비<ol>' +
+    '<p class="hint"><b>처음 한 번만</b> 하면 되는 준비 (이번에 한 번에 끝내기)<ol>' +
     '<li>구글 시트 <b>프라임에셋 자료실</b> → 확장 프로그램 → Apps Script</li>' +
-    '<li><b>team_library_apps_script.gs</b> 전체 붙여넣기 → 두 개의 비밀번호를 본인 값으로 바꾸고 저장</li>' +
+    '<li><b>pickle_library_apps_script.txt</b> 전체 붙여넣기 → 비밀번호 두 개와 <b>NOTION_TOKEN</b> 넣고 저장</li>' +
     '<li>함수 <b>setupCheck</b> 실행 → 권한 허용</li>' +
-    '<li>배포 → 새 배포 → 웹 앱 / 실행: 나 / 액세스: 모든 사용자 → URL 복사</li>' +
-    '<li>그 URL과 비밀번호를 위에 넣고 저장 · 팀원에게는 URL과 <b>팀원 비밀번호</b>만 알려 주세요</li></ol></p>' +
+    '<li>배포 → <b>배포 관리 → 연필 → 버전: 새 버전 → 배포</b> (주소는 그대로)</li>' +
+    '<li>그 URL과 비밀번호를 위에 넣고 저장 · 팀원에게는 URL과 <b>팀원 비밀번호</b>만</li></ol></p>' +
     '<p class="hint">URL·비밀번호는 이 기기에만 저장됩니다. 개인 스냅함과는 시트·드라이브가 완전히 분리되어 있습니다.</p>';
   wrap.appendChild(box);
   document.body.appendChild(wrap);
@@ -1347,7 +2050,7 @@ function openSettings(){
   function secLine(){
     var line = '앱 <b>v' + VERSION + '</b> · ' + BUILD + '<br>';
     if (!hasConn()) line += '연결 전입니다 · 중계 웹앱 URL과 비밀번호를 넣어 주세요';
-    else if (isMaster()) line += '👑 마스터 모드로 연결됨';
+    else if (isMaster()) line += '👑 대표님 모드로 연결됨';
     else line += '👥 팀원 모드로 연결됨';
     box.querySelector('#secLine').innerHTML = line;
   }
@@ -1364,8 +2067,9 @@ function openSettings(){
       cfg.role = d.role || 'member';
       if (cfg.role === 'member') cfg.memberPass = p;
       saveCfg(); secLine(); paintRole();
-      box.querySelector('#sMsg').textContent = '연결됨 · ' + (cfg.role === 'master' ? '마스터 모드' : '팀원 모드') +
-        ' · 글 ' + d.items + '건 · Gemini 키 ' + (d.hasKey ? '있음' : '없음');
+      box.querySelector('#sMsg').textContent = '연결됨 · ' + (cfg.role === 'master' ? '대표님 모드' : '팀원 모드') +
+        ' · 글 ' + d.items + '건 · 서버 v' + (d.version || '?') +
+        ' · 노션 ' + (d.notionConfigured ? '연동됨' : '연동 전') + ' · Gemini 키 ' + (d.hasKey ? '있음' : '없음');
       loadList(true);
       return true;
     }).catch(function(e){
@@ -1400,7 +2104,6 @@ function openSettings(){
 function openRoleSwitch(){
   if (!hasConn()) { openSettings(); return; }
   if (isMaster()) {
-    /* 팀원 모드로 — 저장해 둔 팀원 비밀번호가 있으면 그대로 */
     if (cfg.memberPass) {
       var oldPass = cfg.passcode;
       cfg.passcode = cfg.memberPass;
@@ -1425,10 +2128,10 @@ function openMasterPrompt(mode){
   var wrap = el('div', 'sheet');
   var box = el('div', 'box');
   box.innerHTML =
-    '<h3>' + (mode === 'master' ? '👑 마스터 모드로 전환' : '👥 팀원 모드로 전환') + '</h3>' +
+    '<h3>' + (mode === 'master' ? '👑 대표님 모드로 전환' : '👥 팀원 모드로 전환') + '</h3>' +
     '<p class="hint" style="margin-top:0">' +
       (mode === 'master'
-        ? '마스터 비밀번호를 넣으면 모든 글·댓글을 수정하고 지울 수 있습니다. 이 기기에만 저장됩니다.'
+        ? '대표님 비밀번호를 넣으면 공지를 올리고 고정할 수 있고, 모든 글을 수정하고 지울 수 있습니다. 이 기기에만 저장됩니다.'
         : '팀원 공용 비밀번호를 넣으면 글쓰기·댓글만 할 수 있습니다.') +
     '</p>' +
     '<label>비밀번호</label><input id="rpPass" type="password" autocomplete="off" />' +
@@ -1445,12 +2148,12 @@ function openMasterPrompt(mode){
     cfg.passcode = p;
     box.querySelector('#rpMsg').textContent = '확인 중…';
     api('ping').then(function(d){
-      if (d.role !== mode) throw new Error(mode === 'master' ? '마스터 비밀번호가 아닙니다' : '팀원 비밀번호가 아닙니다');
+      if (d.role !== mode) throw new Error(mode === 'master' ? '대표님 비밀번호가 아닙니다' : '팀원 비밀번호가 아닙니다');
       cfg.role = d.role;
       if (mode === 'member') cfg.memberPass = p;
       saveCfg(); paintRole(); loadList(true);
       close();
-      toast(mode === 'master' ? '👑 마스터 모드입니다 — 수정·삭제가 보입니다' : '👥 팀원 모드입니다');
+      toast(mode === 'master' ? '👑 대표님 모드입니다 — 공지·고정·수정·삭제가 보입니다' : '👥 팀원 모드입니다');
     }).catch(function(e){
       cfg.passcode = old.passcode; cfg.role = old.role; saveCfg(); paintRole();
       box.querySelector('#rpMsg').textContent = e.message;
@@ -1470,18 +2173,6 @@ function blobToB64(blob){
     r.onload = function(){ resolve(String(r.result).split(',')[1] || ''); };
     r.onerror = reject;
     r.readAsDataURL(blob);
-  });
-}
-
-/** 중계에서 원본을 받아 기기에 저장합니다(팀원도 드라이브 권한 없이) */
-function downloadViaApi(it){
-  if (!it.fileId) return Promise.reject(new Error('파일이 없습니다'));
-  return getImage(it.id).then(function(g){
-    var a = document.createElement('a');
-    a.href = g.dataUrl;
-    a.download = it.fileName || ((it.title || '자료') + (it.type === 'PDF' ? '.pdf' : '.jpg'));
-    document.body.appendChild(a); a.click(); a.remove();
-    toast('내려받았습니다 · ' + a.download);
   });
 }
 function arrayBufferToB64(buf){
@@ -1525,19 +2216,65 @@ function askConfirm(title, body, okLabel, onOk){
 }
 
 /* ============================================================
-   시작
+   구역 전환 · 시작
    ============================================================ */
+function setZone(z){
+  if (state.zone === z) return;
+  state.zone = z;
+  state.page = 0;
+  state.group = '';
+  state.cat = '';
+  state.company = '';
+  state.tag = '';
+  state.manualItemsShown = null;
+  state.sort = z === 'notice' ? 'deadline' : 'new';
+  try { localStorage.setItem('library.zone', z); } catch(e){}
+  Array.prototype.forEach.call($('#zoneTabs').children, function(b){
+    b.classList.toggle('on', b.getAttribute('data-zone') === z);
+  });
+  $('#toolbar').hidden = (z === 'manual');
+  $('#coBar').hidden = (z === 'manual');
+  $('#catBar').hidden = (z === 'manual');
+  $('#q').placeholder = z === 'manual' ? '매뉴얼 제목·내용 찾기' : '제목·본문·작성자·태그 찾기';
+  $('#list').innerHTML = '';
+  $('#listEmpty').hidden = true;
+  $('#pager').innerHTML = '';
+  paintWriteBtn();
+  paintRole();
+  if (z === 'manual') { drawManualsOffIfNoConn(); loadManuals(false); }
+  else loadList(true);
+}
+function drawManualsOffIfNoConn(){
+  if (hasConn()) return;
+  $('#listTitle').textContent = '업무 매뉴얼';
+  $('#listCount').textContent = '';
+}
+
 (function init(){
   var params = new URLSearchParams(location.search);
-  /* 오피스 안에 들어갈 때는 위 제목 줄의 브랜드를 감춥니다(?embed=1) */
   if (params.get('embed') === '1') document.documentElement.classList.add('embed');
+  try {
+    var vz = localStorage.getItem('library.zone'); if (vz === 'notice' || vz === 'board' || vz === 'manual') state.zone = vz;
+    var vv = localStorage.getItem('library.view'); if (vv === 'card' || vv === 'table') state.view = vv;
+  } catch(e){}
+  state.sort = state.zone === 'notice' ? 'deadline' : 'new';
 
   $('#btnGear').addEventListener('click', openSettings);
   $('#btnWrite').addEventListener('click', openCompose);
   $('#btnWrite2').addEventListener('click', openCompose);
   $('#roleBadge').addEventListener('click', openRoleSwitch);
-  $('#btnReload').addEventListener('click', function(){ loadList(true); toast('새로고침'); });
-  $('#qClear').addEventListener('click', function(){ $('#q').value = ''; $('#qClear').hidden = true; state.q = ''; loadList(true); });
+  $('#btnReload').addEventListener('click', function(){ 
+    if (state.zone === 'manual') { loadManuals(true); toast('새로고침'); }
+    else { detailMem.clear(); loadList(true); toast('새로고침'); }
+  });
+  $('#qClear').addEventListener('click', function(){ $('#q').value = ''; $('#qClear').hidden = true; state.q = ''; state.page = 0; loadList(true); });
+
+  Array.prototype.forEach.call($('#zoneTabs').children, function(b){
+    b.addEventListener('click', function(){ setZone(b.getAttribute('data-zone')); });
+  });
+  Array.prototype.forEach.call($('#zoneTabs').children, function(b){
+    b.classList.toggle('on', b.getAttribute('data-zone') === state.zone);
+  });
 
   var qt = null;
   $('#q').addEventListener('input', function(){
@@ -1546,21 +2283,27 @@ function askConfirm(title, body, okLabel, onOk){
     clearTimeout(qt);
     qt = setTimeout(function(){
       state.q = v.trim();
-      if (state.q) { state.cat = ''; state.author = ''; state.tag = ''; }
-      loadList(true);
+      state.page = 0;
+      if (state.q && state.zone !== 'manual') { state.cat = ''; state.company = ''; state.tag = ''; state.author = ''; }
+      if (state.zone === 'manual') drawManuals();
+      else loadList(true);
     }, 280);
   });
 
   paintRole();
+  $('#toolbar').hidden = (state.zone === 'manual');
+  $('#q').placeholder = state.zone === 'manual' ? '매뉴얼 제목·내용 찾기' : '제목·본문·작성자·태그 찾기';
 
-  /* 다른 묶음에서 이 화면으로 들어온 경우: #detail=… 로 바로 열기 */
   var deep = params.get('id');
   if (deep && hasConn()) setTimeout(function(){ openDetail(deep); }, 300);
 
-  if (!hasConn()) {
+  if (state.zone === 'manual') {
+    if (hasConn()) loadManuals(false); else { $('#listTitle').textContent = '업무 매뉴얼'; $('#listEmpty').hidden = false; $('#listEmpty').innerHTML = '아직 연결 전입니다.<br><span class="quiet">⚙ 설정에서 웹앱 URL과 비밀번호를 넣어 주세요.</span>'; }
+  } else if (!hasConn()) {
+    drawList();
     $('#listEmpty').hidden = false;
     $('#listEmpty').innerHTML = '아직 연결 전입니다.<br>오른쪽 위 ⚙ 를 눌러 <b>중계 웹앱 URL</b>과 <b>비밀번호</b>를 넣어 주세요.' +
-      '<br><br><span class="quiet">연결이 끝나면 팀 자료가 여기에 쌓입니다.</span>';
+      '<br><br><span class="quiet">연결이 끝나면 공지와 팀 자료가 여기에 쌓입니다.</span>';
   } else {
     loadList(true);
   }
@@ -1568,10 +2311,18 @@ function askConfirm(title, body, okLabel, onOk){
   if (!MINI_APP && 'serviceWorker' in navigator && window.self === window.top) {
     navigator.serviceWorker.register('sw.js').catch(function(){});
   }
+  var rz = null;
+  window.addEventListener('resize', function(){
+    clearTimeout(rz);
+    rz = setTimeout(function(){
+      if (pageSize() !== state.size && state.zone !== 'manual') loadList(true, true);
+    }, 400);
+  });
 
   document.addEventListener('visibilitychange', function(){
     if (document.visibilityState !== 'visible') return;
     if (!hasConn()) return;
+    if (state.zone === 'manual') return;
     loadList(true, true);
   });
 })();
