@@ -314,14 +314,15 @@ function normCategory(c) {
 
 function ping(role) {
   var sh = itemsSheet();
+  var cnt = countAll();
   return {
     ok: true, version: VERSION, role: role, sheetTitle: ss().getName(),
-    items: liveCount(),
+    items: cnt.live,
     categories: CATEGORIES,
     companies: COMPANIES,
-    noticeCount: countNotices(),
-    boardCount: liveCount(),
-    deletedCount: role === 'master' ? countDeleted() : 0,
+    noticeCount: cnt.notices,
+    boardCount: cnt.live,
+    deletedCount: role === 'master' ? cnt.deleted : 0,
     notionConfigured: !!notionToken(),
     notionPage: NOTION_PAGE_ID ? notionPageId() : '',
     hasKey: !!getKey(), model: GEMINI_MODEL
@@ -349,19 +350,25 @@ function countDeleted() {
   return n;
 }
 
-/** 살아 있는 공지 수(마감 지난 것 제외) */
-function countNotices() {
-  var data = readItems(), map = data.map, n = 0;
-  var today = todayStr();
+/** 살아있는 글·유지 공지·보관된 글 수를 한 번에 세기(시트 읽기 1회) */
+function countAll() {
+  var data = readItems(), map = data.map, today = todayStr();
+  var live = 0, deleted = 0, notices = 0;
   for (var i = 0; i < data.items.length; i++) {
     var v = data.items[i].v;
-    if (isDeletedRow(v, map)) continue;
+    if (isDeletedRow(v, map)) { deleted++; continue; }
+    live++;
     if (String(cell(v, map, '공지')) !== '1') continue;
     var due = cell(v, map, '마감일');
     if (due && String(due).slice(0, 10) < today) continue;
-    n++;
+    notices++;
   }
-  return n;
+  return { live: live, deleted: deleted, notices: notices };
+}
+
+/** 살아 있는 공지 수(마감 지난 것 제외) */
+function countNotices() {
+  return countAll().notices;
 }
 
 /* ---------------------------------------------------------------- 목록 */
@@ -392,6 +399,7 @@ function list(p, role) {
   var data = readItems(), map = data.map;
   var cmts = readComments(), cMap = cmts.map;
   var links = readLinks(), lMap = links.map;
+  var cnt = countAll();   /* 공지·게시판·보관함 수를 시트 읽기 한 번으로 */
 
   var cBy = {}, lBy = {};
   for (var i = 0; i < cmts.rows.length; i++) {
@@ -525,9 +533,9 @@ function list(p, role) {
     hasMore: start + size < all.length, items: slice,
     categories: catCount, companies: coCount, tags: tCount, types: typeCount, authors: authors,
     categoryOrder: CATEGORIES,
-    noticeCount: countNotices(),
-    boardCount: liveCount(),
-    deletedCount: (String(role || '') === 'master') ? countDeleted() : 0,
+    noticeCount: cnt.notices,
+    boardCount: cnt.live,
+    deletedCount: (String(role || '') === 'master') ? cnt.deleted : 0,
     deletedOnly: deletedOnly ? 1 : 0,
     today: today
   };
