@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>JK's AI 오피스 v3.20.0</title>
-<meta name="description" content="프라임에셋 지사장 정진규 대표님의 비주얼 AI 오피스 — 통합 스마트 검색, 월·주·일 캘린더(등록/수정/삭제·PDF), 고객 CRM·계약진행·보장분석·전화할 사람·보험금 청구, 노션 업무 매뉴얼, 4개 방과 5개 루틴." />
+<title>JK's AI 오피스 v3.21.0</title>
+<meta name="description" content="프라임에셋 지사장 정진규 대표님의 AI 오피스 — 메인 대시보드(가망고객·청구 대기·자동차 만기·오늘 할 일·포스트잇), 통합 검색, 월·주·일 캘린더, 고객 CRM·계약진행·보장분석·전화할 사람·보험금 청구, 노션 업무 매뉴얼." />
 <meta name="theme-color" content="#FAF7F2" />
 <meta name="color-scheme" content="light" />
 <meta name="robots" content="noindex, nofollow" />
@@ -1481,6 +1481,202 @@ html.nav-collapsed .nav-btn{display:inline-flex}
   .rc-enter{padding:4px 8px;font-size:10.5px}
 }
 
+/* =========================================================
+   v3.21.0 — 🏠 메인 대시보드 (한 장에 오늘의 핵심)
+   ========================================================= */
+#view-dashboard{padding-top:4px}
+.dq{display:flex;align-items:baseline;gap:6px;padding:0 4px 7px;min-height:22px}
+.dq-mark{font-size:17px;line-height:1;color:#C9B99C}
+.dq-text{font-size:13.5px;color:#5F5449;letter-spacing:-.01em;line-height:1.4}
+.dq-who{font-size:11px;color:#A2937A;white-space:nowrap}
+
+.dold{margin:0 0 8px;padding:7px 10px;border-radius:12px;background:#FFF4DC;border:1px solid #EBD5A8;font-size:11.5px;color:#7A5C24;line-height:1.45}
+.dold b{color:#6A4E1C}
+
+/* 지시 칸 — sticky */
+.dcmd{
+  position:sticky;top:var(--top-h,96px);z-index:30;
+  margin:0 0 8px;padding:6px 8px 5px;
+  background:rgba(250,247,242,.97);border:1px solid var(--line);border-radius:16px;
+  box-shadow:0 6px 18px rgba(107,79,53,.09);
+  backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);
+}
+.dcmd-form{display:flex;align-items:center;gap:6px}
+.dcmd-ico{font-size:15px;flex:0 0 auto;line-height:1}
+.dcmd-input{
+  flex:1 1 auto;min-width:0;border:0;background:transparent;font:inherit;font-size:14px;
+  color:var(--text);padding:5px 1px;outline:none;
+}
+.dcmd-input::placeholder{color:#B2A48E;font-size:12.5px}
+.dcmd-send{
+  flex:0 0 auto;border:0;border-radius:10px;background:var(--green);color:#fff;
+  font-size:12.5px;font-weight:700;padding:6px 12px;cursor:pointer;
+}
+.dcmd-send:disabled{opacity:.55}
+.dcmd-row{display:flex;align-items:center;gap:5px;padding:2px 1px 0;min-height:18px;overflow:hidden}
+.dcmd-hit{
+  flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;
+  background:var(--green-soft);color:var(--green-dark);border-radius:999px;
+  padding:2px 8px;font-size:10.5px;font-weight:700;white-space:nowrap;
+}
+.dcmd-room{
+  flex:0 0 auto;border:1px solid var(--line);border-radius:999px;background:#fff;
+  font-size:10.5px;color:#6C6156;padding:2px 4px;max-width:112px;
+}
+.dcmd-lead{flex:0 0 auto;font-size:10px;color:#B6A88F;letter-spacing:.02em}
+.dcmd-recent{display:flex;gap:6px;flex:1 1 auto;min-width:0;overflow:hidden}
+.dcmd-recent .dri{
+  display:flex;align-items:center;gap:4px;min-width:0;max-width:260px;
+  font-size:10.5px;color:#8B7F73;white-space:nowrap;overflow:hidden;
+}
+.dcmd-recent .dr-r{flex:0 0 auto;font-size:10px}
+.dcmd-recent .dr-t{overflow:hidden;text-overflow:ellipsis}
+.dcmd-recent .dr-s{flex:0 0 auto;border-radius:999px;padding:0 5px;font-size:9.5px;line-height:1.5}
+.dcmd-recent .dr-s.wait{background:#FFF3D9;color:#96702A}
+.dcmd-recent .dr-s.run{background:#E4F0FB;color:#2F6C9E}
+.dcmd-recent .dr-s.done{background:#E7F2DF;color:#4C7C3E}
+.dcmd-recent .dempty{font-size:10.5px;color:#B6A88F}
+
+/* 타일 3개 */
+.dtiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:7px;margin-bottom:8px}
+.dtile{
+  display:flex;align-items:center;gap:8px;text-align:left;min-width:0;
+  padding:9px 11px;border-radius:15px;border:1px solid var(--line);background:#fff;
+  box-shadow:var(--shadow);cursor:pointer;transition:transform .14s,box-shadow .18s;
+}
+.dtile:hover{transform:translateY(-1px);box-shadow:var(--shadow-lift)}
+.dtile:active{transform:none}
+.dt-ico{font-size:18px;flex:0 0 auto;line-height:1}
+.dt-body{min-width:0;display:block}
+.dt-label{display:block;font-size:11px;color:#8E8175;line-height:1.2;white-space:nowrap}
+.dt-label .dt-days{font-size:9.5px;color:#B29A78;font-weight:400}
+.dt-num{display:block;font-family:var(--display);font-size:25px;line-height:1.05;color:#3B3128;letter-spacing:-.02em}
+.dt-sub{display:block;font-size:10.5px;color:#A2937A;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dt-sub .dday{color:#8E8175}
+.dt-sub .dday.hot{color:#C0392B}
+.dtile.warn .dt-num{color:#C0392B}
+.dtile.off .dt-num{color:#C3B6A2}
+.dquick{display:flex;flex-direction:column;gap:4px;justify-content:center}
+.dqb{
+  border:1px solid var(--line);border-radius:10px;background:#fff;color:#6C6156;
+  font-size:11px;padding:4px 8px;cursor:pointer;white-space:nowrap;text-align:center;text-decoration:none;
+  line-height:1.5;
+}
+.dqb:hover{background:#FBF8F3;color:var(--green-dark)}
+.dqb.link{background:var(--green-soft);border-color:#D9E8CB;color:var(--green-dark);font-weight:700}
+
+/* 청구 대기 펼침 */
+.dclaim{margin:0 0 8px;padding:9px 11px;border-radius:15px;border:1px solid #E4D6C2;background:#FFFBF3;box-shadow:var(--shadow)}
+.dc-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;font-size:12.5px}
+.dc-head .dlink{background:none;border:0;padding:0;color:var(--green-dark);font-size:11px;cursor:pointer}
+.dc-list{display:flex;flex-direction:column;gap:3px;max-height:186px;overflow-y:auto}
+.dc-list li{display:flex;align-items:center;gap:6px;font-size:11.5px;color:#5F5449;min-width:0}
+.dc-st{flex:0 0 auto;border-radius:999px;padding:0 6px;font-size:9.5px;line-height:1.6;background:#EFEAE0;color:#7A6E62}
+.dc-list li.st-ready .dc-st{background:#FFF3D9;color:#96702A}
+.dc-list li.st-filed .dc-st{background:#E4F0FB;color:#2F6C9E}
+.dc-list li.st-reviewing .dc-st{background:#EFE6FA;color:#6B4B9E}
+.dc-list b{flex:0 0 auto;font-weight:700;color:#3B3128}
+.dc-r{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#8E8175}
+.dc-i{flex:0 0 auto;font-size:10px;color:#A2937A}
+.dc-d{flex:0 0 auto;font-size:10px;color:#96702A;font-variant-numeric:tabular-nums}
+
+/* 본문 3열 */
+.dgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,.94fr);gap:7px;align-items:start}
+.dcard{
+  background:#fff;border:1px solid var(--line);border-radius:15px;
+  padding:9px 10px 10px;box-shadow:var(--shadow);min-width:0;
+}
+.dcard header{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px}
+.dcard h3{font-size:13px;color:#3B3128}
+.dmeta{font-size:10px;color:#B09B7C;white-space:nowrap}
+.dlink{background:none;border:0;padding:0;color:var(--green-dark);font-size:10.5px;cursor:pointer;white-space:nowrap}
+
+.dlist{display:flex;flex-direction:column;gap:2px;max-height:230px;overflow-y:auto}
+.dlist li{display:flex;align-items:center;gap:5px;font-size:12px;line-height:1.5;color:#4A4036;min-width:0}
+.dl-ico{flex:0 0 auto;font-size:11px}
+.dl-t{flex:0 0 auto;font-size:10.5px;color:#A2937A;font-variant-numeric:tabular-nums;min-width:26px}
+.dl-x{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dl-x.team{color:#8E8175}
+.dl-tag{flex:0 0 auto;font-size:9px;color:#8E8175;background:#F2EDE4;border-radius:999px;padding:0 5px}
+.dl-late{flex:0 0 auto;font-size:9.5px;color:#C0392B;font-weight:700}
+.dempty{font-size:11px;color:#B0A493;line-height:1.5;padding:1px 0}
+
+.dtoggle{
+  width:100%;margin-top:5px;border:0;border-top:1px dashed var(--line-soft);background:none;
+  padding:5px 0 0;font-size:10.5px;color:#96702A;cursor:pointer;text-align:left;
+}
+.dtoggle b{font-weight:700}
+.dlist.over li{color:#8A6A3A}
+
+.dstages{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:6px}
+.dstage{
+  border:1px solid var(--line-soft);background:#FCFAF6;border-radius:999px;
+  padding:1px 7px;font-size:10.5px;color:#7A6E62;cursor:pointer;line-height:1.7;
+}
+.dstage b{margin-left:3px;font-family:var(--display);font-size:11.5px;color:#3B3128}
+.dstage:hover{background:#F3EEE4}
+
+.dhot{display:flex;flex-direction:column;gap:4px}
+.dhot-i{position:relative;border:1px solid var(--line-soft);border-radius:11px;padding:5px 7px;background:#FCFAF5}
+.dh-t{display:flex;align-items:baseline;gap:5px;min-width:0}
+.dh-t b{font-size:12px;color:#3B3128;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dh-t span{font-size:10px;color:#A2937A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dh-m{font-size:10.5px;color:#8E8175;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.dh-go{
+  position:absolute;right:5px;top:5px;border:1px solid #D9E8CB;background:#fff;
+  border-radius:8px;font-size:9.5px;color:var(--green-dark);padding:1px 5px;cursor:pointer;
+}
+.dh-go:hover{background:var(--green-soft)}
+
+/* 포스트잇 3장 */
+.dnotes{display:flex;flex-direction:column;gap:6px}
+.dnote{
+  border-radius:9px;padding:6px 7px 4px;display:flex;flex-direction:column;min-height:88px;position:relative;
+  box-shadow:0 3px 9px rgba(107,79,53,.10);
+}
+.dnote.c1{background:#FFF7CB}
+.dnote.c2{background:#FFE4E1}
+.dnote.c3{background:#E4F2D9}
+.dnote textarea{
+  flex:1 1 auto;border:0;background:transparent;resize:none;width:100%;
+  font:inherit;font-size:12px;line-height:1.45;color:#4A3F33;outline:none;min-height:56px;
+}
+.dnote textarea::placeholder{color:rgba(74,63,51,.35)}
+.dn-foot{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-top:2px}
+.dn-at{font-size:9px;color:rgba(74,63,51,.42)}
+.dn-x{border:0;background:none;color:rgba(74,63,51,.35);font-size:12px;line-height:1;cursor:pointer;padding:0 2px}
+.dn-x:hover{color:#A33}
+
+/* 좁은 화면 */
+@media(max-width:1023px){
+  .dgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .dnotes-card{grid-column:1 / -1}
+  .dnotes{flex-direction:row}
+  .dnote{flex:1 1 0;min-height:82px}
+}
+@media(max-width:720px){
+  .dgrid{grid-template-columns:minmax(0,1fr)}
+  .dnotes-card{order:-1;grid-column:auto}
+  .dnotes{flex-direction:column}
+  .dtiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .dquick{grid-column:1 / -1;flex-direction:row;justify-content:flex-end}
+  .dqb{flex:0 0 auto;padding:3px 10px}
+  .dt-num{font-size:21px}
+  .dt-ico{display:none}
+  .dt-label{font-size:10px}
+  .dt-sub{font-size:9.5px}
+  .dcmd-recent .dri{max-width:150px}
+}
+@media(max-width:430px){
+  .dtile{padding:7px 8px;gap:5px;border-radius:13px}
+  .dt-num{font-size:19px}
+  .dt-sub{font-size:9px}
+  .dcmd-top{padding:5px 7px}
+  .dcmd-input{font-size:13px}
+  .dcmd-recent .dri:nth-child(n+2){display:none}
+  .dnote{min-height:74px}
+}
+
 /* 📥 스냅함 — 넓은 화면에서는 앱 폭에 여유를 줌 */
 @media(min-width:760px){
   #view-stash{max-width:880px;margin:0 auto}
@@ -1547,7 +1743,7 @@ html.nav-collapsed .nav-btn{display:inline-flex}
       <!-- 1. 오피스 -->
       <div class="nav-group" data-group="office" data-label="오피스">
         <p class="nav-group-head">오피스</p>
-        <button class="tab active" role="tab" data-tab="map" aria-selected="true"><span class="ti" aria-hidden="true">🗺️</span><span class="tab-name">맵</span><span class="tab-sub">(오피스)</span></button>
+        <button class="tab active" role="tab" data-tab="home" aria-selected="true"><span class="ti" aria-hidden="true">🏠</span><span class="tab-name">대시보드</span></button>
         <button class="tab" role="tab" data-tab="rooms" aria-selected="false"><span class="ti" aria-hidden="true">💬</span><span class="tab-name">방별 소통</span></button>
         <button class="tab" role="tab" data-tab="routines" aria-selected="false"><span class="ti" aria-hidden="true">🕒</span><span class="tab-name">루틴·일정</span></button>
       </div>
@@ -1568,6 +1764,7 @@ html.nav-collapsed .nav-btn{display:inline-flex}
         <p class="nav-group-head">영업 도구</p>
         <button class="tab" role="tab" data-tab="analysis" aria-selected="false"><span class="ti" aria-hidden="true">📊</span><span class="tab-name">보장분석</span><b class="tab-dot" id="baTabCount" hidden>0</b></button>
         <button class="tab" role="tab" data-tab="claim" aria-selected="false"><span class="ti" aria-hidden="true">🧾</span><span class="tab-name">보험금 청구</span></button>
+        <a class="tab tab-ext" href="https://preceo.github.io/prime-incentive-calc/" target="_blank" rel="noopener noreferrer" title="시책 계산기 — 새 창에서 엽니다"><span class="ti" aria-hidden="true">🧮</span><span class="tab-name">시책 계산기</span><span class="tab-sub">↗</span></a>
       </div>
       <!-- 5. 자료·설정 (v3.18.0 — 📚 자료실 추가 · v3.19.0 자료실 v2 · v3.19.1 안내문구·삭제글 보기) -->
       <div class="nav-group" data-group="library" data-label="자료·설정">
@@ -1579,7 +1776,7 @@ html.nav-collapsed .nav-btn{display:inline-flex}
       </div>
     </nav>
 
-    <div class="sn-foot"><b>v3.20.0</b> · 5묶음 13개 화면</div>
+    <div class="sn-foot"><b>v3.21.0</b> · 5묶음 13개 화면</div>
   </aside>
 
   <div class="shell">
@@ -1603,48 +1800,92 @@ html.nav-collapsed .nav-btn{display:inline-flex}
   </div>
 
   <main>
-    <!-- ================= 맵 ================= -->
-    <section class="view active" id="view-map" data-view="map">
-      <div class="map-layout">
-        <div>
-          <div class="section-head">
-            <h2>본부 오피스</h2>
-            <p>방을 누르면 들어갈 수 있어요</p>
-          </div>
-          <div class="map-card">
-            <div class="map-toolbar">
-              <div class="chips">
-                <span class="chip"><i></i><span id="roomChip">4개 방 가동 · 5개 루틴 ON</span></span>
-                <span class="chip live" id="chipToday" hidden>📅 오늘 일정 <b>0</b></span>
-                <span class="chip live" id="chipPending" hidden>📥 대기 <b>0</b></span>
-                <span class="chip">🕒 <span id="clockChip">--:--</span></span>
-              </div>
-              <button class="switch" id="motionBtn" aria-pressed="true" title="캐릭터 움직임 켜기/끄기">
-                <span class="switch-label">움직임</span>
-                <span class="track"><span class="knob"></span></span>
-                <span class="switch-state" id="motionState">ON</span>
-              </button>
-            </div>
-            <div class="map-wrap">
-              <svg id="officeMap" viewBox="-690 -78 1380 828" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="JK's AI 오피스 3D 약도">
-                <title>JK's AI 오피스 — 지휘실, 보험·영업실, 양양 관리단실, 자동화·라운지</title>
-              </svg>
-            </div>
-            <div class="map-foot">
-              <div class="legend">
-                <span class="lg"><i class="sw" style="background:#EFE3D2"></i>방 4곳</span>
-                <span class="lg"><i class="sw" style="background:#CFE0C2"></i>루틴 가동</span>
-                <span class="lg">👥 <span id="charCount">9</span>명 근무</span>
-              </div>
-              <span>움직임은 언제든 끌 수 있어요</span>
-            </div>
-          </div>
-        </div>
+    <!-- ================= 🏠 대시보드 (v3.21.0 · 메인) ================= -->
+    <section class="view active" id="view-dashboard" data-view="home">
+      <!-- 오늘의 한마디 — 스크롤되면 위로 올라가고, 지시 칸만 따라붙습니다 -->
+      <div class="dq" id="dashQuote">
+        <span class="dq-mark" aria-hidden="true">“</span>
+        <p class="dq-text" id="dqText">오늘도 해보자.</p>
+        <span class="dq-who" id="dqWho"></span>
+      </div>
 
-        <div class="side">
-          <div class="section-head mt"><h2>지금 본부에서는</h2></div>
-          <div class="room-cards" id="roomCards"></div>
+      <div class="dold" id="dashOld" hidden></div>
+
+      <!-- 헤니에게 지시 — 방 선택 없음(sticky) -->
+      <div class="dcmd" id="dashCmd">
+        <form class="dcmd-form" id="cmdForm">
+          <span class="dcmd-ico" aria-hidden="true">🥒</span>
+          <input class="dcmd-input" id="cmdInput" type="text" maxlength="600" autocomplete="off"
+                 placeholder="헤니에게 지시 — 방은 알아서 고릅니다" aria-label="헤니에게 지시" enterkeyhint="send" />
+          <button class="dcmd-send" id="cmdSend" type="submit">전송</button>
+        </form>
+        <div class="dcmd-row">
+          <span class="dcmd-hit" id="cmdHit" hidden></span>
+          <select class="dcmd-room" id="cmdRoom" aria-label="분류된 방 바꾸기" hidden>
+            <option value="호텔">🏨 호텔 방</option>
+            <option value="보험">💼 보험 방</option>
+            <option value="지휘실">🏛️ 지휘실</option>
+            <option value="자동화">⚙️ 자동화</option>
+          </select>
+          <span class="dcmd-lead" id="cmdLead">최근</span>
+          <ul class="dcmd-recent" id="cmdRecent"></ul>
         </div>
+      </div>
+
+      <!-- 숫자 타일 3개 + 빠른 추가 -->
+      <div class="dtiles">
+        <button class="dtile" type="button" data-dgo="prospect" title="가망고객 탭으로">
+          <span class="dt-ico" aria-hidden="true">🌟</span>
+          <span class="dt-body">
+            <span class="dt-label">가망고객</span>
+            <span class="dt-num" id="dtPs">–</span>
+            <span class="dt-sub" id="dtPsSub">🔥상 –</span>
+          </span>
+        </button>
+        <button class="dtile" type="button" id="dtClaimTile" data-dgo="claim" title="청구 대기 목록 펼치기">
+          <span class="dt-ico" aria-hidden="true">💰</span>
+          <span class="dt-body">
+            <span class="dt-label">청구 대기</span>
+            <span class="dt-num" id="dtCl">–</span>
+            <span class="dt-sub" id="dtClSub">누르면 목록</span>
+          </span>
+        </button>
+        <button class="dtile" type="button" id="dtArTile" data-dgo="auto" title="자동차 만기 탭으로">
+          <span class="dt-ico" aria-hidden="true">🚗</span>
+          <span class="dt-body">
+            <span class="dt-label">자동차보험 만기 <b class="dt-days">30일</b></span>
+            <span class="dt-num" id="dtAr">–</span>
+            <span class="dt-sub" id="dtArSub">가장 급한 –</span>
+          </span>
+        </button>
+        <div class="dquick">
+          <button class="dqb" type="button" data-dq="ps">＋ 가망</button>
+          <button class="dqb" type="button" data-dq="cal">＋ 일정</button>
+          <a class="dqb link" href="https://preceo.github.io/prime-incentive-calc/" target="_blank" rel="noopener noreferrer">🧮 시책</a>
+        </div>
+      </div>
+
+      <!-- 청구 대기 목록 (타일을 누르면 오피스 안에서 펼쳐짐) -->
+      <div class="dclaim" id="dashClaim" hidden></div>
+
+      <div class="dgrid">
+        <section class="dcard" id="dashToday">
+          <header><h3>오늘 할 일</h3><span class="dmeta" id="dTodayMeta"></span></header>
+          <ul class="dlist" id="dTodayList"></ul>
+          <button class="dtoggle" type="button" id="dOverdueBtn" hidden></button>
+          <ul class="dlist over" id="dOverdueList" hidden></ul>
+        </section>
+
+        <section class="dcard" id="dashDeal">
+          <header><h3>가망 · 계약</h3><button class="dlink" type="button" data-dgo="contract">전체 →</button></header>
+          <div class="dstages" id="dStages"></div>
+          <ul class="dhot" id="dHotList"></ul>
+        </section>
+
+        <section class="dcard dnotes-card" id="dashNotes">
+          <header><h3>포스트잇</h3><span class="dmeta" id="dNotesMeta">자동 저장</span></header>
+          <div class="dnotes" id="dNotes"></div>
+        </section>
       </div>
     </section>
 
@@ -2800,6 +3041,7 @@ html.nav-collapsed .nav-btn{display:inline-flex}
 
   function buildMap(){
     var svg = $('#officeMap');
+    if(!svg) return;              /* v3.21.0 — 메인에서 맵을 뺐습니다(방 화면은 방별 소통에 그대로) */
     var out = [];
     var defs = '<defs>'
       + '<linearGradient id="slabTop" x1="0" y1="0" x2="0" y2="1">'
@@ -3084,7 +3326,7 @@ html.nav-collapsed .nav-btn{display:inline-flex}
         chars.push(ch);
       });
     });
-    $('#charCount').textContent = String(chars.length);
+    var cc = $('#charCount'); if(cc) cc.textContent = String(chars.length);
     placeStatic();
   }
 
@@ -3220,6 +3462,7 @@ html.nav-collapsed .nav-btn{display:inline-flex}
 
   function renderCards(){
     var host = $('#roomCards');
+    if(!host) return;              /* v3.21.0 — 메인에서 맵을 뺐습니다 */
     host.innerHTML = ROOMS.map(function(r){
       var now = r.now;
       if(isLive()){
@@ -3657,6 +3900,11 @@ html.nav-collapsed .nav-btn{display:inline-flex}
     });
     /* v3.17.1 — 왼쪽 세로 메뉴: 지금 화면 이름·묶음 이름을 맞춥니다 (메뉴는 계속 떠 있음) */
     syncNav();
+    if(name === 'home'){
+      try{ renderDashboard(); }catch(e){}
+      try{ syncTopOffset(); }catch(e){}
+      if(hasConn() && Date.now() - (dashState.last || 0) > 60000) syncDashboard(true);
+    }
     if(name === 'rooms'){
       renderRoomPanel();
       markSeen(activeRoom);
@@ -4461,6 +4709,7 @@ html.nav-collapsed .nav-btn{display:inline-flex}
      ========================================================= */
   function bind(){
     $$('.tab').forEach(function(t){
+      if(!t.getAttribute('data-tab')) return;      /* v3.21.0 — 🧮 시책 계산기 같은 바깥 링크는 탭이 아닙니다 */
       t.addEventListener('click', function(){ switchTab(t.getAttribute('data-tab')); });
     });
 
@@ -4481,16 +4730,18 @@ html.nav-collapsed .nav-btn{display:inline-flex}
       window.visualViewport.addEventListener('resize', scheduleFitClaim);
     }
 
-    $('#roomCards').addEventListener('click', function(e){
+    var rcHost = $('#roomCards');
+    if(rcHost) rcHost.addEventListener('click', function(e){
       var card = e.target.closest('.room-card');
       if(card) openSheet(card.getAttribute('data-room'));
     });
 
-    $('#officeMap').addEventListener('click', function(e){
+    var mapEl = $('#officeMap');
+    if(mapEl) mapEl.addEventListener('click', function(e){
       var roomEl = e.target.closest('.room');
       if(roomEl) openSheet(roomEl.getAttribute('data-room'));
     });
-    $('#officeMap').addEventListener('keydown', function(e){
+    if(mapEl) mapEl.addEventListener('keydown', function(e){
       if(e.key !== 'Enter' && e.key !== ' ') return;
       var roomEl = e.target.closest('.room');
       if(roomEl){ e.preventDefault(); openSheet(roomEl.getAttribute('data-room')); }
@@ -4589,11 +4840,13 @@ html.nav-collapsed .nav-btn{display:inline-flex}
       handleDoneToggle(btn);
     });
 
-    $('#motionBtn').addEventListener('click', function(){
+    var motionBtn = $('#motionBtn');
+    if(motionBtn) motionBtn.addEventListener('click', function(){
       setMotion(!motionOn);
       toast(motionOn ? '캐릭터가 움직여요' : '움직임을 껐어요');
     });
-    $('#motionSwitch2').addEventListener('click', function(){ setMotion(!motionOn); });
+    var motionBtn2 = $('#motionSwitch2');
+    if(motionBtn2) motionBtn2.addEventListener('click', function(){ setMotion(!motionOn); });
 
     $('#roomTabs').addEventListener('click', function(e){
       var b = e.target.closest('.room-tab');
@@ -4946,6 +5199,7 @@ html.nav-collapsed .nav-btn{display:inline-flex}
   /* ---------- 동기화 ---------- */
   function syncAll(){
     if(!hasConn()) return;
+    syncDashboard(true);
     syncCalendar(true);
     syncTasks(true);
     syncCrm(true);
@@ -5050,6 +5304,7 @@ html.nav-collapsed .nav-btn{display:inline-flex}
           ? ('연결됐어요 · 서버가 v' + live.serverVersion + ' 이에요. Apps Script v3.10으로 재배포해 주세요')
           : ('연결됐어요 · 실시간 연동 ON (v' + live.serverVersion + ')')));
       syncAll();
+      syncDashboard(true);
     }).catch(function(err){
       live.connecting = false;
       markResult(false, (err && err.message) || '연결 실패');
@@ -5234,7 +5489,7 @@ html.nav-collapsed .nav-btn{display:inline-flex}
       renderBadge(); renderCards(); renderRoomTabs(); renderRoomPanel();
       renderTimeline(); renderPrinciples(); renderRoutineToggles();
       renderCalendar(); renderManuals(); refreshLiveUI();
-      switchTab('map');
+      switchTab('home');
     }catch(e){}
     /* 렌더 중 다시 쓰인 흔적까지 마지막에 한 번 더 정리 */
     try{
@@ -11892,6 +12147,578 @@ function baAnalyze(raw){
   }
 
   /* =========================================================
+     16. 🏠 대시보드 (v3.21.0) — 메인 한 장: 오늘의 핵심
+     — 맵 대신 들어온 화면입니다. 방 기능·데이터는 그대로 두고
+       왼쪽 메뉴 [방별 소통]에서 방 화면을 봅니다.
+     — 숫자는 전부 Apps Script get_dashboard 한 번의 응답에서 옵니다.
+       못 읽은 항목은 0이 아니라 '–' 로 표시합니다.
+     ========================================================= */
+
+  /* ---------- 오늘의 한마디 ----------
+     ▶ 문구를 바꾸려면 아래 DASH_QUOTES 목록만 고치면 됩니다(한 곳).
+     ▶ 특정 문구를 계속 쓰고 싶으면 DASH_QUOTE_PIN 에 그 번호(0부터)를 넣으세요. */
+  var DASH_QUOTE_PIN = null;
+  var DASH_QUOTES = [
+    { t: '절대로, 절대로, 절대로 포기하지 마라.', who: '윈스턴 처칠' },
+    { t: '늘 갈망하고 우직하게. Stay hungry, stay foolish.', who: '스티브 잡스' },
+    { t: '위대한 일을 해내는 유일한 방법은 그 일을 사랑하는 것이다.', who: '스티브 잡스' },
+    { t: '실패한 게 아니다. 안 되는 방법 1만 가지를 발견했을 뿐이다.', who: '토머스 에디슨' },
+    { t: '천재는 1%의 영감과 99%의 땀이다.', who: '토머스 에디슨' },
+    { t: '할 수 있다고 믿든 없다고 믿든, 당신이 옳다.', who: '헨리 포드' },
+    { t: '꿈꿀 수 있다면 이룰 수 있다.', who: '월트 디즈니' },
+    { t: '시작하는 방법은 말을 멈추고 하기 시작하는 것이다.', who: '월트 디즈니' },
+    { t: '계속 앞으로 나아가라.', who: '월트 디즈니' },
+    { t: '다 이뤄지기 전까지는 늘 불가능해 보인다.', who: '넬슨 만델라' },
+    { t: '성공을 꿈꾼 적은 없다. 그저 일했다.', who: '에스티 로더' },
+    { t: '천 리 길도 한 걸음부터.', who: '속담' },
+    { t: '시작이 반이다.', who: '속담' },
+    { t: '오늘의 일을 내일로 미루지 마라.', who: '속담' },
+    { t: '시련은 있어도 실패는 없다.', who: '정주영' },
+    { t: '치지 않은 슛은 100% 들어가지 않는다.', who: '웨인 그레츠키' },
+    { t: '얼마나 느리게 가는지는 중요하지 않다. 멈추지 않으면 된다.', who: '공자' },
+    { t: '잘 말하는 것보다 잘 하는 게 낫다.', who: '벤저민 프랭클린' },
+    { t: '에너지와 끈기가 모든 것을 이긴다.', who: '벤저민 프랭클린' },
+    { t: '더 열심히 일할수록 운이 좋아진다.', who: '새뮤얼 골드윈' },
+    { t: '지금 있는 곳에서, 가진 것으로, 할 수 있는 일을 하라.', who: '아서 애시' },
+    { t: 'Just do it.', who: '나이키' },
+    { t: '하든가, 하지 않든가. 해보는 건 없다.', who: '요다 (스타워즈)' },
+    { t: '어려운 승리일수록 기쁨도 크다.', who: '펠레' }
+  ];
+
+  var DASH_ROOMS = [
+    { key: '양양 관리단실', short: '호텔 방', emoji: '🏨' },
+    { key: '보험·영업실', short: '보험 방', emoji: '💼' },
+    { key: '지휘실', short: '지휘실', emoji: '🏛️' },
+    { key: '자동화·라운지', short: '자동화', emoji: '⚙️' }
+  ];
+  var DASH_NOTE_KEY = 'henny-office-notes.v1';
+  var dashState = { data: null, busy: false, last: 0, error: '', old: false, claim: false,
+                    sent: null, sending: false, saving: {}, notes: null, dirty: {} };
+  var dashNoteTimers = {};
+
+  function dashQuoteOfDay(){
+    if(DASH_QUOTE_PIN !== null && DASH_QUOTES[DASH_QUOTE_PIN]) return DASH_QUOTES[DASH_QUOTE_PIN];
+    var d = new Date();
+    var n = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+    return DASH_QUOTES[((n % DASH_QUOTES.length) + DASH_QUOTES.length) % DASH_QUOTES.length];
+  }
+  function renderDashQuote(){
+    var q = dashQuoteOfDay();
+    var t = $('#dqText'), w = $('#dqWho');
+    if(t) t.textContent = q.t;
+    if(w) w.textContent = '— ' + q.who + (DASH_QUOTE_PIN !== null ? ' · 고정' : '');
+  }
+  function dashRoomMeta(name){
+    var s = String(name || '');
+    for(var i = 0; i < DASH_ROOMS.length; i++){
+      if(s.indexOf(DASH_ROOMS[i].key) >= 0 || s === DASH_ROOMS[i].short) return DASH_ROOMS[i];
+    }
+    return DASH_ROOMS[2];
+  }
+  function dashNum(v){ return (v === null || v === undefined || v === '') ? '–' : String(v); }
+  function dashServerOld(){
+    var v = String(live.serverVersion || '');
+    return !!v && crmVerLess(v, '3.17');
+  }
+  function dashHHMM(ms){
+    var d = new Date(ms);
+    return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+  }
+  function dashTopOffset(){
+    var tb = $('.topbar-wrap');
+    var h = tb ? Math.round(tb.getBoundingClientRect().height) : 0;
+    if(h > 0) document.documentElement.style.setProperty('--top-h', Math.max(0, h - 2) + 'px');
+  }
+
+  /* ---------- 타일 ---------- */
+  function renderDashTiles(){
+    var d = dashState.data || {};
+    var ps = d.prospects || {}, cl = d.claims || {}, ar = d.auto || {};
+
+    var psN = $('#dtPs'), psS = $('#dtPsSub');
+    if(psN) psN.textContent = ps.ok ? String(ps.open) : '–';
+    if(psS){
+      psS.textContent = ps.ok
+        ? ('🔥상 ' + ps.hot + (ps.hold ? ' · 보류 ' + ps.hold : '') + (ps.converted ? ' · 전환 ' + ps.converted : ''))
+        : (ps.error === 'crm_not_configured' ? 'CRM 시트 ID 없음' : '시트 확인 필요');
+    }
+
+    var clN = $('#dtCl'), clS = $('#dtClSub');
+    if(clN){
+      clN.textContent = cl.ok ? String(cl.count) : '–';
+      var clTile = $('#dtClaimTile');
+      if(clTile) clTile.className = 'dtile' + (cl.ok ? (cl.count > 0 ? '' : ' off') : ' off');
+    }
+    if(clS){
+      clS.textContent = cl.ok
+        ? (cl.count ? '누르면 목록' : '대기 없음')
+        : (cl.error === 'claim_not_configured' ? '시트 ID 필요' : '읽지 못했어요');
+    }
+
+    var arN = $('#dtAr'), arS = $('#dtArSub'), arTile = $('#dtArTile');
+    if(arN) arN.textContent = ar.ok ? String(ar.count) : '–';
+    if(arS){
+      if(!ar.ok){
+        arS.textContent = '시트 확인 필요';
+      } else if(ar.urgent){
+        var u = ar.urgent;
+        var dd = Number(u.dday);
+        arS.innerHTML = '<b class="dday' + (dd <= 7 ? ' hot' : '') + '">D-' + dd + '</b> '
+          + esc(u.customer || u.insured || '') + ' ' + esc(String(u.end || '').slice(5).replace('-', '/'));
+      } else {
+        arS.textContent = '30일 내 만기 없음';
+      }
+    }
+    if(arTile) arTile.className = 'dtile' + (ar.ok ? (ar.urgent && Number(ar.urgent.dday) <= 7 ? ' warn' : '') : ' off');
+  }
+
+  /* ---------- 오늘 할 일 ---------- */
+  function renderDashDay(){
+    var d = dashState.data || {};
+    var day = d.day || {};
+    var k = dkey(new Date());
+    var host = $('#dTodayList'), meta = $('#dTodayMeta');
+    if(!host) return;
+
+    var evs = (day.events || []).map(normEvent).filter(function(ev){
+      return eventKeys(ev).indexOf(k) >= 0;
+    });
+    evs.sort(function(a, b){
+      if(a.allDay !== b.allDay) return a.allDay ? -1 : 1;
+      return (a.startMs || 0) - (b.startMs || 0);
+    });
+
+    var tt = day.ticktick || {};
+    var overdue = (tt.items || []).filter(function(x){ return Number(x.dday) < 0; });
+    var dueToday = (tt.items || []).filter(function(x){ return Number(x.dday) === 0; });
+
+    var rows = [];
+    evs.forEach(function(ev){
+      rows.push({
+        ico: ev.allDay ? '📌' : '🕘',
+        tm: ev.allDay ? '종일' : dashHHMM(ev.startMs),
+        text: ev.title,
+        team: isTeamTitle(ev.title)
+      });
+    });
+    dueToday.forEach(function(x){
+      rows.push({ ico: '✅', tm: '마감', text: x.title, team: false });
+    });
+
+    if(!rows.length){
+      host.innerHTML = '<li class="dempty">'
+        + (!hasConn() ? '연동하면 오늘 일정과 틱틱 마감이 보여요.'
+          : (dashServerOld() || dashState.old ? 'Apps Script를 v3.17로 재배포하면 채워져요.'
+            : '오늘 일정과 마감이 없어요.')) + '</li>';
+    } else {
+      var CAP = 7;
+      host.innerHTML = rows.slice(0, CAP).map(function(r){
+        return '<li>'
+          + '<span class="dl-ico" aria-hidden="true">' + r.ico + '</span>'
+          + '<span class="dl-t">' + esc(r.tm) + '</span>'
+          + '<span class="dl-x' + (r.team ? ' team' : '') + '">' + esc(r.text) + '</span>'
+          + (r.team ? '<span class="dl-tag">팀</span>' : '')
+          + '</li>';
+      }).join('') + (rows.length > CAP
+        ? '<li class="dempty">외 ' + (rows.length - CAP) + '건 — 캘린더·틱틱에서 보기</li>' : '');
+    }
+
+    if(meta){
+      var bits = [];
+      if(hasConn()) bits.push('일정 ' + evs.length);
+      if(tt.ok) bits.push('틱틱 ' + ((tt.items || []).length));
+      else if(hasConn() && tt.error && tt.error !== 'no_token') bits.push('틱틱 못 읽음');
+      meta.textContent = bits.join(' · ');
+    }
+
+    var btn = $('#dOverdueBtn'), list = $('#dOverdueList');
+    if(btn && list){
+      if(overdue.length){
+        btn.hidden = false;
+        btn.innerHTML = '밀린 것 <b>' + overdue.length + '</b>건 ' + (dashState.over ? '▼' : '▶');
+        btn.setAttribute('aria-expanded', dashState.over ? 'true' : 'false');
+        list.innerHTML = overdue.map(function(x){
+          return '<li>'
+            + '<span class="dl-ico" aria-hidden="true">⏰</span>'
+            + '<span class="dl-late">D+' + Math.abs(Number(x.dday)) + '</span>'
+            + '<span class="dl-x">' + esc(x.title) + '</span>'
+            + '</li>';
+        }).join('');
+        list.hidden = !dashState.over;
+      } else {
+        btn.hidden = true;
+        list.hidden = true;
+        list.innerHTML = '';
+      }
+    }
+  }
+
+  /* ---------- 가망 · 계약 ---------- */
+  function renderDashDeal(){
+    var d = dashState.data || {};
+    var ct = d.contracts || {}, ps = d.prospects || {};
+    var host = $('#dStages');
+    if(host){
+      if(ct.ok){
+        host.innerHTML = (ct.stages || []).map(function(st){
+          return '<button class="dstage" type="button" data-dgo="contract">' + esc(st.key)
+            + '<b>' + Number(st.count || 0) + '</b></button>';
+        }).join('');
+      } else {
+        host.innerHTML = '<span class="dempty">계약진행을 읽지 못했어요</span>';
+      }
+    }
+    var hot = $('#dHotList');
+    if(!hot) return;
+    if(!ps.ok){
+      hot.innerHTML = '<li class="dempty">가망고객 시트를 확인해 주세요</li>';
+      return;
+    }
+    var top = ps.top || [];
+    if(!top.length){
+      hot.innerHTML = '<li class="dempty">🔥상 가망고객이 없어요.'
+        + (ps.total ? '' : ' [＋ 가망]으로 한 줄 적어 두세요.') + '</li>';
+      return;
+    }
+    hot.innerHTML = top.slice(0, 3).map(function(p){
+      return '<li class="dhot-i">'
+        + '<div class="dh-t"><b>' + esc(p.name || '(이름 없음)') + '</b>'
+        + (p.product ? '<span>' + esc(p.product) + '</span>' : '') + '</div>'
+        + (p.memo ? '<p class="dh-m">' + esc(p.memo) + '</p>' : '')
+        + '<button class="dh-go" type="button" data-dpromote="' + p.row + '">➡️ 계약</button>'
+        + '</li>';
+    }).join('');
+  }
+
+  /* ---------- 청구 대기 펼침 ---------- */
+  function renderDashClaim(){
+    var box = $('#dashClaim');
+    if(!box) return;
+    var d = dashState.data || {};
+    var cl = d.claims || {};
+    if(!dashState.claim){ box.hidden = true; box.innerHTML = ''; return; }
+    box.hidden = false;
+    var html = '<div class="dc-head"><b>💰 청구 대기 ' + (cl.ok ? (cl.count + '건') : '–') + '</b>'
+      + '<span>'
+      + '<button class="dlink" type="button" data-dgo="claim-open">클레임메이트 열기 ↗</button>'
+      + ' <button class="dlink" type="button" data-dgo="claim">접기</button>'
+      + '</span></div>';
+    if(!cl.ok){
+      html += '<p class="dempty">' + esc(cl.message || '청구 대기를 읽지 못했어요') + '</p>';
+    } else if(!(cl.items || []).length){
+      html += '<p class="dempty">대기 중인 청구가 없어요.</p>';
+    } else {
+      html += '<ul class="dc-list">' + cl.items.map(function(x){
+        return '<li class="st-' + esc(x.state) + '">'
+          + '<span class="dc-st">' + esc(x.stateLabel || '') + '</span>'
+          + '<b>' + esc(x.name || '') + '</b>'
+          + '<span class="dc-r">' + esc(x.reason || '') + '</span>'
+          + (x.insurers ? '<span class="dc-i">' + esc(x.insurers) + '</span>' : '')
+          + (x.due ? '<span class="dc-d">' + esc(String(x.due).slice(5)) + '</span>' : '')
+          + '</li>';
+      }).join('') + '</ul>';
+    }
+    box.innerHTML = html;
+  }
+
+  /* ---------- 포스트잇 3장 ---------- */
+  function dashNotesData(){
+    if(dashState.notes && dashState.notes.length === 3) return dashState.notes;
+    var d = dashState.data || {};
+    var n = d.notes;
+    if(n && n.ok && n.items && n.items.length === 3){
+      dashState.notes = n.items;
+      return dashState.notes;
+    }
+    var ls = null;
+    try{ ls = JSON.parse(localStorage.getItem(DASH_NOTE_KEY) || 'null'); }catch(e){ ls = null; }
+    dashState.notes = (ls && ls.length === 3) ? ls : [
+      { slot: 1, text: '', at: '' }, { slot: 2, text: '', at: '' }, { slot: 3, text: '', at: '' }
+    ];
+    return dashState.notes;
+  }
+  function dashNoteAt(n){
+    var s = String((n && n.at) || '');
+    if(!s) return '';
+    return s.length > 10 ? ('저장 ' + s.slice(5, 16)) : ('저장 ' + s);
+  }
+  function renderDashNotes(force){
+    var host = $('#dNotes');
+    if(!host) return;
+    /* 쓰는 중인 포스트잇을 새로고침이 덮어쓰지 않게 */
+    var ae = document.activeElement;
+    if(!force && ae && ae.getAttribute && ae.getAttribute('data-nslot') && host.contains(ae)) return;
+    if(!force && (dashState.dirty[1] || dashState.dirty[2] || dashState.dirty[3])) return;
+    var notes = dashNotesData();
+    var colors = ['c1', 'c2', 'c3'];
+    host.innerHTML = notes.map(function(n, i){
+      var slot = i + 1;
+      return '<div class="dnote ' + colors[i % 3] + '">'
+        + '<textarea data-nslot="' + slot + '" rows="2" maxlength="200" aria-label="포스트잇 ' + slot
+        + '" placeholder="' + (slot === 1 ? '기억할 것' : '') + '">' + esc(n.text || '') + '</textarea>'
+        + '<div class="dn-foot"><span class="dn-at">' + esc(dashNoteAt(n)) + '</span>'
+        + '<button class="dn-x" type="button" data-nclear="' + slot + '" aria-label="포스트잇 ' + slot + ' 지우기" title="지우기">×</button></div>'
+        + '</div>';
+    }).join('');
+  }
+  function dashNoteSave(slot, text){
+    var notes = dashNotesData();
+    var val = String(text == null ? '' : text).slice(0, 200);
+    var el = $('#dNotes .dnote:nth-child(' + slot + ') .dn-at');
+    if(!hasConn()){
+      notes[slot - 1] = { slot: slot, text: val, at: val ? nowLabel().full : '' };
+      try{ localStorage.setItem(DASH_NOTE_KEY, JSON.stringify(notes)); }catch(e){}
+      if(el) el.textContent = val ? ('저장 ' + nowLabel().time) : '';
+      return;
+    }
+    dashState.saving[slot] = true;
+    dashState.dirty[slot] = true;
+    apiCall('save_note', { slot: slot, text: val }).then(function(d){
+      dashState.dirty[slot] = false;
+      dashState.saving[slot] = false;
+      notes[slot - 1] = { slot: slot, text: (d && d.text !== undefined ? d.text : val), at: (d && d.at) || '' };
+      if(el) el.textContent = val ? dashNoteAt(notes[slot - 1]) : '';
+    }).catch(function(err){
+      dashState.saving[slot] = false;
+      dashState.dirty[slot] = false;
+      if(el) el.textContent = '저장 실패';
+      toast('포스트잇을 저장하지 못했어요 · ' + ((err && err.message) || '연결 확인'));
+    });
+  }
+  function dashNoteInput(slot, text){
+    var notes = dashNotesData();
+    dashState.dirty[slot] = true;
+    notes[slot - 1] = { slot: slot, text: text, at: notes[slot - 1] && notes[slot - 1].at };
+    clearTimeout(dashNoteTimers[slot]);
+    dashNoteTimers[slot] = setTimeout(function(){ dashNoteSave(slot, text); }, 700);
+  }
+
+  /* ---------- 최근 지시 ---------- */
+  function renderDashRecent(){
+    var host = $('#cmdRecent');
+    if(!host) return;
+    if(!hasConn()){
+      host.innerHTML = '<li class="dempty">연동하면 최근 지시가 보여요</li>';
+      return;
+    }
+    var d = dashState.data || {};
+    var list = d.instructions || [];
+    if(!list.length){
+      host.innerHTML = '<li class="dempty">'
+        + (dashServerOld() || dashState.old ? 'v3.17 재배포 후 표시' : '최근 지시 없음') + '</li>';
+      return;
+    }
+    host.innerHTML = list.slice(0, 3).map(function(x){
+      var m = dashRoomMeta(x.room);
+      var st = x.status === 'done' ? '완료' : (x.status === 'running' ? '진행' : '대기');
+      var sc = x.status === 'done' ? 'done' : (x.status === 'running' ? 'run' : 'wait');
+      return '<li class="dri"><span class="dr-r" aria-hidden="true">' + m.emoji + '</span>'
+        + '<span class="dr-t">' + esc(x.text) + '</span>'
+        + '<span class="dr-s ' + sc + '">' + st + '</span></li>';
+    }).join('');
+  }
+
+  /* ---------- 전체 ---------- */
+  function dashTry(fn){
+    try{ fn(); }catch(e){
+      if(window.console && console.warn) console.warn('dashboard', e);
+      (window.__dashErrors = window.__dashErrors || []).push(String((e && e.message) || e));
+    }
+  }
+  function renderDashboard(){
+    if(!$('#view-dashboard')) return;
+    dashTry(renderDashTiles);
+    dashTry(renderDashDay);
+    dashTry(renderDashDeal);
+    dashTry(renderDashClaim);
+    dashTry(renderDashNotes);
+    dashTry(renderDashRecent);
+    var oldEl = $('#dashOld');
+    if(oldEl){
+      var old = dashServerOld() || dashState.old;
+      if(!hasConn()){
+        oldEl.hidden = false;
+        oldEl.innerHTML = '설정에서 <b>실시간 연동</b>을 켜면 가망·청구·자동차만기·오늘 할 일이 여기에 채워집니다.';
+      } else if(old){
+        oldEl.hidden = false;
+        oldEl.innerHTML = '<b>Apps Script v3.17로 다시 배포해 주세요.</b> 지금 서버는 v'
+          + esc(live.serverVersion || '구버전') + ' 이라 대시보드 숫자가 비어 보입니다.';
+      } else if(dashState.error){
+        oldEl.hidden = false;
+        oldEl.innerHTML = '현황을 불러오지 못했어요 · ' + esc(dashState.error);
+      } else {
+        oldEl.hidden = true;
+        oldEl.innerHTML = '';
+      }
+    }
+    var nm = $('#dNotesMeta');
+    if(nm) nm.textContent = dashState.saving[1] || dashState.saving[2] || dashState.saving[3] ? '저장 중…' : '자동 저장';
+  }
+
+  function syncDashboard(silent){
+    if(!hasConn()){
+      dashState.data = null;
+      dashState.notes = null;
+      renderDashboard();
+      return Promise.resolve(false);
+    }
+    if(dashState.busy) return Promise.resolve(false);
+    dashState.busy = true;
+    return apiCall('get_dashboard').then(function(d){
+      dashState.busy = false;
+      dashState.data = d || {};
+      dashState.last = Date.now();
+      dashState.error = '';
+      dashState.old = false;
+      dashState.notes = (d && d.notes && d.notes.ok && d.notes.items && d.notes.items.length === 3) ? d.notes.items : null;
+      renderDashboard();
+      return true;
+    }).catch(function(err){
+      dashState.busy = false;
+      dashState.error = (err && err.message) || '대시보드를 불러오지 못했어요';
+      var code = err && err.code;
+      if(code === 'unknown_action') dashState.old = true;
+      if(code === 'claim_not_configured') { /* 청구 타일만 – */ }
+      renderDashboard();
+      if(!silent) toast('대시보드 · ' + dashState.error);
+      return false;
+    });
+  }
+
+  /* ---------- 지시 보내기 · 방 바꾸기 ---------- */
+  function dashShowHit(meta, roomName){
+    var hit = $('#cmdHit'), sel = $('#cmdRoom');
+    if(hit){
+      hit.hidden = false;
+      hit.textContent = meta.emoji + ' ' + meta.short + '에 넣었어요';
+    }
+    if(sel){
+      sel.hidden = false;
+      sel.value = meta.short === '호텔 방' ? '호텔' : (meta.short === '보험 방' ? '보험' : (meta.short === '자동화' ? '자동화' : '지휘실'));
+    }
+  }
+  function dashSend(text){
+    var t = String(text == null ? '' : text).trim();
+    if(!t){ toast('지시할 내용을 적어 주세요'); return; }
+    if(!hasConn()){ switchTab('settings'); toast('먼저 설정에서 연동해 주세요'); return; }
+    if(dashState.sending) return;
+    dashState.sending = true;
+    var btn = $('#cmdSend');
+    if(btn){ btn.disabled = true; btn.textContent = '…'; }
+    apiCall('route_instruction', { task: t }).then(function(d){
+      dashState.sending = false;
+      if(btn){ btn.disabled = false; btn.textContent = '전송'; }
+      var m = dashRoomMeta(d.room);
+      dashState.sent = { text: t, room: d.room, id: String(d.id || '') };
+      var inp = $('#cmdInput'); if(inp) inp.value = '';
+      dashShowHit(m, d.room);
+      toast(m.short + '에 넣었어요 · 5분 안에 처리돼요', 2600);
+      syncDashboard(true);
+      setTimeout(function(){ syncTasks(true); }, 1200);
+    }).catch(function(err){
+      dashState.sending = false;
+      if(btn){ btn.disabled = false; btn.textContent = '전송'; }
+      toast('지시를 넣지 못했어요 · ' + ((err && err.message) || '연결을 확인해 주세요'));
+    });
+  }
+  function dashMoveRoom(room){
+    var last = dashState.sent;
+    if(!last || !last.text) return;
+    apiCall('route_instruction', { task: last.text, room: room }).then(function(d){
+      if(last.id){
+        apiCall('delete_task', { id: last.id }).catch(function(){});
+      }
+      var m = dashRoomMeta(d.room);
+      dashState.sent = { text: last.text, room: d.room, id: String(d.id || '') };
+      dashShowHit(m, d.room);
+      toast(m.short + '으로 옮겼어요', 2200);
+      syncDashboard(true);
+      setTimeout(function(){ syncTasks(true); }, 1200);
+    }).catch(function(err){
+      toast('방을 옮기지 못했어요 · ' + ((err && err.message) || '연결 확인'));
+    });
+  }
+
+  /* ---------- 이벤트 ---------- */
+  function bindDashboard(){
+    window.addEventListener('error', function(ev){
+      (window.__dashErrors = window.__dashErrors || []).push(String((ev && ev.message) || ''));
+    });
+    renderDashQuote();
+    var form = $('#cmdForm');
+    if(form) form.addEventListener('submit', function(e){
+      e.preventDefault();
+      dashSend($('#cmdInput') ? $('#cmdInput').value : '');
+    });
+    var sel = $('#cmdRoom');
+    if(sel) sel.addEventListener('change', function(){ dashMoveRoom(sel.value); });
+
+    var view = $('#view-dashboard');
+    if(view) view.addEventListener('click', function(e){
+      var go = e.target.closest('[data-dgo]');
+      if(go){
+        var g = go.getAttribute('data-dgo');
+        if(g === 'claim'){
+          dashState.claim = !dashState.claim;
+          renderDashClaim();
+        } else if(g === 'claim-open'){
+          switchTab('claim');
+        } else if(g === 'prospect'){
+          switchTab('contracts'); ctSwitchSub('prospect');
+        } else if(g === 'auto'){
+          switchTab('contracts'); ctSwitchSub('auto');
+        } else if(g === 'contract'){
+          switchTab('contracts'); ctSwitchSub('contract');
+        }
+        return;
+      }
+      var q = e.target.closest('[data-dq]');
+      if(q){
+        var k = q.getAttribute('data-dq');
+        if(k === 'ps') openPsAdd();
+        else if(k === 'cal') openEventCreate();
+        return;
+      }
+      var pr = e.target.closest('[data-dpromote]');
+      if(pr){
+        var row = pr.getAttribute('data-dpromote');
+        if(!psById(row)){
+          toast('가망고객을 새로 불러오는 중이에요 · 잠시 뒤 다시 눌러 주세요');
+          syncProspects(true).then(function(){});
+          return;
+        }
+        psPromoteOpen(row);
+        return;
+      }
+      var ov = e.target.closest('#dOverdueBtn');
+      if(ov){
+        dashState.over = !dashState.over;
+        renderDashDay();
+      }
+    });
+
+    var notes = $('#dNotes');
+    if(notes){
+      notes.addEventListener('input', function(e){
+        var ta = e.target.closest('[data-nslot]');
+        if(!ta) return;
+        dashNoteInput(Number(ta.getAttribute('data-nslot')), ta.value);
+      });
+      notes.addEventListener('click', function(e){
+        var x = e.target.closest('[data-nclear]');
+        if(!x) return;
+        var slot = Number(x.getAttribute('data-nclear'));
+        var ta = notes.querySelector('[data-nslot="' + slot + '"]');
+        if(ta) ta.value = '';
+        clearTimeout(dashNoteTimers[slot]);
+        dashNoteSave(slot, '');
+      });
+    }
+    renderDashboard();
+  }
+  function syncTopOffset(){ dashTopOffset(); }
+
+  /* =========================================================
      15. 시계 / 시작
      ========================================================= */
   function tickClock(){
@@ -11911,6 +12738,7 @@ function baAnalyze(raw){
     renderRoutineToggles();
     buildMap();
     bind();
+    try{ bindDashboard(); }catch(e){ (window.__dashErrors = window.__dashErrors || []).push(String((e && e.message) || e)); }
     syncNav();
     syncViewSeg();
     setMotion(state.motion, false);
@@ -11929,6 +12757,8 @@ function baAnalyze(raw){
     baBind();
     refreshLiveUI();
     applyLockUI();
+    syncTopOffset();
+    if(hasConn()) syncDashboard(true);
 
     setInterval(function(){
       if(!hasConn() || document.hidden) return;
@@ -11962,7 +12792,7 @@ function baAnalyze(raw){
 
   /* 배포 자동 검증용 훅 (화면에는 아무 영향 없음 · 비밀 정보 없음) */
   window.__hennyTest = {
-    version: '3.20.0',
+    version: '3.21.0',
     /* v3.9.1 — 🧾 보험금 청구 탭 검증용 */
     claimFrame: function(){ return document.getElementById('claimFrame'); },
     claimHeight: function(){ var b = document.getElementById('claimFrame'); return b ? b.style.height : ''; },
@@ -12333,6 +13163,35 @@ function baAnalyze(raw){
     deleteItem: deletePsItem,
     oldHtml: psOldHtml,
     fakeApi: function(fn){ psFakeApi = (typeof fn === 'function') ? fn : null; return !!psFakeApi; }
+  };
+
+  /* v3.21.0 — 🏠 대시보드 검증 훅 (실제 시트 없이 화면만 확인할 때) */
+  window.__hennyTest.dashboard = {
+    render: renderDashboard,
+    quote: dashQuoteOfDay,
+    preview: function(data){
+      conn = { url:'https://preview.local/exec', passcode:'preview' };
+      live.on = true; live.error = ''; live.serverVersion = (data && data.version) || '3.17';
+      dashState.data = data || {};
+      dashState.last = Date.now();
+      dashState.error = '';
+      dashState.old = false;
+      dashState.notes = (data && data.notes && data.notes.items) ? data.notes.items : null;
+      switchTab('home');
+      return true;
+    },
+    numbers: function(){
+      return { ps: ($('#dtPs') || {}).textContent, claim: ($('#dtCl') || {}).textContent, auto: ($('#dtAr') || {}).textContent };
+    },
+    claimOpen: function(on){ dashState.claim = on !== false; renderDashClaim(); return dashState.claim; },
+    overdue: function(){ return (($('#dOverdueBtn') || {}).hidden === false); },
+    recent: function(){ return (($('#cmdRecent') || {}).textContent || '').trim(); },
+    notes: function(){ return (dashNotesData() || []).map(function(n){ return n.text || ''; }); },
+    noteSave: dashNoteSave,
+    send: dashSend,
+    state: function(){ return { busy: dashState.busy, last: dashState.last, error: dashState.error, claim: dashState.claim }; },
+    errors: function(){ return window.__dashErrors || []; },
+    sendState: function(){ return { sending: dashState.sending, sent: dashState.sent }; }
   };
 
   /* v3.13 — 📞 전화할 사람 검증 훅 (실제 시트 없이 화면만 확인할 때) */

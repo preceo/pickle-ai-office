@@ -1,5 +1,5 @@
 /**
- * JK's AI 오피스 v3.16 — Google Apps Script 백엔드 (공개 템플릿)
+ * JK's AI 오피스 v3.17 — Google Apps Script 백엔드 (공개 템플릿)
  * ------------------------------------------------------------------
  * 이 파일은 공개 저장소(preceo/pickle-ai-office)에 올라가는 "빈 템플릿"입니다.
  * 실제 시트 ID·비밀번호·노션 토큰은 아래 상수에 직접 채워 넣으세요.
@@ -38,6 +38,19 @@
  *  ※ '가망고객' 탭이 없으면 처음 읽거나 쓸 때 머리글·드롭다운과 함께 자동으로 만듭니다.
  *     A 등록일 | B 고객명 | C 유입경로 | D 관심보종 | E 관심도 | F 상태 | G 한줄메모 | H 전환일 | I 틱틱ID
  *  ※ 계약진행 탭은 건드리지 않습니다 — promote_prospect 만 계약진행에 한 행을 넣습니다.
+ *
+ * v3.16 → v3.17 업데이트 (🏠 메인 대시보드 · 지시 자동 분류 · 포스트잇)
+ *  1) Code.gs 전체를 이 파일로 교체 — ★ 붙여넣은 뒤 **PASSCODE 한 줄만** 지금 쓰는 값으로 되돌리세요
+ *  2) [저장] → [배포] → [배포 관리] → 연필(수정) → 버전: "새 버전" → [배포]
+ *  3) 앱에서 [연결 테스트] → "v3.17" 이 보이면 완료
+ *  ※ 새로 승인할 권한은 없습니다 (시트 읽기·UrlFetchApp 은 이미 승인된 범위).
+ *  ※ action 4개를 추가했습니다 — get_dashboard · route_instruction · get_notes · save_note.
+ *     전부 읽기 전용 집계이고, write 는 save_note(포스트잇 3장) 하나뿐입니다.
+ *  ※ 포스트잇은 SHEET_ID(작업함) 스프레드시트에 '포스트잇' 탭을 처음 저장할 때 자동으로 만듭니다.
+ *     기존 탭(작업함·상담기록·계약진행·가망고객·종합장)은 건드리지 않습니다.
+ *  ※ 💰 청구 대기는 클레임메이트 시트의 '청구대기' 탭을 읽습니다 —
+ *     CLAIM_SHEET_ID 상수가 채워져 있어야 하고, 비어 있으면 화면에 '–'로 표시됩니다.
+ *  ※ 🚗 자동차 만기는 AUTO_SHEET_ID 의 종합장 탭, 나머지 30일 창은 DASH_DAYS 상수입니다.
  *
  * v3.14 → v3.15 업데이트 (✅ 틱틱 직접 등록 — 지메일 발송 없이 API 로 바로)
  *  1) Code.gs 전체를 이 파일로 교체 — PASSCODE·SHEET_ID·CRM_SHEET_ID·AUTO_SHEET_ID 값은 그대로 유지
@@ -229,6 +242,13 @@ var CRM_COLS     = 18;                    // A~R 18개 컬럼 고정
 var AUTO_SHEET_ID = '여기에_자동차보험_시트ID';   // '자동차보험  정리' 스프레드시트 ID
 var AUTO_TAB      = '종합장';             // 만기 목록이 있는 탭 이름
 
+/* 대시보드 (v3.17 · 메인 화면 집계) */
+var CLAIM_SHEET_ID = '여기에_클레임메이트_시트ID';   // 클레임메이트 시트 — '청구대기' 탭 (읽기 전용)
+var CLAIM_TAB      = '청구대기';
+var NOTE_TAB       = '포스트잇';          // SHEET_ID 스프레드시트 안에 자동으로 만듭니다
+var DASH_DAYS      = 30;                  // 🚗 자동차보험 만기 타일 창(일)
+var DASH_CACHE_SEC = 120;                 // 대시보드 캐시(초)
+
 /* 전화할 사람 (v3.13 · SHEET_ID 의 '전화할사람' 탭 — 피클 미니앱과 같은 탭) */
 var CALL_TAB  = '전화할사람';
 var CALL_COLS = 12;                       // A~L
@@ -279,7 +299,7 @@ function handle(p) {
       return out({ ok: false, error: 'unauthorized' });
     }
     if (action === 'ping') {
-      return out({ ok: true, time: now(), tz: tz(), version: '3.16', notionConfigured: notionOn(), crmConfigured: crmOn(), contractConfigured: crmOn(), prospectConfigured: crmOn(), autoConfigured: autoOn(), callConfigured: true, fileFolder: FILE_FOLDER, fileMaxMB: MAX_FILE_MB, fileMaxCount: MAX_FILE_COUNT, ticktickConfigured: Boolean(TICKTICK_TOKEN), ticktickProject: TICKTICK_PROJECT_ID });
+      return out({ ok: true, time: now(), tz: tz(), version: '3.17', notionConfigured: notionOn(), crmConfigured: crmOn(), claimConfigured: claimOn_(), contractConfigured: crmOn(), prospectConfigured: crmOn(), autoConfigured: autoOn(), callConfigured: true, fileFolder: FILE_FOLDER, fileMaxMB: MAX_FILE_MB, fileMaxCount: MAX_FILE_COUNT, ticktickConfigured: Boolean(TICKTICK_TOKEN), ticktickProject: TICKTICK_PROJECT_ID });
     }
     if (action === 'calendar') {
       return out({ ok: true, time: now(), events: readCalendar(p.start, p.end, Number(p.days || DEFAULT_DAYS)) });
@@ -358,6 +378,19 @@ function handle(p) {
     }
     if (action === 'upload_file') {
       return out(uploadFile(p));
+    }
+    /* v3.17 — 메인 대시보드 · 지시 자동 분류 · 포스트잇 */
+    if (action === 'get_dashboard') {
+      return out(dashBuild_(truthy(p.fresh)));
+    }
+    if (action === 'route_instruction') {
+      return out(routeInstruction(p));
+    }
+    if (action === 'get_notes') {
+      return out(noteList_());
+    }
+    if (action === 'save_note') {
+      return out(noteSave_(p));
     }
     if (action === 'get_auto_renewals') {
       return out(autoList());
@@ -2507,6 +2540,398 @@ function autoUpdate(p) {
   } finally {
     try { lock.releaseLock(); } catch (err2) {}
   }
+}
+
+/* ===================== 대시보드 (v3.17) ===================== */
+/*
+ * 메인 화면 한 장에 '오늘의 핵심'만 모아 보여 주기 위한 집계 액션입니다.
+ *   action=get_dashboard  → 가망 · 계약단계 · 청구대기 · 자동차만기 · 오늘일정/틱틱 · 최근지시 · 포스트잇 3장
+ *   action=route_instruction → 지시 글을 보고 방을 자동으로 골라 작업함에 등록
+ *   action=get_notes / save_note → 포스트잇 3장 읽기·저장
+ *
+ * 원칙
+ *  - 읽기 전용 집계입니다. 시트·캘린더·틱틱에 쓰지 않습니다(포스트잇만 예외).
+ *  - 화면에서 액션을 여러 번 부르지 않도록 한 번에 모아 돌려주고, DASH_CACHE_SEC 초 캐시합니다.
+ *  - 못 읽은 항목은 0 이 아니라 ok:false 로 돌려주고, 화면이 '–' 로 표시합니다.
+ *    (없는 숫자를 만들어 내지 않습니다)
+ */
+
+var CLAIM_STATES = { ready: '대기', filed: '접수', reviewing: '진행', paid: '지급' };
+var DASH_NOTE_SLOTS = 3;
+
+function claimOn_() {
+  var id = String(CLAIM_SHEET_ID || '').trim();
+  return !!id && id.indexOf('여기에') !== 0;
+}
+
+/* 'YYYY-MM-DD' 두 날짜의 차이(일). b 가 없으면 오늘 */
+function dashDayDiff_(dateStr, baseStr) {
+  var a = parseWhen(dateStr), b = parseWhen(baseStr || fmtDate(new Date()));
+  if (!a || !b) return null;
+  var d1 = new Date(a.getTime()); d1.setHours(0, 0, 0, 0);
+  var d2 = new Date(b.getTime()); d2.setHours(0, 0, 0, 0);
+  return Math.round((d1.getTime() - d2.getTime()) / 86400000);
+}
+
+/* ---------- 💰 청구 대기 (클레임메이트 시트 · 청구대기 탭 · 읽기 전용) ---------- */
+function claimList_() {
+  if (!claimOn_()) {
+    return { ok: false, error: 'claim_not_configured',
+      message: 'CLAIM_SHEET_ID 가 비어 있습니다. Code.gs 상수에 클레임메이트 시트 ID를 넣고 새 버전으로 배포해 주세요.' };
+  }
+  var sh = null;
+  try {
+    var ss = SpreadsheetApp.openById(CLAIM_SHEET_ID);
+    sh = ss.getSheetByName(CLAIM_TAB);
+  } catch (e) {
+    return { ok: false, error: 'claim_open_failed', message: String(e) };
+  }
+  if (!sh) {
+    return { ok: false, error: 'claim_tab_missing', message: "클레임메이트 시트에서 '" + CLAIM_TAB + "' 탭을 찾지 못했습니다." };
+  }
+  var last = sh.getLastRow();
+  var items = [];
+  if (last >= 2) {
+    var vals = sh.getRange(1, 1, last, 12).getValues();
+    var head = vals[0].map(function (v) { return String(v == null ? '' : v).trim(); });
+    var map = {};
+    for (var c = 0; c < head.length; c++) if (head[c]) map[head[c]] = c;
+    function col(name, fallback) { return map[name] === undefined ? fallback : map[name]; }
+    var ci = {
+      name: col('이름', 1), reason: col('사유', 2), insurers: col('보험사', 3),
+      memo: col('메모', 4), due: col('예정일', 5), state: col('상태', 6), created: col('등록일', 7)
+    };
+    for (var r = 1; r < vals.length; r++) {
+      var row = vals[r];
+      var name = String(row[ci.name] == null ? '' : row[ci.name]).trim();
+      var reason = String(row[ci.reason] == null ? '' : row[ci.reason]).trim();
+      if (!name && !reason) continue;
+      var st = String(row[ci.state] == null ? '' : row[ci.state]).trim().toLowerCase();
+      if (!CLAIM_STATES[st]) st = 'ready';
+      if (st === 'paid') continue;                    /* 지급 완료는 대기 건수가 아닙니다 */
+      items.push({
+        row: r + 1, name: name, reason: reason,
+        insurers: String(row[ci.insurers] == null ? '' : row[ci.insurers]).trim(),
+        memo: clip(String(row[ci.memo] == null ? '' : row[ci.memo]).trim(), 60),
+        due: cellDate(row[ci.due]),
+        state: st, stateLabel: CLAIM_STATES[st],
+        created: cellDate(row[ci.created])
+      });
+    }
+  }
+  var order = { ready: 0, filed: 1, reviewing: 2 };
+  items.sort(function (a, b) {
+    var oa = order[a.state], ob = order[b.state];
+    if (oa !== ob) return oa - ob;
+    var da = a.due || '9999-99-99', db = b.due || '9999-99-99';
+    if (da !== db) return da < db ? -1 : 1;
+    return String(b.created).localeCompare(String(a.created));
+  });
+  return { ok: true, tab: CLAIM_TAB, count: items.length, items: items.slice(0, 15) };
+}
+
+/* ---------- 🌟 가망고객 ---------- */
+function dashProspects_() {
+  var r;
+  try { r = psList(); } catch (e) { return { ok: false, error: 'server_error', message: String(e) }; }
+  if (!r || r.ok !== true) return { ok: false, error: (r && r.error) || 'prospect_failed', message: (r && r.message) || '' };
+  var items = r.items || [];
+  var open = 0, hot = 0, hold = 0, conv = 0, top = [];
+  for (var i = 0; i < items.length; i++) {
+    var p = items[i];
+    var st = String(p.status || '');
+    if (st === '계약전환') { conv++; continue; }
+    open++;                                            /* 계약전환이 아닌 행 — 타일 숫자 */
+    if (st === '보류') { hold++; continue; }
+    if (String(p.level || '').indexOf('상') >= 0) {
+      hot++;
+      if (top.length < 4) {
+        top.push({
+          row: p.rowIndex, name: p.name, product: p.product, level: p.level,
+          source: p.source, memo: clip(String(p.memo || ''), 70), date: p.date
+        });
+      }
+    }
+  }
+  return { ok: true, open: open, hot: hot, hold: hold, converted: conv, total: items.length, top: top };
+}
+
+/* ---------- 📝 계약진행 (단계별 건수) ---------- */
+function dashContracts_() {
+  var r;
+  try { r = ctList(); } catch (e) { return { ok: false, error: 'server_error', message: String(e) }; }
+  if (!r || r.ok !== true) return { ok: false, error: (r && r.error) || 'contract_failed', message: (r && r.message) || '' };
+  var items = r.items || [];
+  var n = {}, total = 0;
+  for (var i = 0; i < items.length; i++) {
+    var k = String(items[i].stage || '상담중');
+    n[k] = (n[k] || 0) + 1;
+    total++;
+  }
+  var stages = CONTRACT_STAGES.map(function (k) { return { key: k, count: n[k] || 0 }; });
+  return { ok: true, total: total, stages: stages };
+}
+
+/* ---------- 🚗 자동차보험 만기 (오늘부터 DASH_DAYS 일) ---------- */
+function dashAuto_() {
+  var r;
+  try { r = autoList(); } catch (e) { return { ok: false, error: 'server_error', message: String(e) }; }
+  if (!r || r.ok !== true) return { ok: false, error: (r && r.error) || 'auto_failed', message: (r && r.message) || '' };
+  var today = fmtDate(new Date());
+  var items = [];
+  var all = r.items || [];
+  for (var i = 0; i < all.length; i++) {
+    var it = all[i];
+    if (!it.end) continue;
+    var d = dashDayDiff_(it.end, today);
+    if (d === null || d < 0 || d > DASH_DAYS) continue;
+    items.push({
+      row: it.rowIndex, customer: it.customer, insured: it.insured, car: it.car, plate: it.plate,
+      kind: it.kind, end: it.end, dday: d, status: it.status, done: it.doneFlag
+    });
+  }
+  items.sort(function (a, b) { return a.dday - b.dday; });
+  return {
+    ok: true, days: DASH_DAYS, count: items.length,
+    urgent: items.length ? items[0] : null, items: items.slice(0, 12)
+  };
+}
+
+/* ---------- ✅ 틱틱 오늘 마감·밀린 것 (읽기 전용 · Open API) ---------- */
+function tickGet_(url) {
+  var res;
+  try {
+    res = UrlFetchApp.fetch(url, {
+      method: 'get',
+      headers: { 'Authorization': 'Bearer ' + String(TICKTICK_TOKEN || '').trim(), 'Accept': 'application/json' },
+      muteHttpExceptions: true
+    });
+  } catch (e) {
+    return { ok: false, code: 0, data: null, body: String(e) };
+  }
+  var code = res.getResponseCode();
+  var text = res.getContentText();
+  var data = null;
+  try { data = JSON.parse(text); } catch (e2) { data = null; }
+  return { ok: code >= 200 && code < 300, code: code, data: data, body: text };
+}
+
+function tickCleanTitle_(s) {
+  return String(s == null ? '' : s).replace(/\s*\(\d{4}-\d{2}-\d{2}\)\s*$/, '').replace(/\s+/g, ' ').trim().slice(0, 90);
+}
+
+function tickToday_() {
+  var token = String(TICKTICK_TOKEN || '').trim();
+  if (!token) return { ok: false, error: 'no_token', message: '틱틱 토큰(TICKTICK_TOKEN)이 없습니다' };
+  var list = tickGet_('https://api.ticktick.com/open/v1/project');
+  if (!list.ok || !list.data) {
+    return { ok: false, error: 'ticktick_unreachable', message: '틱틱 프로젝트를 읽지 못했습니다 (' + list.code + ')' };
+  }
+  var projects = Object.prototype.toString.call(list.data) === '[object Array]' ? list.data : [];
+  var today = fmtDate(new Date());
+  var out = [];
+  var max = Math.min(projects.length, 12);
+  for (var i = 0; i < max; i++) {
+    var p = projects[i];
+    if (!p || !p.id) continue;
+    var d = tickGet_('https://api.ticktick.com/open/v1/project/' + encodeURIComponent(p.id) + '/data');
+    if (!d.ok || !d.data || !d.data.tasks) continue;
+    var tasks = d.data.tasks;
+    for (var j = 0; j < tasks.length; j++) {
+      var t = tasks[j];
+      if (!t || Number(t.status) !== 0) continue;       /* 0 = 미완료 */
+      var due = String(t.dueDate || '');
+      if (!due) continue;
+      var dd = due.slice(0, 10);
+      var diff = dashDayDiff_(dd, today);
+      if (diff === null || diff > 0 || diff < -14) continue;   /* 오늘 마감 + 2주 안에 밀린 것 */
+      out.push({
+        id: String(t.id || ''), title: tickCleanTitle_(t.title), due: dd,
+        dday: diff, project: String(p.name || ''),
+        priority: Number(t.priority || 0)
+      });
+    }
+  }
+  out.sort(function (a, b) { return a.dday - b.dday || String(a.title).localeCompare(String(b.title)); });
+  return { ok: true, count: out.length, items: out.slice(0, 10), projects: max };
+}
+
+/* ---------- 📅 오늘 (일정 + 틱틱) ---------- */
+function dashDay_(dayStr) {
+  var out = { events: [], ticktick: { ok: false, error: 'skipped', items: [] } };
+  try {
+    var list = readCalendar(dayStr, dayStr, 1) || [];
+    out.events = list.map(function (e) {
+      return {
+        id: e.id, calendarId: e.calendarId, calendar: e.calendar, title: e.title,
+        allDay: e.allDay, startMs: e.startMs, endMs: e.endMs,
+        startDate: e.startDate, endDate: e.endDate, canEdit: e.canEdit, readOnlyHint: e.readOnlyHint
+      };
+    });
+  } catch (e1) {
+    out.eventsError = String(e1);
+  }
+  try {
+    out.ticktick = tickToday_();
+  } catch (e2) {
+    out.ticktick = { ok: false, error: 'ticktick_failed', message: String(e2), items: [] };
+  }
+  return out;
+}
+
+/* ---------- 최근 지시 (작업함에서 [오피스-방] 머리 글만) ---------- */
+function dashInstructions_(limit) {
+  var out = [];
+  try {
+    var tasks = readTasks('40');
+    for (var i = 0; i < tasks.length && out.length < (limit || 5); i++) {
+      var t = tasks[i];
+      var m = String(t.task || '').match(/^\[오피스-([^\]]{1,24})\]/);
+      if (!m) continue;
+      out.push({
+        id: t.id, row: t.row, room: m[1],
+        text: clip(String(t.task).slice(m[0].length).replace(/^[\s\u200b]+/, ''), 110),
+        status: String(t.status || ''), at: t.createdAt
+      });
+    }
+  } catch (e) { /* 작업함을 못 읽어도 대시보드는 뜨게 */ }
+  return out;
+}
+
+/* ---------- 📌 포스트잇 3장 (작업함 스프레드시트의 '포스트잇' 탭) ---------- */
+function noteSheet_() {
+  var ss = SpreadsheetApp.openById(SHEET_ID);
+  var sh = ss.getSheetByName(NOTE_TAB);
+  if (sh) return sh;
+  sh = ss.insertSheet(NOTE_TAB);
+  sh.getRange(1, 1, 1, 3).setValues([['번호', '내용', '수정시각']]);
+  sh.setFrozenRows(1);
+  for (var s = 1; s <= DASH_NOTE_SLOTS; s++) sh.getRange(1 + s, 1).setValue(s);
+  try {
+    sh.getRange(1, 1, 1, 3).setFontWeight('bold');
+    sh.setColumnWidth(1, 44);
+    sh.setColumnWidth(2, 420);
+    sh.setColumnWidth(3, 150);
+    sh.getRange(2, 2, DASH_NOTE_SLOTS, 1).setWrap(true).setVerticalAlignment('top');
+  } catch (e) {}
+  SpreadsheetApp.flush();
+  return sh;
+}
+
+function noteList_() {
+  var items = [];
+  for (var s = 1; s <= DASH_NOTE_SLOTS; s++) items.push({ slot: s, text: '', at: '' });
+  try {
+    var sh = noteSheet_();
+    var vals = sh.getRange(2, 1, DASH_NOTE_SLOTS, 3).getValues();
+    for (var i = 0; i < vals.length; i++) {
+      var slot = Number(vals[i][0]) || (i + 1);
+      if (slot < 1 || slot > DASH_NOTE_SLOTS) continue;
+      items[slot - 1] = { slot: slot, text: String(vals[i][1] == null ? '' : vals[i][1]), at: cellTime(vals[i][2]) };
+    }
+  } catch (e) {
+    return { ok: false, error: 'notes_failed', message: String(e), items: items };
+  }
+  return { ok: true, items: items };
+}
+
+function noteSave_(p) {
+  var slot = parseInt(p.slot, 10) || 0;
+  if (slot < 1 || slot > DASH_NOTE_SLOTS) return { ok: false, error: 'bad_slot', message: '포스트잇 번호가 올바르지 않습니다.' };
+  var text = String(p.text == null ? '' : p.text).slice(0, 800);
+  var lock = LockService.getScriptLock();
+  try { lock.waitLock(10000); } catch (e) { return { ok: false, error: 'busy' }; }
+  try {
+    var sh = noteSheet_();
+    var row = 1 + slot;
+    sh.getRange(row, 1).setValue(slot);
+    sh.getRange(row, 2).setValue(text);
+    sh.getRange(row, 3).setValue(text ? now() : '');
+    SpreadsheetApp.flush();
+    return { ok: true, slot: slot, text: text, at: text ? now() : '' };
+  } catch (err) {
+    return { ok: false, error: 'write_failed', message: String(err) };
+  } finally {
+    try { lock.releaseLock(); } catch (e2) {}
+  }
+}
+
+/* ---------- 🧭 지시 자동 분류 ----------
+   대표님은 방을 고르지 않고 한 칸에 지시만 적습니다. 백엔드가 낱말을 보고 방을 고릅니다.
+   방 이름은 앱의 기존 방 이름(ROOMS)과 같아야 합니다 — [오피스-지휘실] 처럼 머리에 붙습니다. */
+var ROUTE_RULES = [
+  { room: '양양 관리단실', label: '호텔',
+    keys: ['호텔', '양양', '관리단', '센텀', '생숙', '객실', '하이웍스', '위탁', '입주', '관리비', '리조트', '숙박'] },
+  { room: '보험·영업실', label: '보험',
+    keys: ['보험', '계약', '고객', '청구', '가설동', '보장', '설계', '만기', '자동차', '자보', '상담', '청약', '증권', '인수', '갱신', '보험금', '실손', '간병'] }
+];
+
+function routeRoom_(text) {
+  var s = String(text || '');
+  var best = { room: '지휘실', label: '일반', score: 0 };
+  for (var i = 0; i < ROUTE_RULES.length; i++) {
+    var r = ROUTE_RULES[i], n = 0;
+    for (var k = 0; k < r.keys.length; k++) if (s.indexOf(r.keys[k]) >= 0) n++;
+    if (n > best.score) best = { room: r.room, label: r.label, score: n };
+  }
+  return best;
+}
+
+function taskRoomName_(room) {
+  var s = String(room || '').trim();
+  if (!s) return '지휘실';
+  if (s === 'hq' || s.indexOf('지휘') >= 0) return '지휘실';
+  if (s === 'sales' || s.indexOf('보험') >= 0 || s.indexOf('영업') >= 0) return '보험·영업실';
+  if (s === 'hotel' || s.indexOf('양양') >= 0 || s.indexOf('호텔') >= 0 || s.indexOf('관리단') >= 0) return '양양 관리단실';
+  if (s === 'auto' || s.indexOf('자동화') >= 0 || s.indexOf('라운지') >= 0) return '자동화·라운지';
+  return '지휘실';
+}
+
+function routeInstruction(p) {
+  var text = String(p.task || p.text || '').trim();
+  if (!text) return { ok: false, error: 'empty_task', message: '지시 내용을 적어 주세요' };
+  var forced = String(p.room || '').trim();
+  var hit = forced ? { room: taskRoomName_(forced), label: '', score: 0 } : routeRoom_(text);
+  var roomName = taskRoomName_(hit.room);
+  var res = addTask({ task: '[오피스-' + roomName + '] ' + text, category: OFFICE_TAG });
+  if (!res || res.ok !== true) return res || { ok: false, error: 'write_failed' };
+  return {
+    ok: true, room: roomName, label: hit.label || '', forced: !!forced,
+    id: res.id, row: res.row, time: res.time,
+    text: clip(text, 110)
+  };
+}
+
+/* ---------- 한 번에 모으기 (캐시) ---------- */
+function dashBuild_(fresh) {
+  var cache = null;
+  try { cache = CacheService.getScriptCache(); } catch (e) { cache = null; }
+  var key = 'dash17';
+  if (cache && !fresh) {
+    try {
+      var hit = cache.get(key);
+      if (hit) {
+        var old = JSON.parse(hit);
+        old.cached = true;
+        return old;
+      }
+    } catch (e1) {}
+  }
+  var today = fmtDate(new Date());
+  var out = {
+    ok: true, version: '3.17', time: now(), tz: tz(), today: today, days: DASH_DAYS,
+    prospects: dashProspects_(),
+    contracts: dashContracts_(),
+    claims: claimList_(),
+    auto: dashAuto_(),
+    day: dashDay_(today),
+    instructions: dashInstructions_(5),
+    notes: noteList_()
+  };
+  if (cache) {
+    try { cache.put(key, JSON.stringify(out), DASH_CACHE_SEC); } catch (e2) {}
+  }
+  return out;
 }
 
 /* ===================== 노션 업무 매뉴얼 ===================== */
