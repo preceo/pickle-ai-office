@@ -12570,7 +12570,7 @@ function baAnalyze(raw){
     if(nm) nm.textContent = dashState.saving[1] || dashState.saving[2] || dashState.saving[3] ? '저장 중…' : '자동 저장';
   }
 
-  function syncDashboard(silent){
+  function syncDashboard(silent, fresh){
     if(!hasConn()){
       dashState.data = null;
       dashState.notes = null;
@@ -12579,7 +12579,7 @@ function baAnalyze(raw){
     }
     if(dashState.busy) return Promise.resolve(false);
     dashState.busy = true;
-    return apiCall('get_dashboard').then(function(d){
+    return apiCall('get_dashboard', fresh ? { fresh: 1 } : null).then(function(d){
       dashState.busy = false;
       dashState.data = d || {};
       dashState.last = Date.now();
@@ -12628,7 +12628,7 @@ function baAnalyze(raw){
       var inp = $('#cmdInput'); if(inp) inp.value = '';
       dashShowHit(m, d.room);
       toast(m.short + '에 넣었어요 · 5분 안에 처리돼요', 2600);
-      syncDashboard(true);
+      syncDashboard(true, true);
       setTimeout(function(){ syncTasks(true); }, 1200);
     }).catch(function(err){
       dashState.sending = false;
@@ -12640,15 +12640,21 @@ function baAnalyze(raw){
     var last = dashState.sent;
     if(!last || !last.text) return;
     apiCall('route_instruction', { task: last.text, room: room }).then(function(d){
-      if(last.id){
-        apiCall('delete_task', { id: last.id }).catch(function(){});
-      }
       var m = dashRoomMeta(d.room);
-      dashState.sent = { text: last.text, room: d.room, id: String(d.id || '') };
-      dashShowHit(m, d.room);
-      toast(m.short + '으로 옮겼어요', 2200);
-      syncDashboard(true);
-      setTimeout(function(){ syncTasks(true); }, 1200);
+      var after = function(){
+        dashState.sent = { text: last.text, room: d.room, id: String(d.id || '') };
+        dashShowHit(m, d.room);
+        syncDashboard(true, true);
+        setTimeout(function(){ syncTasks(true); }, 1200);
+      };
+      if(!last.id){ toast(m.short + '에 넣었어요', 2200); after(); return; }
+      apiCall('delete_task', { id: last.id }).then(function(){
+        toast(m.short + '으로 옮겼어요', 2200);
+        after();
+      }).catch(function(){
+        toast(m.short + '으로 넣었어요 · 원래 건은 이미 처리 중이에요', 3200);
+        after();
+      });
     }).catch(function(err){
       toast('방을 옮기지 못했어요 · ' + ((err && err.message) || '연결 확인'));
     });

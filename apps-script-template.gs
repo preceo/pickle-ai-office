@@ -2848,6 +2848,7 @@ function noteSave_(p) {
     sh.getRange(row, 2).setValue(text);
     sh.getRange(row, 3).setValue(text ? now() : '');
     SpreadsheetApp.flush();
+    dashForget_();
     return { ok: true, slot: slot, text: text, at: text ? now() : '' };
   } catch (err) {
     return { ok: false, error: 'write_failed', message: String(err) };
@@ -2895,11 +2896,17 @@ function routeInstruction(p) {
   var roomName = taskRoomName_(hit.room);
   var res = addTask({ task: '[오피스-' + roomName + '] ' + text, category: OFFICE_TAG });
   if (!res || res.ok !== true) return res || { ok: false, error: 'write_failed' };
+  dashForget_();
   return {
     ok: true, room: roomName, label: hit.label || '', forced: !!forced,
     id: res.id, row: res.row, time: res.time,
     text: clip(text, 110)
   };
+}
+
+/* 글을 쓴 뒤에는 캐시를 지워 다음 화면이 새 값을 보게 합니다 */
+function dashForget_() {
+  try { CacheService.getScriptCache().remove('dash17'); } catch (e) {}
 }
 
 /* ---------- 한 번에 모으기 (캐시) ---------- */
