@@ -339,6 +339,14 @@ table.board .nowrap{white-space:nowrap}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 .master-note{border:1px solid #E4C892;background:var(--master-soft);color:var(--master);border-radius:11px;padding:8px 11px;font-size:12px;margin-bottom:12px}
 .member-note{border:1px solid #DCEAE2;background:#F6FAF7;color:var(--accent-dark);border-radius:11px;padding:8px 11px;font-size:12px;margin-bottom:12px}
+.demo-note{border:1px dashed #C9BFAF;background:#FDFBF6;color:var(--muted);border-radius:11px;padding:7px 11px;font-size:11.5px;margin-bottom:8px}
+/* 🗑️ 삭제된 글 */
+.iconbtn.trash .n{font-size:11px;color:var(--danger);margin-left:2px;font-weight:700}
+.iconbtn.trash.on{background:var(--danger-soft);border-color:#E7C3BD;color:var(--danger)}
+.b.b-trash{background:var(--danger-soft);color:var(--danger);border:1px solid #E7C3BD}
+.deleted-banner{border:1px solid #E7C3BD;background:var(--danger-soft);color:var(--danger);border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.6;margin-bottom:12px}
+.deleted-banner b{color:var(--danger)}
+.deleted-banner span{color:#8A5F58;font-size:12px}
 </style>
 </head>
 <body>
@@ -348,6 +356,7 @@ table.board .nowrap{white-space:nowrap}
     <div class="brand"><span class="lib">📚</span>자료실</div>
     <button class="rolebadge" id="roleBadge" type="button" title="눌러서 마스터 모드로 바꿉니다">연결 전</button>
     <span class="spacer"></span>
+    <button class="iconbtn trash" id="btnTrash" type="button" hidden title="삭제된 글 (마스터만)">🗑️<span class="n" id="nDeleted"></span></button>
     <button class="iconbtn" id="btnReload" title="새로고침">⟳</button>
     <button class="iconbtn" id="btnGear" title="설정">⚙</button>
     <button class="iconbtn" id="btnWrite" title="새 글 쓰기">✏️ 쓰기</button>
@@ -396,7 +405,7 @@ table.board .nowrap{white-space:nowrap}
    글·사진·PDF·파일을 여러 개 올리고, 공지로 띄우고, 마감일과
    남은 날짜(D-9)를 한눈에 봅니다. 매뉴얼은 노션에서 읽어 옵니다.
    ============================================================ */
-var VERSION = '2.0.0';
+var VERSION = '2.1.0';
 var BUILD = '2026-12-09';
 /* 피클 미니앱 판은 중계 서버를 직접 부르지 못해(페이지가 네트워크에서 막힘)
    같은 폴더의 app.py(api/relay)를 거칩니다. 웹 라이브러리 판은 false. */
@@ -408,7 +417,6 @@ try { var rawCfg = localStorage.getItem(CFG_KEY); if (rawCfg) { var o = JSON.par
 function saveCfg(){ try { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); } catch (e) {} }
 function hasConn(){ return !!(cfg.url && cfg.passcode); }
 function isMaster(){ return cfg.role === 'master'; }
-
 /* ---------- 기준값 ---------- */
 /* 말머리 — 자유 분류. 늘리려면 여기와 Apps Script 의 CATEGORIES 를 같이 고친다. */
 var CATS = ['상품·인수기준', '보상', '회사소식', '교육', '양식', '기타'];
@@ -445,7 +453,7 @@ function withTimeout(url, opt, ms){
 var ERR_KO = {
   unauthorized: '비밀번호가 맞지 않습니다',
   too_many_tries: '비밀번호를 여러 번 틀려 잠시 잠겼습니다 · 1~2분 뒤 다시 시도해 주세요',
-  forbidden: '권한이 없습니다 (공지·고정은 대표님만, 수정·삭제는 작성자와 대표님만)',
+  forbidden: '권한이 없습니다 (공지·고정은 마스터만, 수정·삭제는 작성자 본인과 마스터만)',
   not_configured: '서버 코드의 비밀번호 설정이 아직 끝나지 않았습니다',
   not_found: '자료를 찾지 못했습니다',
   too_large: '파일이 너무 큽니다(한 개 ' + MAX_FILE_MB + 'MB까지)',
@@ -463,6 +471,7 @@ var ERR_KO = {
 /** 중계 웹앱 호출 — 비밀번호는 POST 본문으로만 보냅니다.
  *  미니앱에서는 app.py 의 api/relay 가 대신 보내 줍니다(같은 모양의 JSON). */
 function api(action, extra, ms){
+  if (DEMO) return demoApi(action, extra);
   if (!hasConn()) return Promise.reject(new Error('아직 연결 전입니다 · ⚙ 설정에서 웹앱 URL과 비밀번호를 넣어 주세요'));
   var payload = { action: action, passcode: cfg.passcode };
   if (extra) for (var k in extra) payload[k] = extra[k];
@@ -481,6 +490,228 @@ function api(action, extra, ms){
       }
       return d;
     });
+}
+
+/* ============================================================
+   🧪 데모(가짜 서버) — ?demo=1 · ?demo=1&role=master
+   서버에 연결하기 전에 화면과 [삭제된 글] 보관 흐름을 그대로 확인한다.
+   실제 자료실 데이터와는 아무 관계가 없다(이 기기 메모리 안에서만 산다).
+   ============================================================ */
+var DEMO = false;
+var demoRole = 'member';
+var demoDb = null;
+
+function demoPad(n){ return (n < 10 ? '0' : '') + n; }
+function demoStamp(dayOffset, hh, mm){
+  var d = new Date(); d.setDate(d.getDate() + (dayOffset || 0)); d.setHours(hh || 9, mm || 0, 0, 0);
+  return d.getFullYear() + '-' + demoPad(d.getMonth() + 1) + '-' + demoPad(d.getDate()) + ' ' + demoPad(d.getHours()) + ':' + demoPad(d.getMinutes());
+}
+function demoDay(dayOffset){
+  var d = new Date(); d.setDate(d.getDate() + (dayOffset || 0));
+  return d.getFullYear() + '-' + demoPad(d.getMonth() + 1) + '-' + demoPad(d.getDate());
+}
+function demoSeed(){
+  function it(o){
+    var base = { id: '', type: '글', url: '', domain: '', title: '', author: '', body: '', category: '기타',
+      company: '', tags: [], summary: '', detail: '', ocr: '', status: '정상', created: demoStamp(0, 9, 0),
+      updated: '', notice: 0, pinned: 0, 'private': 0, importance: 0, views: 0, deadline: '', start: '',
+      monthly: '', fileName: '', fileId: '', attachments: [], comments: [], links: { related: [], urls: [] },
+      deletedAt: '', deletedBy: '' };
+    for (var k in o) base[k] = o[k];
+    return base;
+  }
+  return [
+    it({ id: 'p_demo_notice1', title: '12월 자동차보험 갱신 대상 정리', author: '김보람', category: '회사소식',
+      tags: ['자동차', '갱신'], summary: '12월 만기 14명 · 이번 주 안에 통화 마칠 것',
+      body: '12월 만기 대상은 모두 14명입니다.\n\n· 12/11 만기 3명 — 한화손보·KB손보\n· 12/19 만기 5명 — 삼성화재·DB손보\n· 12/27 만기 6명 — 현대해상·메리츠화재\n\n각 담당자에게 이번 주까지 배분해서 통화 기록을 남겨 주세요.',
+      notice: 1, pinned: 1, importance: 2, created: demoStamp(-1, 9, 20), deadline: demoDay(10), views: 34,
+      comments: [{ id: 'c_d1', author: '이수현', body: '12/11 만기 3명은 제가 먼저 연락해서 결과 올리겠습니다.', at: demoStamp(0, 8, 40) }] }),
+    it({ id: 'p_demo01', title: 'KB손보 간병보험 인수기준 정리', author: '이수현', category: '상품·인수기준', company: 'KB손보',
+      tags: ['간병', '인수기준'], summary: '60대 초반까지 간편심사 · 5년 이내 암 병력은 인수 불가',
+      body: '방문 접수하며 확인한 내용입니다.\n\n1) 60세~65세 간편심사 통과 가능\n2) 3년 이내 입원·수술 이력은 약관 확인 필요\n3) 5년 이내 암 병력은 인수 불가(거절)',
+      importance: 1, created: demoStamp(-1, 15, 10), views: 21, status: '정상' }),
+    it({ id: 'p_demo02', type: 'PDF', title: '실손 청구 서류 한 장 정리', author: '정진규', category: '보상', company: '메리츠화재',
+      fileName: '실손청구_서류정리.pdf', tags: ['실손', '청구'], summary: '청구서·영수증·진단서·세부내역서 4종이면 끝',
+      body: '보험금 청구 시 빠지는 서류가 많아 한 장으로 정리했습니다.\n\n· 청구서(회사 양식)\n· 진료비 영수증\n· 진료비 세부내역서\n· 진단서 또는 소견서(입원·수술 때)',
+      created: demoStamp(-3, 11, 5), views: 12, attachments: [{ id: 'f_demo1', name: '실손청구_서류정리.pdf', mime: 'application/pdf', size: 182000, kind: 'pdf', thumb: '' }] }),
+    it({ id: 'p_demo03', title: '신입 설계사 교육 3주차 자료', author: '김보람', category: '교육',
+      tags: ['교육', '신입'], summary: '보장분석 읽는 법 · 상담 흐름 3단계',
+      body: '3주차 교육은 보장분석표 읽기입니다.\n\n· 보장 항목별로 지금 가입한 금액과 부족한 금액을 나란히 적는다\n· 고객에게는 부족액보다 “지금은 이 정도가 비어 있다”로 말한다\n· 마무리는 오늘 바로 바뀔 수 있는 것 1가지만 제안한다',
+      created: demoStamp(-6, 18, 30), views: 9 }),
+    /* 지워 둔 글 — 마스터로 들어온 경우에만 [삭제된 글]에 나온다 */
+    it({ id: 'p_demo_del1', title: '11월 시책 마감 안내(종료)', author: '이수현', category: '회사소식',
+      tags: ['시책'], summary: '11/30 마감된 시책 정리 — 참고용',
+      body: '11월 시책은 11/30 마감되었습니다.\n12월 시책으로 바뀝니다.',
+      created: demoStamp(-10, 10, 0), deletedAt: demoStamp(-1, 18, 40), deletedBy: '마스터', views: 7 }),
+    it({ id: 'p_demo_del2', type: '링크', title: '지난 보상 세미나 다시 보기', author: '김보람', category: '교육',
+      url: 'https://example.com/seminar', domain: 'example.com', tags: ['보상'], summary: '지난 세미나 녹화 링크',
+      body: '', created: demoStamp(-20, 14, 0), deletedAt: demoStamp(-2, 9, 15), deletedBy: '마스터' })
+  ];
+}
+
+function demoFind(id){
+  for (var i = 0; i < demoDb.length; i++) if (String(demoDb[i].id) === String(id)) return demoDb[i];
+  return null;
+}
+function demoListRow(x){
+  var o = {};
+  for (var k in x) if (k !== 'body' && k !== 'attachments' && k !== 'comments' && k !== 'links' && k !== 'ocr') o[k] = x[k];
+  o.bodyChars = String(x.body || '').length;
+  o.attachN = (x.attachments || []).length || (x.fileId ? 1 : 0);
+  o.comments = { n: (x.comments || []).length, last: ((x.comments || [])[0] || {}).body || '' };
+  o.links = 0;
+  o.when = x.created;
+  o.daysLeft = x.deadline ? Math.round((new Date(x.deadline + 'T00:00:00') - new Date(demoDay(0) + 'T00:00:00')) / 86400000) : null;
+  o.isPast = o.daysLeft !== null && o.daysLeft < 0;
+  o.isNew = String(x.created).slice(0, 10) === demoDay(0);
+  o.priv = x['private'];
+  return o;
+}
+function demoApi(action, extra){
+  var p = extra || {};
+  function reply(obj){ return Promise.resolve(obj); }
+  if (action === 'ping' || action === 'auth') {
+    var live = demoDb.filter(function(x){ return !x.deletedAt; }).length;
+    return reply({ ok: true, version: VERSION, role: demoRole, sheetTitle: '데모 자료실', items: live,
+      boardCount: live, noticeCount: demoDb.filter(function(x){ return !x.deletedAt && x.notice; }).length,
+      deletedCount: demoRole === 'master' ? demoDb.filter(function(x){ return !!x.deletedAt; }).length : 0,
+      categories: CATS, companies: COMPANIES, notionConfigured: false, hasKey: false, model: 'demo' });
+  }
+  if (action === 'list' || action === 'list_deleted') {
+    var deletedOnly = (action === 'list_deleted') || p.deleted === '1';
+    var includeDeleted = p.includeDeleted === '1';
+    if (deletedOnly && demoRole !== 'master') return reply({ ok: false, error: 'forbidden', message: '삭제된 글은 마스터 모드에서만 볼 수 있습니다.' });
+    var q = String(p.q || '').trim().toLowerCase();
+    var rows = [];
+    for (var i = 0; i < demoDb.length; i++) {
+      var x = demoDb[i];
+      var gone = !!x.deletedAt;
+      if (gone) { if (demoRole !== 'master') continue; if (!deletedOnly && !includeDeleted) continue; }
+      else if (deletedOnly) continue;
+      if (p.category && catOf(x.category) !== catOf(p.category)) continue;
+      if (p.company && x.company !== p.company) continue;
+      if (p.notice === '1' && !deletedOnly && !x.notice) continue;
+      if (p.type && x.type !== p.type) continue;
+      if (q) {
+        var hay = (x.title + ' ' + x.summary + ' ' + x.author + ' ' + x.category + ' ' + x.company + ' ' + (x.tags || []).join(' ') + ' ' + x.body).toLowerCase();
+        if (hay.indexOf(q) < 0) continue;
+      }
+      rows.push(demoListRow(x));
+    }
+    if (deletedOnly) rows.sort(function(a, b){ return String(b.deletedAt).localeCompare(String(a.deletedAt)); });
+    else rows.sort(function(a, b){
+      var ra = (a.notice || a.pinned) ? 0 : 1, rb = (b.notice || b.pinned) ? 0 : 1;
+      if (ra !== rb) return ra - rb;
+      return String(b.created).localeCompare(String(a.created));
+    });
+    var size = Math.max(1, parseInt(p.size || '15', 10) || 15), page = Math.max(0, parseInt(p.page || '0', 10) || 0);
+    var cats = {}, cos = {}, tags = {}, authors = {};
+    rows.forEach(function(r){
+      cats[r.category] = (cats[r.category] || 0) + 1;
+      if (r.company) cos[r.company] = (cos[r.company] || 0) + 1;
+      if (r.author) authors[r.author] = (authors[r.author] || 0) + 1;
+      (r.tags || []).forEach(function(t){ tags[t] = (tags[t] || 0) + 1; });
+    });
+    return reply({ ok: true, total: rows.length, page: page, size: size, hasMore: (page + 1) * size < rows.length,
+      items: rows.slice(page * size, page * size + size), categories: cats, companies: cos, tags: tags, types: {},
+      authors: authors, categoryOrder: CATS, today: demoDay(0),
+      noticeCount: demoDb.filter(function(x){ return !x.deletedAt && x.notice; }).length,
+      boardCount: demoDb.filter(function(x){ return !x.deletedAt; }).length,
+      deletedCount: demoRole === 'master' ? demoDb.filter(function(x){ return !!x.deletedAt; }).length : 0,
+      deletedOnly: deletedOnly ? 1 : 0 });
+  }
+  if (action === 'detail') {
+    var x = demoFind(p.id);
+    if (!x) return reply({ ok: false, error: 'not_found' });
+    if (x.deletedAt && demoRole !== 'master') return reply({ ok: false, error: 'not_found' });
+    var o = {};
+    for (var k in x) o[k] = x[k];
+    o.deleted = x.deletedAt ? 1 : 0;
+    o.driveLink = '';
+    o.thumb = '';
+    return reply({ ok: true, item: o });
+  }
+  if (action === 'view') {
+    var v = demoFind(p.id);
+    if (!v || v.deletedAt) return reply({ ok: false, error: 'not_found' });
+    v.views = (v.views || 0) + 1;
+    return reply({ ok: true, id: v.id, views: v.views });
+  }
+  if (action === 'delete') {
+    var d = demoFind(p.id);
+    if (!d) return reply({ ok: false, error: 'not_found' });
+    if (d.deletedAt) return reply({ ok: false, error: 'not_found' });
+    if (demoRole !== 'master' && (!p.author || String(p.author) !== String(d.author))) {
+      return reply({ ok: false, error: 'forbidden', message: '내가 쓴 글만 지울 수 있습니다.' });
+    }
+    d.deletedAt = demoStamp(0, new Date().getHours(), new Date().getMinutes());
+    d.deletedBy = demoRole === 'master' ? '마스터' : (p.author || '작성자');
+    return reply({ ok: true, id: d.id, soft: true, deletedAt: d.deletedAt, deletedBy: d.deletedBy });
+  }
+  if (action === 'restore') {
+    if (demoRole !== 'master') return reply({ ok: false, error: 'forbidden', message: '마스터 모드에서만 할 수 있습니다.' });
+    var r = demoFind(p.id);
+    if (!r) return reply({ ok: false, error: 'not_found' });
+    if (!r.deletedAt) return reply({ ok: false, error: 'not_deleted', message: '지워 둔 글이 아닙니다.' });
+    r.deletedAt = ''; r.deletedBy = '';
+    return reply({ ok: true, id: r.id, restored: true, title: r.title });
+  }
+  if (action === 'purge') {
+    if (demoRole !== 'master') return reply({ ok: false, error: 'forbidden', message: '마스터 모드에서만 할 수 있습니다.' });
+    var g = demoFind(p.id);
+    if (!g) return reply({ ok: false, error: 'not_found' });
+    if (!g.deletedAt) return reply({ ok: false, error: 'not_deleted', message: '먼저 글을 지운 뒤에 완전히 지울 수 있습니다.' });
+    for (var z = 0; z < demoDb.length; z++) if (demoDb[z].id === g.id) { demoDb.splice(z, 1); break; }
+    return reply({ ok: true, id: g.id, file: 'permanent', comments: (g.comments || []).length, links: 0 });
+  }
+  if (action === 'add_comment') {
+    var c = demoFind(p.id);
+    if (!c || c.deletedAt) return reply({ ok: false, error: 'not_found' });
+    var cm = { id: 'c_' + Date.now(), author: String(p.author || '').trim() || (demoRole === 'master' ? '마스터' : '작성자'),
+      body: String(p.body || '').slice(0, 2000), at: demoStamp(0, new Date().getHours(), new Date().getMinutes()) };
+    c.comments = c.comments || []; c.comments.push(cm);
+    return reply({ ok: true, comment: cm });
+  }
+  if (action === 'delete_comment') {
+    var c2 = demoFind(p.id);
+    if (!c2) return reply({ ok: false, error: 'not_found' });
+    c2.comments = (c2.comments || []).filter(function(z2){ return String(z2.id) !== String(p.cid); });
+    return reply({ ok: true, cid: p.cid });
+  }
+  if (action === 'update_item') {
+    var u = demoFind(p.id);
+    if (!u || (u.deletedAt && demoRole !== 'master')) return reply({ ok: false, error: 'not_found' });
+    if (demoRole !== 'master' && String(p.author || '') !== String(u.author)) return reply({ ok: false, error: 'forbidden', message: '내가 쓴 글만 고칠 수 있습니다.' });
+    if (p.title !== undefined) u.title = String(p.title).slice(0, 200);
+    if (p.body !== undefined) u.body = String(p.body);
+    if (p.category !== undefined) u.category = catOf(p.category);
+    if (p.tags !== undefined) u.tags = splitTagsDemo(p.tags);
+    if (p.company !== undefined) u.company = String(p.company || '').trim();
+    if (p.deadline !== undefined) u.deadline = String(p.deadline || '').slice(0, 10);
+    if (p.importance !== undefined) u.importance = parseInt(p.importance || '0', 10) || 0;
+    if (p['private'] !== undefined) u['private'] = p['private'] ? 1 : 0;
+    if (demoRole === 'master') {
+      if (p.notice !== undefined) u.notice = p.notice ? 1 : 0;
+      if (p.pinned !== undefined) u.pinned = p.pinned ? 1 : 0;
+    }
+    u.updated = demoStamp(0, new Date().getHours(), new Date().getMinutes());
+    return reply({ ok: true, id: u.id });
+  }
+  if (action === 'set_pin') {
+    if (demoRole !== 'master') return reply({ ok: false, error: 'forbidden', message: '마스터 모드에서만 할 수 있습니다.' });
+    var s = demoFind(p.id);
+    if (!s) return reply({ ok: false, error: 'not_found' });
+    if (p.pinned !== undefined) s.pinned = p.pinned ? 1 : 0;
+    if (p.notice !== undefined) { s.notice = p.notice ? 1 : 0; if (s.notice) s.pinned = 1; }
+    return reply({ ok: true, id: s.id, pinned: s.pinned });
+  }
+  if (action === 'manuals') return reply({ ok: true, notionConfigured: false, items: [] });
+  if (action === 'manual') return reply({ ok: false, error: 'notion_off', message: '데모에서는 노션 매뉴얼을 읽지 않습니다.' });
+  if (action === 'summarize') return reply({ ok: false, error: 'no_key', message: '데모에서는 AI 요약을 부르지 않습니다.' });
+  return reply({ ok: false, error: 'unknown_action', message: '데모 모드에 없는 기능입니다: ' + action });
+}
+function splitTagsDemo(s){
+  return String(s || '').split(/[\s,]+/).map(function(t){ return t.replace(/^#/, '').trim(); }).filter(function(t){ return !!t; });
 }
 
 /* ---------- 작은 도구 ---------- */
@@ -590,8 +821,8 @@ var state = {
   q: '', cat: '', company: '', tag: '', type: '', author: '',
   page: 0, size: 20, items: [], hasMore: false, total: 0,
   cats: {}, companies: {}, tags: {}, authors: {}, types: {},
-  today: '', noticeCount: 0, boardCount: 0,
-  current: null, loading: false,
+  today: '', noticeCount: 0, boardCount: 0, deletedCount: 0,
+  current: null, loading: false, deleted: false,   // deleted: 🗑️ 삭제된 글 보기(마스터만)
   manual: null, manualItems: [], manualOpen: null
 };
 
@@ -616,7 +847,7 @@ function getDetail(id){
   detailPend[id] = p;
   return p;
 }
-/** 첨부 원본 — fileId 로 받는다(팀원도 드라이브 권한 없이) */
+/** 첨부 원본 — fileId 로 받는다(드라이브 권한 없이) */
 function getFile(fileId, name){
   fileId = String(fileId);
   if (imageMem.has(fileId)) return Promise.resolve(imageMem.get(fileId));
@@ -649,21 +880,24 @@ function getImage(id){    /* 옛 경로 호환 */
    ============================================================ */
 function paintRole(){
   var b = $('#roleBadge');
+  var tb = $('#btnTrash');
+  if (tb) { tb.hidden = !(hasConn() && isMaster()); tb.classList.toggle('on', !!state.deleted); }
   if (!b) return;
   if (!hasConn()) { b.textContent = '연결 전'; b.className = 'rolebadge'; b.title = '설정에서 연결해 주세요'; }
   else if (isMaster()) {
-    b.textContent = '👑 대표님';
+    b.textContent = '🔓 마스터';
     b.className = 'rolebadge master';
-    b.title = '모든 글을 고치고 지울 수 있고, 공지를 올리고 맨 위에 고정할 수 있습니다 · 눌러서 팀원 모드로';
+    b.title = '모든 글을 고치고 지울 수 있고, 공지를 올리고 맨 위에 고정할 수 있습니다 · 눌러서 일반 모드로';
   } else {
-    b.textContent = '👥 팀원';
+    b.textContent = '👥 일반';
     b.className = 'rolebadge member';
-    b.title = '글·댓글을 쓸 수 있습니다 · 공지 작성과 상단 고정은 대표님만 · 눌러서 대표님 모드로';
+    b.title = '글·댓글을 쓸 수 있습니다 · 눌러서 마스터 모드로';
   }
   var n = $('#notice');
   if (n) {
-    if (isMaster()) n.innerHTML = '<div class="master-note">👑 대표님 모드 — 공지를 올리고 맨 위에 고정할 수 있고, 모든 글을 수정·삭제할 수 있습니다.</div>';
-    else if (hasConn()) n.innerHTML = '<div class="member-note">👥 팀원 — 자료를 올리고 댓글을 달 수 있습니다. 공지 작성·상단 고정은 대표님만, 내가 쓴 글은 내가 고치고 지울 수 있습니다.</div>';
+    var demo = DEMO ? '<div class="demo-note">🧪 데모 미리보기 — 서버에 연결하기 전 화면입니다. 실제 자료실 자료와는 관계없습니다.</div>' : '';
+    if (isMaster()) n.innerHTML = demo + '<div class="master-note">🔓 마스터 모드 — 공지·고정·수정·삭제와 🗑️ 삭제된 글 보기를 할 수 있습니다.</div>';
+    else if (hasConn()) n.innerHTML = demo + '<div class="member-note">👥 누구나 글을 올리고, 내가 쓴 글은 직접 수정·삭제하며 댓글을 달 수 있습니다.</div>';
     else n.innerHTML = '';
   }
   var w1 = $('#btnWrite'); if (w1) w1.hidden = !hasConn();
@@ -675,14 +909,16 @@ function paintWriteBtn(){
   var label = notice ? '＋ 공지 쓰기' : '＋ 글쓰기';
   [$('#btnWrite'), $('#btnWrite2')].forEach(function(b){
     if (!b) return;
-    if (notice) {
-      b.textContent = label;
-      b.disabled = !isMaster();
-      b.title = isMaster() ? '공지를 씁니다' : '공지 작성은 대표님만 할 수 있습니다';
+    if (state.deleted) { b.hidden = true; return; }   /* 삭제된 글 보기에서는 쓰기 단추를 감춘다 */
+    b.hidden = !hasConn();
+    if (notice && isMaster()) {
+      b.textContent = '＋ 공지 쓰기';
+      b.disabled = false;
+      b.title = '공지를 씁니다';
     } else {
-      b.textContent = label;
+      b.textContent = notice ? '＋ 글쓰기' : label;
       b.disabled = !hasConn();
-      b.title = '글을 씁니다';
+      b.title = notice ? '공지는 마스터만 쓸 수 있습니다 · 여기서는 일반 글을 씁니다' : '글을 씁니다';
     }
   });
 }
@@ -693,23 +929,28 @@ function paintWriteBtn(){
 function pageSize(){
   return (window.innerWidth && window.innerWidth < 760) ? 10 : 20;
 }
+var listSeq = 0;
 function loadList(reset, quiet){
   if (state.zone === 'manual') { loadManuals(reset); return; }
-  if (state.loading) return;
+  if (state.loading && !reset) return;
   state.loading = true;
+  var mySeq = ++listSeq;
   if (reset) { state.page = 0; if (!quiet) $('#loading').hidden = false; }
   state.size = pageSize();
   var params = {
     page: state.page, size: state.size, q: state.q,
     category: state.cat, company: state.company, tag: state.tag, author: state.author,
     type: state.type, thumbs: MINI_APP ? 0 : 1,
-    notice: state.zone === 'notice' ? '1' : '',
-    includePast: (state.zone === 'notice' && state.includePast) ? '1' : '',
+    notice: (state.zone === 'notice' && !state.deleted) ? '1' : '',
+    includePast: (state.zone === 'notice' && state.includePast && !state.deleted) ? '1' : '',
     sort: state.sort,
     group: state.group ? '1' : ''
   };
   if (state.group) params.size = 100;
-  api('list', params).then(function(d){
+  if (state.deleted) params.deleted = '1';
+  var call = state.deleted ? api('list_deleted', params) : api('list', params);
+  call.then(function(d){
+    if (mySeq !== listSeq) return;   /* 그사이 새 요청이 나갔으면 버린다(목록·삭제된 글 전환 경합) */
     state.loading = false;
     $('#loading').hidden = true;
     state.page = (d.page || 0) + 1;
@@ -723,12 +964,14 @@ function loadList(reset, quiet){
     state.today = d.today || state.today;
     state.noticeCount = (d.noticeCount === undefined ? state.noticeCount : d.noticeCount);
     state.boardCount = (d.boardCount === undefined ? state.boardCount : d.boardCount);
+    state.deletedCount = (d.deletedCount === undefined ? state.deletedCount : d.deletedCount);
 
     state.items = d.items || [];
     drawList();
     renderFilters();
     paintZoneCounts();
   }).catch(function(e){
+    if (mySeq !== listSeq) return;
     state.loading = false;
     $('#loading').hidden = true;
     if (quiet) return;
@@ -740,9 +983,10 @@ function loadList(reset, quiet){
 }
 
 function paintZoneCounts(){
-  var nN = $('#nNotice'), nB = $('#nBoard');
+  var nN = $('#nNotice'), nB = $('#nBoard'), nD = $('#nDeleted');
   if (nN) nN.textContent = state.noticeCount ? String(state.noticeCount) : '';
   if (nB) nB.textContent = state.boardCount ? String(state.boardCount) : '';
+  if (nD) nD.textContent = state.deletedCount ? String(state.deletedCount) : '';
 }
 
 function drawList(){
@@ -764,6 +1008,7 @@ function drawList(){
 }
 
 function listTitleText(){
+  if (state.deleted) return '🗑️ 삭제된 글';
   if (state.q) return '검색 · ' + state.q;
   if (state.zone === 'notice') return '공지';
   if (state.company) return state.company;
@@ -773,10 +1018,11 @@ function listTitleText(){
   return '게시판';
 }
 function emptyText(){
+  if (state.deleted) return (state.q ? '조건에 맞는 삭제된 글이 없습니다.' : '삭제된 글이 없습니다.<br><span class="quiet">글을 지우면 여기 보관되고, 필요할 때 되살릴 수 있습니다.</span>');
   if (state.q || state.cat || state.company || state.tag || state.author || state.type)
     return '조건에 맞는 글이 없습니다.<br><span class="quiet">검색어나 필터를 지우고 다시 보세요.</span>';
   if (!hasConn()) return '아직 연결 전입니다.<br><span class="quiet">⚙ 설정에서 웹앱 URL과 비밀번호를 넣어 주세요.</span>';
-  if (state.zone === 'notice') return '아직 올린 공지가 없습니다.<br><span class="quiet">' + (isMaster() ? '위의 ＋ 공지 쓰기 로 첫 공지를 올려 보세요.' : '공지는 대표님이 올립니다.') + '</span>';
+  if (state.zone === 'notice') return '아직 올린 공지가 없습니다.' + (isMaster() ? '<br><span class="quiet">위의 ＋ 공지 쓰기 로 첫 공지를 올려 보세요.</span>' : '');
   return '아직 올라온 글이 없습니다.<br><span class="quiet">위의 ＋ 글쓰기 로 첫 자료를 올려 보세요.</span>';
 }
 
@@ -792,6 +1038,7 @@ function postEl(it){
   var left = el('div');
 
   var line = el('div', 'post-line');
+  if (it.deletedAt) line.appendChild(el('span', 'b b-trash', '🗑️ 삭제 ' + esc(String(it.deletedAt).slice(5))));
   if (it.notice) line.appendChild(el('span', 'b b-pin', '📢 공지'));
   if (it.pinned && !it.notice) line.appendChild(el('span', 'b b-pin', '📌 고정'));
   line.appendChild(el('span', 'cat ' + catClass(it.category), esc(catOf(it.category))));
@@ -812,6 +1059,7 @@ function postEl(it){
 
   var foot = el('div', 'post-foot');
   foot.appendChild(el('b', '', esc(it.author || '이름 없음')));
+  if (it.deletedAt) foot.appendChild(el('span', '', '🗑️ ' + esc(it.deletedBy || '') + ' · ' + esc(String(it.deletedAt))));
   foot.appendChild(el('span', '', esc(shortDate(it.created))));
   if (it.comments && it.comments.n) foot.appendChild(el('span', '', '💬 ' + it.comments.n));
   if (it.attachN) foot.appendChild(el('span', '', '📎 ' + it.attachN));
@@ -952,6 +1200,7 @@ function scrollTop(){ try { window.scrollTo({ top: 0, behavior: 'smooth' }); } c
 function renderFilters(){
   var co = $('#coBar'), cat = $('#catBar');
   co.innerHTML = ''; cat.innerHTML = '';
+  if (state.deleted) { co.hidden = true; cat.hidden = true; renderToolbar(); return; }
   if (state.zone === 'manual') { co.hidden = true; cat.hidden = true; return; }
   co.hidden = false; cat.hidden = false;
 
@@ -994,6 +1243,7 @@ function renderFilters(){
 function renderToolbar(){
   var tb = $('#toolbar');
   tb.innerHTML = '';
+  if (state.deleted) { tb.hidden = true; return; }
   if (state.zone === 'manual') { tb.hidden = true; return; }
   tb.hidden = false;
 
@@ -1145,6 +1395,14 @@ function renderDetail(it){
 
   var wrap = el('div', 'dinner');
 
+  /* 보관된(삭제된) 글 — 마스터가 🗑️ 삭제된 글에서 열었을 때만 여기까지 온다 */
+  if (it.deletedAt) {
+    var dban = el('div', 'deleted-banner');
+    dban.innerHTML = '<b>🗑️ 삭제된 글</b> · ' + esc(it.deletedBy || '본인') + ' · ' + esc(it.deletedAt) +
+      '<br><span>내용·첨부는 그대로 보관되어 있습니다. <b>되살리기</b>를 누르면 다시 목록에 나옵니다.</span>';
+    wrap.appendChild(dban);
+  }
+
   var badges = el('div', 'post-line');
   if (it.notice) badges.appendChild(el('span', 'b b-pin', '📢 공지'));
   if (it.pinned && !it.notice) badges.appendChild(el('span', 'b b-pin', '📌 고정'));
@@ -1174,6 +1432,36 @@ function renderDetail(it){
   /* 동작 단추 */
   var acts = el('div', 'dacts');
   var mine = canEdit(it);
+  if (it.deletedAt) {
+    /* 삭제된 글: 되살리기 · 완전 삭제만 (마스터) */
+    if (isMaster()) {
+      var rs = el('button', 'btn primary', '♻️ 되살리기');
+      rs.type = 'button';
+      rs.addEventListener('click', function(){
+        rs.disabled = true;
+        api('restore', { id: it.id }).then(function(){
+          toast('되살렸습니다 · 다시 목록에 나옵니다');
+          detailMem.delete(String(it.id)); closeDetail(); state.current = null; loadList(true, true);
+        }).catch(function(e){ rs.disabled = false; toast('되살리지 못했습니다 · ' + e.message); });
+      });
+      acts.appendChild(rs);
+      var pg = el('button', 'btn danger', '❌ 완전 삭제');
+      pg.type = 'button';
+      pg.addEventListener('click', function(){
+        askConfirm('완전히 지울까요?', '이 글과 첨부 파일·댓글·연결이 모두 사라지고 되돌릴 수 없습니다.', '완전 삭제', function(){
+          api('purge', { id: it.id }).then(function(r){
+            toast('완전히 지웠습니다' + (r.file === 'permanent' ? ' (드라이브 원본까지)' : r.file === 'trash' ? ' (휴지통으로)' : ''));
+            detailMem.delete(String(it.id)); closeDetail(); state.current = null; loadList(true, true);
+          }).catch(function(e){ toast('지우지 못했습니다 · ' + e.message); });
+        });
+      });
+      acts.appendChild(pg);
+    }
+    wrap.appendChild(acts);
+    var dnote = el('div', 'sect');
+    dnote.innerHTML = '<p class="quiet">삭제된 글은 일반 목록·검색·댓글 어디에도 나오지 않습니다.</p>';
+    wrap.appendChild(dnote);
+  } else {
   if (mine) {
     var edit = el('button', 'btn', '✏️ 수정');
     edit.type = 'button';
@@ -1184,9 +1472,9 @@ function renderDetail(it){
     var del = el('button', 'btn danger', '🗑 삭제');
     del.type = 'button';
     del.addEventListener('click', function(){
-      askConfirm('이 글을 지울까요?', '첨부 파일·댓글·연결이 함께 지워지고 되돌릴 수 없습니다.', '삭제', function(){
+      askConfirm('이 글을 지울까요?', '지운 글은 목록에서 습어지고, 마스터는 🗑️ 삭제된 글에서 다시 보거나 되살릴 수 있습니다.', '삭제', function(){
         api('delete', { id: it.id, author: cfg.name || '' }).then(function(r){
-          toast('지웠습니다' + (r.file === 'permanent' ? ' (드라이브 원본까지)' : r.file === 'trash' ? ' (휴지통으로)' : ''));
+          toast('지웠습니다' + (r.soft ? ' · 삭제된 글에 보관했습니다' : ''));
           detailMem.delete(String(it.id)); closeDetail(); state.current = null; loadList(true, true);
         }).catch(function(e){ toast('지우지 못했습니다 · ' + e.message); });
       });
@@ -1230,6 +1518,7 @@ function renderDetail(it){
     acts.appendChild(go);
   }
   wrap.appendChild(acts);
+  }
 
   /* 본문 */
   if (it.body && String(it.body).trim()) {
@@ -1295,7 +1584,7 @@ function renderDetail(it){
   var clist = el('div');
   (it.comments || []).forEach(function(c){
     var row = el('div', 'cmt');
-    row.appendChild(el('span', 'who', esc(c.author || '팀원')));
+    row.appendChild(el('span', 'who', esc(c.author || '이름 없음')));
     row.appendChild(el('span', 'body', esc(c.body)));
     row.appendChild(el('span', 'at', esc(String(c.at || '').slice(5))));
     if (isMaster() || (cfg.name && String(c.author || '') === String(cfg.name))) {
@@ -1315,6 +1604,7 @@ function renderDetail(it){
   secC.appendChild(clist);
 
   var form = el('div', 'cmtform');
+  if (it.deletedAt) form.hidden = true;   /* 삭제된 글에는 댓글을 달지 않는다 */
   var nmIn = el('input'); nmIn.type = 'text'; nmIn.placeholder = '이름'; nmIn.value = cfg.name || '';
   var ta = el('textarea'); ta.rows = 1; ta.placeholder = '이 자료에 한 줄 남기기';
   var send = el('button', 'btn primary small', '등록');
@@ -1454,7 +1744,7 @@ function renderDetail(it){
   var tail = el('div', 'sect');
   tail.innerHTML = '<p class="quiet">' + esc(it.fileName || '') +
     (it.fileId ? ' · 드라이브 원본 저장됨' : '') +
-    ' · ' + (isMaster() ? '대표님 모드' : '팀원 모드') + '</p>';
+    ' · ' + (isMaster() ? '마스터 모드' : '일반 모드') + '</p>';
   wrap.appendChild(tail);
 
   var spacer = el('div'); spacer.style.height = '28px'; wrap.appendChild(spacer);
@@ -1583,8 +1873,7 @@ function promptCopy(body){
    ============================================================ */
 function openCompose(){
   if (!hasConn()) { toast('먼저 ⚙ 설정에서 연결해 주세요'); openSettings(); return; }
-  var noticeMode = state.zone === 'notice';
-  if (noticeMode && !isMaster()) { toast('공지 작성은 대표님만 할 수 있습니다'); return; }
+  var noticeMode = state.zone === 'notice' && isMaster();
 
   var wrap = el('div', 'sheet');
   var box = el('div', 'box');
@@ -1597,7 +1886,7 @@ function openCompose(){
     '<label>제목 <span class="req">*</span></label>' +
     '<input id="cTitle" type="text" maxlength="120" placeholder="예) 12월 19일까지 판매 · 유병자 인수기준 변경" />' +
     '<label>본문</label>' +
-    '<textarea id="cBody" maxlength="8000" placeholder="팀원에게 알릴 내용을 편하게 적어 주세요. 줄바꿈 그대로 보입니다."></textarea>' +
+    '<textarea id="cBody" maxlength="8000" placeholder="읽는 사람에게 알릴 내용을 편하게 적어 주세요. 줄바꿈 그대로 보입니다."></textarea>' +
     '<label>태그 <span class="quiet">(쉼표로 여러 개 · 눌러서 추가)</span></label>' +
     '<input id="cTags" type="text" maxlength="200" placeholder="예) 유병자, 인수기준, 3개월" />' +
     '<div class="catpick" id="cTagQuick" style="margin-top:6px"></div>' +
@@ -1611,8 +1900,8 @@ function openCompose(){
     '<label>파일 <span class="quiet">(' + MAX_FILES + '개까지 · 한 개 ' + MAX_FILE_MB + 'MB)</span></label>' +
     '<label class="filelabel" for="cFiles"><span class="ic">📎</span><span id="cFileTx">사진 · PDF · 한글 · 엑셀 고르기 (여러 개)</span><input id="cFiles" type="file" multiple /></label>' +
     '<div class="pv" id="cPv"></div>' +
-    '<label>작성자 (팀원에게 보일 이름)</label>' +
-    '<input id="cAuthor" type="text" maxlength="30" placeholder="예) 김팀원" />' +
+    '<label>작성자 (화면에 보일 이름)</label>' +
+    '<input id="cAuthor" type="text" maxlength="30" placeholder="예) 홍길동" />' +
     '<div class="prog" id="cProg"></div>' +
     '<div class="actions"><button class="btn primary" id="cSave">올리기</button><button class="btn ghost" id="cClose">취소</button></div>' +
     '<p class="hint">파일은 드라이브 원본 그대로 저장되고, 앱에서는 비밀번호를 아는 사람만 내려받습니다. Apps Script 한 번 요청에 담을 수 있는 크기가 정해져 있어 <b>한 파일 ' + MAX_FILE_MB + 'MB · 한 글 ' + MAX_FILES + '개</b>까지 받습니다. 더 큰 파일은 압축하거나 나눠 올려 주세요.</p>';
@@ -1794,7 +2083,7 @@ function prepareFile(f){
    수정
    ============================================================ */
 function openEdit(it){
-  if (!canEdit(it)) { toast('수정은 작성자와 대표님만 할 수 있습니다'); return; }
+  if (!canEdit(it)) { toast('수정은 작성자 본인과 마스터만 할 수 있습니다'); return; }
   var master = isMaster();
   var wrap = el('div', 'sheet');
   var box = el('div', 'box');
@@ -2019,14 +2308,14 @@ function openSettings(){
     '<label>중계 웹앱 URL</label>' +
     '<input id="sUrl" type="url" inputmode="url" placeholder="https://script.google.com/macros/s/…/exec" />' +
     '<label>비밀번호</label>' +
-    '<input id="sPass" type="password" autocomplete="off" placeholder="팀원 또는 대표님 비밀번호" />' +
+    '<input id="sPass" type="password" autocomplete="off" placeholder="공용 또는 마스터 비밀번호" />' +
     '<div class="actions"><button class="btn primary" id="sSave">저장하고 연결</button>' +
     '<button class="btn ghost" id="sTest">연결 확인</button></div>' +
     '<p class="hint" id="sMsg"></p>' +
     '<label>내 이름 (글·댓글에 표시)</label>' +
-    '<input id="sName" type="text" maxlength="30" placeholder="예) 김팀원" />' +
+    '<input id="sName" type="text" maxlength="30" placeholder="예) 홍길동" />' +
     '<div class="actions"><button class="btn ghost" id="sNameSave">이름 저장</button></div>' +
-    '<label>Gemini API 키 (AI 요약·사진 글자 읽기 · 대표님만)</label>' +
+    '<label>Gemini API 키 (AI 요약·사진 글자 읽기 · 마스터만)</label>' +
     '<input id="sKey" type="text" placeholder="AIza…" autocomplete="off" spellcheck="false" />' +
     '<div class="actions"><button class="btn" id="sKeySave">키 저장</button><button class="btn ghost" id="sKeyDel">키 지우기</button></div>' +
     '<p class="hint" id="sKeyMsg"></p>' +
@@ -2036,7 +2325,7 @@ function openSettings(){
     '<li><b>pickle_library_apps_script.txt</b> 전체 붙여넣기 → 비밀번호 두 개와 <b>NOTION_TOKEN</b> 넣고 저장</li>' +
     '<li>함수 <b>setupCheck</b> 실행 → 권한 허용</li>' +
     '<li>배포 → <b>배포 관리 → 연필 → 버전: 새 버전 → 배포</b> (주소는 그대로)</li>' +
-    '<li>그 URL과 비밀번호를 위에 넣고 저장 · 팀원에게는 URL과 <b>팀원 비밀번호</b>만</li></ol></p>' +
+    '<li>그 URL과 비밀번호를 위에 넣고 저장 · 함께 쓰는 사람에게는 URL과 <b>공용 비밀번호</b>만</li></ol></p>' +
     '<p class="hint">URL·비밀번호는 이 기기에만 저장됩니다. 개인 스냅함과는 시트·드라이브가 완전히 분리되어 있습니다.</p>';
   wrap.appendChild(box);
   document.body.appendChild(wrap);
@@ -2050,8 +2339,8 @@ function openSettings(){
   function secLine(){
     var line = '앱 <b>v' + VERSION + '</b> · ' + BUILD + '<br>';
     if (!hasConn()) line += '연결 전입니다 · 중계 웹앱 URL과 비밀번호를 넣어 주세요';
-    else if (isMaster()) line += '👑 대표님 모드로 연결됨';
-    else line += '👥 팀원 모드로 연결됨';
+    else if (isMaster()) line += '🔓 마스터 모드로 연결됨';
+    else line += '👥 일반 모드로 연결됨';
     box.querySelector('#secLine').innerHTML = line;
   }
   secLine();
@@ -2067,7 +2356,7 @@ function openSettings(){
       cfg.role = d.role || 'member';
       if (cfg.role === 'member') cfg.memberPass = p;
       saveCfg(); secLine(); paintRole();
-      box.querySelector('#sMsg').textContent = '연결됨 · ' + (cfg.role === 'master' ? '대표님 모드' : '팀원 모드') +
+      box.querySelector('#sMsg').textContent = '연결됨 · ' + (cfg.role === 'master' ? '마스터 모드' : '일반 모드') +
         ' · 글 ' + d.items + '건 · 서버 v' + (d.version || '?') +
         ' · 노션 ' + (d.notionConfigured ? '연동됨' : '연동 전') + ' · Gemini 키 ' + (d.hasKey ? '있음' : '없음');
       loadList(true);
@@ -2110,13 +2399,13 @@ function openRoleSwitch(){
       api('ping').then(function(d){
         cfg.role = d.role || 'member';
         saveCfg(); paintRole(); loadList(true);
-        toast('팀원 모드로 바꿨습니다');
+        toast('일반 모드로 바꿨습니다');
       }).catch(function(e){
         cfg.passcode = oldPass; saveCfg(); paintRole();
         toast('바꾸지 못했습니다 · ' + e.message);
       });
     } else {
-      toast('팀원 비밀번호를 넣어 주세요');
+      toast('일반 모드 비밀번호를 넣어 주세요');
       openMasterPrompt('member');
     }
     return;
@@ -2128,11 +2417,11 @@ function openMasterPrompt(mode){
   var wrap = el('div', 'sheet');
   var box = el('div', 'box');
   box.innerHTML =
-    '<h3>' + (mode === 'master' ? '👑 대표님 모드로 전환' : '👥 팀원 모드로 전환') + '</h3>' +
+    '<h3>' + (mode === 'master' ? '🔓 마스터 모드로 전환' : '👥 일반 모드로 전환') + '</h3>' +
     '<p class="hint" style="margin-top:0">' +
       (mode === 'master'
-        ? '대표님 비밀번호를 넣으면 공지를 올리고 고정할 수 있고, 모든 글을 수정하고 지울 수 있습니다. 이 기기에만 저장됩니다.'
-        : '팀원 공용 비밀번호를 넣으면 글쓰기·댓글만 할 수 있습니다.') +
+        ? '마스터 비밀번호를 넣으면 공지를 올리고 고정할 수 있고, 모든 글을 수정하고 지울 수 있습니다. 지운 글은 🗑️ 삭제된 글에 보관됩니다. 이 기기에만 저장됩니다.'
+        : '일반 모드 비밀번호를 넣으면 글쓰기·댓글만 할 수 있습니다.') +
     '</p>' +
     '<label>비밀번호</label><input id="rpPass" type="password" autocomplete="off" />' +
     '<div class="prog" id="rpMsg"></div>' +
@@ -2148,12 +2437,12 @@ function openMasterPrompt(mode){
     cfg.passcode = p;
     box.querySelector('#rpMsg').textContent = '확인 중…';
     api('ping').then(function(d){
-      if (d.role !== mode) throw new Error(mode === 'master' ? '대표님 비밀번호가 아닙니다' : '팀원 비밀번호가 아닙니다');
+      if (d.role !== mode) throw new Error(mode === 'master' ? '마스터 비밀번호가 아닙니다' : '일반 비밀번호가 아닙니다');
       cfg.role = d.role;
       if (mode === 'member') cfg.memberPass = p;
       saveCfg(); paintRole(); loadList(true);
       close();
-      toast(mode === 'master' ? '👑 대표님 모드입니다 — 공지·고정·수정·삭제가 보입니다' : '👥 팀원 모드입니다');
+      toast(mode === 'master' ? '🔓 마스터 모드입니다 — 공지·고정·수정·삭제와 🗑️ 삭제된 글이 보입니다' : '👥 일반 모드입니다');
     }).catch(function(e){
       cfg.passcode = old.passcode; cfg.role = old.role; saveCfg(); paintRole();
       box.querySelector('#rpMsg').textContent = e.message;
@@ -2216,10 +2505,29 @@ function askConfirm(title, body, okLabel, onOk){
 }
 
 /* ============================================================
+   🗑️ 삭제된 글 보기 — 마스터만
+   ============================================================ */
+function setDeletedView(on){
+  if (on && !isMaster()) { toast('삭제된 글은 마스터 모드에서만 볼 수 있습니다'); return; }
+  state.deleted = !!on;
+  state.page = 0;
+  state.q = ''; state.cat = ''; state.company = ''; state.tag = ''; state.author = ''; state.type = ''; state.group = '';
+  var q = $('#q'); if (q) q.value = '';
+  var qc = $('#qClear'); if (qc) qc.hidden = true;
+  detailMem.clear();
+  state.current = null; closeDetail();
+  $('#list').innerHTML = ''; $('#listEmpty').hidden = true; $('#pager').innerHTML = '';
+  paintRole(); paintZoneCounts();
+  if (on) toast('🗑️ 삭제된 글 — 되살리거나 완전히 지울 수 있습니다');
+  loadList(true);
+}
+
+/* ============================================================
    구역 전환 · 시작
    ============================================================ */
 function setZone(z){
-  if (state.zone === z) return;
+  if (state.zone === z && !state.deleted) return;
+  state.deleted = false;
   state.zone = z;
   state.page = 0;
   state.group = '';
@@ -2253,16 +2561,34 @@ function drawManualsOffIfNoConn(){
 (function init(){
   var params = new URLSearchParams(location.search);
   if (params.get('embed') === '1') document.documentElement.classList.add('embed');
+  /* ?demo=1 · ?demo=1&role=master — 서버 없이 화면을 확인하는 미리보기 */
+  if (params.get('demo')) {
+    DEMO = true;
+    demoRole = (params.get('role') === 'master') ? 'master' : 'member';
+    cfg.url = 'demo'; cfg.passcode = 'demo'; cfg.role = demoRole;
+    demoDb = demoSeed();
+  }
   try {
     var vz = localStorage.getItem('library.zone'); if (vz === 'notice' || vz === 'board' || vz === 'manual') state.zone = vz;
     var vv = localStorage.getItem('library.view'); if (vv === 'card' || vv === 'table') state.view = vv;
   } catch(e){}
   state.sort = state.zone === 'notice' ? 'deadline' : 'new';
 
-  $('#btnGear').addEventListener('click', openSettings);
+  $('#btnGear').addEventListener('click', function(){ if (DEMO) { toast('데모 미리보기입니다 · 실제 현결 없이 화면을 확인하는 모드'); return; } openSettings(); });
+  if ($('#btnTrash')) $('#btnTrash').addEventListener('click', function(){ setDeletedView(!state.deleted); });
   $('#btnWrite').addEventListener('click', openCompose);
   $('#btnWrite2').addEventListener('click', openCompose);
-  $('#roleBadge').addEventListener('click', openRoleSwitch);
+  $('#roleBadge').addEventListener('click', function(){
+    if (DEMO) {
+      demoRole = isMaster() ? 'member' : 'master';
+      cfg.role = demoRole;
+      if (demoRole !== 'master') state.deleted = false;
+      paintRole(); loadList(true);
+      toast(demoRole === 'master' ? '🔓 마스터 모드로 바뀌었습니다 (데모)' : '👥 일반 모드로 바뀌었습니다 (데모)');
+      return;
+    }
+    openRoleSwitch();
+  });
   $('#btnReload').addEventListener('click', function(){ 
     if (state.zone === 'manual') { loadManuals(true); toast('새로고침'); }
     else { detailMem.clear(); loadList(true); toast('새로고침'); }
@@ -2308,6 +2634,10 @@ function drawManualsOffIfNoConn(){
     loadList(true);
   }
 
+  /* ?demo=1&role=master&deleted=1 — 보관된 글 보기로 바로 열기 */
+  if (DEMO && params.get('deleted') === '1' && isMaster()) {
+    setTimeout(function(){ setDeletedView(true); }, 60);
+  }
   if (!MINI_APP && 'serviceWorker' in navigator && window.self === window.top) {
     navigator.serviceWorker.register('sw.js').catch(function(){});
   }

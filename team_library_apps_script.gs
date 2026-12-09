@@ -1,7 +1,7 @@
 /**
- * 📚 팀원 자료실 중계 서버 (v2.0.0 — 공지 · 게시판 · 업무 매뉴얼)
+ * 📚 자료실 중계 서버 (v2.1.0 — 공지 · 게시판 · 업무 매뉴얼 · 삭제된 글 보관)
  * ==================================================================
- * 팀원 자료실 앱(GitHub Pages: /library.html)과 피클 미니앱이 이 웹앱을 불러
+ * 자료실 앱(GitHub Pages: /library.html)과 피클 미니앱이 이 웹앱을 불러
  * 글·사진·PDF·링크를 올리고, 검색하고, 댓글·연결을 답니다.
  *
  * 개인 스냅함과 완전히 분리된 시트·드라이브 폴더만 씁니다.
@@ -12,20 +12,26 @@
  *  1) 구글 시트 '프라임에셋 자료실' → 확장 프로그램 → Apps Script
  *  2) 이 파일 전체를 Code.gs 에 붙여넣고 저장
  *  3) ★ 아래 MEMBER_PASSCODE / MASTER_PASSCODE 두 줄을 본인 값으로 바꾼다
- *       - MEMBER_PASSCODE : 팀원에게 알려 줄 공용 비밀번호
- *       - MASTER_PASSCODE : 대표님만 아는 비밀번호 (수정·삭제 가능)
+ *       - MEMBER_PASSCODE : 함께 쓰는 사람들에게 알려 줄 공용 비밀번호
+ *       - MASTER_PASSCODE : 나만 아는 비밀번호 (공지·고정·복구·완전삭제)
  *       두 값을 서로 다르게, 4자 이상으로. 이 파일은 공개 저장소에도 올라가므로
  *       실제 비밀번호는 절대 이 파일에 적어 두지 마세요(배포할 때만 입력).
  *  4) (한 번) 편집기에서 setupCheck 실행 → 권한 승인
  *  5) 배포 → 새 배포 → 유형 '웹 앱' / 실행: 나 / 액세스: 모든 사용자
- *  6) 나온 웹 앱 URL 을 앱 ⚙ 설정에 넣고, 팀원 비밀번호로 접속
+ *  6) 나온 웹 앱 URL 을 앱 ⚙ 설정에 넣고, 공용 비밀번호로 접속
  *
  * v2.0.0 에서 더한 것
- *  - 공지(대표님만) · 맨 위 고정 · 중요도 · 회사 · 마감일/매월 · 비공개
+ *  - 공지(마스터만) · 맨 위 고정 · 중요도 · 회사 · 마감일/매월 · 비공개
  *  - 파일 여러 개(한 글 10개 · 한 개 20MB) — 드라이브 원본 그대로
  *  - 조회수(같은 세션 중복 방지) · 정렬(최신/중요도/조회/마감임박)
  *  - 업무 매뉴얼: 노션 '업무 매뉴얼 (GPT용)' 페이지를 읽기 전용으로 읽어 옵니다
- *  - 수정·삭제: 작성자 본인과 대표님만
+ *  - 수정·삭제: 작성자 본인과 마스터
+ *
+ * v2.1.0 에서 더한 것
+ *  - 삭제는 '지우기'가 아니라 '보관' — 행과 파일을 그대로 두고 삭제시각·삭제자만 적는다
+ *  - 삭제된 글은 목록·상세·댓글 어디에도 나오지 않는다(일반 요청에는 서버가 걸러 낸다)
+ *  - 마스터 비밀번호로만: list_deleted(삭제된 글 목록) · restore(되살리기) · purge(완전 삭제)
+ *  - 안내문구에서 특정 호칭을 걷어 내고 '누구나 글을 올리고 수정·댓글을 달 수 있습니다'로 정리
  *
  * ★ 노션 매뉴얼을 보려면 NOTION_TOKEN 을 채우세요(선택).
  *   NOTION_PAGE_ID 를 비워 두면 제목이 '업무 매뉴얼 (GPT용)' 인 페이지를 찾습니다.
@@ -37,8 +43,8 @@ var SHEET_ID = '1uOe9xs9D0ZIFTqNfFIu1UmdUOu02wqSiEbqhlDWY_ZI'; // '프라임에�
 var INBOX_ID = '1ndoB9hT6c99nTHq4MFwwpctbHpYjDRGX';            // 드라이브 '프라임에셋 자료실'
 
 /* ★ 배포 전에 반드시 본인 값으로 바꾸세요 (이 파일은 공개됩니다) */
-var MEMBER_PASSCODE = 'CHANGE-ME-MEMBER';                       // 팀원 공용 비밀번호
-var MASTER_PASSCODE = 'CHANGE-ME-MASTER';                       // 마스터(대표님) 비밀번호
+var MEMBER_PASSCODE = 'CHANGE-ME-MEMBER';                       // 함께 쓰는 공용 비밀번호
+var MASTER_PASSCODE = 'CHANGE-ME-MASTER';                       // 마스터(나만 아는) 비밀번호
 
 /* ★ 노션 업무 매뉴얼 (선택) — 없으면 매뉴얼 구역에 '연동 전'으로 표시됩니다 */
 var NOTION_TOKEN     = '';                       // notion.so/my-integrations 시크릿 토큰 (ntn_…)
@@ -46,7 +52,7 @@ var NOTION_PAGE_ID   = '';                       // 비우면 아래 제목으�
 var NOTION_VERSION   = '2022-06-28';
 var MANUAL_PAGE_TITLE = '업무 매뉴얼 (GPT용)';
 
-var VERSION = '2.0.0';
+var VERSION = '2.1.0';
 var GEMINI_MODEL = 'gemini-2.5-flash';                          // 요약·OCR에 쓸 모델
 
 /* 말머리 — 자유 분류. 늘리면 앱(library.html)의 CATS 도 같이 고칩니다. */
@@ -59,9 +65,11 @@ var TAB_COMMENTS = '댓글';
 var TAB_LINKS    = '연결';
 var TAB_MANUALS  = '매뉴얼캐시';
 
+/* 뒤의 두 칸(삭제시각·삭제자)은 v2.1.0 에서 더했다 — 기존 시트에는 ensureHeaders 가 맨 끝에 덧붙인다 */
 var ITEM_HEADERS = ['id', '유형', '파일ID', '파일명', '제목', '작성자', '본문', '카테고리', '태그',
                     'OCR텍스트', '요약', '상세요약', '썸네일', '상태', '등록시각', '수정시각', 'URL',
-                    '회사', '마감일', '시작일', '공지', '고정', '비공개', '매월', '중요도', '조회수', '첨부'];
+                    '회사', '마감일', '시작일', '공지', '고정', '비공개', '매월', '중요도', '조회수', '첨부',
+                    '삭제시각', '삭제자'];
 var COMMENT_HEADERS = ['id', '자료ID', '작성자', '본문', '작성시각'];
 var LINK_HEADERS    = ['id', '자료ID', '대상ID', '종류', '제목', 'URL', '등록시각'];
 var MANUAL_HEADERS  = ['키', '시각', 'JSON'];
@@ -128,10 +136,11 @@ function handle(e, method) {
       case 'ping':
       case 'auth':            return out(ping(role));
       case 'list':            return out(list(p, role));
+      case 'list_deleted':    return out(listDeleted(p, role));
       case 'detail':          return out(detail(p, role));
       case 'view':            return out(addView(p, role));
       case 'set_pin':         return out(setPin(p, role));
-      case 'image':           return out(image(p));
+      case 'image':           return out(image(p, role));
       case 'file':            return out(fileData(p, role));
       case 'attach':          return out(attach(p, role));
       case 'detach':          return out(detachFile(p, role));
@@ -142,6 +151,8 @@ function handle(e, method) {
       case 'delete_comment':  return out(deleteComment(p, role));
       case 'update_item':     return out(updateItem(p, role));
       case 'delete':          return out(del(p, role));
+      case 'restore':         return out(restore(p, role));
+      case 'purge':           return out(purge(p, role));
       case 'add_link':        return out(addLink(p, role));
       case 'link_items':      return out(linkItems(p, role));
       case 'delete_link':     return out(deleteLink(p, role));
@@ -181,11 +192,11 @@ function roleOf(passcode) {
   return '';
 }
 
-/** 마스터만 할 수 있는 일 — 수정·삭제·댓글 삭제·키 변경 */
+/** 마스터만 할 수 있는 일 — 공지·고정·복구·완전삭제·키 변경 */
 function masterOnly(role) {
   if (role === 'master') return null;
   return { ok: false, error: 'forbidden',
-           message: '마스터 모드에서만 할 수 있습니다(팀원 모드는 수정·삭제가 막혀 있습니다).' };
+           message: '마스터 모드에서만 할 수 있습니다.' };
 }
 
 /* ---------------------------------------------------------------- 시트 유틸 */
@@ -305,15 +316,37 @@ function ping(role) {
   var sh = itemsSheet();
   return {
     ok: true, version: VERSION, role: role, sheetTitle: ss().getName(),
-    items: Math.max(0, sh.getLastRow() - 1),
+    items: liveCount(),
     categories: CATEGORIES,
     companies: COMPANIES,
     noticeCount: countNotices(),
-    boardCount: Math.max(0, sh.getLastRow() - 1),
+    boardCount: liveCount(),
+    deletedCount: role === 'master' ? countDeleted() : 0,
     notionConfigured: !!notionToken(),
     notionPage: NOTION_PAGE_ID ? notionPageId() : '',
     hasKey: !!getKey(), model: GEMINI_MODEL
   };
+}
+
+/** 삭제 표시가 된 행인지 — 삭제시각 칸이 비어 있지 않으면 보관된 글 */
+function isDeletedRow(v, map) { return !!String(cell(v, map, '삭제시각')).trim(); }
+
+/** 살아 있는 글 수(삭제된 글 제외) */
+function liveCount() {
+  var data = readItems(), map = data.map, n = 0;
+  for (var i = 0; i < data.items.length; i++) {
+    if (!isDeletedRow(data.items[i].v, map)) n++;
+  }
+  return n;
+}
+
+/** 보관된(삭제된) 글 수 */
+function countDeleted() {
+  var data = readItems(), map = data.map, n = 0;
+  for (var i = 0; i < data.items.length; i++) {
+    if (isDeletedRow(data.items[i].v, map)) n++;
+  }
+  return n;
 }
 
 /** 살아 있는 공지 수(마감 지난 것 제외) */
@@ -322,6 +355,7 @@ function countNotices() {
   var today = todayStr();
   for (var i = 0; i < data.items.length; i++) {
     var v = data.items[i].v;
+    if (isDeletedRow(v, map)) continue;
     if (String(cell(v, map, '공지')) !== '1') continue;
     var due = cell(v, map, '마감일');
     if (due && String(due).slice(0, 10) < today) continue;
@@ -332,7 +366,7 @@ function countNotices() {
 
 /* ---------------------------------------------------------------- 목록 */
 
-function list(p) {
+function list(p, role) {
   var page = Math.max(0, parseInt(p.page || '0', 10) || 0);
   var size = Math.min(100, Math.max(1, parseInt(p.size || '15', 10) || 15));
   var q = String(p.q || '').trim().toLowerCase();
@@ -346,6 +380,14 @@ function list(p) {
   var includePast = String(p.includePast || '') === '1';
   var sort = String(p.sort || 'new');
   var today = todayStr();
+
+  /* 보관된(삭제된) 글은 마스터만, 그것도 요구했을 때만 보인다 */
+  var deletedOnly = String(p.deleted || '') === '1';
+  var includeDeleted = String(p.includeDeleted || '') === '1';
+  var canSeeDeleted = (String(role || '') === 'master');
+  if (deletedOnly && !canSeeDeleted) {
+    return { ok: false, error: 'forbidden', message: '삭제된 글은 마스터 모드에서만 볼 수 있습니다.' };
+  }
 
   var data = readItems(), map = data.map;
   var cmts = readComments(), cMap = cmts.map;
@@ -384,6 +426,8 @@ function list(p) {
       domain: linkUrl ? hostOf(linkUrl) : '',
       title: cell(v, map, '제목') || fname || '(제목 없음)',
       author: cell(v, map, '작성자'),
+      deletedAt: cell(v, map, '삭제시각'),
+      deletedBy: cell(v, map, '삭제자'),
       category: cat,
       company: cell(v, map, '회사'),
       tags: splitTags(cell(v, map, '태그')),
@@ -411,6 +455,10 @@ function list(p) {
     it.isPast = it.daysLeft !== null && it.daysLeft < 0;
     it.isNew = String(it.created).slice(0, 10) === today;
 
+    if (isDeletedRow(v, map)) {
+      if (!canSeeDeleted) continue;                 /* 일반 요청: 보관된 글은 언제나 빠진다 */
+      if (!deletedOnly && !includeDeleted) continue;
+    } else if (deletedOnly) continue;
     if (noticeOnly && !it.notice) continue;
     if (noticeOnly && it.isPast && !includePast) continue;
     if (category && it.category !== category) continue;
@@ -441,7 +489,10 @@ function list(p) {
     }
   }
 
-  /* 정렬 — 공지/고정은 언제나 맨 위, 그 안에서는 마감 임박순 */
+  /* 정렬 — 공지/고정은 언제나 맨 위, 그 안에서는 마감 임박순. 보관된 글 보기는 삭제 최신순 */
+  if (deletedOnly) {
+    all.sort(function (x, y) { return String(y.deletedAt).localeCompare(String(x.deletedAt)); });
+  } else {
   all.sort(function (x, y) {
     var rx = (x.notice || x.pinned) ? 0 : 1, ry = (y.notice || y.pinned) ? 0 : 1;
     if (rx !== ry) return rx - ry;
@@ -460,6 +511,7 @@ function list(p) {
     }
     return String(y.created).localeCompare(String(x.created));
   });
+  }
 
   var start = page * size;
   var slice = all.slice(start, start + size);
@@ -474,9 +526,22 @@ function list(p) {
     categories: catCount, companies: coCount, tags: tCount, types: typeCount, authors: authors,
     categoryOrder: CATEGORIES,
     noticeCount: countNotices(),
-    boardCount: Math.max(0, itemsSheet().getLastRow() - 1),
+    boardCount: liveCount(),
+    deletedCount: (String(role || '') === 'master') ? countDeleted() : 0,
+    deletedOnly: deletedOnly ? 1 : 0,
     today: today
   };
+}
+
+/** 마스터 전용 — 보관된(삭제된) 글만 골라 본다 */
+function listDeleted(p, role) {
+  var deny = masterOnly(role); if (deny) return deny;
+  var q2 = {};
+  for (var k in p) q2[k] = p[k];
+  q2.deleted = '1';
+  q2.includeDeleted = '1';
+  q2.notice = '';
+  return list(q2, role);
 }
 
 function normCategoryIfGiven(c) {
@@ -495,12 +560,14 @@ function findItem(id) {
   return null;
 }
 
-function detail(p) {
+function detail(p, role) {
   var id = String(p.id || '');
   if (!id) return { ok: false, error: 'no_id' };
   var found = findItem(id);
   if (!found) return { ok: false, error: 'not_found' };
   var map = found.data.map, v = found.hit.v;
+  /* 보관된(삭제된) 글은 마스터에게만 — 그 밖에는 없는 것처럼 답한다 */
+  if (isDeletedRow(v, map) && String(role || '') !== 'master') return { ok: false, error: 'not_found' };
   var fileId = cell(v, map, '파일ID');
   var linkUrl = cell(v, map, 'URL');
   var type = itemType(cell(v, map, '유형'), fileId, cell(v, map, '파일명'), linkUrl);
@@ -523,6 +590,9 @@ function detail(p) {
     status: cell(v, map, '상태'),
     created: cell(v, map, '등록시각'),
     updated: cell(v, map, '수정시각'),
+    deletedAt: cell(v, map, '삭제시각'),
+    deletedBy: cell(v, map, '삭제자'),
+    deleted: isDeletedRow(v, map) ? 1 : 0,
     notice: isOn(cell(v, map, '공지')) ? 1 : 0,
     pinned: isOn(cell(v, map, '고정')) ? 1 : 0,
     priv: isOn(cell(v, map, '비공개')) ? 1 : 0,
@@ -619,10 +689,11 @@ function driveThumbData(fileId, w) {
 }
 
 /** 원본 바이트 그대로 (재압축 없음) */
-function image(p) {
+function image(p, role) {
   var id = String(p.id || '');
   var found = findItem(id);
   if (!found) return { ok: false, error: 'not_found' };
+  if (isDeletedRow(found.hit.v, found.data.map) && String(role || '') !== 'master') return { ok: false, error: 'not_found' };
   var fileId = cell(found.hit.v, found.data.map, '파일ID');
   if (!fileId) return { ok: false, error: 'no_file' };
   var f = DriveApp.getFileById(fileId);
@@ -634,7 +705,12 @@ function image(p) {
   };
 }
 
-/* ---------------------------------------------------------------- 삭제 */
+/* ---------------------------------------------------------------- 삭제 · 복구
+ * v2.1.0 — 삭제는 행을 지우지 않고 '보관'한다.
+ *   · 글을 지우면 삭제시각·삭제자만 적고, 파일과 댓글은 그대로 둔다(복구할 수 있게)
+ *   · 목록·상세 어디에도 일반 요청에는 보관된 글이 나가지 않는다
+ *   · 마스터만 list_deleted 로 보고, restore(되살리기) · purge(완전 삭제) 할 수 있다
+ */
 
 function del(p, role) {
   var id = String(p.id || '');
@@ -644,13 +720,52 @@ function del(p, role) {
   if (row < 0) return { ok: false, error: 'not_found' };
 
   var v = items.getRange(row, 1, 1, Math.max(items.getLastColumn(), 1)).getValues()[0];
-  /* 삭제는 작성자 본인과 대표님만 */
+  if (isDeletedRow(v, map)) return { ok: false, error: 'not_found' };
+  /* 삭제는 작성자 본인과 마스터만 */
   if (role !== 'master') {
     var owner = String(cell(v, map, '작성자')).trim();
     var who = String(p.author || '').trim();
     if (!who || who !== owner) {
-      return { ok: false, error: 'forbidden', message: '내가 쓴 글만 지울 수 있습니다(대표님은 모두 지울 수 있습니다).' };
+      return { ok: false, error: 'forbidden', message: '내가 쓴 글만 지울 수 있습니다.' };
     }
+  }
+
+  var at = nowStr();
+  var by = role === 'master' ? '마스터' : (String(p.author || '').trim() || '작성자');
+  if (map['삭제시각']) items.getRange(row, map['삭제시각']).setValue(at);
+  if (map['삭제자']) items.getRange(row, map['삭제자']).setValue(by);
+  return { ok: true, id: id, soft: true, deletedAt: at, deletedBy: by };
+}
+
+/** 되살리기 — 마스터만 */
+function restore(p, role) {
+  var deny = masterOnly(role); if (deny) return deny;
+  var id = String(p.id || '');
+  if (!id) return { ok: false, error: 'no_id' };
+  var items = itemsSheet(), map = colMap(items);
+  var row = rowOfId(items, map, id);
+  if (row < 0) return { ok: false, error: 'not_found' };
+  var v = items.getRange(row, 1, 1, Math.max(items.getLastColumn(), 1)).getValues()[0];
+  if (!isDeletedRow(v, map)) return { ok: false, error: 'not_deleted', message: '지워 둔 글이 아닙니다.' };
+  if (map['삭제시각']) items.getRange(row, map['삭제시각']).setValue('');
+  if (map['삭제자']) items.getRange(row, map['삭제자']).setValue('');
+  if (map['수정시각']) items.getRange(row, map['수정시각']).setValue(nowStr());
+  return { ok: true, id: id, restored: true,
+           title: cell(v, map, '제목') || cell(v, map, '파일명') || '' };
+}
+
+/** 완전 삭제 — 마스터만, 이미 지워 둔 글만. 파일·댓글·연결까지 함께 지운다 */
+function purge(p, role) {
+  var deny = masterOnly(role); if (deny) return deny;
+  var id = String(p.id || '');
+  if (!id) return { ok: false, error: 'no_id' };
+  var items = itemsSheet(), map = colMap(items);
+  var row = rowOfId(items, map, id);
+  if (row < 0) return { ok: false, error: 'not_found' };
+
+  var v = items.getRange(row, 1, 1, Math.max(items.getLastColumn(), 1)).getValues()[0];
+  if (!isDeletedRow(v, map)) {
+    return { ok: false, error: 'not_deleted', message: '먼저 글을 지운 뒤에 완전히 지울 수 있습니다.' };
   }
 
   var fileId = cell(v, map, '파일ID');
@@ -694,7 +809,7 @@ function hardDelete(fileId) {
 
 function cleanAuthor(v, role) {
   var a = String(v || '').trim().slice(0, 40);
-  if (!a) a = role === 'master' ? '대표님' : '팀원';
+  if (!a) a = role === 'master' ? '마스터' : '작성자';
   return a;
 }
 
@@ -702,7 +817,9 @@ function addComment(p, role) {
   var id = String(p.id || '');
   var body = String(p.body || '').trim();
   if (!id || !body) return { ok: false, error: 'empty' };
-  if (!findItem(id)) return { ok: false, error: 'not_found' };
+  var found = findItem(id);
+  if (!found) return { ok: false, error: 'not_found' };
+  if (isDeletedRow(found.hit.v, found.data.map)) return { ok: false, error: 'not_found' };
   var sh = commentsSheet(), map = colMap(sh);
   var cid = 'c_' + Utilities.getUuid().replace(/-/g, '').slice(0, 10);
   var at = nowStr();
@@ -742,13 +859,14 @@ function updateItem(p, role) {
   if (row < 0) return { ok: false, error: 'not_found' };
   var v = sh.getRange(row, 1, 1, Math.max(sh.getLastColumn(), 1)).getValues()[0];
 
-  /* 수정은 작성자 본인과 대표님만. 공지·고정은 대표님만. */
+  /* 수정은 작성자 본인과 마스터. 공지·고정은 마스터만. */
   if (role !== 'master') {
     var owner = String(cell(v, map, '작성자')).trim();
     var who = String(p.author || '').trim();
+    if (isDeletedRow(v, map)) return { ok: false, error: 'not_found' };
     if (!who || who !== owner) return { ok: false, error: 'forbidden', message: '내가 쓴 글만 고칠 수 있습니다.' };
     if (p.notice !== undefined || p.pinned !== undefined) {
-      return { ok: false, error: 'forbidden', message: '공지 등록과 상단 고정은 대표님만 할 수 있습니다.' };
+      return { ok: false, error: 'forbidden', message: '공지 등록과 상단 고정은 마스터만 할 수 있습니다.' };
     }
   }
 
@@ -887,7 +1005,7 @@ function attachList(v, map) {
   return out;
 }
 
-/** 공지·마감·회사·중요도 칸을 한 번에 채운다 (공지·고정은 대표님만) */
+/** 공지·마감·회사·중요도 칸을 한 번에 채운다 (공지·고정은 마스터만) */
 function applyMeta(row, map, p, role, sh) {
   function set(col, val) { if (map[col]) sh.getRange(row, map[col]).setValue(val); }
   if (p.company !== undefined) set('회사', String(p.company || '').trim().slice(0, 30));
@@ -909,6 +1027,7 @@ function attach(p, role) {
   var found = findItem(id);
   if (!found) return { ok: false, error: 'not_found' };
   var sh = itemsSheet(), map = found.data.map, row = found.hit.row, v = found.hit.v;
+  if (isDeletedRow(v, map)) return { ok: false, error: 'not_found' };
   if (role !== 'master' && String(cell(v, map, '작성자')).trim() !== String(p.author || '').trim()) {
     return { ok: false, error: 'forbidden', message: '내가 쓴 글에만 파일을 붙일 수 있습니다.' };
   }
@@ -961,6 +1080,7 @@ function detachFile(p, role) {
   var found = findItem(id);
   if (!found) return { ok: false, error: 'not_found' };
   var sh = itemsSheet(), map = found.data.map, row = found.hit.row, v = found.hit.v;
+  if (isDeletedRow(v, map)) return { ok: false, error: 'not_found' };
   if (role !== 'master' && String(cell(v, map, '작성자')).trim() !== String(p.author || '').trim()) {
     return { ok: false, error: 'forbidden' };
   }
@@ -996,13 +1116,14 @@ function addView(p, role) {
   if (!id) return { ok: false, error: 'no_id' };
   var found = findItem(id);
   if (!found) return { ok: false, error: 'not_found' };
+  if (isDeletedRow(found.hit.v, found.data.map)) return { ok: false, error: 'not_found' };
   var sh = itemsSheet(), map = found.data.map, row = found.hit.row;
   var n = (parseInt(cell(found.hit.v, map, '조회수') || '0', 10) || 0) + 1;
   if (map['조회수']) sh.getRange(row, map['조회수']).setValue(n);
   return { ok: true, id: id, views: n };
 }
 
-/** 맨 위 고정 — 대표님만 */
+/** 맨 위 고정 — 마스터만 */
 function setPin(p, role) {
   var deny = masterOnly(role); if (deny) return deny;
   var id = String(p.id || '');
@@ -1037,7 +1158,7 @@ function itemType(declared, fileId, fileName, url) {
 function addPost(p, role) {
   var wantNotice = isOn(p.notice) || isOn(p.pinned);
   if (wantNotice && role !== 'master') {
-    return { ok: false, error: 'forbidden', message: '공지 등록과 상단 고정은 대표님만 할 수 있습니다.' };
+    return { ok: false, error: 'forbidden', message: '공지 등록과 상단 고정은 마스터만 할 수 있습니다.' };
   }
   var res = addPostCore(p, role);
   if (res && res.ok && res.id) {
@@ -1327,7 +1448,7 @@ function pdfText(p) {
   return { ok: true, id: id, status: '정상', summary: m.summary || '', chars: text.length };
 }
 
-/** AI 요약·태그 다시 만들기 (팀원도 실행 가능) */
+/** AI 요약·태그 다시 만들기 (누구나 실행 가능) */
 function summarize(p, role) {
   var id = String(p.id || '');
   var found = findItem(id);
@@ -1648,6 +1769,7 @@ function findItemByUrl(key) {
   if (!key) return null;
   var data = readItems(), map = data.map;
   for (var i = 0; i < data.items.length; i++) {
+    if (isDeletedRow(data.items[i].v, map)) continue;   /* 보관한 글의 링크는 다시 올릴 수 있게 */
     var u = cell(data.items[i].v, map, 'URL');
     if (u && urlKey(u) === key) {
       return { id: cell(data.items[i].v, map, 'id'),
@@ -1678,8 +1800,8 @@ function keyStatus() { return { ok: true, hasKey: !!getKey(), model: GEMINI_MODE
 
 /* ---------------------------------------------------------------- Gemini 호출 */
 var PROMPT_TEXT = [
-  '아래 글자는 보험설계사 팀이 함께 쓰는 자료실에 올린 자료(본문·PDF에서 읽은 글자)다.',
-  '팀원이 나중에 다시 찾아 볼 수 있게 정리한다. 아래 형식의 JSON만 출력하라. 설명·코드블록 없이 JSON 하나만.',
+  '아래 글자는 보험설계사들이 함께 쓰는 자료실에 올린 자료(본문·PDF에서 읽은 글자)다.',
+  '나중에 다시 찾아 볼 수 있게 정리한다. 아래 형식의 JSON만 출력하라. 설명·코드블록 없이 JSON 하나만.',
   '{',
   '  "title": "게시글 제목(30자 안팎)",',
   '  "summary": "핵심 한 줄(50자 안팎)",',
@@ -1995,7 +2117,8 @@ function setupCheck() {
   out2.push('Gemini 키: ' + (getKey() ? '있음' : '없음'));
   out2.push('노션 매뉴얼: ' + (notionOn() ? ('토큰 있음 · 페이지 ' + (notionPageId() || '(제목으로 찾기: ' + MANUAL_PAGE_TITLE + ')')) : '연동 전 (NOTION_TOKEN 비어 있음)'));
   out2.push('한 파일 상한: ' + Math.round(MAX_FILE_BYTES / 1048576) + 'MB · 한 글 파일 수: ' + MAX_FILES);
-  out2.push('비밀번호 설정: ' + (configured() ? 'OK (팀원·마스터 분리됨)' : '★ 아직 안 됨 — MEMBER_PASSCODE / MASTER_PASSCODE 를 본인 값으로 바꾸세요'));
+  out2.push('비밀번호 설정: ' + (configured() ? 'OK (공용·마스터 분리됨)' : '★ 아직 안 됨 — MEMBER_PASSCODE / MASTER_PASSCODE 를 본인 값으로 바꾸세요'));
+  out2.push('보관된(삭제된) 글: ' + countDeleted() + '건 · 살아 있는 글: ' + liveCount() + '건');
   out2.push('버전 ' + VERSION);
   Logger.log(out2.join('\n'));
   return out2.join('\n');
