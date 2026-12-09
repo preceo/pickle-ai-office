@@ -2645,7 +2645,7 @@ function dashProspects_() {
     if (st === '보류') { hold++; continue; }
     if (String(p.level || '').indexOf('상') >= 0) {
       hot++;
-      if (top.length < 4) {
+      if (top.length < 5) {
         top.push({
           row: p.rowIndex, name: p.name, product: p.product, level: p.level,
           source: p.source, memo: clip(String(p.memo || ''), 70), date: p.date
