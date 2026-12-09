@@ -934,7 +934,7 @@ function pageSize(){
 }
 var listSeq = 0;
 function loadList(reset, quiet){
-  if (state.zone === 'manual') { loadManuals(reset); return; }
+  if (!state.deleted && state.zone === 'manual') { loadManuals(reset); return; }
   if (state.loading && !reset) return;
   state.loading = true;
   var mySeq = ++listSeq;
