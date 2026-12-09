@@ -454,6 +454,8 @@ var ERR_KO = {
   unauthorized: '비밀번호가 맞지 않습니다',
   too_many_tries: '비밀번호를 여러 번 틀려 잠시 잠겼습니다 · 1~2분 뒤 다시 시도해 주세요',
   forbidden: '권한이 없습니다 (공지·고정은 마스터만, 수정·삭제는 작성자 본인과 마스터만)',
+  unknown_action: '서버 코드가 최신이 아닙니다 · Apps Script를 새 버전(v2.1.0)으로 배포해 주세요',
+  not_deleted: '지워 둔 글이 아닙니다',
   not_configured: '서버 코드의 비밀번호 설정이 아직 끝나지 않았습니다',
   not_found: '자료를 찾지 못했습니다',
   too_large: '파일이 너무 큽니다(한 개 ' + MAX_FILE_MB + 'MB까지)',
@@ -881,6 +883,7 @@ function getImage(id){    /* 옛 경로 호환 */
 function paintRole(){
   var b = $('#roleBadge');
   var tb = $('#btnTrash');
+  if (state.deleted && !isMaster()) state.deleted = false;   /* 마스터에서 일반으로 바뀌면 보관함을 닫는다 */
   if (tb) { tb.hidden = !(hasConn() && isMaster()); tb.classList.toggle('on', !!state.deleted); }
   if (!b) return;
   if (!hasConn()) { b.textContent = '연결 전'; b.className = 'rolebadge'; b.title = '설정에서 연결해 주세요'; }
