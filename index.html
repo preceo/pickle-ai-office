@@ -1656,7 +1656,7 @@ html.nav-collapsed .nav-btn{display:inline-flex}
 }
 @media(max-width:720px){
   .dgrid{grid-template-columns:minmax(0,1fr)}
-  .dnotes-card{order:-1;grid-column:auto}
+  .dnotes-card{grid-column:auto}
   .dnotes{flex-direction:column}
   .dtiles{grid-template-columns:repeat(3,minmax(0,1fr))}
   .dquick{grid-column:1 / -1;flex-direction:row;justify-content:flex-end}
@@ -1668,6 +1668,15 @@ html.nav-collapsed .nav-btn{display:inline-flex}
   .dcmd-recent .dri{max-width:150px}
   .dt-label .dt-days{display:none}
   .dt-body{overflow:hidden}
+}
+/* 폰 폭이 좁으면 타일을 2단으로 — 3단은 글자가 잘립니다 */
+@media(max-width:599px){
+  .dtiles{grid-template-columns:1fr 1fr;gap:6px}
+  #dtArTile{grid-column:1 / -1}
+  .dquick{grid-column:1 / -1}
+  .dt-ico{display:inline;font-size:15px}
+  .dt-num{font-size:22px}
+  .dt-sub{font-size:10px}
 }
 @media(max-width:599px){
   /* 폰 상단바가 두 줄로 밀리지 않게 — 잠금은 아이콘만(420px 규칙과 같은 뜻) */
