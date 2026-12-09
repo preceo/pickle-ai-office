@@ -1,5 +1,5 @@
 /**
- * JK's AI 오피스 v3.15 — Google Apps Script 백엔드 (공개 템플릿)
+ * JK's AI 오피스 v3.16 — Google Apps Script 백엔드 (공개 템플릿)
  * ------------------------------------------------------------------
  * 이 파일은 공개 저장소(preceo/pickle-ai-office)에 올라가는 "빈 템플릿"입니다.
  * 실제 시트 ID·비밀번호·노션 토큰은 아래 상수에 직접 채워 넣으세요.
@@ -27,6 +27,17 @@
  *  3) [저장] → [배포] → [배포 관리] → 연필(수정) → 버전: "새 버전" → [배포]
  *     ← 이 단계를 빠뜨리면 앱은 계속 옛 버전을 봅니다.
  *  4) 앱에서 [연결 테스트] → 설정에 "v3.5" 가 보이면 완료
+ *
+ * v3.15 → v3.16 업데이트 (🌟 가망고객 — 계약진행 앞단 파이프라인 · 하위 탭)
+ *  1) Code.gs 전체를 이 파일로 교체 — ★ 붙여넣은 뒤 **PASSCODE 한 줄만** 지금 쓰는 값으로 되돌리세요
+ *     (SHEET_ID·CRM_SHEET_ID·AUTO_SHEET_ID·TICKTICK_TOKEN 은 이 파일에 채워져 있습니다)
+ *  2) [저장] → [배포] → [배포 관리] → 연필(수정) → 버전: "새 버전" → [배포]
+ *  3) 앱에서 [연결 테스트] → "v3.16" 이 보이면 완료
+ *  ※ 새로 승인할 권한은 없습니다. action 5개만 추가했습니다 —
+ *     get_prospects · add_prospect · update_prospect · delete_prospect · promote_prospect.
+ *  ※ '가망고객' 탭이 없으면 처음 읽거나 쓸 때 머리글·드롭다운과 함께 자동으로 만듭니다.
+ *     A 등록일 | B 고객명 | C 유입경로 | D 관심보종 | E 관심도 | F 상태 | G 한줄메모 | H 전환일 | I 틱틱ID
+ *  ※ 계약진행 탭은 건드리지 않습니다 — promote_prospect 만 계약진행에 한 행을 넣습니다.
  *
  * v3.14 → v3.15 업데이트 (✅ 틱틱 직접 등록 — 지메일 발송 없이 API 로 바로)
  *  1) Code.gs 전체를 이 파일로 교체 — PASSCODE·SHEET_ID·CRM_SHEET_ID·AUTO_SHEET_ID 값은 그대로 유지
@@ -183,6 +194,12 @@
  *   action=call_contacts q(2글자 이상)로 내 구글 주소록(People API)에서 이름·전화번호 검색
  *                        → { ok, items:[{name, phone, source:'google'}], peopleEnabled }
  *                        ※ People API 서비스가 없으면 items:[]·peopleEnabled:false 로 조용히 돌려줍니다.
+ *   action=get_prospects    가망고객 탭 목록 (v3.16 · 최신 행이 먼저)
+ *   action=add_prospect     가망고객 1행 추가 (탭이 없으면 머리글·드롭다운과 함께 만듭니다)
+ *   action=update_prospect  rowIndex 로 찾아 이름·유입경로·관심보종·관심도·상태·메모·틱틱ID 수정
+ *   action=delete_prospect  rowIndex 행을 시트에서 삭제
+ *   action=promote_prospect 계약진행에 한 행을 넣고, 같은 가망고객을 ‘계약전환’(전환일 오늘)으로
+ *                        → { ok, row, item(가망), contractRow, contract(계약진행 행) }
  *
  * 참고: 브라우저에서 POST application/json 을 보내면 preflight(OPTIONS)가 막혀
  *       CORS 오류가 납니다. 그래서 오피스 앱은 text/plain POST 를 먼저 시도하고
@@ -262,7 +279,7 @@ function handle(p) {
       return out({ ok: false, error: 'unauthorized' });
     }
     if (action === 'ping') {
-      return out({ ok: true, time: now(), tz: tz(), version: '3.15', notionConfigured: notionOn(), crmConfigured: crmOn(), contractConfigured: crmOn(), autoConfigured: autoOn(), callConfigured: true, fileFolder: FILE_FOLDER, fileMaxMB: MAX_FILE_MB, fileMaxCount: MAX_FILE_COUNT, ticktickConfigured: Boolean(TICKTICK_TOKEN), ticktickProject: TICKTICK_PROJECT_ID });
+      return out({ ok: true, time: now(), tz: tz(), version: '3.16', notionConfigured: notionOn(), crmConfigured: crmOn(), contractConfigured: crmOn(), prospectConfigured: crmOn(), autoConfigured: autoOn(), callConfigured: true, fileFolder: FILE_FOLDER, fileMaxMB: MAX_FILE_MB, fileMaxCount: MAX_FILE_COUNT, ticktickConfigured: Boolean(TICKTICK_TOKEN), ticktickProject: TICKTICK_PROJECT_ID });
     }
     if (action === 'calendar') {
       return out({ ok: true, time: now(), events: readCalendar(p.start, p.end, Number(p.days || DEFAULT_DAYS)) });
@@ -323,6 +340,21 @@ function handle(p) {
     }
     if (action === 'delete_contract') {
       return out(ctDelete(p));
+    }
+    if (action === 'get_prospects') {
+      return out(psList());
+    }
+    if (action === 'add_prospect') {
+      return out(psAdd(p));
+    }
+    if (action === 'update_prospect') {
+      return out(psUpdate(p));
+    }
+    if (action === 'delete_prospect') {
+      return out(psDelete(p));
+    }
+    if (action === 'promote_prospect') {
+      return out(psPromote(p));
     }
     if (action === 'upload_file') {
       return out(uploadFile(p));
@@ -1933,6 +1965,400 @@ function ctDelete(p) {
     return { ok: true, time: now(), row: row, customer: name };
   } catch (err) {
     return { ok: false, error: 'write_failed', message: String(err) };
+  } finally {
+    try { lock.releaseLock(); } catch (err2) {}
+  }
+}
+
+/* ===================== 🌟 가망고객 (v3.16) ===================== */
+/*
+ * CRM 시트(AI BRIEF CRM 고객상담-V2)의 '가망고객' 탭 — 1행 머리글, 데이터는 2행부터.
+ *  A 등록일 | B 고객명 | C 유입경로 | D 관심보종 | E 관심도 | F 상태
+ *  G 한줄메모 | H 전환일 | I 틱틱ID
+ * 탭이 없으면 ensureProspectSheet_() 가 머리글·드롭다운·서식과 함께 만듭니다.
+ * 계약진행 탭은 건드리지 않고, promote_prospect 만 ctAdd 로 계약진행에 한 행을 넣습니다.
+ * 행 번호로 찾고, 고객명이 다르면 저장을 막습니다(행이 밀렸다는 뜻).
+ */
+var PROSPECT_TAB     = '가망고객';
+var PROSPECT_COLS    = 9;
+var PROSPECT_HEADERS = ['등록일', '고객명', '유입경로', '관심보종', '관심도', '상태', '한줄메모', '전환일', '틱틱ID'];
+var PROSPECT_SOURCES = ['지인소개', '기존고객', '만기안내', '단톡방', 'SNS/당근', '직접메모', '틱틱'];
+var PROSPECT_LEVELS  = ['🔥상', '🌤️중', '❄️장기'];
+var PROSPECT_STATES  = ['가망', '보류', '계약전환'];
+var PS_C = { date: 1, name: 2, source: 3, product: 4, level: 5, state: 6, memo: 7, convertedDate: 8, ticktickId: 9 };
+
+function prospectOn() {
+  return crmOn();
+}
+
+function psSheet() {
+  if (!crmOn()) throw new Error('CRM 시트 ID(CRM_SHEET_ID)가 설정되지 않았습니다');
+  var ss = SpreadsheetApp.openById(CRM_SHEET_ID);
+  var sh = ss.getSheetByName(PROSPECT_TAB);
+  if (!sh) sh = ensureProspectSheet_(ss);
+  return sh;
+}
+
+/* '가망고객' 탭이 없을 때 머리글·드롭다운·서식과 함께 한 번 만들어 둡니다 */
+function ensureProspectSheet_(ss) {
+  var book = ss || SpreadsheetApp.openById(CRM_SHEET_ID);
+  var sh = book.getSheetByName(PROSPECT_TAB);
+  if (sh) return sh;
+  try {
+    sh = book.insertSheet(PROSPECT_TAB);
+  } catch (err) {
+    sh = book.getSheetByName(PROSPECT_TAB);
+    if (sh) return sh;
+    throw err;
+  }
+  sh.getRange(1, 1, 1, PROSPECT_COLS).setValues([PROSPECT_HEADERS]);
+  var head = sh.getRange(1, 1, 1, PROSPECT_COLS);
+  head.setFontWeight('bold').setFontColor('#FFFFFF')
+    .setBackground('#1F3864').setHorizontalAlignment('center').setVerticalAlignment('middle');
+  sh.setFrozenRows(1);
+  try { sh.setRowHeight(1, 34); } catch (e1) {}
+  sh.getRange(2, PS_C.date, 400, 1).setNumberFormat('yyyy-mm-dd');
+  sh.getRange(2, PS_C.convertedDate, 400, 1).setNumberFormat('yyyy-mm-dd');
+  sh.getRange(2, 1, 400, PROSPECT_COLS).setVerticalAlignment('top');
+  sh.getRange(2, PS_C.memo, 400, 1).setWrap(true);
+  var widths = [96, 110, 96, 200, 84, 84, 320, 96, 140];
+  for (var c = 0; c < widths.length; c++) {
+    try { sh.setColumnWidth(c + 1, widths[c]); } catch (e2) {}
+  }
+  try {
+    sh.getRange(2, PS_C.source, 400, 1).setDataValidation(
+      SpreadsheetApp.newDataValidation().requireValueInList(PROSPECT_SOURCES, true)
+        .setAllowInvalid(false).setHelpText('유입경로 7가지 중에서 고르세요').build());
+    sh.getRange(2, PS_C.level, 400, 1).setDataValidation(
+      SpreadsheetApp.newDataValidation().requireValueInList(PROSPECT_LEVELS, true)
+        .setAllowInvalid(false).setHelpText('🔥상 · 🌤️중 · ❄️장기').build());
+    sh.getRange(2, PS_C.state, 400, 1).setDataValidation(
+      SpreadsheetApp.newDataValidation().requireValueInList(PROSPECT_STATES, true)
+        .setAllowInvalid(false).setHelpText('가망 · 보류 · 계약전환').build());
+  } catch (e3) {}
+  try {
+    sh.getRange(2, 1, 400, PROSPECT_COLS).applyRowBanding(SpreadsheetApp.BandingTheme.LIGHT_GREY, false, false);
+  } catch (e4) {}
+  SpreadsheetApp.flush();
+  return sh;
+}
+
+function psStateVal(v) {
+  var s = String(v == null ? '' : v).trim();
+  if (!s) return '가망';
+  if (s.indexOf('전환') >= 0) return '계약전환';
+  if (s.indexOf('보류') >= 0) return '보류';
+  return s;
+}
+
+/* 관심도 —'상'·'🔥 상' 같은 표기도 같은 값으로 맞춥니다 */
+function psLevelVal(v) {
+  var s = String(v == null ? '' : v).trim();
+  if (!s) return '';
+  if (s.indexOf('장기') >= 0 || s.indexOf('❄') >= 0) return '❄️장기';
+  if (s.indexOf('상') >= 0 || s.indexOf('🔥') >= 0) return '🔥상';
+  if (s.indexOf('중') >= 0 || s.indexOf('🌤') >= 0) return '🌤️중';
+  return '';
+}
+
+function psItem(r, row) {
+  return {
+    rowIndex: row,
+    date: cellDate(r[PS_C.date - 1]),
+    name: String(r[PS_C.name - 1] || '').trim(),
+    source: String(r[PS_C.source - 1] || '').trim(),
+    product: String(r[PS_C.product - 1] || '').trim(),
+    level: psLevelVal(r[PS_C.level - 1]),
+    status: psStateVal(r[PS_C.state - 1]),
+    memo: String(r[PS_C.memo - 1] || ''),
+    convertedDate: cellDate(r[PS_C.convertedDate - 1]),
+    ticktickId: String(r[PS_C.ticktickId - 1] || '').trim()
+  };
+}
+
+function psLastDataRow(sh) {
+  var last = sh.getLastRow();
+  if (last < 2) return 1;
+  var values = sh.getRange(2, 1, last - 1, PROSPECT_COLS).getValues();
+  for (var i = values.length - 1; i >= 0; i--) {
+    var r = values[i];
+    for (var c = 0; c < PROSPECT_COLS; c++) {
+      if (String(r[c] === null || r[c] === undefined ? '' : r[c]).trim() !== '') return i + 2;
+    }
+  }
+  return 1;
+}
+
+function psFindRow(sh, rowIndex, expectName) {
+  var row = parseInt(rowIndex, 10) || 0;
+  if (row < 2) return 0;
+  if (row > sh.getLastRow()) return 0;
+  var name = String(sh.getRange(row, PS_C.name).getValue() || '').trim();
+  var want = String(expectName == null ? '' : expectName).trim();
+  if (want && name !== want) return -1;
+  if (!want && !name) return -1;
+  return row;
+}
+
+function psList() {
+  if (!crmOn()) {
+    return {
+      ok: false,
+      error: 'crm_not_configured',
+      message: 'CRM_SHEET_ID 가 비어 있습니다. Apps Script 설정에서 CRM 스프레드시트 ID를 채우고 새 버전으로 배포해 주세요.'
+    };
+  }
+  var sh = psSheet();
+  var last = sh.getLastRow();
+  var items = [];
+  if (last >= 2) {
+    var values = sh.getRange(2, 1, last - 1, PROSPECT_COLS).getValues();
+    for (var i = 0; i < values.length; i++) {
+      var it = psItem(values[i], i + 2);
+      if (!it.name && !it.product && !it.memo && !it.source) continue;
+      items.push(it);
+    }
+  }
+  items.reverse();   // 최신 행이 먼저
+  var open = 0, converted = 0;
+  for (var k = 0; k < items.length; k++) {
+    if (items[k].status === '계약전환') converted++; else if (items[k].status !== '보류') open++;
+  }
+  return {
+    ok: true, time: now(), tab: PROSPECT_TAB, count: items.length,
+    open: open, converted: converted,
+    sources: PROSPECT_SOURCES, levels: PROSPECT_LEVELS, states: PROSPECT_STATES,
+    items: items
+  };
+}
+
+function psAdd(p) {
+  if (!crmOn()) {
+    return { ok: false, error: 'crm_not_configured', message: 'CRM_SHEET_ID 가 비어 있습니다.' };
+  }
+  var name = String(p.name || p.customer || '').trim();
+  if (!name) return { ok: false, error: 'empty_name', message: '이름을 적어 주세요' };
+  if (name.length > 60) name = name.slice(0, 60);
+  var source = String(p.source || '').trim();
+  if (source && PROSPECT_SOURCES.indexOf(source) < 0) source = '';
+  var level = psLevelVal(p.level);
+  var status = psStateVal(p.status);
+  var nowD = new Date();
+  var wDate = parseWhen(p.date);
+  var dateStr = wDate ? fmtDate(wDate) : fmtDate(nowD);
+  var ticktickId = String(p.ticktickId || '').trim().slice(0, 60);
+
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(10000);
+  } catch (err) {
+    return { ok: false, error: 'busy', message: '다른 저장 작업이 진행 중입니다. 잠시 후 다시 시도해 주세요.' };
+  }
+  try {
+    var sh = psSheet();
+    var row = psLastDataRow(sh) + 1;
+    var values = [];
+    values[PS_C.date - 1] = dateStr;
+    values[PS_C.name - 1] = name;
+    values[PS_C.source - 1] = source;
+    values[PS_C.product - 1] = String(p.product || '').trim().slice(0, 200);
+    values[PS_C.level - 1] = level;
+    values[PS_C.state - 1] = status;
+    values[PS_C.memo - 1] = String(p.memo || '').trim().slice(0, 500);
+    values[PS_C.convertedDate - 1] = '';
+    values[PS_C.ticktickId - 1] = ticktickId;
+    sh.getRange(row, 1, 1, PROSPECT_COLS).setValues([values]);
+    SpreadsheetApp.flush();
+    var saved = sh.getRange(row, 1, 1, PROSPECT_COLS).getValues()[0];
+    return { ok: true, time: now(), row: row, item: psItem(saved, row) };
+  } catch (err) {
+    return { ok: false, error: 'write_failed', message: String(err) };
+  } finally {
+    try { lock.releaseLock(); } catch (err2) {}
+  }
+}
+
+function psUpdate(p) {
+  if (!crmOn()) {
+    return { ok: false, error: 'crm_not_configured', message: 'CRM_SHEET_ID 가 설정되지 않았습니다.' };
+  }
+  var rowIndex = parseInt(p.rowIndex, 10) || 0;
+  if (!rowIndex) return { ok: false, error: 'empty_row', message: '어떤 가망고객인지 확인할 수 없습니다. 새로고침 후 다시 시도해 주세요.' };
+
+  var sets = [];
+  if (has(p, 'name') || has(p, 'customer')) {
+    var name = String(p.name || p.customer || '').trim();
+    if (!name) return { ok: false, error: 'empty_name', message: '이름을 적어 주세요' };
+    sets.push({ col: PS_C.name, value: name.slice(0, 60) });
+  }
+  if (has(p, 'date')) {
+    var wDate = parseWhen(p.date);
+    sets.push({ col: PS_C.date, value: wDate ? fmtDate(wDate) : '' });
+  }
+  if (has(p, 'source')) {
+    var source = String(p.source || '').trim();
+    if (source && PROSPECT_SOURCES.indexOf(source) < 0) source = '';
+    sets.push({ col: PS_C.source, value: source });
+  }
+  if (has(p, 'product')) {
+    sets.push({ col: PS_C.product, value: String(p.product || '').trim().slice(0, 200) });
+  }
+  if (has(p, 'level')) {
+    sets.push({ col: PS_C.level, value: psLevelVal(p.level) });
+  }
+  var wantConverted = has(p, 'convertedDate');
+  if (wantConverted) {
+    var wConv = parseWhen(p.convertedDate);
+    sets.push({ col: PS_C.convertedDate, value: wConv ? fmtDate(wConv) : '' });
+  }
+  var newState = '';
+  if (has(p, 'status')) {
+    newState = psStateVal(p.status);
+    if (PROSPECT_STATES.indexOf(newState) < 0) {
+      return { ok: false, error: 'bad_state', message: '상태를 다시 골라 주세요' };
+    }
+    sets.push({ col: PS_C.state, value: newState });
+  }
+  if (has(p, 'memo')) {
+    sets.push({ col: PS_C.memo, value: String(p.memo || '').trim().slice(0, 500) });
+  }
+  if (has(p, 'ticktickId')) {
+    sets.push({ col: PS_C.ticktickId, value: String(p.ticktickId || '').trim().slice(0, 60) });
+  }
+  if (!sets.length) return { ok: false, error: 'empty_update', message: '수정할 내용이 없습니다' };
+
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(10000);
+  } catch (err) {
+    return { ok: false, error: 'busy', message: '다른 저장 작업이 진행 중입니다. 잠시 후 다시 시도해 주세요.' };
+  }
+  try {
+    var sh = psSheet();
+    var row = psFindRow(sh, rowIndex, p.expectName);
+    if (row === -1) {
+      return { ok: false, error: 'row_moved', message: '시트에서 행이 바뀌었습니다. 새로고침 후 다시 시도해 주세요.' };
+    }
+    if (!row) {
+      return { ok: false, error: 'not_found', message: '해당 가망고객을 시트에서 찾지 못했습니다. 새로고침 후 다시 시도해 주세요.' };
+    }
+    for (var i = 0; i < sets.length; i++) {
+      sh.getRange(row, sets[i].col).setValue(sets[i].value);
+    }
+    /* ‘계약전환’으로 바꿨는데 전환일이 비어 있으면 오늘로 */
+    if (newState === '계약전환' && !wantConverted) {
+      var curConv = String(sh.getRange(row, PS_C.convertedDate).getValue() || '').trim();
+      if (!curConv) sh.getRange(row, PS_C.convertedDate).setValue(fmtDate(new Date()));
+    }
+    SpreadsheetApp.flush();
+    var saved = sh.getRange(row, 1, 1, PROSPECT_COLS).getValues()[0];
+    return { ok: true, time: now(), row: row, item: psItem(saved, row) };
+  } catch (err) {
+    return { ok: false, error: 'write_failed', message: String(err) };
+  } finally {
+    try { lock.releaseLock(); } catch (err2) {}
+  }
+}
+
+function psDelete(p) {
+  if (!crmOn()) {
+    return { ok: false, error: 'crm_not_configured', message: 'CRM_SHEET_ID 가 설정되지 않았습니다.' };
+  }
+  var rowIndex = parseInt(p.rowIndex, 10) || 0;
+  if (!rowIndex) return { ok: false, error: 'empty_row', message: '어떤 가망고객인지 확인할 수 없습니다.' };
+
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(10000);
+  } catch (err) {
+    return { ok: false, error: 'busy', message: '다른 저장 작업이 진행 중입니다. 잠시 후 다시 시도해 주세요.' };
+  }
+  try {
+    var sh = psSheet();
+    var row = psFindRow(sh, rowIndex, p.expectName);
+    if (row === -1) {
+      return { ok: false, error: 'row_moved', message: '시트에서 행이 바뀌었습니다. 새로고침 후 다시 시도해 주세요.' };
+    }
+    if (!row) {
+      return { ok: false, error: 'not_found', message: '해당 가망고객을 시트에서 찾지 못했습니다.' };
+    }
+    var name = String(sh.getRange(row, PS_C.name).getValue() || '').trim();
+    sh.deleteRow(row);
+    SpreadsheetApp.flush();
+    return { ok: true, time: now(), row: row, name: name };
+  } catch (err) {
+    return { ok: false, error: 'write_failed', message: String(err) };
+  } finally {
+    try { lock.releaseLock(); } catch (err2) {}
+  }
+}
+
+/* ➡️ 계약진행으로 — 계약진행에 한 행을 넣고(ctAdd), 같은 가망고객을 ‘계약전환’으로 바꿉니다.
+   이미 ‘계약전환’인 행은 다시 넣지 않고 그대로 알려 줍니다(두 번 눌러도 중복되지 않게). */
+function psPromote(p) {
+  if (!crmOn()) {
+    return { ok: false, error: 'crm_not_configured', message: 'CRM_SHEET_ID 가 설정되지 않았습니다.' };
+  }
+  var rowIndex = parseInt(p.rowIndex, 10) || 0;
+  if (!rowIndex) return { ok: false, error: 'empty_row', message: '어떤 가망고객인지 확인할 수 없습니다.' };
+  var sh;
+  try {
+    sh = psSheet();
+  } catch (err) {
+    return { ok: false, error: 'server_error', message: String(err) };
+  }
+  var row = psFindRow(sh, rowIndex, p.expectName);
+  if (row === -1) {
+    return { ok: false, error: 'row_moved', message: '시트에서 행이 바뀌었습니다. 새로고침 후 다시 시도해 주세요.' };
+  }
+  if (!row) {
+    return { ok: false, error: 'not_found', message: '해당 가망고객을 시트에서 찾지 못했습니다. 새로고침 후 다시 시도해 주세요.' };
+  }
+  var cur = sh.getRange(row, 1, 1, PROSPECT_COLS).getValues()[0];
+  var curItem = psItem(cur, row);
+  if (curItem.status === '계약전환') {
+    return {
+      ok: false, error: 'already_converted', item: curItem,
+      message: '이미 ‘계약전환’된 가망고객입니다. 계약진행 탭에서 확인해 주세요.'
+    };
+  }
+  var ctRes = ctAdd({
+    customer: String(p.customer || curItem.name || '').trim(),
+    date: p.date,
+    insurer: p.insurer,
+    product: has(p, 'product') ? p.product : curItem.product,
+    stage: p.stage,
+    premium: p.premium,
+    expectDate: p.expectDate,
+    doneDate: p.doneDate,
+    nextAction: p.nextAction,
+    memo: has(p, 'memo') ? p.memo : curItem.memo
+  });
+  if (!ctRes || ctRes.ok !== true) return ctRes;
+
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(10000);
+  } catch (err) {
+    return {
+      ok: false, error: 'busy', contract: ctRes.item, contractRow: ctRes.row,
+      message: '계약진행에는 들어갔지만 가망고객 상태를 바꾸지 못했습니다. 잠시 후 새로고침해 주세요.'
+    };
+  }
+  try {
+    sh.getRange(row, PS_C.state).setValue('계약전환');
+    sh.getRange(row, PS_C.convertedDate).setValue(fmtDate(new Date()));
+    SpreadsheetApp.flush();
+    var saved = sh.getRange(row, 1, 1, PROSPECT_COLS).getValues()[0];
+    return {
+      ok: true, time: now(), row: row,
+      contractRow: ctRes.row, contract: ctRes.item, item: psItem(saved, row)
+    };
+  } catch (err) {
+    return {
+      ok: false, error: 'write_failed', contract: ctRes.item, contractRow: ctRes.row,
+      message: '계약진행 행은 들어갔지만 가망고객 상태를 바꾸지 못했습니다. 새로고침해 주세요. (' + String(err) + ')'
+    };
   } finally {
     try { lock.releaseLock(); } catch (err2) {}
   }

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>JK's AI 오피스 v3.19.1</title>
+<title>JK's AI 오피스 v3.20.0</title>
 <meta name="description" content="프라임에셋 지사장 정진규 대표님의 비주얼 AI 오피스 — 통합 스마트 검색, 월·주·일 캘린더(등록/수정/삭제·PDF), 고객 CRM·계약진행·보장분석·전화할 사람·보험금 청구, 노션 업무 매뉴얼, 4개 방과 5개 루틴." />
 <meta name="theme-color" content="#FAF7F2" />
 <meta name="color-scheme" content="light" />
@@ -1159,6 +1159,50 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
 .ar-seg button{flex:1;border:1px solid var(--line);background:#FCFAF6;border-radius:10px;padding:7px 0;font:inherit;font-size:12px;color:#8B7F73;cursor:pointer}
 .ar-seg button.on{background:var(--green-soft);border-color:#D8EADB;color:var(--green-dark);font-weight:700}
 
+/* ---------- 🌟 가망고객 (v3.20.0) · 계약진행 안의 첫 하위 탭 ---------- */
+.ps-gauge{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 2px 10px}
+.ps-g{background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px 10px;box-shadow:var(--shadow);min-width:0}
+.ps-g b{display:block;font-size:22px;line-height:1.1;font-variant-numeric:tabular-nums;font-family:var(--display);color:#33291F}
+.ps-g small{display:block;font-size:10.5px;color:#9A8D80;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ps-g.hot b{color:#C0593E}
+.ps-g.done b{color:#4F8A5C}
+.ps-list{display:grid;gap:8px}
+@media (min-width:720px){ .ps-list{grid-template-columns:1fr 1fr} }
+.ps-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:11px 12px;box-shadow:var(--shadow);min-width:0}
+.ps-card.conv{background:#FBFDF8;border-color:#DFEBD4}
+.ps-card.hold{background:#FBFAF8;border-color:#ECE6DC}
+.ps-card.hot{border-left:3px solid #E4907A}
+.ps-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ps-name{font-family:var(--display);font-size:15px;color:#33291F}
+.ps-lv{display:inline-flex;align-items:center;gap:3px;font-size:10.5px;font-weight:700;border-radius:999px;padding:1px 7px;white-space:nowrap;background:#F7F2E9;border:1px solid #EFE7D8;color:#8B7F73}
+.ps-lv.hot{background:#FDEDE4;border-color:#F2D6C7;color:#B4644F}
+.ps-lv.mid{background:#F2F7EC;border-color:#E2ECD8;color:#6F8A5A}
+.ps-lv.cold{background:#EFF4FA;border-color:#D6E5F1;color:#4E7FA8}
+.ps-st{margin-left:auto;font-size:10.5px;font-weight:700;border-radius:999px;padding:1px 8px;white-space:nowrap;background:#F3F6EE;border:1px solid #E3EBD8;color:#6F8A5A}
+.ps-st.hold{background:#F5F1F1;border-color:#E8DEDE;color:#8A6F6F}
+.ps-st.conv{background:#EFF6F0;border-color:#D8EADB;color:#4F8A5C}
+.ps-meta{font-size:11.5px;color:#8D8175;line-height:1.5;margin-top:5px;display:flex;flex-wrap:wrap;gap:2px 8px}
+.ps-meta b{color:#6C6156;font-weight:600}
+.ps-memo{font-size:11.5px;color:#8D8175;line-height:1.5;margin-top:6px;white-space:pre-wrap;word-break:break-word;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ps-foot{display:flex;align-items:center;gap:6px;margin-top:9px;padding-top:8px;border-top:1px dashed #EFE7D8;flex-wrap:wrap}
+.ps-when{font-size:10.5px;color:#A09383;white-space:nowrap}
+.ps-acts{margin-left:auto;display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.ps-ico{border:1px solid var(--line);background:#fff;border-radius:10px;width:30px;height:30px;padding:0;font-size:13px;line-height:1;color:#8B7F73;cursor:pointer}
+.ps-ico:hover{background:#FBF8F3;border-color:#D9CDBA}
+.ps-ico.del:hover{background:#FDF3F0;border-color:#F0D2C8;color:#B4644F}
+.ps-ico[hidden]{display:none}
+.ps-ico:focus-visible{outline:2px solid #C9D9BD;outline-offset:1px}
+.ps-go{border:1px solid #D8EADB;background:var(--green-soft);color:var(--green-dark);border-radius:10px;padding:6px 10px;font:inherit;font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+.ps-go:hover{background:#DCECD0;border-color:#C7DFB8}
+.ps-go[hidden]{display:none}
+.ps-seg{display:flex;gap:5px;margin:2px 0 4px}
+.ps-seg button{flex:1;border:1px solid var(--line);background:#FCFAF6;border-radius:10px;padding:8px 0;font:inherit;font-size:12.5px;color:#8B7F73;cursor:pointer;white-space:nowrap}
+.ps-seg button.on{background:var(--green-soft);border-color:#D8EADB;color:var(--green-dark);font-weight:700}
+.ps-seg button[data-psl="🔥상"].on{background:#FDEDE4;border-color:#F2D6C7;color:#B4644F}
+.ps-seg button[data-psl="❄️장기"].on{background:#EFF4FA;border-color:#D6E5F1;color:#4E7FA8}
+#psMemo{min-height:56px}
+#psModalMeta{max-width:50%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
 /* ---------- ⚡ 빠른 입력 (v3.6) ---------- */
 .qi{background:#FBF8F1;border:1px solid #EFE7D8;border-radius:16px;padding:9px 10px 8px}
 .qi[hidden]{display:none}
@@ -1528,7 +1572,7 @@ html.nav-collapsed .nav-btn{display:inline-flex}
       </div>
     </nav>
 
-    <div class="sn-foot"><b>v3.19.1</b> · 5묶음 13개 화면</div>
+    <div class="sn-foot"><b>v3.20.0</b> · 5묶음 13개 화면</div>
   </aside>
 
   <div class="shell">
@@ -1696,13 +1740,53 @@ html.nav-collapsed .nav-btn{display:inline-flex}
     <section class="view" id="view-contracts" data-view="contracts">
       <div class="section-head">
         <h2>계약진행</h2>
-        <p id="ctSubTitle">AI BRIEF CRM 고객상담-V2 · 계약진행 시트 실시간</p>
+        <p id="ctSubTitle">가망고객 — 생각난 사람을 적어 두면 계약으로 이어집니다</p>
       </div>
       <div class="ct-subtabs" role="tablist" aria-label="계약진행 구분">
-        <button type="button" class="on" role="tab" aria-selected="true" data-ctsub="contract">📝 장기·일반 계약</button>
+        <button type="button" class="on" role="tab" aria-selected="true" data-ctsub="prospect">🌟 가망고객 <b id="psSubCount">0</b></button>
+        <button type="button" role="tab" aria-selected="false" data-ctsub="contract">📋 계약진행</button>
         <button type="button" role="tab" aria-selected="false" data-ctsub="auto">🚗 자동차 만기 <b id="arSubCount">0</b></button>
       </div>
-      <div id="ctPanel">
+      <!-- 🌟 가망고객 (v3.20.0) -->
+      <div id="psPanel">
+        <div class="ps-gauge" id="psGauge" aria-label="가망고객 요약">
+          <div class="ps-g"><b id="psGTotal">0</b><small>전체 가망</small></div>
+          <div class="ps-g hot"><b id="psGHot">0</b><small>🔥 상</small></div>
+          <div class="ps-g done"><b id="psGDone">0</b><small>전환완료</small></div>
+        </div>
+        <div class="crm-bar">
+          <div class="crm-chips ct-chips" id="psChips" role="group" aria-label="가망고객 상태 필터">
+            <button type="button" data-psf="all" class="on">전체 <b>0</b></button>
+            <button type="button" data-psf="가망">가망 <b>0</b></button>
+            <button type="button" data-psf="보류">보류 <b>0</b></button>
+            <button type="button" data-psf="계약전환">계약전환 <b>0</b></button>
+          </div>
+          <div class="ct-tools" id="psTools" role="group" aria-label="가망고객 관심도">
+            <label class="ct-pick" id="psLevelWrap" title="관심도로 거르기">
+              <span class="ic" aria-hidden="true">🌡️</span>
+              <select id="psLevel" aria-label="관심도 필터">
+                <option value="all">관심도 전체</option>
+                <option value="🔥상">🔥 상</option>
+                <option value="🌤️중">🌤️ 중</option>
+                <option value="❄️장기">❄️ 장기</option>
+              </select>
+              <span class="car" aria-hidden="true">▼</span>
+            </label>
+          </div>
+          <label class="crm-search ct">
+            <span aria-hidden="true">🔎</span>
+            <input id="psSearch" type="search" placeholder="이름·유입경로·보종·메모에서 찾기" aria-label="가망고객 검색" autocomplete="off" />
+          </label>
+          <span class="crm-count ct-count" id="psCount"></span>
+          <div class="crm-acts ct-acts">
+            <button class="btn small" type="button" id="psRefresh">새로고침</button>
+            <button class="btn small primary" type="button" id="psAddBtn">＋ 가망 등록</button>
+          </div>
+        </div>
+        <div id="psBody"></div>
+        <p class="cal-foot">‘가망고객’ 시트와 그대로 연동돼요 · 카드를 누르면 수정, <b>➡️ 계약진행으로</b>를 누르면 계약 등록으로 넘어갑니다</p>
+      </div>
+      <div id="ctPanel" hidden>
       <div class="crm-bar">
         <div class="crm-chips ct-chips" id="ctChips" role="group" aria-label="진행단계 필터">
           <button type="button" data-ctf="all" class="on">전체 <b>0</b></button>
@@ -2338,6 +2422,62 @@ html.nav-collapsed .nav-btn{display:inline-flex}
     <option value="동양생명"></option><option value="흥국화재"></option><option value="AIA생명"></option>
     <option value="라이나생명"></option><option value="처브라이프"></option><option value="푸르덴셜생명"></option>
   </datalist>
+</div>
+
+<!-- 🌟 가망고객 등록 / 수정 모달 (v3.20.0) -->
+<div class="modal-back" id="psBack"></div>
+<div class="modal" id="psModal" role="dialog" aria-modal="true" aria-labelledby="psModalTitle">
+  <div class="md-head">
+    <h3 id="psModalTitle">가망 등록</h3>
+    <span class="ev-cal" id="psModalMeta"></span>
+    <button class="icon-btn" id="psClose" aria-label="닫기">✕</button>
+  </div>
+  <form id="psForm" class="md-grid" autocomplete="off">
+    <div class="fld-row">
+      <label class="fld"><span>이름 *</span><input id="psName" type="text" maxlength="60" placeholder="예) 홍길동" /></label>
+      <label class="fld"><span>유입경로</span>
+        <select id="psSource">
+          <option value="지인소개">지인소개</option>
+          <option value="기존고객">기존고객</option>
+          <option value="만기안내">만기안내</option>
+          <option value="단톡방">단톡방</option>
+          <option value="SNS/당근">SNS/당근</option>
+          <option value="직접메모">직접메모</option>
+          <option value="틱틱">틱틱</option>
+        </select>
+      </label>
+    </div>
+    <div class="fld ct-prodfld">
+      <span>관심보종 <em>여러 개 선택</em></span>
+      <div class="ct-ptypes" id="psPtypes" role="group" aria-label="관심보종 선택 (여러 개 가능)"></div>
+      <input id="psProduct" type="text" maxlength="200" placeholder="기타 내용 / 세부 상품명 (비워 두어도 됩니다)" />
+    </div>
+    <div class="fld">
+      <span>관심도</span>
+      <div class="ps-seg" id="psLevelSeg" role="group" aria-label="관심도">
+        <button type="button" data-psl="🔥상">🔥 상</button>
+        <button type="button" data-psl="🌤️중">🌤️ 중</button>
+        <button type="button" data-psl="❄️장기">❄️ 장기</button>
+      </div>
+    </div>
+    <label class="fld"><span>한줄메모 — 왜 생각났는지</span><textarea id="psMemo" maxlength="500" placeholder="예) 12월 자보 만기 · 회사 동료가 남편 보험 문의"></textarea></label>
+    <div class="fld-row">
+      <label class="fld"><span>상태</span>
+        <select id="psStatus">
+          <option value="가망">가망</option>
+          <option value="보류">보류</option>
+          <option value="계약전환">계약전환</option>
+        </select>
+      </label>
+      <label class="fld"><span>등록일</span><input id="psDate" type="date" /></label>
+    </div>
+    <p class="md-note" id="psFormNote"></p>
+    <div class="md-foot">
+      <button class="btn primary" type="submit" id="psSave">등록</button>
+      <button class="btn danger" type="button" id="psDelete" hidden>삭제</button>
+      <button class="btn" type="button" id="psCancel">닫기</button>
+    </div>
+  </form>
 </div>
 
 <!-- 🚗 자동차 만기 · 안내문 모달 (v3.11) -->
@@ -3184,6 +3324,8 @@ html.nav-collapsed .nav-btn{display:inline-flex}
   var callFakeApi = null; /* v3.13 배포 검증용 (window.__hennyTest.calls.fakeApi) */
   var crmFakeApi = null;  /* v3.15 배포 검증용 (window.__hennyTest.crm.together.fakeApi) — 고객 CRM·계약진행 저장 응답 대신 */
   var CRM_FAKE_ACTIONS = ['crm_list', 'crm_add', 'crm_update', 'add_contract', 'get_contracts', 'create_event', 'add_ticktick'];
+  var psFakeApi = null;   /* v3.20.0 배포 검증용 (window.__hennyTest.prospects.fakeApi) — 가망고객 저장 응답 대신 */
+  var PS_FAKE_ACTIONS = ['get_prospects', 'add_prospect', 'update_prospect', 'delete_prospect', 'promote_prospect'];
   function isPendingTask(t){ return String((t && t.status) || '') === 'pending'; }
   function taskCanEdit(t){ return !!(t && hasConn() && isPendingTask(t)); }
   function taskFind(key){
@@ -3532,12 +3674,14 @@ html.nav-collapsed .nav-btn{display:inline-flex}
     if(name === 'contracts'){
       renderContracts();
       if(hasConn() && Date.now() - live.lastCt > CT_STALE) syncContracts(true);
+      if(hasConn() && Date.now() - (live.lastPs || 0) > PS_STALE) syncProspects(true);
       if(arState.sub === 'auto'){
         arRender();
         if(hasConn() && Date.now() - live.lastAr > AR_STALE) arSync(true);
       } else if(hasConn() && !live.lastAr){
         arSync(true);          /* 서브탭 배지(🚗 자동차 만기 D-30) 숫자를 미리 채웁니다 */
       }
+      ctSwitchSub(arState.sub);
     }
     if(name === 'claim'){
       loadClaimFrame();
@@ -4428,6 +4572,7 @@ html.nav-collapsed .nav-btn{display:inline-flex}
     bindCrm();
     bindCalls();
     bindContracts();
+    bindProspects();
 
     /* 완료된 업무·메모 펼치기 토글 (방별 소통 · 맵 방 상세 공통) */
     document.addEventListener('click', function(e){
@@ -4662,6 +4807,7 @@ html.nav-collapsed .nav-btn{display:inline-flex}
     manuals: [], notionConfigured: null, lastManuals: 0, mnBusy: false, mnError: '',
     crm: [], crmBusy: false, lastCrm: 0, crmError: '', crmOld: false, crmConfigured: null,
     contracts: [], ctBusy: false, lastCt: 0, ctError: '', ctOld: false, ctConfigured: null,
+    prospects: [], psBusy: false, lastPs: 0, psError: '', psOld: false, psConfigured: null,
     auto: [], arBusy: false, lastAr: 0, arError: '', arOld: false, arConfigured: null, arSheetUrl: '',
     calls: [], clBusy: false, lastCl: 0, clError: '', clOld: false
   };
@@ -4756,6 +4902,8 @@ html.nav-collapsed .nav-btn{display:inline-flex}
       call = Promise.resolve(callFakeApi(action, extra || {}));
     } else if(crmFakeApi && CRM_FAKE_ACTIONS.indexOf(action) >= 0){
       call = Promise.resolve(crmFakeApi(action, extra || {}));
+    } else if(psFakeApi && PS_FAKE_ACTIONS.indexOf(action) >= 0){
+      call = Promise.resolve(psFakeApi(action, extra || {}));
     } else {
       call = withTimeout(conn.url, {
         method: 'POST',
@@ -4795,6 +4943,7 @@ html.nav-collapsed .nav-btn{display:inline-flex}
     syncTasks(true);
     syncCrm(true);
     syncContracts(true);
+    syncProspects(true);
     syncCalls(true);
   }
 
@@ -7046,6 +7195,7 @@ html.nav-collapsed .nav-btn{display:inline-flex}
     if(m) m.classList.remove('open');
     var b = $('#ctBack');
     if(b) b.classList.remove('open');
+    ctState.fromPs = null;
   }
   function openCtAdd(){
     if(!hasConn()){ switchTab('settings'); toast('먼저 설정에서 연동해 주세요'); return; }
@@ -7054,6 +7204,7 @@ html.nav-collapsed .nav-btn{display:inline-flex}
     ctState.mode = 'add';
     ctState.editing = '';
     ctState.expect = '';
+    ctState.fromPs = null;
     $('#ctModalTitle').textContent = '계약 등록';
     $('#ctModalMeta').textContent = '';
     $('#ctName').value = '';
@@ -7080,6 +7231,7 @@ html.nav-collapsed .nav-btn{display:inline-flex}
     ctState.mode = 'edit';
     ctState.editing = key;
     ctState.expect = c.customer;
+    ctState.fromPs = null;
     $('#ctModalTitle').textContent = '계약 상세 · 수정';
     $('#ctModalMeta').textContent = [c.customer, c.stage].filter(Boolean).join(' · ');
     $('#ctName').value = c.customer;
@@ -7129,17 +7281,35 @@ html.nav-collapsed .nav-btn{display:inline-flex}
       payload.rowIndex = editing.rowIndex;
       payload.expectCustomer = ctState.expect;
     }
+    /* v3.20.0 — 🌟 가망고객에서 ‘➡️ 계약진행으로’ 넘어온 경우:
+       계약진행에 한 행 넣고 같은 응답으로 가망고객을 ‘계약전환’으로 바꿉니다 */
+    var fromPs = (mode === 'add' && ctState.fromPs) ? ctState.fromPs : null;
+    if(fromPs){
+      payload.rowIndex = fromPs.row;
+      payload.expectName = fromPs.name;
+    }
+    var action = mode === 'add' ? (fromPs ? 'promote_prospect' : 'add_contract') : 'update_contract';
     var btn = $('#ctSave');
     var label = mode === 'add' ? '시트에 등록' : '저장';
     if(btn){ btn.disabled = true; btn.textContent = mode === 'add' ? '등록 중…' : '저장 중…'; }
-    apiCall(mode === 'add' ? 'add_contract' : 'update_contract', payload).then(function(d){
+    apiCall(action, payload).then(function(d){
       if(btn){ btn.disabled = false; btn.textContent = label; }
       closeCtModal();
-      if(d && d.item) applyCtItem(d.item);
+      if(fromPs){
+        if(d && d.contract) applyCtItem(d.contract);
+        if(d && d.item) applyPsItem(d.item);
+        renderProspects();
+      } else if(d && d.item) applyCtItem(d.item);
       renderContracts();
       syncContracts(true);
+      if(fromPs) syncProspects(true);
       if(searchState.open && searchState.q) runSearch();
-      toast(mode === 'add' ? '계약을 등록했어요 · 시트에 반영됐어요' : '수정했어요 · 시트에 반영됐어요');
+      if(fromPs){
+        ctSwitchSub('contract');
+        toast('‘' + (fromPs.name || '가망고객') + '’ 님을 계약진행으로 옮겼어요 · 가망고객은 계약전환', 4200);
+      } else {
+        toast(mode === 'add' ? '계약을 등록했어요 · 시트에 반영됐어요' : '수정했어요 · 시트에 반영됐어요');
+      }
     }).catch(function(err){
       if(btn){ btn.disabled = false; btn.textContent = label; }
       toast('저장하지 못했어요 · ' + ((err && err.message) || '연결을 확인해 주세요'));
@@ -7269,7 +7439,7 @@ html.nav-collapsed .nav-btn{display:inline-flex}
   var AR_STALE = 60000;
   var AR_STAGES = ['안내전', '안내완료', '설계중', '진행중', '준비중', '완료'];
   var AR_WD = ['일', '월', '화', '수', '목', '금', '토'];
-  var arState = { sub: 'contract', filter: 'd30', q: '', row: 0, mode: 'kakao' };
+  var arState = { sub: 'prospect', filter: 'd30', q: '', row: 0, mode: 'kakao' };
 
   function arPad2(n){ return (n < 10 ? '0' : '') + n; }
   function arToday(){
@@ -7552,23 +7722,32 @@ html.nav-collapsed .nav-btn{display:inline-flex}
   }
 
   function arSwitchSub(sub){
-    arState.sub = sub === 'auto' ? 'auto' : 'contract';
-    $$('.ct-subtabs [data-ctsub]').forEach(function(b){
+    arState.sub = sub === 'auto' ? 'auto' : (sub === 'prospect' ? 'prospect' : 'contract');
+    $$('#view-contracts .ct-subtabs [data-ctsub]').forEach(function(b){
       var on = b.getAttribute('data-ctsub') === arState.sub;
       b.classList.toggle('on', on);
       b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
-    var ct = $('#ctPanel'), ar = $('#arPanel'), t = $('#ctSubTitle');
+    var ps = $('#psPanel'), ct = $('#ctPanel'), ar = $('#arPanel'), t = $('#ctSubTitle');
+    if(ps) ps.hidden = arState.sub !== 'prospect';
     if(ct) ct.hidden = arState.sub !== 'contract';
     if(ar) ar.hidden = arState.sub !== 'auto';
     if(t) t.textContent = arState.sub === 'auto'
       ? '‘자동차보험  정리’ 종합장 탭 실시간'
-      : 'AI BRIEF CRM 고객상담-V2 · 계약진행 시트 실시간';
+      : (arState.sub === 'prospect'
+        ? '가망고객 — 생각난 사람을 적어 두면 계약으로 이어집니다'
+        : 'AI BRIEF CRM 고객상담-V2 · 계약진행 시트 실시간');
+    if(arState.sub === 'prospect'){
+      renderProspects();
+      if(hasConn() && Date.now() - (live.lastPs || 0) > PS_STALE) syncProspects(true);
+    }
     if(arState.sub === 'auto'){
       arRender();
       if(hasConn() && Date.now() - live.lastAr > AR_STALE) arSync(true);
     }
   }
+  /* 가망고객·계약진행·자동차 만기 서브탭을 함께 바꿉니다 (v3.20.0) */
+  function ctSwitchSub(sub){ arSwitchSub(sub); }
 
   /* 안내문 작성 — 카톡(자세히) · 문자(짧게) */
   function arMsg(x, mode){
@@ -7697,7 +7876,7 @@ html.nav-collapsed .nav-btn{display:inline-flex}
     if(!tabs) return;
     tabs.addEventListener('click', function(e){
       var b = e.target.closest ? e.target.closest('[data-ctsub]') : null;
-      if(b) arSwitchSub(b.getAttribute('data-ctsub'));
+      if(b) ctSwitchSub(b.getAttribute('data-ctsub'));
     });
     var panel = $('#arPanel');
     panel.addEventListener('click', function(e){
@@ -7733,6 +7912,479 @@ html.nav-collapsed .nav-btn{display:inline-flex}
     var bk = $('#arBack');
     if(bk) bk.addEventListener('click', arCloseMsg);
   })();
+
+  /* =========================================================
+     12-b4. 🌟 가망고객 (v3.20.0 · AI BRIEF CRM 고객상담-V2 · 가망고객)
+     — ‘생각난 사람’을 한 줄 적어 두고, 연락이 닿으면 ➡️ 계약진행으로 넘깁니다.
+     — 저장은 모두 가망고객 시트를 거칩니다(공개 페이지에는 이름·연락처를 두지 않음).
+     ========================================================= */
+  var PS_STALE = 60000;
+  var PS_SOURCES = ['지인소개', '기존고객', '만기안내', '단톡방', 'SNS/당근', '직접메모', '틱틱'];
+  var PS_LEVELS = ['🔥상', '🌤️중', '❄️장기'];
+  var PS_STATUS = ['가망', '보류', '계약전환'];
+  var psState = { filter: 'all', level: 'all', q: '', mode: '', editing: '', expect: '', pickLevel: '🌤️중', ptypes: [], prodTouched: false, origProduct: '' };
+
+  /* 시트에 사람이 직접 적은 값도 받아 줍니다 — '상'·'🔥 상'·'중'·'장기' → 같은 배지 */
+  function psLevelKey(v){
+    var s = String(v == null ? '' : v);
+    if(!s) return '';
+    if(s.indexOf('장기') >= 0 || s.indexOf('❄') >= 0) return '❄️장기';
+    if(s.indexOf('상') >= 0 || s.indexOf('🔥') >= 0) return '🔥상';
+    if(s.indexOf('중') >= 0 || s.indexOf('🌤') >= 0) return '🌤️중';
+    return '';
+  }
+  function psLevelCls(k){ return k === '🔥상' ? 'hot' : (k === '🌤️중' ? 'mid' : (k === '❄️장기' ? 'cold' : '')); }
+  function psStatusKey(v){
+    var s = String(v == null ? '' : v);
+    if(s.indexOf('전환') >= 0) return '계약전환';
+    if(s.indexOf('보류') >= 0) return '보류';
+    return '가망';
+  }
+  function psNorm(it){
+    var o = it || {};
+    return {
+      row: Number(o.rowIndex || o.row || 0),
+      date: String(o.date || ''),
+      name: String(o.name || o.customer || ''),
+      source: String(o.source || ''),
+      product: String(o.product || ''),
+      level: String(o.level || ''),
+      status: String(o.status || '가망'),
+      memo: String(o.memo || ''),
+      convertedDate: String(o.convertedDate || ''),
+      ticktickId: String(o.ticktickId || '')
+    };
+  }
+  function psById(row){
+    var list = live.prospects || [];
+    for(var i = 0; i < list.length; i++){ if(String(list[i].row) === String(row)) return list[i]; }
+    return null;
+  }
+  function applyPsItem(raw){
+    var it = psNorm(raw);
+    if(!it.row) return;
+    if(!live.prospects) live.prospects = [];
+    for(var i = 0; i < live.prospects.length; i++){
+      if(String(live.prospects[i].row) === String(it.row)){ live.prospects[i] = it; return; }
+    }
+    live.prospects.unshift(it);
+  }
+  function psServerOld(){
+    var v = String(live.serverVersion || '');
+    return !!v && crmVerLess(v, '3.16');
+  }
+  function psOldHtml(){
+    return '<div class="crm-notice"><b>Apps Script를 v3.16으로 다시 배포해 주세요.</b>'
+      + ' 지금 서버는 ' + (live.serverVersion ? ('v' + esc(live.serverVersion)) : '구버전') + ' 이라 가망고객 기능이 없어요.'
+      + '<ol><li>script.google.com → 기존 프로젝트 열기</li>'
+      + '<li>Code.gs 전체를 새 <b>pickle_office_apps_script.txt</b>(v3.16)로 교체</li>'
+      + '<li>[저장] → [배포] → [배포 관리] → 수정 → 버전 <b>새 버전</b> → [배포]</li>'
+      + '<li>앱 ⚙️ 설정 → [연결 테스트] → <b>v3.16</b> 확인</li></ol></div>';
+  }
+
+  function psPass(p, useStatus, useLevel, useQ){
+    if(useStatus && psState.filter !== 'all' && psStatusKey(p.status) !== psState.filter) return false;
+    if(useLevel && psState.level !== 'all' && psLevelKey(p.level) !== psState.level) return false;
+    if(useQ){
+      var q = String(psState.q || '').trim();
+      if(q && !(matchScore([p.name, p.source, p.product, p.level, p.status, p.memo].join('\n'), q) > 0)) return false;
+    }
+    return true;
+  }
+  /* 상단 요약 — 전체 가망은 ‘아직 계약전환되지 않은’ 가망만 셉니다 */
+  function psCounts(){
+    var out = { total: 0, hot: 0, done: 0, all: 0 };
+    (live.prospects || []).forEach(function(p){
+      var st = psStatusKey(p.status);
+      out.all++;
+      if(st === '가망'){
+        out.total++;
+        if(psLevelKey(p.level) === '🔥상') out.hot++;
+      }
+      if(st === '계약전환') out.done++;
+    });
+    return out;
+  }
+  /* 상태 칩 숫자 — 지금 관심도·검색 조건 안에서 */
+  function psChipCounts(){
+    var out = { all: 0, '가망': 0, '보류': 0, '계약전환': 0 };
+    (live.prospects || []).forEach(function(p){
+      if(!psPass(p, false, true, true)) return;
+      out.all++;
+      var st = psStatusKey(p.status);
+      out[st] = (out[st] || 0) + 1;
+    });
+    return out;
+  }
+  /* 정렬 — 가망 → 보류 → 계약전환, 그 안에서 🔥상 먼저, 같으면 새 행(아래) 먼저 */
+  function psSorted(list){
+    var sOrder = { '가망': 0, '보류': 1, '계약전환': 2 };
+    var lOrder = { '🔥상': 0, '🌤️중': 1, '❄️장기': 2 };
+    return list.slice().sort(function(a, b){
+      var sa = sOrder[psStatusKey(a.status)] || 0, sb = sOrder[psStatusKey(b.status)] || 0;
+      if(sa !== sb) return sa - sb;
+      var la = lOrder[psLevelKey(a.level)], lb = lOrder[psLevelKey(b.level)];
+      la = la === undefined ? 3 : la; lb = lb === undefined ? 3 : lb;
+      if(la !== lb) return la - lb;
+      return Number(b.row || 0) - Number(a.row || 0);
+    });
+  }
+  function psShown(){
+    return psSorted((live.prospects || []).filter(function(p){ return psPass(p, true, true, true); }));
+  }
+
+  function psCard(p, q){
+    var lv = psLevelKey(p.level);
+    var st = psStatusKey(p.status);
+    var lvTxt = String(p.level || '').trim() || lv;
+    var cls = 'ps-card' + (st === '계약전환' ? ' conv' : (st === '보류' ? ' hold' : (lv === '🔥상' ? ' hot' : '')));
+    var meta = [];
+    if(p.source) meta.push('<span>유입 <b>' + highlight(p.source, q) + '</b></span>');
+    if(p.product) meta.push('<span>관심 <b>' + highlight(p.product, q) + '</b></span>');
+    var when = (p.date ? ('등록 ' + p.date) : '') + (p.convertedDate ? (' · 전환 ' + p.convertedDate) : '');
+    return '<article class="' + cls + '" data-ps-row="' + p.row + '">'
+      + '<div class="ps-top">'
+      +   '<span class="ps-name">' + highlight(p.name || '(이름 없음)', q) + '</span>'
+      +   (lvTxt ? '<span class="ps-lv ' + psLevelCls(lv) + '">' + esc(lvTxt) + '</span>' : '')
+      +   '<span class="ps-st ' + (st === '계약전환' ? 'conv' : (st === '보류' ? 'hold' : '')) + '">' + esc(st) + '</span>'
+      + '</div>'
+      + (meta.length ? '<div class="ps-meta">' + meta.join('') + '</div>' : '')
+      + (p.memo ? '<div class="ps-memo">' + highlight(p.memo, q) + '</div>' : '')
+      + '<div class="ps-foot">'
+      +   '<span class="ps-when">' + esc(when) + '</span>'
+      +   '<div class="ps-acts">'
+      +     '<button class="ps-ico" type="button" data-ps-edit="' + p.row + '" title="수정" aria-label="' + esc(p.name || '가망') + ' 수정">✏️</button>'
+      +     '<button class="ps-ico del" type="button" data-ps-del="' + p.row + '" title="삭제" aria-label="' + esc(p.name || '가망') + ' 삭제">🗑️</button>'
+      +     (st === '계약전환' ? '' : '<button class="ps-go" type="button" data-ps-go="' + p.row + '">➡️ 계약진행으로</button>')
+      +   '</div>'
+      + '</div></article>';
+  }
+
+  function psRenderLevelFilter(){
+    var sel = $('#psLevel');
+    if(sel && sel.value !== psState.level) sel.value = psState.level;
+    var wrap = $('#psLevelWrap');
+    if(wrap) wrap.classList.toggle('on', psState.level !== 'all');
+  }
+
+  function renderProspects(){
+    var host = $('#psBody');
+    if(!host) return;
+    psRenderLevelFilter();
+    var c = psCounts();
+    var gT = $('#psGTotal'), gH = $('#psGHot'), gD = $('#psGDone'), sub = $('#psSubCount');
+    if(gT) gT.textContent = String(c.total);
+    if(gH) gH.textContent = String(c.hot);
+    if(gD) gD.textContent = String(c.done);
+    if(sub) sub.textContent = String(c.total);
+    var cc = psChipCounts();
+    $$('#psChips button').forEach(function(b){
+      var k = b.getAttribute('data-psf');
+      b.classList.toggle('on', k === psState.filter);
+      var n = b.querySelector('b');
+      if(n) n.textContent = String(k === 'all' ? cc.all : (cc[k] || 0));
+    });
+    var cntEl = $('#psCount');
+    if(cntEl){
+      cntEl.textContent = !hasConn() ? ''
+        : (psServerOld() || live.psOld ? 'v3.16 재배포 필요'
+        : (live.psBusy ? '불러오는 중…'
+        : (live.psError ? '오류 · ' + live.psError
+        : (live.lastPs ? ('동기화 ' + hm(live.lastPs) + ' · ' + c.all + '명') : ''))));
+    }
+    if(!hasConn()){
+      host.innerHTML = '<div class="crm-lock"><div class="lk">🌟</div><h3>가망고객을 보려면 연동이 필요해요</h3>'
+        + '<p>설정에서 <b>Apps Script 웹앱 URL · 비밀번호</b>를 연결하면<br />‘AI BRIEF CRM 고객상담-V2’ 가망고객 시트를 그대로 읽어옵니다.</p>'
+        + '<button class="btn primary" type="button" data-act="go-conn">설정에서 연결하기 →</button></div>';
+      return;
+    }
+    if(psServerOld() || live.psOld){
+      host.innerHTML = psOldHtml();
+      return;
+    }
+    if(live.psConfigured === false){
+      host.innerHTML = '<div class="crm-notice"><b>CRM 시트 ID가 아직 비어 있어요.</b> Apps Script 설정의 <b>CRM_SHEET_ID</b>에 ‘AI BRIEF CRM 고객상담-V2’ 스프레드시트 ID를 넣고 새 버전(v3.16)으로 배포해 주세요.</div>';
+      return;
+    }
+    if(live.psBusy && !(live.prospects || []).length){
+      host.innerHTML = '<div class="crm-empty">가망고객을 불러오는 중…</div>';
+      return;
+    }
+    if(live.psError && !(live.prospects || []).length){
+      host.innerHTML = '<div class="crm-empty">가망고객을 불러오지 못했어요 · ' + esc(live.psError)
+        + '<br /><button class="btn small" type="button" data-act="ps-sync">다시 시도</button></div>';
+      return;
+    }
+    var shown = psShown();
+    if(!shown.length){
+      host.innerHTML = '<div class="crm-empty">'
+        + ((psState.q || psState.filter !== 'all' || psState.level !== 'all')
+          ? '조건에 맞는 가망고객이 없어요.<br />상태를 <b>전체</b>로, 관심도를 <b>관심도 전체</b>로 바꾸거나 다른 낱말로 찾아보세요.'
+          : '아직 적어 둔 가망고객이 없어요.<br />[＋ 가망 등록]으로 생각난 사람을 한 줄 적어 두세요.') 
+        + '</div>';
+      return;
+    }
+    var q = psState.q;
+    host.innerHTML = '<div class="ps-list">' + shown.map(function(p){ return psCard(p, q); }).join('') + '</div>';
+  }
+
+  function syncProspects(silent){
+    if(!hasConn()){ renderProspects(); return Promise.resolve(false); }
+    if(live.psBusy) return Promise.resolve(false);
+    live.psBusy = true;
+    if(!(live.prospects || []).length) renderProspects();
+    return apiCall('get_prospects').then(function(d){
+      live.prospects = (d.items || []).map(psNorm);
+      live.lastPs = Date.now();
+      live.psBusy = false;
+      live.psError = '';
+      live.psOld = false;
+      if(d && d.prospectConfigured !== undefined) live.psConfigured = d.prospectConfigured !== false;
+      markResult(true);
+      renderProspects();
+      if(searchState.open && searchState.q) runSearch();
+      return true;
+    }).catch(function(err){
+      live.psBusy = false;
+      live.psError = (err && err.message) || '가망고객을 불러오지 못했어요';
+      var code = err && err.code;
+      if(code === 'unknown_action') live.psOld = true;
+      if(code === 'crm_not_configured') live.psConfigured = false;
+      renderProspects();
+      if(!silent) toast('가망고객 · ' + live.psError);
+      return false;
+    });
+  }
+
+  /* ---------- 모달 ---------- */
+  function openPsModal(){ var m = $('#psModal'), b = $('#psBack'); if(m) m.classList.add('open'); if(b) b.classList.add('open'); }
+  function closePsModal(){ var m = $('#psModal'), b = $('#psBack'); if(m) m.classList.remove('open'); if(b) b.classList.remove('open'); }
+  function psRenderChips(){ var host = $('#psPtypes'); if(host) host.innerHTML = ctChipsHtml(psState.ptypes); }
+  function psProdJoin(){ var inp = $('#psProduct'); return ctProdJoin(psState.ptypes, inp ? inp.value : ''); }
+  function psProductSave(){
+    if(psState.mode === 'edit' && !psState.prodTouched) return psState.origProduct || '';
+    return psProdJoin();
+  }
+  function psProdFill(product){
+    var p = ctProdParse(product);
+    psState.ptypes = p.types.slice();
+    psState.origProduct = String(product == null ? '' : product);
+    psState.prodTouched = false;
+    var inp = $('#psProduct');
+    if(inp) inp.value = p.extra || '';
+    psRenderChips();
+  }
+  function psProdReset(){
+    psState.ptypes = [];
+    psState.origProduct = '';
+    psState.prodTouched = false;
+    var inp = $('#psProduct');
+    if(inp) inp.value = '';
+    psRenderChips();
+  }
+  function psSetLevel(k){
+    psState.pickLevel = k || '';
+    $$('#psLevelSeg button').forEach(function(b){
+      b.classList.toggle('on', b.getAttribute('data-psl') === psState.pickLevel);
+    });
+  }
+
+  function openPsAdd(){
+    if(!hasConn()){ switchTab('settings'); toast('먼저 설정에서 연동해 주세요'); return; }
+    if(psServerOld() || live.psOld){ toast('Apps Script를 v3.16으로 다시 배포해 주세요'); return; }
+    if(live.psConfigured === false){ toast('Apps Script의 CRM_SHEET_ID를 먼저 채워 주세요'); return; }
+    psState.mode = 'add';
+    psState.editing = '';
+    psState.expect = '';
+    $('#psModalTitle').textContent = '가망 등록';
+    $('#psModalMeta').textContent = '';
+    $('#psName').value = '';
+    $('#psSource').value = '직접메모';
+    psProdReset();
+    psSetLevel('🌤️중');
+    $('#psMemo').value = '';
+    $('#psStatus').value = '가망';
+    $('#psDate').value = dkey(new Date());
+    $('#psFormNote').textContent = '저장하면 ‘가망고객’ 시트 마지막 행에 바로 추가됩니다.';
+    var del = $('#psDelete');
+    if(del) del.hidden = true;
+    var btn = $('#psSave');
+    if(btn){ btn.disabled = false; btn.textContent = '등록'; }
+    openPsModal();
+    setTimeout(function(){ try{ $('#psName').focus(); }catch(e){} }, 60);
+  }
+
+  function openPsDetail(row){
+    var p = psById(row);
+    if(!p) return false;
+    psState.mode = 'edit';
+    psState.editing = String(row);
+    psState.expect = p.name;
+    $('#psModalTitle').textContent = '가망 상세 · 수정';
+    $('#psModalMeta').textContent = [p.name, psStatusKey(p.status)].filter(Boolean).join(' · ');
+    $('#psName').value = p.name;
+    $('#psSource').value = PS_SOURCES.indexOf(p.source) >= 0 ? p.source : (p.source || '직접메모');
+    psProdFill(p.product);
+    psSetLevel(psLevelKey(p.level) || p.level);
+    $('#psMemo').value = p.memo;
+    $('#psStatus').value = psStatusKey(p.status);
+    $('#psDate').value = p.date || '';
+    $('#psFormNote').textContent = '시트 ' + (p.row ? (p.row + '행') : '') + ' · 수정하면 시트에 바로 반영됩니다.';
+    var del = $('#psDelete');
+    if(del){ del.hidden = false; del.disabled = false; del.textContent = '삭제'; }
+    var btn = $('#psSave');
+    if(btn){ btn.disabled = false; btn.textContent = '저장'; }
+    openPsModal();
+    return true;
+  }
+
+  function savePsForm(e){
+    if(e && e.preventDefault) e.preventDefault();
+    var mode = psState.mode;
+    if(!mode){ closePsModal(); return; }
+    var name = String($('#psName').value || '').trim();
+    if(!name){ toast('이름을 적어 주세요'); try{ $('#psName').focus(); }catch(err){} return; }
+    var payload = {
+      name: name,
+      source: String($('#psSource').value || '').trim(),
+      product: String(psProductSave() || '').trim(),
+      level: psState.pickLevel || '',
+      status: String($('#psStatus').value || '가망').trim() || '가망',
+      memo: String($('#psMemo').value || '').trim(),
+      date: $('#psDate').value || ''
+    };
+    if(mode === 'edit'){
+      var cur = psById(psState.editing);
+      if(!cur){ toast('가망고객을 찾지 못했어요 · 새로고침 후 다시 시도해 주세요'); return; }
+      payload.rowIndex = cur.row;
+      payload.expectName = psState.expect;
+    }
+    var btn = $('#psSave');
+    var label = mode === 'add' ? '등록' : '저장';
+    if(btn){ btn.disabled = true; btn.textContent = mode === 'add' ? '등록 중…' : '저장 중…'; }
+    apiCall(mode === 'add' ? 'add_prospect' : 'update_prospect', payload).then(function(d){
+      if(btn){ btn.disabled = false; btn.textContent = label; }
+      closePsModal();
+      if(d && d.item) applyPsItem(d.item);
+      renderProspects();
+      syncProspects(true);
+      if(searchState.open && searchState.q) runSearch();
+      toast(mode === 'add' ? '가망고객을 적어 두었어요 · 시트에 반영됐어요' : '수정했어요 · 시트에 반영됐어요');
+    }).catch(function(err){
+      if(btn){ btn.disabled = false; btn.textContent = label; }
+      toast('저장하지 못했어요 · ' + ((err && err.message) || '연결을 확인해 주세요'));
+    });
+  }
+
+  function deletePsItem(row){
+    var p = psById(row);
+    if(!p){ toast('가망고객을 찾지 못했어요 · 새로고침 후 다시 시도해 주세요'); return; }
+    if(!confirm('‘' + (p.name || '이 가망고객') + '’ 행을 가망고객 시트에서 지웁니다.\n되돌릴 수 없어요. 계속할까요?')) return;
+    apiCall('delete_prospect', { rowIndex: p.row, expectName: p.name }).then(function(){
+      live.prospects = (live.prospects || []).filter(function(x){ return String(x.row) !== String(p.row); });
+      closePsModal();
+      renderProspects();
+      syncProspects(true);
+      toast('가망고객을 시트에서 삭제했어요');
+    }).catch(function(err){
+      toast('삭제하지 못했어요 · ' + ((err && err.message) || '연결을 확인해 주세요'));
+    });
+  }
+
+  /* ➡️ 계약진행으로 — 기존 계약 등록 모달을 이름·관심보종·메모로 채워 엽니다.
+     저장하면 promote_prospect 가 계약진행에 한 행 넣고 이 가망고객을 ‘계약전환’으로 바꿉니다. */
+  function psPromoteOpen(row){
+    var p = psById(row);
+    if(!p){ toast('가망고객을 찾지 못했어요 · 새로고침 후 다시 시도해 주세요'); return; }
+    openCtAdd();
+    if(!ctState.mode) return;              /* 연동·버전 문제로 열리지 않았으면 그대로 */
+    ctState.fromPs = { row: p.row, name: p.name };
+    $('#ctModalTitle').textContent = '계약진행으로 등록';
+    $('#ctModalMeta').textContent = (p.name || '') + ' · 가망고객에서 넘어옴';
+    $('#ctName').value = p.name;
+    ctProdFill(p.product);
+    $('#ctMemo').value = p.memo;
+    $('#ctStage').value = '상담중';
+    $('#ctFormNote').textContent = '저장하면 계약진행 시트에 행이 추가되고, 이 가망고객은 ‘계약전환’(전환일 오늘)으로 바뀝니다.';
+    setTimeout(function(){ try{ $('#ctInsurer').focus(); }catch(e){} }, 60);
+  }
+
+  function bindProspects(){
+    var chips = $('#psChips');
+    if(chips) chips.addEventListener('click', function(e){
+      var b = e.target.closest('[data-psf]');
+      if(!b) return;
+      psState.filter = b.getAttribute('data-psf');
+      renderProspects();
+    });
+    var lv = $('#psLevel');
+    if(lv) lv.addEventListener('change', function(){ psState.level = lv.value || 'all'; renderProspects(); });
+    var se = $('#psSearch');
+    if(se) se.addEventListener('input', function(){ psState.q = se.value || ''; renderProspects(); });
+    var rf = $('#psRefresh');
+    if(rf) rf.addEventListener('click', function(){
+      if(!hasConn()){ switchTab('settings'); toast('먼저 설정에서 연동해 주세요'); return; }
+      syncProspects(false).then(function(ok){ if(ok) toast('시트에서 새로 불러왔어요'); });
+    });
+    var add = $('#psAddBtn');
+    if(add) add.addEventListener('click', openPsAdd);
+    var body = $('#psBody');
+    if(body){
+      body.addEventListener('click', function(e){
+        var t = e.target;
+        var go = t.closest('[data-act]');
+        if(go){
+          var a = go.getAttribute('data-act');
+          if(a === 'go-conn') switchTab('settings');
+          else if(a === 'ps-sync') syncProspects(false);
+          return;
+        }
+        var ed = t.closest('[data-ps-edit]');
+        if(ed){ openPsDetail(ed.getAttribute('data-ps-edit')); return; }
+        var dl = t.closest('[data-ps-del]');
+        if(dl){ deletePsItem(dl.getAttribute('data-ps-del')); return; }
+        var pg = t.closest('[data-ps-go]');
+        if(pg){ psPromoteOpen(pg.getAttribute('data-ps-go')); return; }
+        var card = t.closest('[data-ps-row]');
+        if(card) openPsDetail(card.getAttribute('data-ps-row'));
+      });
+      body.addEventListener('keydown', function(e){
+        if(e.key !== 'Enter' && e.key !== ' ') return;
+        if(e.target.closest('button')) return;
+        var card = e.target.closest('[data-ps-row]');
+        if(!card) return;
+        e.preventDefault();
+        openPsDetail(card.getAttribute('data-ps-row'));
+      });
+    }
+    var close = $('#psClose'), cancel = $('#psCancel'), back = $('#psBack'), del = $('#psDelete'), form = $('#psForm');
+    if(close) close.addEventListener('click', closePsModal);
+    if(cancel) cancel.addEventListener('click', closePsModal);
+    if(back) back.addEventListener('click', closePsModal);
+    if(del) del.addEventListener('click', function(){ deletePsItem(psState.editing); });
+    if(form) form.addEventListener('submit', savePsForm);
+    var ptypes = $('#psPtypes');
+    if(ptypes) ptypes.addEventListener('click', function(e){
+      var b = e.target.closest('[data-ctp]');
+      if(!b) return;
+      e.preventDefault();
+      var t = b.getAttribute('data-ctp');
+      var i = psState.ptypes.indexOf(t);
+      if(i >= 0) psState.ptypes.splice(i, 1); else psState.ptypes.push(t);
+      psState.prodTouched = true;
+      psRenderChips();
+    });
+    var prodIn = $('#psProduct');
+    if(prodIn) prodIn.addEventListener('input', function(){ psState.prodTouched = true; });
+    var seg = $('#psLevelSeg');
+    if(seg) seg.addEventListener('click', function(e){
+      var b = e.target.closest('[data-psl]');
+      if(!b) return;
+      psSetLevel(b.getAttribute('data-psl'));
+    });
+    psRenderChips();
+    psSetLevel(psState.pickLevel);
+  }
 
   /* =========================================================
      12-b3. 📞 전화할 사람 (Pickle Desk 작업함 · 전화할사람 · v3.13)
@@ -11278,6 +11930,7 @@ function baAnalyze(raw){
       if(crmView && crmView.classList.contains('active') && Date.now() - (live.lastCrm || 0) > 120000) syncCrm(true);
       var ctView = $('#view-contracts');
       if(ctView && ctView.classList.contains('active') && Date.now() - (live.lastCt || 0) > 120000) syncContracts(true);
+      if(ctView && ctView.classList.contains('active') && Date.now() - (live.lastPs || 0) > 120000) syncProspects(true);
       var clView = $('#view-call');
       if(clView && clView.classList.contains('active') && Date.now() - (live.lastCl || 0) > 120000) syncCalls(true);
     }, TASK_STALE);
@@ -11302,7 +11955,7 @@ function baAnalyze(raw){
 
   /* 배포 자동 검증용 훅 (화면에는 아무 영향 없음 · 비밀 정보 없음) */
   window.__hennyTest = {
-    version: '3.18.0',
+    version: '3.20.0',
     /* v3.9.1 — 🧾 보험금 청구 탭 검증용 */
     claimFrame: function(){ return document.getElementById('claimFrame'); },
     claimHeight: function(){ var b = document.getElementById('claimFrame'); return b ? b.style.height : ''; },
@@ -11625,6 +12278,55 @@ function baAnalyze(raw){
 
   /* v3.8 — 📝 계약진행 검증 훅 (crm 훅 안에 정의해 두었으니 최상위로도 내보냅니다) */
   window.__hennyTest.contracts = window.__hennyTest.crm.contracts;
+
+  /* v3.20.0 — 🌟 가망고객 검증 훅 (실제 시트 없이 화면만 확인할 때) */
+  window.__hennyTest.prospects = {
+    render: renderProspects,
+    items: function(){
+      return (live.prospects || []).map(function(p){
+        return { row:p.row, name:p.name, source:p.source, product:p.product, level:p.level, status:p.status, memo:p.memo, date:p.date, convertedDate:p.convertedDate };
+      });
+    },
+    preview: function(items, opts){
+      opts = opts || {};
+      conn = { url:'https://preview.local/exec', passcode:'preview' };
+      live.on = true; live.error = ''; live.lastPs = Date.now();
+      live.serverVersion = opts.version === undefined ? '3.16' : String(opts.version || '');
+      live.psOld = !!(live.serverVersion && crmVerLess(live.serverVersion, '3.16'));
+      live.psConfigured = opts.prospectConfigured === undefined ? true : !!opts.prospectConfigured;
+      live.prospects = (items || []).map(psNorm);
+      live.psBusy = false; live.psError = opts.error || '';
+      renderProspects();
+      return live.prospects.length;
+    },
+    sub: function(s){ ctSwitchSub(s); return arState.sub; },
+    filter: function(f){ psState.filter = f || 'all'; renderProspects(); return psShown().length; },
+    level: function(k){ psState.level = k || 'all'; renderProspects(); return psShown().length; },
+    search: function(q){ psState.q = String(q || ''); renderProspects(); return psShown().length; },
+    counts: psCounts,
+    shown: function(){
+      return psShown().map(function(p){ return { row:p.row, name:p.name, status:psStatusKey(p.status), level:psLevelKey(p.level) }; });
+    },
+    gauge: function(){
+      return { total: ($('#psGTotal') || {}).textContent || '', hot: ($('#psGHot') || {}).textContent || '', done: ($('#psGDone') || {}).textContent || '' };
+    },
+    state: function(){ return { filter: psState.filter, level: psState.level, q: psState.q, mode: psState.mode, editing: psState.editing }; },
+    openAdd: openPsAdd,
+    openDetail: openPsDetail,
+    close: closePsModal,
+    save: function(){ savePsForm(); },
+    pickLevel: psSetLevel,
+    pickTypes: function(list){ psState.ptypes = (list || []).slice(); psState.prodTouched = true; psRenderChips(); return psState.ptypes.slice(); },
+    values: function(){
+      return { name: ($('#psName') || {}).value, source: ($('#psSource') || {}).value, product: psProductSave(), level: psState.pickLevel, status: ($('#psStatus') || {}).value, memo: ($('#psMemo') || {}).value, date: ($('#psDate') || {}).value };
+    },
+    setField: function(id, v){ var el = $('#' + id); if(el) el.value = String(v == null ? '' : v); return el ? el.value : null; },
+    modalOpen: function(){ var m = $('#psModal'); return !!(m && m.classList.contains('open')); },
+    promoteOpen: psPromoteOpen,
+    deleteItem: deletePsItem,
+    oldHtml: psOldHtml,
+    fakeApi: function(fn){ psFakeApi = (typeof fn === 'function') ? fn : null; return !!psFakeApi; }
+  };
 
   /* v3.13 — 📞 전화할 사람 검증 훅 (실제 시트 없이 화면만 확인할 때) */
   window.__hennyTest.calls = {
