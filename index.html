@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>JK's AI 오피스 v3.22.0</title>
+<title>JK's AI 오피스 v3.23.0</title>
 <meta name="description" content="프라임에셋 지사장 정진규 대표님의 AI 오피스 — 메인 대시보드(가망고객·청구 대기·자동차 만기·오늘 할 일·포스트잇), 통합 검색, 월·주·일 캘린더, 고객 CRM·계약진행·보장분석·전화할 사람·보험금 청구, 노션 업무 매뉴얼." />
 <meta name="theme-color" content="#F4F6FA" />
 <meta name="color-scheme" content="light" />
@@ -1479,13 +1479,12 @@ html.nav-collapsed .nav-btn{display:inline-flex}
 .dold{margin:0 0 8px;padding:7px 10px;border-radius:12px;background:#FEF3C7;border:1px solid #FCD34D;font-size:12px;color:#92400E;line-height:1.45}
 .dold b{color:#92400E}
 
-/* 지시 칸 — sticky */
+/* 지시 칸 — 상단 고정 영역 안 (v3.23.0: 모든 화면 공통) */
 .dcmd{
-  position:sticky;top:var(--top-h,96px);z-index:30;
-  margin:0 0 8px;padding:6px 8px 5px;
-  background:var(--bg);border:1px solid var(--line);border-radius:16px;
-  box-shadow:0 6px 18px rgba(15,23,42,.09);
-  backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);
+  position:relative;z-index:1;
+  margin:8px 0 0;padding:7px 9px 5px;
+  background:#FFFFFF;border:1px solid var(--line);border-radius:14px;
+  box-shadow:none;
 }
 .dcmd-form{display:flex;align-items:center;gap:6px}
 .dcmd-ico{font-size:15px;flex:0 0 auto;line-height:1}
@@ -1523,8 +1522,8 @@ html.nav-collapsed .nav-btn{display:inline-flex}
 .dcmd-recent .dr-s.done{background:#DCFCE7;color:#15803D}
 .dcmd-recent .dempty{font-size:11.5px;color:#94A3B8}
 
-/* 타일 3개 */
-.dtiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:7px;margin-bottom:8px}
+/* 타일 3개 — 위·아래 3열 세로선을 정확히 맞춘다 (v3.23.0) */
+.dtiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:8px}
 .dtile{
   display:flex;align-items:center;gap:8px;text-align:left;min-width:0;
   padding:9px 11px;border-radius:15px;border:1px solid var(--line);background:#FFFFFF;
@@ -1567,17 +1566,18 @@ html.nav-collapsed .nav-btn{display:inline-flex}
 .dc-d{font-size:11px;color:#B45309;font-variant-numeric:tabular-nums;text-align:right}
 
 /* 본문 3열 */
-.dgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,.94fr);gap:7px;align-items:start}
+.dgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,.94fr);gap:7px;align-items:stretch}
 .dcard{
   background:#FFFFFF;border:1px solid var(--line);border-radius:15px;
   padding:9px 10px 10px;box-shadow:var(--shadow);min-width:0;
+  display:flex;flex-direction:column;
 }
 .dcard header{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px}
 .dcard h3{font-size:13.5px;color:#1E293B}
 .dmeta{font-size:11px;color:#64748B;white-space:nowrap}
 .dlink{background:none;border:0;padding:0;color:var(--green-dark);font-size:11.5px;cursor:pointer;white-space:nowrap}
 
-.dlist{display:flex;flex-direction:column;gap:2px;max-height:230px;overflow-y:auto}
+.dlist{display:flex;flex-direction:column;gap:2px;max-height:230px;overflow-y:auto;flex:1 1 auto}
 .dlist li{display:flex;align-items:center;gap:5px;font-size:13px;line-height:1.62;color:#334155;min-width:0}
 .dl-ico{flex:0 0 auto;font-size:11.5px}
 .dl-t{flex:0 0 auto;font-size:11.5px;color:#64748B;font-variant-numeric:tabular-nums;min-width:28px}
@@ -1615,7 +1615,7 @@ html.nav-collapsed .nav-btn{display:inline-flex}
 .dh-go:hover{background:var(--green-soft)}
 
 /* 포스트잇 3장 */
-.dnotes{display:flex;flex-direction:column;gap:6px}
+.dnotes{display:flex;flex-direction:column;gap:6px;flex:1 1 auto}
 .dnote{
   border-radius:9px;padding:7px 8px 4px;display:flex;flex-direction:column;min-height:78px;position:relative;
   box-shadow:0 3px 9px rgba(15,23,42,.10);
@@ -2282,6 +2282,130 @@ main{padding:14px 16px 34px}
   .sidenav,.nav-btn,.sn-fold{display:none !important}
 }
 
+/* =========================================================
+   v3.23.0 — 전역 상단 고정(검색 + 지시) · 3열 세로선 · 오늘 할 일 치우기
+   · 포스트잇 동적 추가 · 넓은 보험금 청구 화면
+   ========================================================= */
+/* 상단: 넓은 화면에서는 검색과 지시를 한 줄에 나란히 (세로 여백 절약) */
+.hd-tools{display:grid;grid-template-columns:minmax(0,1fr);max-width:1120px;margin:0 auto;min-width:0}
+.hd-tools .search-box{margin:6px 0 0;min-width:0;max-width:none;width:auto;box-sizing:border-box}
+.hd-tools .search-box input{width:100%;min-width:0}
+.hd-tools .dcmd{min-width:0}
+.topbar-wrap .dcmd{margin:6px 0 0}
+@media(min-width:960px){
+  .hd-tools{grid-template-columns:300px minmax(0,1fr);gap:8px;align-items:start}
+  .hd-tools .search-box{margin-top:6px}
+  .hd-tools .dcmd{margin-top:6px}
+}
+.dcmd-form{display:flex;align-items:flex-start;gap:7px}
+.dcmd-ico{padding-top:7px}
+.dcmd-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:4px}
+.dcmd .dcmd-input{
+  display:block;width:100%;min-height:52px;max-height:140px;overflow-y:auto;resize:none;
+  border:0;background:transparent;font:inherit;font-size:14px;line-height:1.5;
+  color:var(--text);padding:6px 2px;outline:none;
+}
+.dcmd .dcmd-input::placeholder{color:var(--faint);font-size:12.5px}
+.dcmd-tools{display:flex;align-items:center;gap:7px;flex-wrap:nowrap}
+.dcmd-tools .dcmd-send{margin-left:auto}
+.dcmd-hint{font-size:10.5px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dcmd-hint .hint-short{display:none}
+.dcmd .mf-btn{
+  display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);background:#fff;
+  border-radius:8px;padding:3px 8px;font:inherit;font-size:11.5px;color:var(--text-2);
+  cursor:pointer;white-space:nowrap;
+}
+.dcmd .mf-btn:hover{border-color:#CBD5E1;background:#F8FAFC;color:var(--text)}
+.dcmd .mf-btn b{color:var(--green-dark);font-weight:700}
+.dcmd-chips{margin:0}
+.dcmd .mf-chip{padding:3px 5px;border-radius:8px}
+.dcmd .mf-chip img{width:26px;height:26px}
+.dcmd .mf-ico{width:26px;height:26px;font-size:12px}
+.dcmd-form.drop{box-shadow:0 0 0 3px rgba(22,163,74,.18);border-radius:12px}
+/* 대시보드 PDF 출력 버튼 — 캘린더 PDF 버튼과 같은 모양 */
+.dq{flex-wrap:wrap}
+.dq .dprint{margin-left:auto;flex:0 0 auto;display:inline-flex;align-items:center;gap:4px}
+@media(max-width:599px){
+  .dq .dprint{padding:5px 9px;font-size:11.5px}
+}
+/* 인쇄용 대시보드 문서 */
+.pr-doc .dash-date{font-size:12pt;font-weight:800;color:#0F172A;margin:0 0 2px}
+.pr-doc .dash-quote{margin:8px 0 12px;padding:8px 12px;border-left:3px solid #16A34A;background:#F8FAFC;font-size:10.5pt;color:#334155}
+.pr-doc .dash-quote small{display:block;margin-top:2px;font-size:8.5pt;color:#64748B}
+.pr-doc .dash-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 14px}
+.pr-doc .dash-stat{border:1px solid #CBD5E1;border-radius:8px;padding:8px 10px}
+.pr-doc .dash-stat .l{font-size:8.5pt;color:#475569;font-weight:600}
+.pr-doc .dash-stat .n{font-size:19pt;font-weight:800;line-height:1.15}
+.pr-doc .dash-stat .s{font-size:8.5pt;color:#475569}
+.pr-doc .dash-sec{margin:0 0 14px;break-inside:avoid}
+.pr-doc .dash-sec h2{font-size:11pt;font-weight:800;color:#0F172A;margin:0 0 5px;padding-bottom:3px;border-bottom:1px solid #94A3B8}
+.pr-doc .dash-empty{font-size:9.5pt;color:#64748B;padding:3px 0}
+.pr-doc .dash-notes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pr-doc .dash-note{border:1px solid #CBD5E1;border-radius:8px;padding:7px 9px;min-height:44px;font-size:9.5pt;line-height:1.45;white-space:pre-wrap;break-inside:avoid}
+.pr-doc .dash-note .at{display:block;margin-top:4px;font-size:7.5pt;color:#94A3B8}
+.pr-doc .dash-stages{font-size:9.5pt;color:#334155;margin-bottom:5px}
+.pr-doc .dash-hot{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pr-doc .dash-hot-i{border:1px solid #CBD5E1;border-radius:8px;padding:6px 9px;font-size:9.5pt;line-height:1.4}
+.pr-doc .dash-hot-i b{font-weight:700}
+.pr-doc .dash-hot-i span{color:#475569;font-size:8.5pt}
+@media print{
+  .pr-doc.dash{font-size:10pt}
+  .pr-doc.dash .dash-sec{page-break-inside:avoid}
+}
+@media(max-width:599px){
+  .dcmd .dcmd-input{min-height:46px;font-size:13.5px;padding:5px 2px}
+  .dcmd-hint{display:inline;font-size:10px}
+  .dcmd-hint .hint-full{display:none}
+  .dcmd-hint .hint-short{display:inline}
+  .dcmd .mf-btn{font-size:11px;padding:3px 7px}
+}
+
+/* 오늘 할 일 — 한 줄 치우기 */
+.dl-done{
+  flex:0 0 auto;border:1px solid var(--line);background:#fff;color:#94A3B8;border-radius:7px;
+  width:22px;height:22px;line-height:1;font-size:12px;cursor:pointer;
+  display:grid;place-items:center;padding:0;margin-left:2px;
+}
+.dl-done:hover,.dl-done:focus-visible{border-color:var(--green-line);color:var(--green-dark);background:var(--green-soft)}
+.dlist li.dl-out{opacity:.45;text-decoration:line-through}
+
+/* 포스트잇 — ＋ 추가 · 카드별 × */
+.dnotes-head{display:inline-flex;align-items:center;gap:8px}
+.dlink-add{color:var(--green-dark)}
+.dnote .dn-x[data-ndel]{color:rgba(15,23,42,.45)}
+.dnote-add{
+  width:100%;border:1px dashed var(--line);background:#F8FAFC;color:var(--muted-2);
+  border-radius:10px;padding:6px 8px;font:inherit;font-size:11.5px;font-weight:600;cursor:pointer;
+}
+.dnote-add:hover{border-color:var(--green-line);background:var(--green-soft);color:var(--green-dark)}
+
+/* 본문 3열 — 같은 세로선 · 같은 바닥 높이 */
+@media(min-width:1024px){
+  .dgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(min-width:1280px){
+  .dgrid{min-height:calc(100vh - 440px)}
+  .dgrid .dlist{max-height:none}
+  .dgrid .dnotes{justify-content:flex-start}
+}
+
+/* 보험금 청구 — iframe을 화면 끝까지 넓게 */
+#view-claim{max-width:none;margin:0}
+@media(min-width:760px){
+  #view-claim{max-width:none;margin:0 -6px}
+}
+#view-claim .claim-frame{height:calc(100vh - 330px);height:calc(100dvh - 330px);min-height:560px;border-radius:16px}
+@media(max-width:760px){
+  #view-claim .claim-frame{height:calc(100vh - 300px);height:calc(100dvh - 300px);min-height:460px}
+}
+@media print{
+  .hd-tools .dcmd{display:none !important}
+  html body .app{display:none !important}
+  html body #printArea{display:block !important}
+  html body .topbar-wrap{display:none !important}
+  html body .toast{display:none !important}
+}
+
 @media(prefers-reduced-motion:reduce){
   *{animation-duration:.001ms !important;transition-duration:.001ms !important}
 }
@@ -2370,7 +2494,7 @@ main{padding:14px 16px 34px}
       </div>
     </nav>
 
-    <div class="sn-foot"><b>v3.22.0</b> · 5묶음 13개 화면</div>
+    <div class="sn-foot"><b>v3.23.0</b> · 5묶음 13개 화면</div>
   </aside>
 
   <div class="shell">
@@ -2385,33 +2509,28 @@ main{padding:14px 16px 34px}
       <button class="lock-out" id="logoutBtn" type="button" aria-label="로그아웃 · 잠금 화면으로" title="로그아웃 · 비밀번호를 다시 넣어야 열려요" hidden><span aria-hidden="true">🔒</span><span class="lbl">로그아웃</span></button>
     </header>
 
-    <div class="search-box" role="search">
-      <span class="sb-ico" aria-hidden="true">🔍</span>
-      <input id="searchInput" type="search" placeholder="오피스 통합 검색 — 작업함 · 캘린더 · 고객 CRM · 매뉴얼 · 메모" aria-label="오피스 통합 검색" autocomplete="off" spellcheck="false" enterkeyhint="search" />
-      <kbd>Ctrl K</kbd>
-    </div>
-
-  </div>
-
-  <main>
-    <!-- ================= 🏠 대시보드 (v3.21.0 · 메인) ================= -->
-    <section class="view active" id="view-dashboard" data-view="home">
-      <!-- 오늘의 한마디 — 스크롤되면 위로 올라가고, 지시 칸만 따라붙습니다 -->
-      <div class="dq" id="dashQuote">
-        <span class="dq-mark" aria-hidden="true">“</span>
-        <p class="dq-text" id="dqText">오늘도 해보자.</p>
-        <span class="dq-who" id="dqWho"></span>
+    <div class="hd-tools">
+      <div class="search-box" role="search">
+        <span class="sb-ico" aria-hidden="true">🔍</span>
+        <input id="searchInput" type="search" placeholder="오피스 통합 검색 — 작업함 · 캘린더 · 고객 CRM · 매뉴얼 · 메모" aria-label="오피스 통합 검색" autocomplete="off" spellcheck="false" enterkeyhint="search" />
+        <kbd>Ctrl K</kbd>
       </div>
 
-      <div class="dold" id="dashOld" hidden></div>
-
-      <!-- 헤니에게 지시 — 방 선택 없음(sticky) -->
+      <!-- 헤니에게 지시 — 모든 메뉴 화면 상단에 항상 고정(v3.23.0) · Enter 전송 · Shift/Ctrl+Enter 줄바꿈 -->
       <div class="dcmd" id="dashCmd">
-        <form class="dcmd-form" id="cmdForm">
+        <form class="dcmd-form" id="cmdForm" data-att-zone="1">
           <span class="dcmd-ico" aria-hidden="true">🥒</span>
-          <input class="dcmd-input" id="cmdInput" type="text" maxlength="600" autocomplete="off"
-                 placeholder="헤니에게 지시 — 방은 알아서 고릅니다" aria-label="헤니에게 지시" enterkeyhint="send" />
-          <button class="dcmd-send" id="cmdSend" type="submit">전송</button>
+          <div class="dcmd-main">
+            <textarea class="dcmd-input" id="cmdInput" rows="2" maxlength="4000" autocomplete="off" spellcheck="false"
+                   placeholder="헤니에게 지시 — 방은 알아서 고릅니다" aria-label="헤니에게 지시" enterkeyhint="send"></textarea>
+            <ul class="mf-chips dcmd-chips" id="chips-cmdInput" data-att-in="cmdInput" hidden></ul>
+            <div class="dcmd-tools">
+              <input class="mf-file" type="file" id="file-cmdInput" accept="image/*,application/pdf,.pdf,.hwp,.hwpx,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip" multiple hidden />
+              <button type="button" class="mf-btn" data-attach="cmdInput" title="사진·PDF 첨부 (붙여넣기·끌어다 놓기도 됩니다)">📎 사진·PDF</button>
+              <span class="dcmd-hint"><span class="hint-full">Enter 전송 · Shift/Ctrl+Enter 줄바꿈</span><span class="hint-short">Enter 전송</span></span>
+              <button class="dcmd-send" id="cmdSend" type="submit">전송</button>
+            </div>
+          </div>
         </form>
         <div class="dcmd-row">
           <span class="dcmd-hit" id="cmdHit" hidden></span>
@@ -2425,8 +2544,24 @@ main{padding:14px 16px 34px}
           <ul class="dcmd-recent" id="cmdRecent"></ul>
         </div>
       </div>
+    </div>
 
-      <!-- 숫자 타일 3개 + 빠른 추가 -->
+  </div>
+
+  <main>
+    <!-- ================= 🏠 대시보드 (v3.21.0 · 메인) ================= -->
+    <section class="view active" id="view-dashboard" data-view="home">
+      <!-- 오늘의 한마디 + 오늘 대시보드 PDF 출력 -->
+      <div class="dq" id="dashQuote">
+        <span class="dq-mark" aria-hidden="true">“</span>
+        <p class="dq-text" id="dqText">오늘도 해보자.</p>
+        <span class="dq-who" id="dqWho"></span>
+        <button class="btn small dprint" type="button" id="dashPrint" title="오늘 할 일을 A4 한 장으로 인쇄·PDF 저장">🖨️ PDF 출력</button>
+      </div>
+
+      <div class="dold" id="dashOld" hidden></div>
+
+      <!-- 숫자 타일 3개 (v3.23.0 — 우측 빠른 버튼 묶음 제거, 위·아래 3열 세로선 일치) -->
       <div class="dtiles">
         <button class="dtile" type="button" data-dgo="prospect" title="가망고객 탭으로">
           <span class="dt-ico" aria-hidden="true">🌟</span>
@@ -2452,11 +2587,6 @@ main{padding:14px 16px 34px}
             <span class="dt-sub" id="dtArSub">가장 급한 –</span>
           </span>
         </button>
-        <div class="dquick">
-          <button class="dqb" type="button" data-dq="ps">＋ 가망</button>
-          <button class="dqb" type="button" data-dq="cal">＋ 일정</button>
-          <a class="dqb link" href="https://preceo.github.io/prime-incentive-calc/" target="_blank" rel="noopener noreferrer">🧮 시책</a>
-        </div>
       </div>
 
       <!-- 청구 대기 목록 (타일을 누르면 오피스 안에서 펼쳐짐) -->
@@ -2466,18 +2596,16 @@ main{padding:14px 16px 34px}
         <section class="dcard" id="dashToday">
           <header><h3>오늘 할 일</h3><span class="dmeta" id="dTodayMeta"></span></header>
           <ul class="dlist" id="dTodayList"></ul>
-          <button class="dtoggle" type="button" id="dOverdueBtn" hidden></button>
-          <ul class="dlist over" id="dOverdueList" hidden></ul>
         </section>
 
         <section class="dcard" id="dashDeal">
-          <header><h3>가망 · 계약</h3><button class="dlink" type="button" data-dgo="contract">전체 →</button></header>
+          <header><h3>가망 · 계약</h3><span class="dh-act"><button class="dlink dlink-add" type="button" data-dq="ps">＋ 가망</button><button class="dlink" type="button" data-dgo="contract">전체 →</button></span></header>
           <div class="dstages" id="dStages"></div>
           <ul class="dhot" id="dHotList"></ul>
         </section>
 
         <section class="dcard dnotes-card" id="dashNotes">
-          <header><h3>포스트잇</h3><span class="dmeta" id="dNotesMeta">자동 저장</span></header>
+          <header><h3>포스트잇</h3><span class="dnotes-head"><span class="dmeta" id="dNotesMeta">자동 저장</span><button class="dlink" type="button" id="dNoteAdd" hidden>＋ 추가</button></span></header>
           <div class="dnotes" id="dNotes"></div>
         </section>
       </div>
@@ -2532,8 +2660,8 @@ main{padding:14px 16px 34px}
       </div>
       <div class="crm-bar">
         <div class="crm-chips" id="crmChips" role="group" aria-label="상담 필터">
-          <button type="button" data-crmf="all" class="on">전체 <b>0</b></button>
-          <button type="button" data-crmf="open">진행중 <b>0</b></button>
+          <button type="button" data-crmf="todo" class="on">할 일 남은 고객 <b>0</b></button>
+          <button type="button" data-crmf="all">전체 기록 <b>0</b></button>
           <button type="button" data-crmf="done">완료 <b>0</b></button>
         </div>
         <label class="crm-search">
@@ -2547,7 +2675,7 @@ main{padding:14px 16px 34px}
         </div>
       </div>
       <div id="crmBody"></div>
-      <p class="cal-foot">상담기록 시트와 그대로 연동돼요 · 카드를 누르면 수정, 체크박스는 시트에 바로 반영됩니다</p>
+      <p class="cal-foot">상담기록 시트와 그대로 연동돼요 · 기본은 <b>할 일이 남은 고객</b>만 보이고, 카드를 누르면 수정, 체크박스는 시트에 바로 반영됩니다</p>
     </section>
 
     <!-- ================= 📞 전화할 사람 (v3.13) ================= -->
@@ -2956,7 +3084,7 @@ main{padding:14px 16px 34px}
       </div>
 
       <div class="about">
-        JK's AI 오피스 · v3.22.0<br />
+        JK's AI 오피스 · v3.23.0<br />
         <a href="https://github.com/preceo/pickle-ai-office" target="_blank" rel="noopener">github.com/preceo/pickle-ai-office</a>
       </div>
     </section>
@@ -4911,7 +5039,7 @@ main{padding:14px 16px 34px}
   function bindMemoKeyboard(){
     document.addEventListener('keydown', function(e){
       var el = e.target;
-      if(!el || !MEMO_INPUT_IDS[el.id]) return;
+      if(!el || !MEMO_INPUT_IDS[el.id]) return;     /* 지시칸(cmdInput)은 bindCmdKeys 가 직접 처리 */
       if(e.isComposing || e.keyCode === 229) return;
       if(e.key !== 'Enter' && e.keyCode !== 13) return;
       if(e.ctrlKey || e.metaKey || e.shiftKey){
@@ -5381,7 +5509,7 @@ main{padding:14px 16px 34px}
     }, true);
     document.addEventListener('paste', function(e){
       var el = e.target;
-      if(!el || !MEMO_INPUT_IDS[el.id]) return;
+      if(!el || (!MEMO_INPUT_IDS[el.id] && el.id !== 'cmdInput')) return;
       var dt = e.clipboardData;
       if(!dt) return;
       var files = [];
@@ -5401,17 +5529,17 @@ main{padding:14px 16px 34px}
       attAddFiles(el.id, files);
     }, true);
     document.addEventListener('dragover', function(e){
-      var form = e.target && e.target.closest ? e.target.closest('.memo-form') : null;
+      var form = e.target && e.target.closest ? e.target.closest('.memo-form, .dcmd-form') : null;
       if(!form) return;
       e.preventDefault();
       form.classList.add('drop');
     });
     document.addEventListener('dragleave', function(e){
-      var form = e.target && e.target.closest ? e.target.closest('.memo-form') : null;
+      var form = e.target && e.target.closest ? e.target.closest('.memo-form, .dcmd-form') : null;
       if(form) form.classList.remove('drop');
     });
     document.addEventListener('drop', function(e){
-      var form = e.target && e.target.closest ? e.target.closest('.memo-form') : null;
+      var form = e.target && e.target.closest ? e.target.closest('.memo-form, .dcmd-form') : null;
       if(!form) return;
       e.preventDefault();
       form.classList.remove('drop');
@@ -6877,7 +7005,7 @@ main{padding:14px 16px 34px}
     if(!total) rows = '<tr class="pr-empty"><td colspan="5">이 기간에는 등록된 일정이 없습니다.</td></tr>';
     var html = '<div class="pr-doc">'
       + '<div class="pr-top"><h1>일정표</h1><span class="pr-sub">' + esc(title) + '</span></div>'
-      + '<div class="pr-meta">출력 ' + nowLabel().full + ' · 총 ' + total + '건 · JK\'s AI 오피스 v3.17.1</div>'
+      + '<div class="pr-meta">출력 ' + nowLabel().full + ' · 총 ' + total + '건 · JK\'s AI 오피스 v3.23.0</div>'
       + '<table class="pr-table"><thead><tr><th>날짜</th><th>시간</th><th>일정</th><th>장소</th><th>캘린더</th></tr></thead><tbody>' + rows + '</tbody></table>'
       + '<div class="pr-foot"><span>프라임에셋 · 센텀마크 양양 관리단</span><span>JK\'s AI 오피스</span></div>'
       + '</div>';
@@ -6894,7 +7022,7 @@ main{padding:14px 16px 34px}
     normal: { label: '보통', cls: 'normal' },
     low:    { label: '낮음', cls: 'low' }
   };
-  var crmState = { filter: 'all', q: '', mode: '', editing: '' };
+  var crmState = { filter: 'todo', q: '', mode: '', editing: '' };
 
   function normPriority(v){
     var s = String(v || '').trim().toLowerCase();
@@ -6949,14 +7077,55 @@ main{padding:14px 16px 34px}
     live.crm.unshift(it);
   }
   function crmCounts(){
-    var all = (live.crm || []).length, done = 0;
-    (live.crm || []).forEach(function(c){ if(c.done) done++; });
-    return { all: all, done: done, open: all - done };
+    var all = (live.crm || []).length, done = 0, todo = 0;
+    (live.crm || []).forEach(function(c){
+      if(c.done){ done++; return; }
+      if(crmHasFollowUp(c)) todo++;
+    });
+    return { all: all, done: done, todo: todo, open: all - done };
+  }
+  /* v3.23.0 — 기본 목록에는 '지금 해야 할 일'이 남은 고객만.
+     계약 진행 중 · 청구 대기/진행 · 미완료 할 일(해야할일·마감일)이 있는 상담록. */
+  function crmSameName(a, b){
+    var x = String(a || '').replace(/\s+/g, '').trim();
+    var y = String(b || '').replace(/\s+/g, '').trim();
+    return !!x && x === y;
+  }
+  function crmOpenContract(name){
+    if(!name) return false;
+    var list = live.contracts || [];
+    for(var i = 0; i < list.length; i++){
+      var c = list[i];
+      if(!crmSameName(c.customer, name)) continue;
+      var st = String(c.stage || '').trim();
+      if(st && st !== '계약완료' && st !== '보류·취소') return true;
+    }
+    return false;
+  }
+  function crmOpenClaim(name){
+    if(!name) return false;
+    var cl = (dashState.data || {}).claims;
+    if(!cl || !cl.ok || !cl.items) return false;
+    for(var i = 0; i < cl.items.length; i++){
+      if(crmSameName(cl.items[i].name, name)) return true;
+    }
+    return false;
+  }
+  function crmHasFollowUp(c){
+    if(!c || c.done) return false;
+    if(String(c.todo || '').trim()) return true;
+    if(String(c.dueDate || '').trim()) return true;
+    var st = String(c.status || '').trim();
+    if(st === 'pending' || st === '대기') return true;
+    if(crmOpenContract(c.customer)) return true;
+    if(crmOpenClaim(c.customer)) return true;
+    return false;
   }
   function crmFiltered(){
     var q = String(crmState.q || '').trim();
     return (live.crm || []).filter(function(c){
       if(crmState.filter === 'open' && c.done) return false;
+      if(crmState.filter === 'todo' && !crmHasFollowUp(c)) return false;
       if(crmState.filter === 'done' && !c.done) return false;
       if(!q) return true;
       return matchScore([c.customer, c.summary, c.todo, c.keywords, c.category].join('\n'), q) > 0;
@@ -7030,7 +7199,7 @@ main{padding:14px 16px 34px}
       var k = b.getAttribute('data-crmf');
       b.classList.toggle('on', k === crmState.filter);
       var n = b.querySelector('b');
-      if(n) n.textContent = String(k === 'all' ? cnt.all : (k === 'done' ? cnt.done : cnt.open));
+      if(n) n.textContent = String(k === 'all' ? cnt.all : (k === 'done' ? cnt.done : (k === 'todo' ? cnt.todo : cnt.open)));
     });
     var countEl = $('#crmCount');
     if(countEl){
@@ -7066,9 +7235,11 @@ main{padding:14px 16px 34px}
     var list = crmFiltered();
     if(!list.length){
       host.innerHTML = '<div class="crm-empty">'
-        + ((crmState.q || crmState.filter !== 'all')
-          ? '조건에 맞는 상담이 없어요.<br />필터를 <b>전체</b>로 바꾸거나 다른 낱말로 찾아보세요.'
-          : '아직 등록된 상담이 없어요.<br />[＋ 상담 등록]으로 첫 상담을 적어 보세요.')
+        + ((crmState.q || (crmState.filter !== 'all' && crmState.filter !== 'todo'))
+          ? '조건에 맞는 상담이 없어요.<br />필터를 <b>전체 기록</b>으로 바꾸거나 다른 낱말로 찾아보세요.'
+          : (crmState.filter === 'todo'
+            ? '지금 할 일이 남은 상담이 없어요.<br /><b>전체 기록</b>을 누르면 지난 상담도 모두 보입니다.'
+            : '아직 등록된 상담이 없어요.<br />[＋ 상담 등록]으로 첫 상담을 적어 보세요.'))
         + '</div>';
       return;
     }
@@ -12866,7 +13037,36 @@ function baAnalyze(raw){
     if(arTile) arTile.className = 'dtile' + (ar.ok ? (ar.urgent && Number(ar.urgent.dday) <= 7 ? ' warn' : '') : ' off');
   }
 
-  /* ---------- 오늘 할 일 ---------- */
+  /* ---------- 오늘 할 일 ----------
+     v3.23.0 — 오늘(KST) 날짜 건만 보여 주고, 각 줄의 ✓는 이 화면에서만 치웁니다.
+     틱틱(TickTick)으로는 완료·삭제를 절대 보내지 않습니다(단방향).
+     치운 목록은 브라우저에 날짜별로 저장되고, 날이 바뀌면 자동으로 비워집니다. */
+  var DASH_HIDE_KEY = 'henny-office-dash-hide.v1';
+  function dashHiddenSet(){
+    var today = dkey(new Date());
+    var ls = null;
+    try{ ls = JSON.parse(localStorage.getItem(DASH_HIDE_KEY) || 'null'); }catch(e){ ls = null; }
+    if(!ls || ls.date !== today || !(ls.keys instanceof Array)) return {};
+    var o = {};
+    ls.keys.forEach(function(k){ if(k) o[String(k)] = 1; });
+    return o;
+  }
+  function dashHideSave(set){
+    var keys = [];
+    for(var k in set){ if(Object.prototype.hasOwnProperty.call(set, k)) keys.push(k); }
+    try{ localStorage.setItem(DASH_HIDE_KEY, JSON.stringify({ date: dkey(new Date()), keys: keys })); }catch(e){}
+  }
+  function dashHideRow(key){
+    if(!key) return;
+    var set = dashHiddenSet();
+    set[key] = 1;
+    dashHideSave(set);
+    renderDashDay();
+  }
+  function dashUnhideAll(){
+    try{ localStorage.removeItem(DASH_HIDE_KEY); }catch(e){}
+    renderDashDay();
+  }
   function renderDashDay(){
     var d = dashState.data || {};
     var day = d.day || {};
@@ -12883,12 +13083,12 @@ function baAnalyze(raw){
     });
 
     var tt = day.ticktick || {};
-    var overdue = (tt.items || []).filter(function(x){ return Number(x.dday) < 0; });
     var dueToday = (tt.items || []).filter(function(x){ return Number(x.dday) === 0; });
 
     var rows = [];
     evs.forEach(function(ev){
       rows.push({
+        kind: 'event',
         ico: ev.allDay ? '📌' : '🕘',
         tm: ev.allDay ? '종일' : dashHHMM(ev.startMs),
         text: ev.title,
@@ -12896,14 +13096,23 @@ function baAnalyze(raw){
       });
     });
     dueToday.forEach(function(x){
-      rows.push({ ico: '✅', tm: '마감', text: x.title, team: false });
+      rows.push({ kind: 'tick', ico: '✅', tm: '마감', text: x.title, team: false });
+    });
+
+    var hidden = dashHiddenSet();
+    var hiddenCount = 0;
+    rows = rows.filter(function(r){
+      r.key = r.kind + '|' + r.tm + '|' + String(r.text || '');
+      if(hidden[r.key]){ hiddenCount++; return false; }
+      return true;
     });
 
     if(!rows.length){
       host.innerHTML = '<li class="dempty">'
-        + (!hasConn() ? '연동하면 오늘 일정과 틱틱 마감이 보여요.'
-          : (dashServerOld() || dashState.old ? 'Apps Script를 v3.17로 재배포하면 채워져요.'
-            : '오늘 일정과 마감이 없어요.')) + '</li>';
+        + (hiddenCount ? '오늘 할 일을 모두 치웠아요. 아래 <b>되돌리기</b>로 다시 볼 수 있어요.'
+          : (!hasConn() ? '연동하면 오늘 일정과 틱틱 마감이 보여요.'
+          : (dashServerOld() || dashState.old ? 'Apps Script를 v3.18로 재배포하면 채워져요.'
+            : '오늘 일정과 마감이 없어요.'))) + '</li>';
     } else {
       var CAP = 8;
       host.innerHTML = rows.slice(0, CAP).map(function(r){
@@ -12912,9 +13121,14 @@ function baAnalyze(raw){
           + '<span class="dl-t">' + esc(r.tm) + '</span>'
           + '<span class="dl-x' + (r.team ? ' team' : '') + '">' + esc(r.text) + '</span>'
           + (r.team ? '<span class="dl-tag">팀</span>' : '')
+          + '<button class="dl-done" type="button" data-dnow="' + attrEsc(r.key) + '"'
+          + ' title="오늘 목록에서 치우기 · 틱틱은 그대로 둡니다" aria-label="' + esc(String(r.text || '')) + ' 치우기">✓</button>'
           + '</li>';
       }).join('') + (rows.length > CAP
-        ? '<li class="dempty">외 ' + (rows.length - CAP) + '건 — 캘린더·틱틱에서 보기</li>' : '');
+        ? '<li class="dempty">외 ' + (rows.length - CAP) + '건 — 캘린더·틱틱에서 보기</li>' : '')
+        + (hiddenCount
+          ? '<li class="dempty"><button class="dlink" type="button" data-dunhide="1">치운 항목 ' + hiddenCount + '개 되돌리기</button></li>'
+          : '');
     }
 
     if(meta){
@@ -12922,28 +13136,8 @@ function baAnalyze(raw){
       if(hasConn()) bits.push('일정 ' + evs.length);
       if(tt.ok) bits.push('틱틱 ' + ((tt.items || []).length));
       else if(hasConn() && tt.error && tt.error !== 'no_token') bits.push('틱틱 못 읽음');
+      if(hiddenCount) bits.push('치움 ' + hiddenCount);
       meta.textContent = bits.join(' · ');
-    }
-
-    var btn = $('#dOverdueBtn'), list = $('#dOverdueList');
-    if(btn && list){
-      if(overdue.length){
-        btn.hidden = false;
-        btn.innerHTML = '밀린 것 <b>' + overdue.length + '</b>건 ' + (dashState.over ? '▼' : '▶');
-        btn.setAttribute('aria-expanded', dashState.over ? 'true' : 'false');
-        list.innerHTML = overdue.map(function(x){
-          return '<li>'
-            + '<span class="dl-ico" aria-hidden="true">⏰</span>'
-            + '<span class="dl-late">D+' + Math.abs(Number(x.dday)) + '</span>'
-            + '<span class="dl-x">' + esc(x.title) + '</span>'
-            + '</li>';
-        }).join('');
-        list.hidden = !dashState.over;
-      } else {
-        btn.hidden = true;
-        list.hidden = true;
-        list.innerHTML = '';
-      }
     }
   }
 
@@ -13015,20 +13209,31 @@ function baAnalyze(raw){
     box.innerHTML = html;
   }
 
-  /* ---------- 포스트잇 3장 ---------- */
+  /* ---------- 포스트잇 (기본 3장 + ＋ 추가로 원하는 만큼, v3.23.0) ---------- */
+  var DASH_NOTE_MIN = 3, DASH_NOTE_MAX = 12;
+  function normNotes(list){
+    var out = [];
+    (list || []).forEach(function(n, i){
+      out.push({ slot: i + 1, text: String((n && n.text) || ''), at: String((n && n.at) || '') });
+    });
+    while(out.length < DASH_NOTE_MIN) out.push({ slot: out.length + 1, text: '', at: '' });
+    return out;
+  }
+  function dashNoteServerOk(){
+    var v = String(live.serverVersion || '');
+    return !v || !crmVerLess(v, '3.18');
+  }
   function dashNotesData(){
-    if(dashState.notes && dashState.notes.length === 3) return dashState.notes;
+    if(dashState.notes && dashState.notes.length >= DASH_NOTE_MIN) return dashState.notes;
     var d = dashState.data || {};
     var n = d.notes;
-    if(n && n.ok && n.items && n.items.length === 3){
-      dashState.notes = n.items;
+    if(n && n.ok && n.items && n.items.length >= DASH_NOTE_MIN){
+      dashState.notes = normNotes(n.items);
       return dashState.notes;
     }
     var ls = null;
     try{ ls = JSON.parse(localStorage.getItem(DASH_NOTE_KEY) || 'null'); }catch(e){ ls = null; }
-    dashState.notes = (ls && ls.length === 3) ? ls : [
-      { slot: 1, text: '', at: '' }, { slot: 2, text: '', at: '' }, { slot: 3, text: '', at: '' }
-    ];
+    dashState.notes = (ls && ls.length >= DASH_NOTE_MIN) ? normNotes(ls) : normNotes([]);
     return dashState.notes;
   }
   function dashNoteAt(n){
@@ -13036,31 +13241,40 @@ function baAnalyze(raw){
     if(!s) return '';
     return s.length > 10 ? ('저장 ' + s.slice(5, 16)) : ('저장 ' + s);
   }
+  function dashNotesDirty(){
+    for(var k in dashState.dirty){ if(dashState.dirty[k]) return true; }
+    return false;
+  }
   function renderDashNotes(force){
     var host = $('#dNotes');
     if(!host) return;
     /* 쓰는 중인 포스트잇을 새로고침이 덮어쓰지 않게 */
     var ae = document.activeElement;
     if(!force && ae && ae.getAttribute && ae.getAttribute('data-nslot') && host.contains(ae)) return;
-    if(!force && (dashState.dirty[1] || dashState.dirty[2] || dashState.dirty[3])) return;
+    if(!force && dashNotesDirty()) return;
     var notes = dashNotesData();
     var colors = ['c1', 'c2', 'c3'];
     host.innerHTML = notes.map(function(n, i){
       var slot = i + 1;
-      return '<div class="dnote ' + colors[i % 3] + '">'
+      var extra = i >= DASH_NOTE_MIN;
+      return '<div class="dnote ' + colors[i % 3] + '" data-note="' + slot + '">'
         + '<textarea data-nslot="' + slot + '" rows="2" maxlength="200" aria-label="포스트잇 ' + slot
-        + '" placeholder="' + (slot === 1 ? '기억할 것' : '') + '">' + esc(n.text || '') + '</textarea>'
+        + '" placeholder="' + (slot === 1 ? '기억할 것' : (extra ? '메모 ' + slot : '')) + '">' + esc(n.text || '') + '</textarea>'
         + '<div class="dn-foot"><span class="dn-at">' + esc(dashNoteAt(n)) + '</span>'
-        + '<button class="dn-x" type="button" data-nclear="' + slot + '" aria-label="포스트잇 ' + slot + ' 지우기" title="지우기">×</button></div>'
-        + '</div>';
+        + (extra
+          ? '<button class="dn-x" type="button" data-ndel="' + slot + '" aria-label="포스트잇 ' + slot + ' 삭제" title="이 포스트잇 빼기">×</button>'
+          : '<button class="dn-x" type="button" data-nclear="' + slot + '" aria-label="포스트잇 ' + slot + ' 지우기" title="지우기">×</button>')
+        + '</div></div>';
     }).join('');
+    var addBtn = $('#dNoteAdd');
+    if(addBtn) addBtn.hidden = !(notes.length < DASH_NOTE_MAX && (!hasConn() || dashNoteServerOk()));
   }
   function dashNoteSave(slot, text){
     var notes = dashNotesData();
     var val = String(text == null ? '' : text).slice(0, 200);
-    var el = $('#dNotes .dnote:nth-child(' + slot + ') .dn-at');
+    var el = $('#dNotes .dnote[data-note="' + slot + '"] .dn-at');
     if(!hasConn()){
-      notes[slot - 1] = { slot: slot, text: val, at: val ? nowLabel().full : '' };
+      if(notes[slot - 1]) notes[slot - 1] = { slot: slot, text: val, at: val ? nowLabel().full : '' };
       try{ localStorage.setItem(DASH_NOTE_KEY, JSON.stringify(notes)); }catch(e){}
       if(el) el.textContent = val ? ('저장 ' + nowLabel().time) : '';
       return;
@@ -13070,8 +13284,10 @@ function baAnalyze(raw){
     apiCall('save_note', { slot: slot, text: val }).then(function(d){
       dashState.dirty[slot] = false;
       dashState.saving[slot] = false;
-      notes[slot - 1] = { slot: slot, text: (d && d.text !== undefined ? d.text : val), at: (d && d.at) || '' };
+      if(notes[slot - 1]) notes[slot - 1] = { slot: slot, text: (d && d.text !== undefined ? d.text : val), at: (d && d.at) || '' };
       if(el) el.textContent = val ? dashNoteAt(notes[slot - 1]) : '';
+      var nm = $('#dNotesMeta');
+      if(nm) nm.textContent = dashNotesDirty() ? '저장 중…' : '자동 저장';
     }).catch(function(err){
       dashState.saving[slot] = false;
       dashState.dirty[slot] = false;
@@ -13082,9 +13298,50 @@ function baAnalyze(raw){
   function dashNoteInput(slot, text){
     var notes = dashNotesData();
     dashState.dirty[slot] = true;
-    notes[slot - 1] = { slot: slot, text: text, at: notes[slot - 1] && notes[slot - 1].at };
+    if(notes[slot - 1]) notes[slot - 1] = { slot: slot, text: text, at: notes[slot - 1].at };
     clearTimeout(dashNoteTimers[slot]);
     dashNoteTimers[slot] = setTimeout(function(){ dashNoteSave(slot, text); }, 700);
+  }
+  /* 장수(추가·삭제)가 바뀔 때 한 번에 저장 — v3.18 save_notes */
+  function dashNotesSaveAll(){
+    var notes = dashNotesData();
+    var texts = notes.map(function(n){ return String(n.text || '').slice(0, 200); });
+    if(!hasConn()){
+      try{ localStorage.setItem(DASH_NOTE_KEY, JSON.stringify(notes)); }catch(e){}
+      return;
+    }
+    dashState.notesBusy = true;
+    apiCall('save_notes', { texts: texts }).then(function(d){
+      dashState.notesBusy = false;
+      if(d && d.ok && d.items) dashState.notes = normNotes(d.items);
+      renderDashNotes(true);
+      var nm = $('#dNotesMeta');
+      if(nm) nm.textContent = '자동 저장';
+    }).catch(function(err){
+      dashState.notesBusy = false;
+      toast('포스트잇 장수를 바꾸지 못했어요 · ' + ((err && err.message) || 'Apps Script v3.18 확인'));
+      renderDashNotes(true);
+    });
+  }
+  function dashNoteAdd(){
+    var notes = dashNotesData();
+    if(notes.length >= DASH_NOTE_MAX){ toast('포스트잇은 최대 ' + DASH_NOTE_MAX + '장까지예요'); return; }
+    notes.push({ slot: notes.length + 1, text: '', at: '' });
+    dashState.notes = notes;
+    renderDashNotes(true);
+    var ta = $('#dNotes .dnote[data-note="' + notes.length + '"] textarea');
+    if(ta) try{ ta.focus(); }catch(e){}
+    dashNotesSaveAll();
+    toast('포스트잇 ' + notes.length + '장째를 더했어요', 1800);
+  }
+  function dashNoteRemove(idx){
+    var notes = dashNotesData();
+    if(idx < DASH_NOTE_MIN || notes.length <= DASH_NOTE_MIN) return;
+    notes.splice(idx - 1, 1);
+    for(var i = 0; i < notes.length; i++) notes[i] = { slot: i + 1, text: notes[i].text, at: notes[i].at };
+    dashState.notes = notes;
+    renderDashNotes(true);
+    dashNotesSaveAll();
   }
 
   /* ---------- 최근 지시 ---------- */
@@ -13099,7 +13356,7 @@ function baAnalyze(raw){
     var list = d.instructions || [];
     if(!list.length){
       host.innerHTML = '<li class="dempty">'
-        + (dashServerOld() || dashState.old ? 'v3.17 재배포 후 표시' : '최근 지시 없음') + '</li>';
+        + (dashServerOld() || dashState.old ? 'v3.18 재배포 후 표시' : '최근 지시 없음') + '</li>';
       return;
     }
     host.innerHTML = list.slice(0, 3).map(function(x){
@@ -13135,7 +13392,7 @@ function baAnalyze(raw){
         oldEl.innerHTML = '설정에서 <b>실시간 연동</b>을 켜면 가망·청구·자동차만기·오늘 할 일이 여기에 채워집니다.';
       } else if(old){
         oldEl.hidden = false;
-        oldEl.innerHTML = '<b>Apps Script v3.17로 다시 배포해 주세요.</b> 지금 서버는 v'
+        oldEl.innerHTML = '<b>Apps Script v3.18로 다시 배포해 주세요.</b> 지금 서버는 v'
           + esc(live.serverVersion || '구버전') + ' 이라 대시보드 숫자가 비어 보입니다.';
       } else if(dashState.error){
         oldEl.hidden = false;
@@ -13146,7 +13403,7 @@ function baAnalyze(raw){
       }
     }
     var nm = $('#dNotesMeta');
-    if(nm) nm.textContent = dashState.saving[1] || dashState.saving[2] || dashState.saving[3] ? '저장 중…' : '자동 저장';
+    if(nm) nm.textContent = (dashState.notesBusy || dashNotesDirty()) ? '저장 중…' : '자동 저장';
   }
 
   function syncDashboard(silent, fresh){
@@ -13164,7 +13421,7 @@ function baAnalyze(raw){
       dashState.last = Date.now();
       dashState.error = '';
       dashState.old = false;
-      dashState.notes = (d && d.notes && d.notes.ok && d.notes.items && d.notes.items.length === 3) ? d.notes.items : null;
+      dashState.notes = (d && d.notes && d.notes.ok && d.notes.items && d.notes.items.length >= DASH_NOTE_MIN) ? normNotes(d.notes.items) : null;
       renderDashboard();
       return true;
     }).catch(function(err){
@@ -13179,7 +13436,146 @@ function baAnalyze(raw){
     });
   }
 
-  /* ---------- 지시 보내기 · 방 바꾸기 ---------- */
+  /* ---------- 지시 입력칸 — 2배 높이·자동 늘어남·키보드 규칙 ----------
+     Enter 전송 · Shift+Enter / Ctrl+Enter (⌘+Enter) 줄바꿈.
+     한글 조합 중(e.isComposing) 엔터는 글자를 확정하는 키이므로 전송하지 않습니다. */
+  function autoGrowCmd(el){
+    if(!el) return;
+    var narrow = !!(window.matchMedia && window.matchMedia('(max-width:599px)').matches);
+    var minH = narrow ? 46 : 52, maxH = narrow ? 104 : 140;
+    el.style.height = 'auto';
+    var h = el.scrollHeight || 0;
+    var next = Math.max(minH, Math.min(h, maxH));
+    el.style.height = next + 'px';
+    el.style.overflowY = h > maxH ? 'auto' : 'hidden';
+  }
+  function insertCmdNewline(el){
+    if(!el) return;
+    var val = String(el.value || '');
+    var max = Number(el.getAttribute('maxlength')) || 0;
+    var start = (typeof el.selectionStart === 'number') ? el.selectionStart : val.length;
+    var end = (typeof el.selectionEnd === 'number') ? el.selectionEnd : start;
+    if(max && val.length + 1 > max) return;
+    el.value = val.slice(0, start) + '\n' + val.slice(end);
+    var pos = start + 1;
+    try{ el.selectionStart = el.selectionEnd = pos; }catch(e){}
+    autoGrowCmd(el);
+    try{ if(pos >= el.value.length - 1) el.scrollTop = el.scrollHeight; }catch(e){}
+    try{ el.dispatchEvent(new Event('input', { bubbles: true })); }catch(e){}
+  }
+  function bindCmdKeys(el){
+    if(!el) return;
+    el.addEventListener('input', function(){ autoGrowCmd(el); });
+    el.addEventListener('keydown', function(e){
+      if(e.key !== 'Enter') return;
+      if(e.isComposing || e.keyCode === 229) return;      /* 한글 조합 중 */
+      if(e.shiftKey || e.ctrlKey || e.metaKey){
+        e.preventDefault();
+        insertCmdNewline(el);
+        return;
+      }
+      e.preventDefault();
+      dashSend();
+    });
+  }
+
+  /* ---------- 🖨️ 대시보드 인쇄·PDF (v3.23.0) ----------
+     화면에 보이는 오늘 값(타일·할 일·가망·포스트잇)을 A4 한 장짜리
+     인쇄 문서(#printArea)로 만들어 브라우저 인쇄 → “PDF로 저장”을 연다. */
+  function dashPrintRows(){
+    var rows = [];
+    var list = $('#dTodayList');
+    if(!list) return rows;
+    var lis = list.querySelectorAll('li');
+    for(var i = 0; i < lis.length; i++){
+      var li = lis[i];
+      if(li.className && li.className.indexOf('dempty') >= 0) continue;
+      var tm = li.querySelector('.dl-t') ? li.querySelector('.dl-t').textContent : '';
+      var tx = li.querySelector('.dl-x') ? li.querySelector('.dl-x').textContent : '';
+      var ic = li.querySelector('.dl-ico') ? li.querySelector('.dl-ico').textContent : '';
+      var team = li.querySelector('.dl-tag') ? true : false;
+      if(!tx) continue;
+      rows.push({ tm: String(tm || '').trim(), text: String(tx || '').trim(), ico: ic, team: team });
+    }
+    return rows;
+  }
+  function dashPrintTopList(sel, itemSel){
+    var tabs = [];
+    $$(sel).forEach(function(el){ tabs.push(String(el.textContent || '').replace(/\s+/g, ' ').trim()); });
+    return tabs;
+  }
+  function printDashboard(){
+    var area = $('#printArea');
+    if(!area) return;
+    var now = new Date();
+    var WEEK = ['일', '월', '화', '수', '목', '금', '토'];
+    var dateKo = now.getFullYear() + '년 ' + (now.getMonth() + 1) + '월 ' + now.getDate() + '일 ' + WEEK[now.getDay()] + '요일';
+    var q = $('#dqText') ? $('#dqText').textContent : '';
+    var who = $('#dqWho') ? $('#dqWho').textContent : '';
+
+    var tiles = [
+      { l: '🌟 가망고객', n: ($('#dtPs') || {}).textContent || '–', s: ($('#dtPsSub') || {}).textContent || '' },
+      { l: '💰 청구 대기', n: ($('#dtCl') || {}).textContent || '–', s: ($('#dtClSub') || {}).textContent || '' },
+      { l: '🚗 자동차 만기 30일', n: ($('#dtAr') || {}).textContent || '–', s: ($('#dtArSub') || {}).textContent || '' }
+    ];
+    var stats = tiles.map(function(t){
+      return '<div class="dash-stat"><div class="l">' + esc(t.l) + '</div><div class="n">' + esc(String(t.n).trim())
+        + '</div><div class="s">' + esc(String(t.s).trim()) + '</div></div>';
+    }).join('');
+
+    var rows = dashPrintRows();
+    var todayHtml = rows.length
+      ? '<table class="pr-table"><thead><tr><th style="width:60px">시간</th><th>할 일</th></tr></thead><tbody>'
+        + rows.map(function(r){
+          return '<tr><td class="t">' + esc(r.tm) + '</td><td>' + (r.ico ? esc(r.ico) + ' ' : '') + esc(r.text)
+            + (r.team ? ' <span style="font-size:8pt;color:#64748B">(팀)</span>' : '') + '</td></tr>';
+        }).join('') + '</tbody></table>'
+      : '<p class="dash-empty">오늘 등록된 일정·마감이 없습니다.</p>';
+
+    var stages = dashPrintTopList('#dStages .dstage');
+    var hot = [];
+    $$('#dHotList .dhot-i').forEach(function(el){
+      var nm = el.querySelector('.dh-t b') ? el.querySelector('.dh-t b').textContent : '';
+      var pd = el.querySelector('.dh-t span') ? el.querySelector('.dh-t span').textContent : '';
+      var mm = el.querySelector('.dh-m') ? el.querySelector('.dh-m').textContent : '';
+      if(nm || mm) hot.push({ name: nm, product: pd, memo: mm });
+    });
+    var dealHtml = (stages.length ? '<div class="dash-stages">' + stages.map(esc).join(' · ') + '</div>' : '')
+      + (hot.length
+        ? '<div class="dash-hot">' + hot.slice(0, 6).map(function(h){
+            return '<div class="dash-hot-i"><b>' + esc(h.name || '(이름 없음)') + '</b>'
+              + (h.product ? ' <span>' + esc(h.product) + '</span>' : '')
+              + (h.memo ? '<div>' + esc(h.memo) + '</div>' : '') + '</div>';
+          }).join('') + '</div>'
+        : '<p class="dash-empty">🔥 상 가망고객이 없습니다.</p>');
+
+    var notes = [];
+    $$('#dNotes .dnote').forEach(function(el){
+      var ta = el.querySelector('textarea');
+      var at = el.querySelector('.dn-at');
+      if(ta && String(ta.value || '').trim()) notes.push({ text: String(ta.value).trim(), at: at ? at.textContent : '' });
+    });
+    var notesHtml = notes.length
+      ? '<div class="dash-notes">' + notes.map(function(n){
+          return '<div class="dash-note">' + esc(n.text) + (n.at ? '<span class="at">' + esc(n.at) + '</span>' : '') + '</div>';
+        }).join('') + '</div>'
+      : '<p class="dash-empty">적어 둔 메모가 없습니다.</p>';
+
+    area.innerHTML = '<div class="pr-doc dash">'
+      + '<div class="pr-top"><h1>오늘의 오피스</h1><span class="pr-sub">' + esc(dateKo) + '</span></div>'
+      + '<div class="pr-meta">출력 ' + esc(nowLabel().full) + ' · JK\'s AI 오피스 v3.23.0</div>'
+      + (q ? '<div class="dash-quote">“' + esc(q) + '”' + (who ? '<small>' + esc(who) + '</small>' : '') + '</div>' : '')
+      + '<div class="dash-stats">' + stats + '</div>'
+      + '<div class="dash-sec"><h2>오늘 할 일</h2>' + todayHtml + '</div>'
+      + '<div class="dash-sec"><h2>가망 · 계약</h2>' + dealHtml + '</div>'
+      + '<div class="dash-sec"><h2>포스트잇</h2>' + notesHtml + '</div>'
+      + '<div class="pr-foot"><span>프라임에셋 · 센텀마크 양양 관리단</span><span>JK\'s AI 오피스</span></div>'
+      + '</div>';
+    toast('인쇄 창이 열려요 · 대상에서 “PDF로 저장”을 고르세요', 3200);
+    setTimeout(function(){ try{ window.print(); }catch(e){} }, 160);
+  }
+
+  /* ---------- 오늘 할 일 · 방 바꾸기 ---------- */
   function dashShowHit(meta, roomName){
     var hit = $('#cmdHit'), sel = $('#cmdRoom');
     if(hit){
@@ -13191,29 +13587,91 @@ function baAnalyze(raw){
       sel.value = meta.short === '호텔 방' ? '호텔' : (meta.short === '보험 방' ? '보험' : (meta.short === '자동화' ? '자동화' : '지휘실'));
     }
   }
-  function dashSend(text){
-    var t = String(text == null ? '' : text).trim();
-    if(!t){ toast('지시할 내용을 적어 주세요'); return; }
-    if(!hasConn()){ switchTab('settings'); toast('먼저 설정에서 연동해 주세요'); return; }
+  function dashSendReset(btn){
+    dashState.sending = false;
+    if(btn){ btn.disabled = false; btn.textContent = '전송'; }
+  }
+  /* 글 전송 — 성공하면 입력창·첨부를 비웁니다 */
+  function dashSendText(t){
     if(dashState.sending) return;
     dashState.sending = true;
     var btn = $('#cmdSend');
     if(btn){ btn.disabled = true; btn.textContent = '…'; }
     apiCall('route_instruction', { task: t }).then(function(d){
-      dashState.sending = false;
-      if(btn){ btn.disabled = false; btn.textContent = '전송'; }
+      dashSendReset(btn);
       var m = dashRoomMeta(d.room);
       dashState.sent = { text: t, room: d.room, id: String(d.id || '') };
-      var inp = $('#cmdInput'); if(inp) inp.value = '';
+      var inp = $('#cmdInput');
+      if(inp){ inp.value = ''; autoGrowCmd(inp); }
+      attClear('cmdInput');
       dashShowHit(m, d.room);
       toast(m.short + '에 넣었어요 · 5분 안에 처리돼요', 2600);
       syncDashboard(true, true);
       setTimeout(function(){ syncTasks(true); }, 1200);
     }).catch(function(err){
-      dashState.sending = false;
-      if(btn){ btn.disabled = false; btn.textContent = '전송'; }
+      dashSendReset(btn);
       toast('지시를 넣지 못했어요 · ' + ((err && err.message) || '연결을 확인해 주세요'));
     });
+  }
+  function dashSend(text){
+    var el = $('#cmdInput');
+    var typed = (text == null) ? (el ? el.value : '') : String(text);
+    var t = String(typed || '').trim();
+    var list = (attachPending['cmdInput'] || []).slice();
+    if(!t && !list.length){ toast('지시할 내용을 적어 주세요'); return; }
+    if(!hasConn()){ switchTab('settings'); toast('먼저 설정에서 연동해 주세요'); return; }
+    if(dashState.sending) return;
+
+    /* 첨부 없음 — 원래 흐름 그대로 */
+    if(!list.length){ dashSendText(t); return; }
+
+    /* 사진·PDF는 Apps Script v3.18 부터 드라이브(JK_Office_Files)에 올린 뒤 작업함에 함께 보냅니다 */
+    if(live.serverVersion && crmVerLess(live.serverVersion, '3.18')){
+      toast('사진·PDF 첨부는 Apps Script를 v3.18로 재배포한 뒤에 됩니다 · 지금은 글만 보내 주세요', 4200);
+      return;
+    }
+    var btn = $('#cmdSend');
+    dashState.sending = true;
+    if(btn){ btn.disabled = true; btn.textContent = '올리는 중…'; }
+    var total = list.length, i = 0, done = [], failed = [];
+    var finish = function(){
+      attRefresh('cmdInput');
+      if(!done.length){
+        dashSendReset(btn);
+        toast('첨부 전송 실패 · ' + ((failed[0] && failed[0].err) || '연결을 확인해 주세요') + ' — 지시와 파일은 그대로 뒀어요', 4200);
+        return;
+      }
+      var marks = done.map(attMarker).join('\n');
+      dashState.sending = false;
+      if(btn){ btn.disabled = false; btn.textContent = '전송'; }
+      dashSendText(t + (t ? '\n' : '') + marks);
+      if(failed.length){
+        setTimeout(function(){ toast('첨부 ' + done.length + '개 올림 · 실패 ' + failed.length + '개는 입력창에 남겼어요', 3600); }, 1400);
+      }
+    };
+    var step = function(){
+      if(i >= total){ finish(); return; }
+      var a = list[i];
+      a.busy = true; a.err = '';
+      a.busyLabel = '↓ ' + (i + 1) + '/' + total;
+      attRefresh('cmdInput');
+      if(btn) btn.textContent = '↓ ' + (i + 1) + '/' + total;
+      attUpload(a).then(function(res){
+        done.push(res);
+        a.busy = false;
+        i++;
+        attRefresh('cmdInput');
+        step();
+      }).catch(function(err){
+        a.busy = false;
+        a.err = String((err && err.message) || '업로드 실패');
+        failed.push(a);
+        i++;
+        attRefresh('cmdInput');
+        step();
+      });
+    };
+    step();
   }
   function dashMoveRoom(room){
     var last = dashState.sent;
@@ -13248,13 +13706,19 @@ function baAnalyze(raw){
     var form = $('#cmdForm');
     if(form) form.addEventListener('submit', function(e){
       e.preventDefault();
-      dashSend($('#cmdInput') ? $('#cmdInput').value : '');
+      dashSend();
     });
+    var cmdInp = $('#cmdInput');
+    if(cmdInp){ autoGrowCmd(cmdInp); bindCmdKeys(cmdInp); }
     var sel = $('#cmdRoom');
     if(sel) sel.addEventListener('change', function(){ dashMoveRoom(sel.value); });
 
     var view = $('#view-dashboard');
     if(view) view.addEventListener('click', function(e){
+      if(e.target.closest('#dashPrint')){ printDashboard(); return; }
+      var dn = e.target.closest('[data-dnow]');
+      if(dn){ dashHideRow(dn.getAttribute('data-dnow')); return; }
+      if(e.target.closest('[data-dunhide]')){ dashUnhideAll(); return; }
       var go = e.target.closest('[data-dgo]');
       if(go){
         var g = go.getAttribute('data-dgo');
@@ -13263,6 +13727,8 @@ function baAnalyze(raw){
           renderDashClaim();
         } else if(g === 'claim-open'){
           switchTab('claim');
+        } else if(g === 'print'){
+          printDashboard();
         } else if(g === 'prospect'){
           switchTab('contracts'); ctSwitchSub('prospect');
         } else if(g === 'auto'){
@@ -13290,13 +13756,8 @@ function baAnalyze(raw){
         psPromoteOpen(row);
         return;
       }
-      var ov = e.target.closest('#dOverdueBtn');
-      if(ov){
-        dashState.over = !dashState.over;
-        renderDashDay();
-      }
+      /* v3.23.0 — '밀린 것' 토글 제거: 오늘 화면은 오늘 날짜 건만 보여 줍니다 */
     });
-
     var notes = $('#dNotes');
     if(notes){
       notes.addEventListener('input', function(e){
@@ -13305,6 +13766,8 @@ function baAnalyze(raw){
         dashNoteInput(Number(ta.getAttribute('data-nslot')), ta.value);
       });
       notes.addEventListener('click', function(e){
+        var del = e.target.closest('[data-ndel]');
+        if(del){ dashNoteRemove(Number(del.getAttribute('data-ndel'))); return; }
         var x = e.target.closest('[data-nclear]');
         if(!x) return;
         var slot = Number(x.getAttribute('data-nclear'));
@@ -13314,6 +13777,8 @@ function baAnalyze(raw){
         dashNoteSave(slot, '');
       });
     }
+    var nAdd = $('#dNoteAdd');
+    if(nAdd) nAdd.addEventListener('click', dashNoteAdd);
     renderDashboard();
   }
   function syncTopOffset(){ dashTopOffset(); }
@@ -13392,7 +13857,7 @@ function baAnalyze(raw){
 
   /* 배포 자동 검증용 훅 (화면에는 아무 영향 없음 · 비밀 정보 없음) */
   window.__hennyTest = {
-    version: '3.22.0',
+    version: '3.23.0',
     /* v3.9.1 — 🧾 보험금 청구 탭 검증용 */
     claimFrame: function(){ return document.getElementById('claimFrame'); },
     claimHeight: function(){ var b = document.getElementById('claimFrame'); return b ? b.style.height : ''; },
@@ -13584,7 +14049,7 @@ function baAnalyze(raw){
         renderCrm();
         return live.crm.length;
       },
-      filter: function(f){ crmState.filter = f || 'all'; renderCrm(); return crmFiltered().length; },
+      filter: function(f){ crmState.filter = f || 'todo'; renderCrm(); return crmFiltered().length; },
       search: function(q){ crmState.q = String(q || ''); renderCrm(); return crmFiltered().length; },
       state: function(){ return { filter: crmState.filter, q: crmState.q, mode: crmState.mode, editing: crmState.editing }; },
       openAdd: openCrmAdd,
@@ -13784,7 +14249,7 @@ function baAnalyze(raw){
       return { ps: ($('#dtPs') || {}).textContent, claim: ($('#dtCl') || {}).textContent, auto: ($('#dtAr') || {}).textContent };
     },
     claimOpen: function(on){ dashState.claim = on !== false; renderDashClaim(); return dashState.claim; },
-    overdue: function(){ return (($('#dOverdueBtn') || {}).hidden === false); },
+    overdue: function(){ return false; },   /* v3.23.0 — 밀린 것 목록 제거 */
     recent: function(){ return (($('#cmdRecent') || {}).textContent || '').trim(); },
     notes: function(){ return (dashNotesData() || []).map(function(n){ return n.text || ''; }); },
     noteSave: dashNoteSave,

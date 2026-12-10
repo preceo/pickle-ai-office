@@ -1,5 +1,5 @@
 /**
- * JK's AI 오피스 v3.17 — Google Apps Script 백엔드 (공개 템플릿)
+ * JK's AI 오피스 v3.18 — Google Apps Script 백엔드 (공개 템플릿)
  * ------------------------------------------------------------------
  * 이 파일은 공개 저장소(preceo/pickle-ai-office)에 올라가는 "빈 템플릿"입니다.
  * 실제 시트 ID·비밀번호·노션 토큰은 아래 상수에 직접 채워 넣으세요.
@@ -38,6 +38,18 @@
  *  ※ '가망고객' 탭이 없으면 처음 읽거나 쓸 때 머리글·드롭다운과 함께 자동으로 만듭니다.
  *     A 등록일 | B 고객명 | C 유입경로 | D 관심보종 | E 관심도 | F 상태 | G 한줄메모 | H 전환일 | I 틱틱ID
  *  ※ 계약진행 탭은 건드리지 않습니다 — promote_prospect 만 계약진행에 한 행을 넣습니다.
+ *
+ * v3.17 → v3.18 업데이트 (🏠 대시보드 정리 — 오늘 할 일은 오늘 건만 · 포스트잇 원하는 장수 · 지시첨부)
+ *  1) Code.gs 전체를 이 파일로 교체 — ★ 붙여넣은 뒤 **PASSCODE 한 줄만** 지금 쓰는 값으로 되돌리세요
+ *     (SHEET_ID·CRM_SHEET_ID·AUTO_SHEET_ID·CLAIM_SHEET_ID·TICKTICK_TOKEN 은 이 파일에 채워져 있습니다)
+ *  2) [저장] → [배포] → [배포 관리] → 연필(수정) → 버전: "새 버전" → [배포]
+ *  3) 앱에서 [연결 테스트] → "v3.18" 이 보이면 완료
+ *  ※ 새로 승인할 권한은 없습니다 (DriveApp·UrlFetchApp·시트는 이미 승인된 범위).
+ *  ※ 바뀐 것 —
+ *     · get_dashboard: 틱틱은 **오늘 마감·예정 건만** 돌려줍니다(지난 건 제외, 읽기 전용).
+ *     · 포스트잇: 기본 3장 + 최대 12장. save_note 는 1~12번, 새 save_notes 는 장수까지 한 번에.
+ *     · 파일 첨부: 앱이 upload_file 로 사진·PDF를 드라이브(JK_Office_Files)에 올린 뒤
+ *       route_instruction 본문 끝에 [이미지: URL] / [PDF: 이름 | URL] 로 붙여 보냅니다(스크립트 변경 없음).
  *
  * v3.16 → v3.17 업데이트 (🏠 메인 대시보드 · 지시 자동 분류 · 포스트잇)
  *  1) Code.gs 전체를 이 파일로 교체 — ★ 붙여넣은 뒤 **PASSCODE 한 줄만** 지금 쓰는 값으로 되돌리세요
@@ -299,7 +311,7 @@ function handle(p) {
       return out({ ok: false, error: 'unauthorized' });
     }
     if (action === 'ping') {
-      return out({ ok: true, time: now(), tz: tz(), version: '3.17', notionConfigured: notionOn(), crmConfigured: crmOn(), claimConfigured: claimOn_(), contractConfigured: crmOn(), prospectConfigured: crmOn(), autoConfigured: autoOn(), callConfigured: true, fileFolder: FILE_FOLDER, fileMaxMB: MAX_FILE_MB, fileMaxCount: MAX_FILE_COUNT, ticktickConfigured: Boolean(TICKTICK_TOKEN), ticktickProject: TICKTICK_PROJECT_ID });
+      return out({ ok: true, time: now(), tz: tz(), version: '3.18', notionConfigured: notionOn(), crmConfigured: crmOn(), claimConfigured: claimOn_(), contractConfigured: crmOn(), prospectConfigured: crmOn(), autoConfigured: autoOn(), callConfigured: true, fileFolder: FILE_FOLDER, fileMaxMB: MAX_FILE_MB, fileMaxCount: MAX_FILE_COUNT, ticktickConfigured: Boolean(TICKTICK_TOKEN), ticktickProject: TICKTICK_PROJECT_ID });
     }
     if (action === 'calendar') {
       return out({ ok: true, time: now(), events: readCalendar(p.start, p.end, Number(p.days || DEFAULT_DAYS)) });
@@ -391,6 +403,9 @@ function handle(p) {
     }
     if (action === 'save_note') {
       return out(noteSave_(p));
+    }
+    if (action === 'save_notes') {
+      return out(noteSaveAll_(p));
     }
     if (action === 'get_auto_renewals') {
       return out(autoList());
@@ -2545,9 +2560,10 @@ function autoUpdate(p) {
 /* ===================== 대시보드 (v3.17) ===================== */
 /*
  * 메인 화면 한 장에 '오늘의 핵심'만 모아 보여 주기 위한 집계 액션입니다.
- *   action=get_dashboard  → 가망 · 계약단계 · 청구대기 · 자동차만기 · 오늘일정/틱틱 · 최근지시 · 포스트잇 3장
+ *   action=get_dashboard  → 가망 · 계약단계 · 청구대기 · 자동차만기 · 오늘일정/틱틱(오늘 건만) · 최근지시 · 포스트잇
  *   action=route_instruction → 지시 글을 보고 방을 자동으로 골라 작업함에 등록
- *   action=get_notes / save_note → 포스트잇 3장 읽기·저장
+ *   action=get_notes / save_note → 포스트잇 읽기·저장 (1~12번)
+ *   action=save_notes    → 포스트잇 장수까지 한 번에 저장 (추가·삭제 시 행 번호 재정리 · v3.18)
  *
  * 원칙
  *  - 읽기 전용 집계입니다. 시트·캘린더·틱틱에 쓰지 않습니다(포스트잇만 예외).
@@ -2557,7 +2573,9 @@ function autoUpdate(p) {
  */
 
 var CLAIM_STATES = { ready: '대기', filed: '접수', reviewing: '진행', paid: '지급' };
-var DASH_NOTE_SLOTS = 3;
+var DASH_NOTE_MIN = 3;      /* 화면 기본 장수 — 이 3장은 지워도 빈 칸으로 남습니다 */
+var DASH_NOTE_MAX = 12;     /* ＋ 추가로 늘릴 수 있는 최대 장수 (앱과 같은 값) */
+var DASH_NOTE_SLOTS = DASH_NOTE_MAX;   /* 예전 이름 호환 */
 
 function claimOn_() {
   var id = String(CLAIM_SHEET_ID || '').trim();
@@ -2744,7 +2762,7 @@ function tickToday_() {
       if (!due) continue;
       var dd = due.slice(0, 10);
       var diff = dashDayDiff_(dd, today);
-      if (diff === null || diff > 0 || diff < -14) continue;   /* 오늘 마감 + 2주 안에 밀린 것 */
+      if (diff === null || diff !== 0) continue;        /* v3.18 — 오늘(KST) 마감·예정 건만. 지난 건은 가져오지 않음 */
       out.push({
         id: String(t.id || ''), title: tickCleanTitle_(t.title), due: dd,
         dday: diff, project: String(p.name || ''),
@@ -2798,7 +2816,7 @@ function dashInstructions_(limit) {
   return out;
 }
 
-/* ---------- 📌 포스트잇 3장 (작업함 스프레드시트의 '포스트잇' 탭) ---------- */
+/* ---------- 📌 포스트잇 (작업함 스프레드시트의 '포스트잇' 탭 · v3.18 동적 장수) ---------- */
 function noteSheet_() {
   var ss = SpreadsheetApp.openById(SHEET_ID);
   var sh = ss.getSheetByName(NOTE_TAB);
@@ -2806,13 +2824,13 @@ function noteSheet_() {
   sh = ss.insertSheet(NOTE_TAB);
   sh.getRange(1, 1, 1, 3).setValues([['번호', '내용', '수정시각']]);
   sh.setFrozenRows(1);
-  for (var s = 1; s <= DASH_NOTE_SLOTS; s++) sh.getRange(1 + s, 1).setValue(s);
+  for (var s = 1; s <= DASH_NOTE_MIN; s++) sh.getRange(1 + s, 1).setValue(s);
   try {
     sh.getRange(1, 1, 1, 3).setFontWeight('bold');
     sh.setColumnWidth(1, 44);
     sh.setColumnWidth(2, 420);
     sh.setColumnWidth(3, 150);
-    sh.getRange(2, 2, DASH_NOTE_SLOTS, 1).setWrap(true).setVerticalAlignment('top');
+    sh.getRange(2, 2, DASH_NOTE_MIN, 1).setWrap(true).setVerticalAlignment('top');
   } catch (e) {}
   SpreadsheetApp.flush();
   return sh;
@@ -2820,24 +2838,29 @@ function noteSheet_() {
 
 function noteList_() {
   var items = [];
-  for (var s = 1; s <= DASH_NOTE_SLOTS; s++) items.push({ slot: s, text: '', at: '' });
+  for (var s = 1; s <= DASH_NOTE_MIN; s++) items.push({ slot: s, text: '', at: '' });
   try {
     var sh = noteSheet_();
-    var vals = sh.getRange(2, 1, DASH_NOTE_SLOTS, 3).getValues();
+    var last = Math.max(sh.getLastRow(), 1 + DASH_NOTE_MIN);
+    var n = Math.min(last - 1, DASH_NOTE_MAX);
+    var vals = sh.getRange(2, 1, n, 3).getValues();
     for (var i = 0; i < vals.length; i++) {
       var slot = Number(vals[i][0]) || (i + 1);
-      if (slot < 1 || slot > DASH_NOTE_SLOTS) continue;
+      if (slot < 1 || slot > DASH_NOTE_MAX) continue;
+      while (items.length < slot) items.push({ slot: items.length + 1, text: '', at: '' });
       items[slot - 1] = { slot: slot, text: String(vals[i][1] == null ? '' : vals[i][1]), at: cellTime(vals[i][2]) };
     }
   } catch (e) {
     return { ok: false, error: 'notes_failed', message: String(e), items: items };
   }
-  return { ok: true, items: items };
+  /* 끝쪽 빈 칸은 기본 3장까지만 남깁니다 (삭제한 장수가 다시 살아나지 않게) */
+  while (items.length > DASH_NOTE_MIN && !String(items[items.length - 1].text || '').trim()) items.pop();
+  return { ok: true, items: items, max: DASH_NOTE_MAX };
 }
 
 function noteSave_(p) {
   var slot = parseInt(p.slot, 10) || 0;
-  if (slot < 1 || slot > DASH_NOTE_SLOTS) return { ok: false, error: 'bad_slot', message: '포스트잇 번호가 올바르지 않습니다.' };
+  if (slot < 1 || slot > DASH_NOTE_MAX) return { ok: false, error: 'bad_slot', message: '포스트잇 번호는 1~' + DASH_NOTE_MAX + ' 입니다.' };
   var text = String(p.text == null ? '' : p.text).slice(0, 800);
   var lock = LockService.getScriptLock();
   try { lock.waitLock(10000); } catch (e) { return { ok: false, error: 'busy' }; }
@@ -2847,9 +2870,44 @@ function noteSave_(p) {
     sh.getRange(row, 1).setValue(slot);
     sh.getRange(row, 2).setValue(text);
     sh.getRange(row, 3).setValue(text ? now() : '');
+    if (slot > DASH_NOTE_MIN) {
+      try { sh.getRange(row, 2).setWrap(true).setVerticalAlignment('top'); } catch (e0) {}
+    }
     SpreadsheetApp.flush();
     dashForget_();
     return { ok: true, slot: slot, text: text, at: text ? now() : '' };
+  } catch (err) {
+    return { ok: false, error: 'write_failed', message: String(err) };
+  } finally {
+    try { lock.releaseLock(); } catch (e2) {}
+  }
+}
+
+/* 장수 추가·삭제 — 글 목록을 한 번에 다시 써서 행 번호를 맞춥니다 (v3.18) */
+function noteSaveAll_(p) {
+  var texts = p.texts;
+  if (typeof texts === 'string') {
+    try { texts = JSON.parse(texts); } catch (e) { texts = null; }
+  }
+  if (Object.prototype.toString.call(texts) !== '[object Array]') return { ok: false, error: 'bad_texts', message: 'texts 배열이 필요합니다.' };
+  var n = Math.max(DASH_NOTE_MIN, Math.min(texts.length, DASH_NOTE_MAX));
+  var lock = LockService.getScriptLock();
+  try { lock.waitLock(10000); } catch (e) { return { ok: false, error: 'busy' }; }
+  try {
+    var sh = noteSheet_();
+    var vals = [];
+    for (var i = 0; i < n; i++) {
+      var tx = String(texts[i] == null ? '' : texts[i]).slice(0, 800);
+      vals.push([i + 1, tx, tx.trim() ? now() : '']);
+    }
+    sh.getRange(2, 1, n, 3).setValues(vals);
+    var last = sh.getLastRow();
+    if (last > 1 + n) sh.getRange(2 + n, 1, last - (1 + n), 3).clearContent();
+    try { sh.getRange(2, 2, n, 1).setWrap(true).setVerticalAlignment('top'); } catch (e1) {}
+    SpreadsheetApp.flush();
+    dashForget_();
+    var saved = noteList_();
+    return { ok: true, items: saved.items || [], count: n };
   } catch (err) {
     return { ok: false, error: 'write_failed', message: String(err) };
   } finally {
@@ -2906,14 +2964,14 @@ function routeInstruction(p) {
 
 /* 글을 쓴 뒤에는 캐시를 지워 다음 화면이 새 값을 보게 합니다 */
 function dashForget_() {
-  try { CacheService.getScriptCache().remove('dash17'); } catch (e) {}
+  try { CacheService.getScriptCache().remove('dash18'); } catch (e) {}
 }
 
 /* ---------- 한 번에 모으기 (캐시) ---------- */
 function dashBuild_(fresh) {
   var cache = null;
   try { cache = CacheService.getScriptCache(); } catch (e) { cache = null; }
-  var key = 'dash17';
+  var key = 'dash18';
   if (cache && !fresh) {
     try {
       var hit = cache.get(key);
@@ -2926,7 +2984,7 @@ function dashBuild_(fresh) {
   }
   var today = fmtDate(new Date());
   var out = {
-    ok: true, version: '3.17', time: now(), tz: tz(), today: today, days: DASH_DAYS,
+    ok: true, version: '3.18', time: now(), tz: tz(), today: today, days: DASH_DAYS,
     prospects: dashProspects_(),
     contracts: dashContracts_(),
     claims: claimList_(),
