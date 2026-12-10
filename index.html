@@ -5256,6 +5256,15 @@ main{padding:14px 16px 34px}
       list.push(att);
       added++;
       if(kind === 'image') attLoadThumb(att, inputId);
+      /* v3.23.2 — 고른 순간 바로 읽어 둡니다. 안드로이드 크롬에서 파일 선택창이 닫힌 뒤
+         File을 다시 읽지 못하는 경우(NotReadableError)를 미리 막는 장치입니다.
+         압축되는 큰 사진과 6MB 넘는 문서는 전송할 때 읽습니다(메모리 절약). */
+      var preSize = Number(f.size || 0);
+      if(preSize > 0 && preSize <= 6 * 1024 * 1024 && (kind !== 'image' || preSize <= 1500000)){
+        (function(a, src){
+          fileToBase64(src).then(function(b64){ a.b64 = b64; a.b64For = src; }).catch(function(){ /* 전송 때 다시 읽습니다 */ });
+        })(att, f);
+      }
     }
     attRefresh(inputId);
     if(more) skipped.push('한 번에 ' + ATT_MAX_COUNT + '개까지예요 · 지금 ' + attCount(inputId) + '개');
@@ -5379,7 +5388,9 @@ main{padding:14px 16px 34px}
   }
   function attUploadOnce(att, file){
     var f = file || att.file;
-    return fileToBase64(f).then(function(b64){
+    /* 고른 순간 읽어 둔 값이 있으면 그대로 씁니다(같은 파일일 때만) */
+    var ready = (att.b64 && att.b64For === f) ? Promise.resolve(att.b64) : fileToBase64(f);
+    return ready.then(function(b64){
       if(b64.length > 28 * 1024 * 1024) throw new Error('파일이 너무 커요 · ' + ATT_MAX_MB + 'MB 이하만 올릴 수 있어요');
       return withTimeout(conn.url, {
         method: 'POST',
@@ -5393,6 +5404,7 @@ main{padding:14px 16px 34px}
     }).then(function(data){
       if(!data || data.ok !== true) throw attUploadError(data);
       if(!String(data.url || '')) throw attUploadError({ error: 'drive_failed', message: '파일 주소(URL)를 받지 못했어요' });
+      att.b64 = ''; att.b64For = null;   /* 올라간 파일의 메모리 사본은 버립니다 */
       return { kind: att.kind, name: String(data.name || f.name || att.name), url: String(data.url || '') };
     }, function(err){
       /* 서버가 JSON 대신 화면(로그인·권한·오류 페이지)을 돌려준 경우 */
