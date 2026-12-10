@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>JK's AI 오피스 v3.23.0</title>
+<title>JK's AI 오피스 v3.23.1</title>
 <meta name="description" content="프라임에셋 지사장 정진규 대표님의 AI 오피스 — 메인 대시보드(가망고객·청구 대기·자동차 만기·오늘 할 일·포스트잇), 통합 검색, 월·주·일 캘린더, 고객 CRM·계약진행·보장분석·전화할 사람·보험금 청구, 노션 업무 매뉴얼." />
 <meta name="theme-color" content="#F4F6FA" />
 <meta name="color-scheme" content="light" />
@@ -2003,6 +2003,30 @@ main{padding:14px 16px 34px}
 .dstage{background:#F8FAFC;border-color:var(--line);color:var(--muted);font-weight:600}
 .dstage b{color:var(--text);font-weight:800}
 .dstage:hover{background:#F1F5F9;border-color:#CBD5E1}
+/* v3.23.1 — 단계 칩을 누르면 카드 안에서 그 단계 고객 목록이 열립니다 */
+.dstage.on,.dstage.on:hover{background:var(--green-soft);border-color:var(--green-line);color:var(--green-dark);box-shadow:inset 0 0 0 1px var(--green-line)}
+.dstage.on b{color:var(--green-dark)}
+.dstage-cur[hidden],.dstage-list[hidden]{display:none}
+.dstage-cur{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0 0 4px;font-size:11.5px;color:var(--muted)}
+.dstage-cur b{font-weight:800;color:var(--text)}
+.dstage-cur button{border:0;background:none;padding:0;font:inherit;font-size:11px;color:var(--faint);cursor:pointer}
+.dstage-cur button:hover{color:var(--green-dark)}
+.dstage-cur .dsc-acts{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.dstage-list{display:flex;flex-direction:column;gap:3px;flex:1 1 auto;min-height:0;max-height:320px;overflow-y:auto;margin-bottom:4px;overscroll-behavior:contain;scrollbar-width:thin}
+.dstage-list::-webkit-scrollbar{width:6px}
+.dstage-list::-webkit-scrollbar-thumb{background:#CBD5E1;border-radius:999px}
+.dstage-foot{margin:0 0 4px;font-size:10.5px;color:var(--faint)}
+.dstage-foot[hidden]{display:none}
+.dstage-i{display:block;width:100%;text-align:left;border:1px solid var(--line-soft);background:#F8FAFC;border-radius:9px;padding:4px 7px;font:inherit;cursor:pointer}
+.dstage-i:hover{background:var(--green-soft);border-color:var(--green-line)}
+.dsi-t{display:flex;align-items:baseline;gap:5px;min-width:0}
+.dsi-t b{font-size:12.5px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dsi-t span{font-size:11px;color:var(--muted-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dsi-m{display:flex;justify-content:space-between;gap:6px;font-size:11px;color:var(--faint);line-height:1.55}
+.dsi-m span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dsi-m .due{flex:0 0 auto;color:#B45309;font-variant-numeric:tabular-nums}
+.dsi-m .due.ok{color:var(--green-dark)}
+.dh-act{display:flex;align-items:center;gap:9px;flex:0 0 auto}
 .dhot-i{background:#F8FAFC;border-color:var(--line-soft)}
 .dh-t b{color:var(--text);font-weight:700}
 .dh-t span,.dh-m{color:var(--muted-2)}
@@ -2283,6 +2307,11 @@ main{padding:14px 16px 34px}
 }
 
 /* =========================================================
+   v3.23.1 — 가망·계약 카드: 단계 칩을 누르면 카드 안에서 그 단계 고객 목록
+   · 가망전체 → 는 가망고객 탭으로
+   ========================================================= */
+
+/* =========================================================
    v3.23.0 — 전역 상단 고정(검색 + 지시) · 3열 세로선 · 오늘 할 일 치우기
    · 포스트잇 동적 추가 · 넓은 보험금 청구 화면
    ========================================================= */
@@ -2494,7 +2523,7 @@ main{padding:14px 16px 34px}
       </div>
     </nav>
 
-    <div class="sn-foot"><b>v3.23.0</b> · 5묶음 13개 화면</div>
+    <div class="sn-foot"><b>v3.23.1</b> · 5묶음 13개 화면</div>
   </aside>
 
   <div class="shell">
@@ -2599,8 +2628,11 @@ main{padding:14px 16px 34px}
         </section>
 
         <section class="dcard" id="dashDeal">
-          <header><h3>가망 · 계약</h3><span class="dh-act"><button class="dlink dlink-add" type="button" data-dq="ps">＋ 가망</button><button class="dlink" type="button" data-dgo="contract">전체 →</button></span></header>
+          <header><h3>가망 · 계약</h3><span class="dh-act"><button class="dlink dlink-add" type="button" data-dq="ps">＋ 가망</button><button class="dlink" type="button" data-dgo="prospect" title="계약진행 · 가망고객 탭으로 이동">가망전체 →</button></span></header>
           <div class="dstages" id="dStages"></div>
+          <div class="dstage-cur" id="dStageCur" hidden></div>
+          <div class="dstage-list" id="dStageList" hidden></div>
+          <p class="dstage-foot" id="dStageFoot" hidden></p>
           <ul class="dhot" id="dHotList"></ul>
         </section>
 
@@ -3084,7 +3116,7 @@ main{padding:14px 16px 34px}
       </div>
 
       <div class="about">
-        JK's AI 오피스 · v3.23.0<br />
+        JK's AI 오피스 · v3.23.1<br />
         <a href="https://github.com/preceo/pickle-ai-office" target="_blank" rel="noopener">github.com/preceo/pickle-ai-office</a>
       </div>
     </section>
@@ -4626,6 +4658,8 @@ main{padding:14px 16px 34px}
       try{ renderDashboard(); }catch(e){}
       try{ syncTopOffset(); }catch(e){}
       if(hasConn() && Date.now() - (dashState.last || 0) > 60000) syncDashboard(true);
+      /* v3.23.1 — 단계 칩을 누르는 순간 목록이 바로 뜨도록 계약진행을 미리 불러 둡니다 */
+      if(hasConn() && Date.now() - (live.lastCt || 0) > CT_STALE) syncContracts(true);
     }
     if(name === 'rooms'){
       renderRoomPanel();
@@ -7005,7 +7039,7 @@ main{padding:14px 16px 34px}
     if(!total) rows = '<tr class="pr-empty"><td colspan="5">이 기간에는 등록된 일정이 없습니다.</td></tr>';
     var html = '<div class="pr-doc">'
       + '<div class="pr-top"><h1>일정표</h1><span class="pr-sub">' + esc(title) + '</span></div>'
-      + '<div class="pr-meta">출력 ' + nowLabel().full + ' · 총 ' + total + '건 · JK\'s AI 오피스 v3.23.0</div>'
+      + '<div class="pr-meta">출력 ' + nowLabel().full + ' · 총 ' + total + '건 · JK\'s AI 오피스 v3.23.1</div>'
       + '<table class="pr-table"><thead><tr><th>날짜</th><th>시간</th><th>일정</th><th>장소</th><th>캘린더</th></tr></thead><tbody>' + rows + '</tbody></table>'
       + '<div class="pr-foot"><span>프라임에셋 · 센텀마크 양양 관리단</span><span>JK\'s AI 오피스</span></div>'
       + '</div>';
@@ -7903,6 +7937,7 @@ main{padding:14px 16px 34px}
       if(d && d.contractConfigured !== undefined) live.ctConfigured = d.contractConfigured !== false;
       markResult(true);
       renderContracts();
+      dashDealRefresh();   /* v3.23.1 — 대시보드 단계 목록·숫자도 같이 새로 */
       if(searchState.open && searchState.q) runSearch();
       return true;
     }).catch(function(err){
@@ -7912,9 +7947,14 @@ main{padding:14px 16px 34px}
       if(code === 'unknown_action') live.ctOld = true;
       if(code === 'crm_not_configured') live.ctConfigured = false;
       renderContracts();
+      dashDealRefresh();
       if(!silent) toast('계약진행 · ' + live.ctError);
       return false;
     });
+  }
+  /* v3.23.1 — 계약진행을 새로 받으면 대시보드 '가망·계약' 카드도 함께 다시 그립니다 */
+  function dashDealRefresh(){
+    try{ if($('#dStages')) renderDashDeal(); }catch(e){}
   }
 
   /* 진행단계 배지 — 시트에 바로 반영 (낙관적 갱신, 실패하면 되돌림) */
@@ -13141,22 +13181,122 @@ function baAnalyze(raw){
     }
   }
 
-  /* ---------- 가망 · 계약 ---------- */
+  /* ---------- ️ 가망 · 계약 ---------- */
+  /* v3.23.1 — 단계 칩을 누르면 메뉴를 옮기지 않고 카드 안에 그 단계 고객을 펼칩니다.
+     목록은 계약진행(get_contracts)으로 이미 불러온 live.contracts를 그대로 걸러 씁니다(서버 변경 없음). */
+  var dashDealStage = '';
+  function dashDealCounts(ct){
+    var out = {};
+    var list = live.contracts || [];
+    if(list.length){
+      for(var i = 0; i < list.length; i++){
+        var k = ctStageInfo(list[i].stage).key;
+        out[k] = (out[k] || 0) + 1;
+      }
+      return out;
+    }
+    (ct.stages || []).forEach(function(st){ out[ctStageInfo(st.key).key] = Number(st.count || 0); });
+    return out;
+  }
+  function dashDealRows(stage){
+    var rows = (live.contracts || []).filter(function(c){ return ctStageInfo(c.stage).key === stage; });
+    rows.sort(function(a, b){
+      var da = ctDueKey(a) || '9999-99-99', db = ctDueKey(b) || '9999-99-99';
+      if(da !== db) return da < db ? -1 : 1;
+      return String(a.customer || '').localeCompare(String(b.customer || ''));
+    });
+    return rows;
+  }
+  function dashDealItemHtml(c){
+    var meta = [c.insurer, c.product].filter(function(s){ return !!s; }).join(' · ');
+    var left = c.premium ? ('월 ' + ctWon(c.premium) + '원') : (c.nextAction || c.memo || '');
+    var due = ctDueKey(c);
+    var done = (c.stage === '계약완료');
+    var dueHtml = due
+      ? '<span class="due' + (done ? ' ok' : '') + '">' + esc(due.slice(5).replace('-', '/') + (done ? ' 완료' : ' 예정')) + '</span>'
+      : '';
+    return '<button class="dstage-i" type="button" data-dct="' + attrEsc(ctKey(c)) + '" title="' + attrEsc((c.customer || '계약') + ' 상세 열기') + '">'
+      + '<span class="dsi-t"><b>' + esc(c.customer || '(고객명 없음)') + '</b>'
+      + (meta ? '<span>' + esc(meta) + '</span>' : '') + '</span>'
+      + '<span class="dsi-m"><span>' + esc(left) + '</span>' + dueHtml + '</span>'
+      + '</button>';
+  }
+  /* 계약진행 → 계약 탭으로, 단계를 알면 그 단계만 걸러 보여 줍니다 */
+  function dashDealGoTab(stage){
+    switchTab('contracts');
+    ctSwitchSub('contract');
+    if(stage){
+      ctState.filter = ctStageInfo(stage).key;
+      ctState.month = 'all';
+      try{ renderContracts(); }catch(e){}
+    }
+  }
+  /* 카드에서 고객을 누르면 계약진행 → 계약 탭의 그 고객 상세/편집으로 이어집니다 */
+  function dashOpenContract(key){
+    var c = ctById(key);
+    dashDealGoTab(c ? c.stage : '');
+    setTimeout(function(){
+      if(!openCtDetail(key)){
+        toast('계약 정보를 새로 불러오는 중이에요 · 잠시 뒤 다시 눌러 주세요');
+        if(hasConn()) syncContracts(true);
+      }
+    }, 130);
+  }
   function renderDashDeal(){
     var d = dashState.data || {};
     var ct = d.contracts || {}, ps = d.prospects || {};
-    var host = $('#dStages');
+    var hasCt = !!(ct.ok || (live.contracts || []).length);
+    var counts = hasCt ? dashDealCounts(ct) : {};
+    var host = $('#dStages'), cur = $('#dStageCur'), panel = $('#dStageList'), foot = $('#dStageFoot'), hot = $('#dHotList');
+    if(!hasCt) dashDealStage = '';
     if(host){
-      if(ct.ok){
-        host.innerHTML = (ct.stages || []).map(function(st){
-          return '<button class="dstage" type="button" data-dgo="contract">' + esc(st.key)
-            + '<b>' + Number(st.count || 0) + '</b></button>';
+      if(hasCt){
+        host.innerHTML = CT_STAGES.map(function(st){
+          var k = st.key, on = dashDealStage === k;
+          return '<button class="dstage' + (on ? ' on' : '') + '" type="button" data-dstage="' + attrEsc(k) + '"'
+            + ' aria-pressed="' + (on ? 'true' : 'false') + '" title="' + attrEsc(k) + ' 고객 보기">' + esc(k)
+            + '<b>' + Number(counts[k] || 0) + '</b></button>';
         }).join('');
       } else {
         host.innerHTML = '<span class="dempty">계약진행을 읽지 못했어요</span>';
       }
     }
-    var hot = $('#dHotList');
+    /* v3.23.1 — 고른 단계가 있으면 카드 안 아래에 그 단계 고객을 보여 주고, 없으면 기본(🔥상 가망고객)으로 돌아갑니다 */
+    if(cur && panel){
+      if(dashDealStage && hasCt){
+        var rows = (live.contracts || []).length ? dashDealRows(dashDealStage) : null;
+        cur.hidden = false;
+        panel.hidden = false;
+        cur.innerHTML = '<span><b>' + esc(dashDealStage) + '</b> 고객 <b>' + (rows ? rows.length : Number(counts[dashDealStage] || 0)) + '</b>명</span>'
+          + '<span class="dsc-acts">'
+          + '<button type="button" data-dstage-tab="1" title="계약진행 탭에서 이 단계만 보기">계약진행 →</button>'
+          + '<button type="button" data-dstage-close="1" aria-label="단계 선택 해제">✕ 닫기</button>'
+          + '</span>';
+        if(!rows){
+          panel.innerHTML = '<p class="dempty">' + (live.ctBusy
+            ? '계약진행을 불러오는 중…'
+            : '계약 목록을 아직 불러오지 못했어요. 계약진행 탭에서 새로고침한 뒤 다시 눌러 주세요.') + '</p>';
+        } else if(!rows.length){
+          panel.innerHTML = '<p class="dempty">‘' + esc(dashDealStage) + '’ 단계에 있는 계약이 아직 없어요.</p>';
+        } else {
+          panel.innerHTML = rows.map(dashDealItemHtml).join('');
+        }
+        if(foot){
+          var live0 = $('#view-dashboard') && $('#view-dashboard').classList.contains('active');
+          var more = (live0 && rows && panel.clientHeight > 0 && panel.scrollHeight > panel.clientHeight + 2);
+          foot.hidden = !more;
+          foot.textContent = more ? ('↕ 카드 안에서 스크롤해 ‘' + dashDealStage + '’ 고객 ' + rows.length + '명 모두 보기') : '';
+        }
+        if(hot) hot.hidden = true;
+      } else {
+        cur.hidden = true;
+        panel.hidden = true;
+        cur.innerHTML = '';
+        panel.innerHTML = '';
+        if(foot){ foot.hidden = true; foot.textContent = ''; }
+        if(hot) hot.hidden = false;
+      }
+    }
     if(!hot) return;
     if(!ps.ok){
       hot.innerHTML = '<li class="dempty">가망고객 시트를 확인해 주세요</li>';
@@ -13563,7 +13703,7 @@ function baAnalyze(raw){
 
     area.innerHTML = '<div class="pr-doc dash">'
       + '<div class="pr-top"><h1>오늘의 오피스</h1><span class="pr-sub">' + esc(dateKo) + '</span></div>'
-      + '<div class="pr-meta">출력 ' + esc(nowLabel().full) + ' · JK\'s AI 오피스 v3.23.0</div>'
+      + '<div class="pr-meta">출력 ' + esc(nowLabel().full) + ' · JK\'s AI 오피스 v3.23.1</div>'
       + (q ? '<div class="dash-quote">“' + esc(q) + '”' + (who ? '<small>' + esc(who) + '</small>' : '') + '</div>' : '')
       + '<div class="dash-stats">' + stats + '</div>'
       + '<div class="dash-sec"><h2>오늘 할 일</h2>' + todayHtml + '</div>'
@@ -13719,6 +13859,19 @@ function baAnalyze(raw){
       var dn = e.target.closest('[data-dnow]');
       if(dn){ dashHideRow(dn.getAttribute('data-dnow')); return; }
       if(e.target.closest('[data-dunhide]')){ dashUnhideAll(); return; }
+      /* v3.23.1 — 가망·계약 단계 칩: 메뉴 이동 없이 카드 안에서 목록을 열고 닫습니다 */
+      var stg = e.target.closest('[data-dstage]');
+      if(stg){
+        var sk = stg.getAttribute('data-dstage');
+        dashDealStage = (dashDealStage === sk) ? '' : sk;
+        renderDashDeal();
+        if(dashDealStage && !(live.contracts || []).length && hasConn()) syncContracts(true);
+        return;
+      }
+      if(e.target.closest('[data-dstage-tab]')){ dashDealGoTab(dashDealStage); return; }
+      if(e.target.closest('[data-dstage-close]')){ dashDealStage = ''; renderDashDeal(); return; }
+      var dealItem = e.target.closest('[data-dct]');
+      if(dealItem){ dashOpenContract(dealItem.getAttribute('data-dct')); return; }
       var go = e.target.closest('[data-dgo]');
       if(go){
         var g = go.getAttribute('data-dgo');
@@ -13857,7 +14010,7 @@ function baAnalyze(raw){
 
   /* 배포 자동 검증용 훅 (화면에는 아무 영향 없음 · 비밀 정보 없음) */
   window.__hennyTest = {
-    version: '3.23.0',
+    version: '3.23.1',
     /* v3.9.1 — 🧾 보험금 청구 탭 검증용 */
     claimFrame: function(){ return document.getElementById('claimFrame'); },
     claimHeight: function(){ var b = document.getElementById('claimFrame'); return b ? b.style.height : ''; },
