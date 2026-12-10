@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>JK's AI 오피스 v3.23.3</title>
+<title>JK's AI 오피스 v3.23.4</title>
 <meta name="description" content="프라임에셋 지사장 정진규 대표님의 AI 오피스 — 메인 대시보드(가망고객·청구 대기·자동차 만기·오늘 할 일·포스트잇), 통합 검색, 월·주·일 캘린더, 고객 CRM·계약진행·보장분석·전화할 사람·보험금 청구, 노션 업무 매뉴얼." />
 <meta name="theme-color" content="#F4F6FA" />
 <meta name="color-scheme" content="light" />
@@ -2665,7 +2665,7 @@ main{padding:14px 16px 34px}
       </div>
     </nav>
 
-    <div class="sn-foot"><b>v3.23.3</b> · 5묶음 13개 화면</div>
+    <div class="sn-foot"><b>v3.23.4</b> · 5묶음 13개 화면</div>
   </aside>
 
   <div class="shell">
@@ -3280,7 +3280,7 @@ main{padding:14px 16px 34px}
       </div>
 
       <div class="about">
-        JK's AI 오피스 · v3.23.3<br />
+        JK's AI 오피스 · v3.23.4<br />
         <a href="https://github.com/preceo/pickle-ai-office" target="_blank" rel="noopener">github.com/preceo/pickle-ai-office</a>
       </div>
     </section>
@@ -6749,11 +6749,11 @@ main{padding:14px 16px 34px}
     while(cur <= e2 && res.length < limit){ res.push(dkey(cur)); cur = new Date(cur.getTime()); cur.setDate(cur.getDate() + 1); }
     return res;
   }
-  /* K·부·박 이니셜이 붙으면 팀원 일정, (J)나 이니셜이 없으면 본인 일정 */
+  /* K·부·박 이니셜(괄호·단독 표기) 또는 팀원 이름(고규원·부계형·박진수)이 붙으면 팀원 일정, (J)나 이니셜이 없으면 본인 일정 */
   function isTeamTitle(t){
     if(/(^|[\s\[\(（])(K|부|박)([\s\]\)）:：\-~\/]|$)/.test(t)) return true;
-    var m = t.match(/(^|[\s\[\(（])[\(\[]?(K|부|박)[\)\]]?([가-힣]{1,3})/);
-    if(m && !/^(동산|산|람회|물관|산역)/.test(m[3])) return true;
+    if(/[\(\[]\s*(K|부|박)\s*[\)\]]/.test(t)) return true;
+    if(/(고규원|부계형|박진수)/.test(t)) return true;
     return false;
   }
   function isMine(title){
@@ -14507,7 +14507,7 @@ function baAnalyze(raw){
 
   /* 배포 자동 검증용 훅 (화면에는 아무 영향 없음 · 비밀 정보 없음) */
   window.__hennyTest = {
-    version: '3.23.3',
+    version: '3.23.4',
     /* v3.9.1 — 🧾 보험금 청구 탭 검증용 */
     claimFrame: function(){ return document.getElementById('claimFrame'); },
     claimHeight: function(){ var b = document.getElementById('claimFrame'); return b ? b.style.height : ''; },
