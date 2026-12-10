@@ -2215,6 +2215,16 @@ main{padding:14px 16px 34px}
   .crm-acts{flex-wrap:nowrap}
 }
 @media (max-width:599px){
+  /* 폰에서는 숫자 위·라벨 아래로 (3칸에 글자가 잘리지 않게) */
+  .ps-g,.ar-g{display:block;padding:9px 10px}
+  .ps-g b,.ar-g b{display:block;font-size:20px;line-height:1.15}
+  .ps-g small,.ar-g small{display:block;margin-top:2px;font-size:11px}
+  /* 매뉴얼 도구줄: 검색은 한 줄, 버튼은 다음 줄 */
+  .mn-bar{gap:6px}
+  .mn-bar .mn-search{flex:1 1 100%;order:0}
+  .mn-bar #mnRefresh,.mn-bar #mnAddToggle{order:2}
+  .mn-count{order:1;font-size:11.5px}
+  .mn-bar #mnAddToggle{margin-left:auto}
   .dt-sub{white-space:normal;overflow:visible;line-height:1.35;font-size:11px}
   .dcmd-send{padding:6px 11px;font-size:12px}
   .dcmd-form{gap:5px}
