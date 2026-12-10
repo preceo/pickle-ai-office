@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>JK's AI 오피스 v3.23.2</title>
+<title>JK's AI 오피스 v3.23.3</title>
 <meta name="description" content="프라임에셋 지사장 정진규 대표님의 AI 오피스 — 메인 대시보드(가망고객·청구 대기·자동차 만기·오늘 할 일·포스트잇), 통합 검색, 월·주·일 캘린더, 고객 CRM·계약진행·보장분석·전화할 사람·보험금 청구, 노션 업무 매뉴얼." />
 <meta name="theme-color" content="#F4F6FA" />
 <meta name="color-scheme" content="light" />
@@ -2418,6 +2418,148 @@ main{padding:14px 16px 34px}
   .dgrid .dnotes{justify-content:flex-start}
 }
 
+/* =========================================================
+   v3.23.3 — 🕒 날짜 · 시계 · D-day (메인 왼쪽 아래 작은 카드)
+   왼쪽 열(.dcol)이 「오늘 할 일」과 이 카드로 한 칸을 나눠 써서
+   3열 세로선과 바닥 높이 정렬은 그대로입니다.
+   ========================================================= */
+.dcol{display:flex;flex-direction:column;gap:7px;min-width:0}
+.dcol > .dcard{flex:1 1 auto;min-height:0}
+
+.dclock{
+  position:relative;flex:0 0 auto;min-width:0;
+  display:flex;flex-direction:column;gap:5px;
+  padding:8px 10px 8px;border-radius:15px;
+  background:radial-gradient(130% 130% at 0% 0%,#F2FBF5 0%,#FFFFFF 52%);
+  border:1px solid var(--line);box-shadow:var(--shadow);
+  overflow:hidden;
+}
+/* 오른쪽 위 은은한 민트 원 — 동그라미 결 */
+.dclock::after{
+  content:'';position:absolute;right:-30px;top:-34px;width:84px;height:84px;border-radius:50%;
+  background:radial-gradient(circle at 32% 32%,rgba(34,197,94,.13),rgba(34,197,94,0) 72%);
+  pointer-events:none;
+}
+.dc-main{display:flex;align-items:center;gap:8px;min-width:0;position:relative;z-index:1}
+
+/* 날짜 — 네모 박스(년·월·일) */
+.dc-date{display:flex;align-items:stretch;gap:3px;min-width:0;flex:0 0 auto}
+.dc-chip{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  min-width:27px;height:38px;padding:0 6px;border-radius:10px;
+  border:1px solid var(--line);background:#F8FAFC;
+}
+.dc-chip .dc-u{font-size:8px;font-weight:700;color:#94A3B8;letter-spacing:.05em;line-height:1}
+.dc-chip b{
+  font-family:var(--display);font-size:16px;font-weight:800;color:#1E293B;
+  letter-spacing:-.035em;line-height:1;font-variant-numeric:tabular-nums;
+}
+.dc-chip.yr{min-width:46px}
+.dc-chip.yr b{font-size:14px}
+.dc-chip.day{background:linear-gradient(180deg,#EBFAF1,#DDF3E6);border-color:var(--green-line)}
+.dc-chip.day b{color:#14532D}
+.dc-chip.day .dc-u{color:var(--green-dark)}
+
+/* 요일 — 동그라미 */
+.dc-dow{
+  flex:0 0 auto;width:38px;height:38px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:800;color:#334155;letter-spacing:-.02em;
+  background:#FFFFFF;border:1px solid var(--line-strong);box-shadow:inset 0 0 0 3px #F6F8FB;
+}
+.dc-dow.sun{color:#DC2626;border-color:#FECACA;box-shadow:inset 0 0 0 3px #FEF2F2}
+.dc-dow.sat{color:#2563EB;border-color:#BFDBFE;box-shadow:inset 0 0 0 3px #EFF6FF}
+
+/* 시간 — 누르면 24시간 ↔ 오전·오후 */
+.dc-time{
+  margin-left:auto;flex:0 0 auto;display:flex;align-items:baseline;gap:2px;
+  background:none;border:0;padding:0 2px;cursor:pointer;color:var(--text);
+}
+.dc-hm{
+  font-family:var(--display);font-size:25px;font-weight:800;letter-spacing:-.05em;line-height:1;
+  font-variant-numeric:tabular-nums;transition:color .15s;
+}
+.dc-time:hover .dc-hm{color:var(--green-dark)}
+.dc-sec{font-size:10.5px;font-weight:700;color:#94A3B8;font-variant-numeric:tabular-nums}
+.dc-ampm{font-size:9.5px;font-weight:700;color:#64748B;letter-spacing:.02em;margin-right:1px}
+
+/* D-day — 조그맣게 */
+.dc-dday{display:flex;align-items:center;gap:3px;flex-wrap:wrap;min-height:15px;position:relative;z-index:1}
+.dc-pill{
+  display:inline-flex;align-items:center;gap:4px;max-width:100%;min-width:0;
+  border:1px solid var(--line);background:#FFFFFF;border-radius:999px;
+  padding:1px 8px 1px 7px;font-size:10.5px;font-weight:700;color:#475569;line-height:1.55;
+  cursor:pointer;white-space:nowrap;
+}
+.dc-pill:hover{border-color:var(--green-line);background:var(--green-soft)}
+.dc-pill .dd-t{overflow:hidden;text-overflow:ellipsis;font-weight:600;color:#64748B}
+.dc-pill .dd-n{font-variant-numeric:tabular-nums;color:var(--green-dark);letter-spacing:-.01em}
+.dc-pill.hot{border-color:#FECACA;background:#FEF2F2}
+.dc-pill.hot .dd-n{color:#DC2626}
+.dc-pill.past{opacity:.72}
+.dc-pill.past .dd-n{color:#64748B}
+.dc-pill.auto{border-style:dashed;background:transparent;color:#94A3B8}
+.dc-pill.auto .dd-t{color:#94A3B8}
+.dc-pill.auto .dd-n{color:#64748B}
+.dc-add{
+  display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
+  width:16px;height:16px;border-radius:50%;border:1px dashed var(--line-strong);
+  background:#FFFFFF;color:#94A3B8;font-size:10px;line-height:1;cursor:pointer;padding:0;
+}
+.dc-add:hover{border-color:var(--green);color:var(--green-dark);background:var(--green-soft)}
+
+/* D-day 고치기 — 카드 안에서 바로 */
+.dc-form{display:flex;align-items:center;gap:3px;flex-wrap:wrap;min-width:0}
+.dc-form input[type=text]{
+  flex:1 1 92px;min-width:60px;height:22px;border:1px solid var(--line);border-radius:7px;
+  background:#FFFFFF;font:inherit;font-size:11px;color:#1E293B;padding:0 5px;outline:none;
+}
+.dc-form input[type=date]{
+  flex:0 0 auto;width:118px;height:22px;border:1px solid var(--line);border-radius:7px;
+  background:#FFFFFF;font:inherit;font-size:10.5px;color:#1E293B;padding:0 3px;outline:none;letter-spacing:0;
+}
+.dc-form input:focus{border-color:var(--green);box-shadow:0 0 0 2px rgba(22,163,74,.13)}
+.dc-form .dc-btn{
+  flex:0 0 auto;height:22px;border-radius:7px;border:1px solid var(--line);background:#FFFFFF;
+  font:inherit;font-size:10.5px;font-weight:700;color:#475569;padding:0 7px;cursor:pointer;line-height:1;
+}
+.dc-form .dc-btn.ok{background:var(--green);border-color:var(--green);color:#FFFFFF}
+.dc-form .dc-btn.del{color:#B91C1C;border-color:#FECACA;background:#FFF5F5;padding:0 5px}
+.dc-form .dc-btn.del.on{background:#DC2626;border-color:#DC2626;color:#FFFFFF}
+.dc-form .dc-btn.x{color:#94A3B8;padding:0 5px}
+
+/* 3열이지만 한 칸이 좁은 폭(태블릿 가로) — 시간이 카드 밖으로 나가지 않게 조금 줄입니다 */
+@media(min-width:900px) and (max-width:1150px){
+  .dc-main{gap:6px}
+  .dc-date{gap:2px}
+  .dc-chip{min-width:24px;padding:0 4px;height:36px}
+  .dc-chip.yr{min-width:40px}
+  .dc-chip b{font-size:15px}
+  .dc-chip.yr b{font-size:13px}
+  .dc-dow{width:34px;height:34px;font-size:12px}
+  .dc-hm{font-size:20px}
+  .dc-sec{font-size:9.5px}
+}
+@media(max-width:720px){
+  .dclock{padding:7px 9px 7px;gap:4px}
+  .dc-chip{height:34px;min-width:25px;padding:0 5px;border-radius:9px}
+  .dc-chip b{font-size:15px}
+  .dc-chip.yr{min-width:42px}
+  .dc-chip.yr b{font-size:13px}
+  .dc-dow{width:34px;height:34px;font-size:12px}
+  .dc-hm{font-size:22px}
+}
+@media(max-width:430px){
+  .dc-main{gap:6px}
+  .dc-hm{font-size:20px}
+  .dc-sec{display:none}
+  .dc-form input[type=text]{flex:1 1 100%}
+  .dc-form input[type=date]{width:118px}
+}
+@media print{
+  .dclock{display:none !important}
+}
+
 /* 보험금 청구 — iframe을 화면 끝까지 넓게 */
 #view-claim{max-width:none;margin:0}
 @media(min-width:760px){
@@ -2523,7 +2665,7 @@ main{padding:14px 16px 34px}
       </div>
     </nav>
 
-    <div class="sn-foot"><b>v3.23.2</b> · 5묶음 13개 화면</div>
+    <div class="sn-foot"><b>v3.23.3</b> · 5묶음 13개 화면</div>
   </aside>
 
   <div class="shell">
@@ -2622,10 +2764,31 @@ main{padding:14px 16px 34px}
       <div class="dclaim" id="dashClaim" hidden></div>
 
       <div class="dgrid">
-        <section class="dcard" id="dashToday">
-          <header><h3>오늘 할 일</h3><span class="dmeta" id="dTodayMeta"></span></header>
-          <ul class="dlist" id="dTodayList"></ul>
-        </section>
+        <!-- v3.23.3 — 왼쪽 열: 오늘 할 일 + 날짜·시계·D-day (한 칸을 나눠 씁니다) -->
+        <div class="dcol">
+          <section class="dcard" id="dashToday">
+            <header><h3>오늘 할 일</h3><span class="dmeta" id="dTodayMeta"></span></header>
+            <ul class="dlist" id="dTodayList"></ul>
+          </section>
+
+          <!-- 🕒 날짜·시계·D-day — 네모 칩(년·월·일) + 동그라미(요일) · 시간은 1초마다 -->
+          <section class="dclock" id="dashClock" aria-label="오늘 날짜와 현재 시각, D-day">
+            <div class="dc-main">
+              <div class="dc-date">
+                <span class="dc-chip yr"><span class="dc-u">년</span><b id="dcY">2026</b></span>
+                <span class="dc-chip mo"><span class="dc-u">월</span><b id="dcM">12</b></span>
+                <span class="dc-chip day"><span class="dc-u">일</span><b id="dcD">10</b></span>
+                <span class="dc-dow" id="dcDow" title="요일">수</span>
+              </div>
+              <button class="dc-time" type="button" id="dcTime" title="누르면 24시간 ↔ 오전·오후 표시가 바뀝니다" aria-label="현재 시각 (누르면 12시간·24시간 전환)">
+                <span class="dc-ampm" id="dcAmpm" hidden>오후</span>
+                <span class="dc-hm" id="dcHm">14:32</span>
+                <span class="dc-sec" id="dcSec">00</span>
+              </button>
+            </div>
+            <div class="dc-dday" id="dcDDay"></div>
+          </section>
+        </div>
 
         <section class="dcard" id="dashDeal">
           <header><h3>가망 · 계약</h3><span class="dh-act"><button class="dlink dlink-add" type="button" data-dq="ps">＋ 가망</button><button class="dlink" type="button" data-dgo="prospect" title="계약진행 · 가망고객 탭으로 이동">가망전체 →</button></span></header>
@@ -3117,7 +3280,7 @@ main{padding:14px 16px 34px}
       </div>
 
       <div class="about">
-        JK's AI 오피스 · v3.23.2<br />
+        JK's AI 오피스 · v3.23.3<br />
         <a href="https://github.com/preceo/pickle-ai-office" target="_blank" rel="noopener">github.com/preceo/pickle-ai-office</a>
       </div>
     </section>
@@ -7172,7 +7335,7 @@ main{padding:14px 16px 34px}
     if(!total) rows = '<tr class="pr-empty"><td colspan="5">이 기간에는 등록된 일정이 없습니다.</td></tr>';
     var html = '<div class="pr-doc">'
       + '<div class="pr-top"><h1>일정표</h1><span class="pr-sub">' + esc(title) + '</span></div>'
-      + '<div class="pr-meta">출력 ' + nowLabel().full + ' · 총 ' + total + '건 · JK\'s AI 오피스 v3.23.2</div>'
+      + '<div class="pr-meta">출력 ' + nowLabel().full + ' · 총 ' + total + '건 · JK\'s AI 오피스 v3.23.3</div>'
       + '<table class="pr-table"><thead><tr><th>날짜</th><th>시간</th><th>일정</th><th>장소</th><th>캘린더</th></tr></thead><tbody>' + rows + '</tbody></table>'
       + '<div class="pr-foot"><span>프라임에셋 · 센텀마크 양양 관리단</span><span>JK\'s AI 오피스</span></div>'
       + '</div>';
@@ -13752,6 +13915,200 @@ function baAnalyze(raw){
     });
   }
 
+  /* ---------- 🕒 날짜 · 시계 · D-day (v3.23.3) ----------
+     메인 왼쪽 아래 작은 카드. 날짜는 네모 칩(년·월·일) + 동그라미(요일),
+     시간은 1초마다 갱신, D-day는 브라우저(localStorage)에 저장합니다.
+     공개 저장소·공개 주소이므로 개인 정보는 코드에 넣지 않습니다 —
+     기본값은 '연말까지'를 오늘 날짜로 자동 계산하고, 원하는 D-day는
+     작은 ＋ / 칩을 눌러 제목·날짜를 직접 추가·수정·삭제합니다. */
+  var DDAY_KEY = 'henny-office-dday.v1';
+  var CLOCK_KEY = 'henny-office-clock.v1';
+  var DDAY_MAX = 4;
+  var ddayState = { items: null, editing: '', fmt24: true, day: '' };
+
+  function clockPrefLoad(){
+    try{
+      var o = JSON.parse(localStorage.getItem(CLOCK_KEY) || 'null') || {};
+      ddayState.fmt24 = (String(o.fmt) === '12') ? false : true;
+    }catch(e){ ddayState.fmt24 = true; }
+  }
+  function clockPrefSave(){
+    try{ localStorage.setItem(CLOCK_KEY, JSON.stringify({ fmt: ddayState.fmt24 ? '24' : '12' })); }catch(e){}
+  }
+  function ddayLoad(){
+    if(ddayState.items) return ddayState.items;
+    var out = [];
+    try{
+      var a = JSON.parse(localStorage.getItem(DDAY_KEY) || 'null');
+      if(a instanceof Array){
+        a.forEach(function(x, i){
+          if(!x) return;
+          var d = String(x.date || '');
+          if(!/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
+          out.push({ id: String(x.id || ('d' + i)), title: String(x.title || '').slice(0, 14), date: d });
+        });
+      }
+    }catch(e){ out = []; }
+    ddayState.items = out.slice(0, DDAY_MAX);
+    return ddayState.items;
+  }
+  function ddaySave(){
+    try{ localStorage.setItem(DDAY_KEY, JSON.stringify(ddayState.items || [])); }catch(e){}
+  }
+  function ddayNum(dateStr){
+    var t = parseKey(dateStr);
+    if(!t || isNaN(t.getTime())) return 0;
+    return Math.round((startOfDay(t).getTime() - startOfDay(new Date()).getTime()) / 86400000);
+  }
+  function ddayLabel(n){ return n === 0 ? 'D-DAY' : (n > 0 ? ('D-' + n) : ('D+' + (-n))); }
+  function ddayAutoKey(){ return new Date().getFullYear() + '-12-31'; }
+  function clockPad(n){ return ('0' + n).slice(-2); }
+
+  function ddayRender(){
+    var host = $('#dcDDay');
+    if(!host) return;
+    var items = ddayLoad();
+    var html = '';
+    if(!items.length){
+      /* 저장된 것이 없으면 범용 기본값 — 올해 마지막 날까지 자동 계산 */
+      html += '<button class="dc-pill auto" type="button" data-dd="auto" title="눌러서 내 D-day로 바꾸기">'
+        + '<span class="dd-t">연말까지</span><b class="dd-n">' + ddayLabel(ddayNum(ddayAutoKey())) + '</b></button>';
+    } else {
+      items.forEach(function(it){
+        var n = ddayNum(it.date);
+        var cls = 'dc-pill' + (n >= 0 && n <= 3 ? ' hot' : (n < 0 ? ' past' : ''));
+        html += '<button class="' + cls + '" type="button" data-dd="' + attrEsc(it.id) + '"'
+          + ' title="' + attrEsc((it.title || 'D-day') + ' · ' + it.date) + ' — 눌러서 고치기">'
+          + '<span class="dd-t">' + esc(it.title || 'D-day') + '</span>'
+          + '<b class="dd-n">' + ddayLabel(n) + '</b></button>';
+      });
+    }
+    if(items.length < DDAY_MAX) html += '<button class="dc-add" type="button" id="dcAdd" title="D-day 추가" aria-label="D-day 추가">＋</button>';
+    host.innerHTML = html;
+    ddayState.editing = '';
+  }
+
+  /* 카드 안에서 바로 고치는 작은 입력줄 (제목 · 날짜 · 저장 · 삭제 · 취소) */
+  function ddayForm(id){
+    var host = $('#dcDDay');
+    if(!host) return;
+    var items = ddayLoad(), it = null;
+    if(id && id !== 'auto'){
+      items.forEach(function(x){ if(x.id === id) it = x; });
+    }
+    var today = new Date();
+    var draft = {
+      title: it ? it.title : (id === 'auto' ? '연말까지' : ''),
+      date: it ? it.date : (id === 'auto' ? ddayAutoKey() : (today.getFullYear() + '-' + clockPad(today.getMonth() + 1) + '-' + clockPad(today.getDate())))
+    };
+    ddayState.editing = it ? it.id : 'new';
+    host.innerHTML = '<form class="dc-form" id="dcForm" autocomplete="off">'
+      + '<input type="text" id="dcTitle" maxlength="14" placeholder="제목 (예: 연말 정산)" value="' + attrEsc(draft.title) + '" aria-label="D-day 제목" />'
+      + '<input type="date" id="dcDateIn" value="' + attrEsc(draft.date) + '" aria-label="D-day 날짜" />'
+      + '<button type="submit" class="dc-btn ok" title="저장">저장</button>'
+      + (it ? '<button type="button" class="dc-btn del" id="dcDel" title="한 번 더 누르면 지웁니다">삭제</button>' : '')
+      + '<button type="button" class="dc-btn x" id="dcCancel" title="취소" aria-label="취소">✕</button>'
+      + '<input type="hidden" id="dcId" value="' + attrEsc(it ? it.id : '') + '" />'
+      + '</form>';
+    var t = $('#dcTitle');
+    if(t){ try{ t.focus(); t.select(); }catch(e){} }
+  }
+
+  function ddaySaveForm(){
+    var dEl = $('#dcDateIn');
+    if(!dEl) return;
+    var date = String(dEl.value || '');
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){ toast('D-day 날짜를 골라 주세요', 2200); return; }
+    var tEl = $('#dcTitle'), idEl = $('#dcId');
+    var title = String((tEl && tEl.value) || '').trim().slice(0, 14) || 'D-day';
+    var id = String((idEl && idEl.value) || '');
+    var items = ddayLoad();
+    if(id){
+      var found = false;
+      items.forEach(function(x){ if(x.id === id){ x.title = title; x.date = date; found = true; } });
+      if(!found) items.push({ id: 'd' + Date.now(), title: title, date: date });
+    } else {
+      if(items.length >= DDAY_MAX){ toast('D-day는 ' + DDAY_MAX + '개까지 담아 둘 수 있어요', 2400); ddayRender(); return; }
+      items.push({ id: 'd' + Date.now(), title: title, date: date });
+    }
+    ddayState.items = items;
+    ddaySave();
+    ddayRender();
+    toast('D-day 저장 — ' + title + ' ' + ddayLabel(ddayNum(date)), 2000);
+  }
+
+  function ddayDelete(id){
+    var items = ddayLoad().filter(function(x){ return x.id !== id; });
+    ddayState.items = items;
+    ddaySave();
+    ddayRender();
+    toast(items.length ? 'D-day를 지웠어요' : 'D-day를 모두 지웠어요 — 연말까지로 돌아갑니다', 2200);
+  }
+
+  /* 날짜 칩 · 요일 동그라미 · 시간 — 1초마다 */
+  function clockTickAll(){
+    var d = new Date();
+    var k = dkey(d);
+    if(k !== ddayState.day){
+      ddayState.day = k;
+      var WEEK = ['일', '월', '화', '수', '목', '금', '토'];
+      var y = $('#dcY'), m = $('#dcM'), dd = $('#dcD'), dow = $('#dcDow');
+      if(y) y.textContent = String(d.getFullYear());
+      if(m) m.textContent = String(d.getMonth() + 1);
+      if(dd) dd.textContent = String(d.getDate());
+      if(dow){
+        var w = d.getDay();
+        dow.textContent = WEEK[w];
+        dow.className = 'dc-dow' + (w === 0 ? ' sun' : (w === 6 ? ' sat' : ''));
+      }
+      ddayRender();   /* 날짜가 바뀌면 D-day 숫자도 다시 */
+    }
+    var H = d.getHours(), hm = $('#dcHm'), sec = $('#dcSec'), ap = $('#dcAmpm');
+    if(hm) hm.textContent = ddayState.fmt24 ? (clockPad(H) + ':' + clockPad(d.getMinutes())) : ((H % 12 === 0 ? 12 : H % 12) + ':' + clockPad(d.getMinutes()));
+    if(ap){ ap.hidden = ddayState.fmt24; if(!ddayState.fmt24) ap.textContent = H < 12 ? '오전' : '오후'; }
+    if(sec) sec.textContent = clockPad(d.getSeconds());
+  }
+
+  function clockBind(){
+    var host = $('#dcDDay');
+    if(host && !host.getAttribute('data-bound')){
+      host.setAttribute('data-bound', '1');
+      host.addEventListener('click', function(e){
+        var t = e.target;
+        if(!t || !t.closest) return;
+        if(t.closest('#dcAdd')){ ddayForm(''); return; }
+        if(t.closest('#dcCancel')){ ddayRender(); return; }
+        var del = t.closest('#dcDel');
+        if(del){
+          var idEl = $('#dcId');
+          if(!del.classList.contains('on')){ del.classList.add('on'); del.textContent = '정말?'; return; }
+          ddayDelete(String((idEl && idEl.value) || ''));
+          return;
+        }
+        var pill = t.closest('.dc-pill');
+        if(pill){ ddayForm(pill.getAttribute('data-dd') || ''); }
+      });
+      host.addEventListener('submit', function(e){ e.preventDefault(); ddaySaveForm(); });
+    }
+    var tb = $('#dcTime');
+    if(tb && !tb.getAttribute('data-bound')){
+      tb.setAttribute('data-bound', '1');
+      tb.addEventListener('click', function(){
+        ddayState.fmt24 = !ddayState.fmt24;
+        clockPrefSave();
+        clockTickAll();
+      });
+    }
+  }
+
+  function clockInit(){
+    clockPrefLoad();
+    clockBind();
+    clockTickAll();
+    setInterval(clockTickAll, 1000);
+    document.addEventListener('visibilitychange', function(){ if(!document.hidden) clockTickAll(); });
+  }
+
   /* ---------- 🖨️ 대시보드 인쇄·PDF (v3.23.0) ----------
      화면에 보이는 오늘 값(타일·할 일·가망·포스트잇)을 A4 한 장짜리
      인쇄 문서(#printArea)로 만들어 브라우저 인쇄 → “PDF로 저장”을 연다. */
@@ -13836,7 +14193,7 @@ function baAnalyze(raw){
 
     area.innerHTML = '<div class="pr-doc dash">'
       + '<div class="pr-top"><h1>오늘의 오피스</h1><span class="pr-sub">' + esc(dateKo) + '</span></div>'
-      + '<div class="pr-meta">출력 ' + esc(nowLabel().full) + ' · JK\'s AI 오피스 v3.23.2</div>'
+      + '<div class="pr-meta">출력 ' + esc(nowLabel().full) + ' · JK\'s AI 오피스 v3.23.3</div>'
       + (q ? '<div class="dash-quote">“' + esc(q) + '”' + (who ? '<small>' + esc(who) + '</small>' : '') + '</div>' : '')
       + '<div class="dash-stats">' + stats + '</div>'
       + '<div class="dash-sec"><h2>오늘 할 일</h2>' + todayHtml + '</div>'
@@ -14100,6 +14457,7 @@ function baAnalyze(raw){
     setMotion(state.motion, false);
     tickClock();
     setInterval(tickClock, 20000);
+    try{ clockInit(); }catch(e){ (window.__dashErrors = window.__dashErrors || []).push('clock: ' + String((e && e.message) || e)); }
 
     if($('#connUrl')) $('#connUrl').value = conn.url;
     if($('#connPass')) $('#connPass').value = conn.passcode;
@@ -14149,7 +14507,7 @@ function baAnalyze(raw){
 
   /* 배포 자동 검증용 훅 (화면에는 아무 영향 없음 · 비밀 정보 없음) */
   window.__hennyTest = {
-    version: '3.23.2',
+    version: '3.23.3',
     /* v3.9.1 — 🧾 보험금 청구 탭 검증용 */
     claimFrame: function(){ return document.getElementById('claimFrame'); },
     claimHeight: function(){ var b = document.getElementById('claimFrame'); return b ? b.style.height : ''; },
@@ -14549,6 +14907,47 @@ function baAnalyze(raw){
     state: function(){ return { busy: dashState.busy, last: dashState.last, error: dashState.error, claim: dashState.claim }; },
     errors: function(){ return window.__dashErrors || []; },
     sendState: function(){ return { sending: dashState.sending, sent: dashState.sent }; }
+  };
+
+  /* v3.23.3 — 🕒 날짜·시계·D-day 검증 훅 */
+  window.__hennyTest.clock = {
+    tick: clockTickAll,
+    date: function(){
+      return {
+        y: ($('#dcY') || {}).textContent, m: ($('#dcM') || {}).textContent, d: ($('#dcD') || {}).textContent,
+        dow: ($('#dcDow') || {}).textContent, dowCls: ($('#dcDow') || {}).className,
+        hm: ($('#dcHm') || {}).textContent, sec: ($('#dcSec') || {}).textContent,
+        ampm: ($('#dcAmpm') || {}).hidden ? '' : ($('#dcAmpm') || {}).textContent,
+        fmt24: ddayState.fmt24
+      };
+    },
+    fmt: function(on){ ddayState.fmt24 = on !== false; clockPrefSave(); clockTickAll(); return ddayState.fmt24; },
+    dday: function(){
+      return (ddayState.items || ddayLoad()).map(function(x){ return { id: x.id, title: x.title, date: x.date, n: ddayNum(x.date), label: ddayLabel(ddayNum(x.date)) }; });
+    },
+    pills: function(){ return $$('#dcDDay .dc-pill').map(function(el){ return el.textContent.replace(/\s+/g, ' ').trim(); }); },
+    add: function(title, date){
+      var f = $('#dcAdd');
+      if(!f){ ddayRender(); f = $('#dcAdd'); }
+      if(!f) return false;
+      f.click();
+      var t = $('#dcTitle'), d = $('#dcDateIn');
+      if(t) t.value = String(title || '');
+      if(d) d.value = String(date || '');
+      var form = $('#dcForm');
+      if(form) form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+      return true;
+    },
+    edit: function(id){
+      var pill = document.querySelector('#dcDDay .dc-pill[data-dd="' + id + '"]');
+      if(!pill) return false;
+      pill.click();
+      return !!$('#dcForm');
+    },
+    del: function(twice){ $('.dc-btn.del') && $('.dc-btn.del').click(); if(twice !== false) $('.dc-btn.del') && $('.dc-btn.del').click(); return (ddayState.items || []).length; },
+    form: function(){ var f = $('#dcForm'); return f ? { title: ($('#dcTitle') || {}).value, date: ($('#dcDateIn') || {}).value, del: !!$('#dcDel') } : null; },
+    clear: function(){ try{ localStorage.removeItem(DDAY_KEY); }catch(e){} ddayState.items = null; ddayRender(); return true; },
+    storage: function(){ try{ return localStorage.getItem(DDAY_KEY); }catch(e){ return null; } }
   };
 
   /* v3.13 — 📞 전화할 사람 검증 훅 (실제 시트 없이 화면만 확인할 때) */
