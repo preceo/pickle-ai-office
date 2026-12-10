@@ -1,4 +1,5 @@
 /* JK's AI 오피스 — 오프라인 셸 캐시
+ * v3.23.2 — 지시칸 파일 첨부 진단·파일 읽기 보강(FileReader 실패 시 arrayBuffer) · 서버 버전 자동 확인 · 설정 [🔍 연동·첨부 진단]
  * v3.23.1 — 가망·계약 카드 단계 칩 인라인 목록(칩을 누르면 카드 안에서 그 단계 고객) · '가망전체 →'는 가망고객 탭
  * v3.23.0 — 대시보드 정리(전역 지시칸·3열 정렬·오늘 할 일 치우기·포스트잇 추가·PDF 출력)
  *   v3.22.0 — 전체 디자인·폰트 전면 개편(Pretendard 본문 · 슬레이트/에메랄드 토큰 · 사이드바 정돈).
@@ -7,7 +8,7 @@
  *   오피스 오프라인 셸이 스냅함 화면으로 바뀌는 문제가 생겨서, 스냅함의 공유받기(share_target)까지
  *   여기로 합쳤습니다. (stash.html · library.html 은 navigator.serviceWorker.register('sw.js') 로 이 파일을 씁니다)
  */
-const CACHE = 'jk-office-v3.23.1';
+const CACHE = 'jk-office-v3.23.2';
 const ASSETS = [
   './',
   './index.html',

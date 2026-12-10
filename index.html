@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>JK's AI 오피스 v3.23.1</title>
+<title>JK's AI 오피스 v3.23.2</title>
 <meta name="description" content="프라임에셋 지사장 정진규 대표님의 AI 오피스 — 메인 대시보드(가망고객·청구 대기·자동차 만기·오늘 할 일·포스트잇), 통합 검색, 월·주·일 캘린더, 고객 CRM·계약진행·보장분석·전화할 사람·보험금 청구, 노션 업무 매뉴얼." />
 <meta name="theme-color" content="#F4F6FA" />
 <meta name="color-scheme" content="light" />
@@ -2523,7 +2523,7 @@ main{padding:14px 16px 34px}
       </div>
     </nav>
 
-    <div class="sn-foot"><b>v3.23.1</b> · 5묶음 13개 화면</div>
+    <div class="sn-foot"><b>v3.23.2</b> · 5묶음 13개 화면</div>
   </aside>
 
   <div class="shell">
@@ -3001,6 +3001,7 @@ main{padding:14px 16px 34px}
         </label>
         <div class="conn-actions">
           <button class="btn primary" id="connTest" type="button">연결 테스트</button>
+          <button class="btn" id="connDiag" type="button" title="서버 버전을 확인하고 2KB 시험 파일을 드라이브에 올려 첨부가 되는지 확인합니다">🔍 연동·첨부 진단</button>
           <button class="btn" id="connSave" type="button">저장</button>
           <button class="btn danger" id="connClear" type="button">연결 해제</button>
         </div>
@@ -3116,7 +3117,7 @@ main{padding:14px 16px 34px}
       </div>
 
       <div class="about">
-        JK's AI 오피스 · v3.23.1<br />
+        JK's AI 오피스 · v3.23.2<br />
         <a href="https://github.com/preceo/pickle-ai-office" target="_blank" rel="noopener">github.com/preceo/pickle-ai-office</a>
       </div>
     </section>
@@ -5032,7 +5033,8 @@ main{padding:14px 16px 34px}
       attachPending[el.id] = (attachPending[el.id] || []).filter(function(a){ return failed.indexOf(a) > -1; });
       attRefresh(el.id);
       if(!done.length){
-        toast('첨부 전송 실패 · ' + ((failed[0] && failed[0].err) || '연결을 확인해 주세요') + ' — 메모와 파일은 그대로 뒀어요');
+        toast('첨부 전송 실패 · ' + ((failed[0] && failed[0].err) || '연결을 확인해 주세요')
+          + ((failed[0] && failed[0].errHint) ? ' · ' + failed[0].errHint : ' — 메모와 파일은 그대로 뒀어요'), 7000);
         return;
       }
       var marks = done.map(attMarker).join('\n');
@@ -5061,6 +5063,7 @@ main{padding:14px 16px 34px}
       }).catch(function(err){
         a.busy = false;
         a.err = (err && err.message) || '전송 실패';
+        a.errHint = (err && err.hint) || '';
         failed.push(a);
         i++;
         attRefresh(el.id);
@@ -5204,7 +5207,8 @@ main{padding:14px 16px 34px}
     }
     var btns = document.querySelectorAll('[data-attach="' + inputId + '"]');
     for(var i = 0; i < btns.length; i++){
-      btns[i].innerHTML = '📎 파일' + (list.length ? ' <b>' + list.length + '</b>' : '');
+      var lbl = inputId === 'cmdInput' ? '📎 사진·PDF' : '📎 파일';
+      btns[i].innerHTML = lbl + (list.length ? ' <b>' + list.length + '</b>' : '');
     }
   }
 
@@ -5256,7 +5260,7 @@ main{padding:14px 16px 34px}
     attRefresh(inputId);
     if(more) skipped.push('한 번에 ' + ATT_MAX_COUNT + '개까지예요 · 지금 ' + attCount(inputId) + '개');
     if(skipped.length) toast(skipped[0] + (added ? ' · ' + added + '개는 첨부됨' : ''));
-    else if(added) toast(added + '개 첨부 (' + attCount(inputId) + '/' + ATT_MAX_COUNT + ') · 남기기를 누르면 함께 전송돼요');
+    else if(added) toast(added + '개 첨부 (' + attCount(inputId) + '/' + ATT_MAX_COUNT + ') · ' + (inputId === 'cmdInput' ? '전송' : '남기기') + '를 누르면 함께 전송돼요');
     return added;
   }
   function attRemove(inputId, id){
@@ -5304,33 +5308,73 @@ main{padding:14px 16px 34px}
       img.src = url;
     });
   }
+  /* v3.23.2 — 파일 읽기: FileReader가 실패하는 환경(안드로이드 일부·큰 파일·content://)에서는
+     arrayBuffer로 한 번 더 읽고, 45초가 넘으면 멈춥니다(전송이 ‘응답 없음’으로 늘어지지 않게) */
+  function bufToBase64(buf){
+    var bytes = new Uint8Array(buf), out = '', chunk = 0x8000;
+    for(var i = 0; i < bytes.length; i += chunk){
+      out += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(out);
+  }
   function fileToBase64(file){
     return new Promise(function(resolve, reject){
-      var fr = new FileReader();
+      var done = false;
+      var finish = function(ok, val){ if(done) return; done = true; if(ok) resolve(val); else reject(val); };
+      var timer = setTimeout(function(){
+        finish(false, new Error('파일을 읽는 데 시간이 너무 오래 걸려요 · 파일을 다시 골라 주세요'));
+      }, 45000);
+      var fail = function(msg){
+        clearTimeout(timer);
+        var e = new Error(msg || ('파일을 읽지 못했어요 · ' + ((file && file.name) || '파일') + '을 다시 골라 주세요'));
+        e.code = 'read_failed';
+        finish(false, e);
+      };
+      var fallback = function(){
+        try{
+          if(file && file.arrayBuffer){
+            file.arrayBuffer().then(function(buf){
+              clearTimeout(timer);
+              try{ finish(true, bufToBase64(buf)); }catch(e){ fail(); }
+            }).catch(function(){ fail(); });
+            return;
+          }
+        }catch(e){}
+        fail();
+      };
+      var fr = null;
+      try{ fr = new FileReader(); }catch(e){ fallback(); return; }
       fr.onload = function(){
         var s = String(fr.result || '');
         var i = s.indexOf(',');
-        if(i < 0){ reject(new Error('파일을 읽지 못했어요')); return; }
-        resolve(s.slice(i + 1));
+        if(i < 0){ fallback(); return; }
+        clearTimeout(timer);
+        finish(true, s.slice(i + 1));
       };
-      fr.onerror = function(){ reject(new Error('파일을 읽지 못했어요')); };
-      fr.readAsDataURL(file);
+      fr.onerror = function(){ fallback(); };
+      fr.onabort = function(){ fallback(); };
+      try{ fr.readAsDataURL(file); }catch(e){ fallback(); }
     });
   }
+  /* v3.23.2 — 실패 이유를 그대로 보여 주고, 무엇을 고쳐야 하는지(hint)를 함께 답니다 */
   function attUploadError(data){
     var code = (data && data.error) ? String(data.error) : 'unknown';
-    var msg = code === 'unauthorized' ? '비밀번호가 맞지 않아요 · 설정에서 다시 연결해 주세요'
-      : code === 'unknown_action' ? ('서버(' + (live.serverVersion ? 'v' + live.serverVersion : '구버전') + ')에 첨부 기능이 없어요 · Apps Script를 v3.10으로 다시 배포해 주세요')
-      : code === 'file_too_large' ? ('파일이 너무 커요 · ' + ATT_MAX_MB + 'MB 이하만 올릴 수 있어요')
-      : code === 'empty_data' ? '파일 내용이 비어 있어요 · 다른 파일로 시도해 주세요'
-      : code === 'empty_file_name' ? '파일 이름을 읽지 못했어요 · 다시 선택해 주세요'
-      : code === 'bad_base64' ? '파일이 전송 중 손상됐어요 · 다시 시도해 주세요'
-      : code === 'drive_failed' ? ('드라이브 저장 실패 · ' + String((data && data.message) || '').slice(0, 120))
-      : code === 'server_error' ? ('서버 오류 · ' + String((data && data.message) || '').slice(0, 120))
-      : code === 'busy' ? '서버가 다른 작업 중이에요 · 잠시 뒤 다시 시도해 주세요'
-      : ('업로드 실패 (' + code + ')');
+    var raw = String((data && data.message) || '').slice(0, 140);
+    var msg = '', hint = '';
+    if(code === 'unauthorized'){ msg = '비밀번호가 맞지 않아요'; hint = '⚙️ 설정 → [연결 테스트]로 다시 연결해 주세요'; }
+    else if(code === 'unknown_action'){ msg = '서버(' + (live.serverVersion ? 'v' + live.serverVersion : '구버전') + ')에 첨부 기능이 없어요'; hint = 'script.google.com → AI 오피스 → 배포 → 새 버전(v3.18)으로 재배포해 주세요'; }
+    else if(code === 'file_too_large'){ msg = '파일이 너무 커요 · ' + ATT_MAX_MB + 'MB 이하만 올려요'; hint = raw; }
+    else if(code === 'empty_data'){ msg = '파일 내용이 비어 있어요'; hint = '다른 파일로 시도해 주세요'; }
+    else if(code === 'empty_file_name'){ msg = '파일 이름을 읽지 못했어요'; hint = '다시 골라 주세요'; }
+    else if(code === 'bad_base64'){ msg = '파일이 전송 중 손상됐어요'; hint = '다시 시도해 주세요' + (raw ? ' · ' + raw : ''); }
+    else if(code === 'drive_failed'){ msg = '드라이브 저장 실패'; hint = (raw ? raw + ' · ' : '') + 'script.google.com → AI 오피스 → officeFileFolder 실행으로 드라이브 권한 허용 → 배포 → 새 버전'; }
+    else if(code === 'server_error'){ msg = '서버 오류'; hint = raw; }
+    else if(code === 'busy'){ msg = '서버가 다른 작업 중이에요'; hint = '잠시 뒤 다시 시도해 주세요'; }
+    else { msg = '업로드 실패 (' + code + ')'; hint = raw; }
     var err = new Error(msg);
     err.code = code;
+    err.hint = hint;
+    err.raw = raw;
     return err;
   }
   function attUploadOnce(att, file){
@@ -5348,7 +5392,17 @@ main{padding:14px 16px 34px}
       }, 180000);
     }).then(function(data){
       if(!data || data.ok !== true) throw attUploadError(data);
+      if(!String(data.url || '')) throw attUploadError({ error: 'drive_failed', message: '파일 주소(URL)를 받지 못했어요' });
       return { kind: att.kind, name: String(data.name || f.name || att.name), url: String(data.url || '') };
+    }, function(err){
+      /* 서버가 JSON 대신 화면(로그인·권한·오류 페이지)을 돌려준 경우 */
+      if(err && err.code === 'bad_response'){
+        var e = new Error('드라이브에 저장하지 못했어요 (서버가 화면을 돌려줬어요)');
+        e.code = 'bad_response';
+        e.hint = 'script.google.com → AI 오피스 → officeFileFolder 실행으로 드라이브 권한 허용 → 배포 → 새 버전';
+        throw e;
+      }
+      throw err;
     });
   }
   /* 네트워크가 끊긴 경우만 한 번 더 시도합니다(시간 초과는 중복 업로드를 피해 재시도하지 않음) */
@@ -5539,7 +5593,10 @@ main{padding:14px 16px 34px}
       var f = e.target;
       if(!f || !f.id || f.id.indexOf('file-') !== 0 || f.type !== 'file') return;
       attAddFiles(f.id.slice(5), f.files);
-      try{ f.value = ''; }catch(e2){}
+      /* v3.23.2 — 안드로이드 크롬에서 값 초기화가 고른 파일(Blob)을 못 읽게 만드는 경우가 있어
+         읽기가 끝날 틈을 준 뒤 비웁니다 */
+      var inp = f;
+      setTimeout(function(){ try{ inp.value = ''; }catch(e2){} }, 400);
     }, true);
     document.addEventListener('paste', function(e){
       var el = e.target;
@@ -5731,6 +5788,12 @@ main{padding:14px 16px 34px}
       $('#connUrl').value = conn.url;
       if(!conn.url || !conn.passcode){ toast('웹앱 URL과 비밀번호를 모두 넣어 주세요'); return; }
       connectTest();
+    });
+    var connDiagBtn = $('#connDiag');
+    if(connDiagBtn) connDiagBtn.addEventListener('click', function(){
+      readConnInputs();
+      saveConn();
+      connDiagnose();
     });
     var connSaveBtn = $('#connSave');
     if(connSaveBtn) connSaveBtn.addEventListener('click', function(){
@@ -5962,6 +6025,64 @@ main{padding:14px 16px 34px}
     syncContracts(true);
     syncProspects(true);
     syncCalls(true);
+  }
+
+  /* v3.23.2 — 화면을 열 때 서버 버전을 조용히 확인합니다.
+     (지금까지는 ⚙️ 설정의 [연결 테스트]를 눌렀을 때만 버전을 알아서,
+      새로고침 뒤에 첨부하면 가능 여부 안내가 빠지고 바로 업로드로 들어갔습니다) */
+  function probeServer(){
+    if(!hasConn() || !conn.passcode || isLocked()) return;
+    apiCall('ping').then(function(d){
+      var v = String((d && d.version) || '');
+      if(v) live.serverVersion = v;
+      if(d && d.crmConfigured !== undefined) live.crmConfigured = d.crmConfigured !== false;
+      if(d && d.contractConfigured !== undefined) live.ctConfigured = d.contractConfigured !== false;
+      markResult(true);
+      if(v) refreshLiveUI();
+    }).catch(function(){ /* 조용히 넘어감 — 상태 배지는 다른 동기화가 갱신합니다 */ });
+  }
+
+  /* v3.23.2 — ⚙️ 설정 [🔍 연동·첨부 진단]: 서버 버전을 확인하고 2KB 시험 파일을 실제로 올려 봅니다 */
+  function connDiagnose(){
+    var btn = $('#connDiag');
+    var restore = function(){
+      if(btn){ btn.disabled = false; btn.textContent = '🔍 연동·첨부 진단'; }
+    };
+    if(!hasConn()){ toast('먼저 웹앱 URL과 비밀번호를 넣고 저장해 주세요'); return; }
+    if(btn){ btn.disabled = true; btn.textContent = '진단 중…'; }
+    var say = function(txt, ms){ restore(); toast(txt, ms || 6000); };
+    apiCall('ping').then(function(d){
+      var v = String((d && d.version) || '');
+      if(v) live.serverVersion = v;
+      markResult(true);
+      var ver = v ? ('v' + v) : '(버전 미표기)';
+      var raw = 'JK AI Office attach test ' + new Date().toISOString();
+      var b64 = '';
+      try{ b64 = btoa(raw); }catch(e){ b64 = ''; }
+      withTimeout(conn.url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'upload_file', passcode: conn.passcode,
+          fileName: '오피스_첨부진단.txt', mimeType: 'text/plain', base64Data: b64
+        })
+      }, 60000).then(function(r){
+        if(r && r.ok === true){
+          say('✅ 첨부 정상 · 서버 ' + ver + ' · 드라이브 저장 확인됨 (' + String(r.name || '') + ')', 7000);
+          return;
+        }
+        var e = attUploadError(r);
+        say('서버 ' + ver + ' · 첨부 실패 — ' + e.message + (e.hint ? ' · ' + e.hint : ''), 10000);
+      }).catch(function(err){
+        if(err && err.code === 'bad_response'){
+          say('서버 ' + ver + ' · 서버가 JSON 대신 화면을 돌려줬어요 — script.google.com → AI 오피스 → 편집기에서 officeFileFolder 실행 → 드라이브 권한 허용 → 배포 → 새 버전으로 다시 배포해 주세요', 12000);
+          return;
+        }
+        say('서버 ' + ver + ' · 첨부 진단 실패 — ' + ((err && err.message) || '연결을 확인해 주세요'), 9000);
+      });
+    }).catch(function(err){
+      say('연결 실패 — ' + ((err && err.message) || 'URL·비밀번호를 확인해 주세요'), 8000);
+    });
   }
 
   function syncCalendar(silent, force){
@@ -7039,7 +7160,7 @@ main{padding:14px 16px 34px}
     if(!total) rows = '<tr class="pr-empty"><td colspan="5">이 기간에는 등록된 일정이 없습니다.</td></tr>';
     var html = '<div class="pr-doc">'
       + '<div class="pr-top"><h1>일정표</h1><span class="pr-sub">' + esc(title) + '</span></div>'
-      + '<div class="pr-meta">출력 ' + nowLabel().full + ' · 총 ' + total + '건 · JK\'s AI 오피스 v3.23.1</div>'
+      + '<div class="pr-meta">출력 ' + nowLabel().full + ' · 총 ' + total + '건 · JK\'s AI 오피스 v3.23.2</div>'
       + '<table class="pr-table"><thead><tr><th>날짜</th><th>시간</th><th>일정</th><th>장소</th><th>캘린더</th></tr></thead><tbody>' + rows + '</tbody></table>'
       + '<div class="pr-foot"><span>프라임에셋 · 센텀마크 양양 관리단</span><span>JK\'s AI 오피스</span></div>'
       + '</div>';
@@ -13703,7 +13824,7 @@ function baAnalyze(raw){
 
     area.innerHTML = '<div class="pr-doc dash">'
       + '<div class="pr-top"><h1>오늘의 오피스</h1><span class="pr-sub">' + esc(dateKo) + '</span></div>'
-      + '<div class="pr-meta">출력 ' + esc(nowLabel().full) + ' · JK\'s AI 오피스 v3.23.1</div>'
+      + '<div class="pr-meta">출력 ' + esc(nowLabel().full) + ' · JK\'s AI 오피스 v3.23.2</div>'
       + (q ? '<div class="dash-quote">“' + esc(q) + '”' + (who ? '<small>' + esc(who) + '</small>' : '') + '</div>' : '')
       + '<div class="dash-stats">' + stats + '</div>'
       + '<div class="dash-sec"><h2>오늘 할 일</h2>' + todayHtml + '</div>'
@@ -13778,7 +13899,9 @@ function baAnalyze(raw){
       attRefresh('cmdInput');
       if(!done.length){
         dashSendReset(btn);
-        toast('첨부 전송 실패 · ' + ((failed[0] && failed[0].err) || '연결을 확인해 주세요') + ' — 지시와 파일은 그대로 뒀어요', 4200);
+        var e0 = failed[0] || {};
+        toast('첨부를 올리지 못했어요 · ' + (e0.err || '연결을 확인해 주세요')
+          + (e0.errHint ? ' · ' + e0.errHint : '') + ' — 지시와 파일은 그대로 뒀어요', 7000);
         return;
       }
       var marks = done.map(attMarker).join('\n');
@@ -13805,6 +13928,7 @@ function baAnalyze(raw){
       }).catch(function(err){
         a.busy = false;
         a.err = String((err && err.message) || '업로드 실패');
+        a.errHint = String((err && err.hint) || '');
         failed.push(a);
         i++;
         attRefresh('cmdInput');
@@ -13977,6 +14101,7 @@ function baAnalyze(raw){
     applyLockUI();
     syncTopOffset();
     if(hasConn()) syncDashboard(true);
+    if(hasConn()) probeServer();   /* v3.23.2 — 서버 버전을 미리 알아 첨부 안내를 정확히 */
 
     setInterval(function(){
       if(!hasConn() || document.hidden) return;
@@ -14010,7 +14135,7 @@ function baAnalyze(raw){
 
   /* 배포 자동 검증용 훅 (화면에는 아무 영향 없음 · 비밀 정보 없음) */
   window.__hennyTest = {
-    version: '3.23.1',
+    version: '3.23.2',
     /* v3.9.1 — 🧾 보험금 청구 탭 검증용 */
     claimFrame: function(){ return document.getElementById('claimFrame'); },
     claimHeight: function(){ var b = document.getElementById('claimFrame'); return b ? b.style.height : ''; },
