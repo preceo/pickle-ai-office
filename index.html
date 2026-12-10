@@ -13898,9 +13898,11 @@ function baAnalyze(raw){
     /* 첨부 없음 — 원래 흐름 그대로 */
     if(!list.length){ dashSendText(t); return; }
 
-    /* 사진·PDF는 Apps Script v3.18 부터 드라이브(JK_Office_Files)에 올린 뒤 작업함에 함께 보냅니다 */
-    if(live.serverVersion && crmVerLess(live.serverVersion, '3.18')){
-      toast('사진·PDF 첨부는 Apps Script를 v3.18로 재배포한 뒤에 됩니다 · 지금은 글만 보내 주세요', 4200);
+    /* 사진·PDF는 드라이브(JK_Office_Files)에 올린 뒤 작업함에 함께 보냅니다.
+       v3.23.2 — 기준을 v3.17로 바로잡았습니다. 첨부 업로드(upload_file)는 v3.9부터,
+       지시 전송(route_instruction)은 v3.17부터 있어 v3.17·3.18 서버는 그냥 됩니다. */
+    if(live.serverVersion && crmVerLess(live.serverVersion, '3.17')){
+      toast('지시·첨부 전송은 Apps Script v3.17부터 됩니다 (지금 서버 v' + live.serverVersion + ') · 배포 → 새 버전으로 재배포해 주세요', 5000);
       return;
     }
     var btn = $('#cmdSend');
