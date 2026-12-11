@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>JK's AI 오피스 v3.23.4</title>
+<title>JK's AI 오피스 v3.23.5</title>
 <meta name="description" content="프라임에셋 지사장 정진규 대표님의 AI 오피스 — 메인 대시보드(가망고객·청구 대기·자동차 만기·오늘 할 일·포스트잇), 통합 검색, 월·주·일 캘린더, 고객 CRM·계약진행·보장분석·전화할 사람·보험금 청구, 노션 업무 매뉴얼." />
 <meta name="theme-color" content="#F4F6FA" />
 <meta name="color-scheme" content="light" />
@@ -2665,7 +2665,7 @@ main{padding:14px 16px 34px}
       </div>
     </nav>
 
-    <div class="sn-foot"><b>v3.23.4</b> · 5묶음 13개 화면</div>
+    <div class="sn-foot"><b>v3.23.5</b> · 5묶음 13개 화면</div>
   </aside>
 
   <div class="shell">
@@ -3280,7 +3280,7 @@ main{padding:14px 16px 34px}
       </div>
 
       <div class="about">
-        JK's AI 오피스 · v3.23.4<br />
+        JK's AI 오피스 · v3.23.5<br />
         <a href="https://github.com/preceo/pickle-ai-office" target="_blank" rel="noopener">github.com/preceo/pickle-ai-office</a>
       </div>
     </section>
@@ -4493,6 +4493,7 @@ main{padding:14px 16px 34px}
   var crmFakeApi = null;  /* v3.15 배포 검증용 (window.__hennyTest.crm.together.fakeApi) — 고객 CRM·계약진행 저장 응답 대신 */
   var CRM_FAKE_ACTIONS = ['crm_list', 'crm_add', 'crm_update', 'add_contract', 'get_contracts', 'create_event', 'add_ticktick'];
   var psFakeApi = null;   /* v3.20.0 배포 검증용 (window.__hennyTest.prospects.fakeApi) — 가망고객 저장 응답 대신 */
+  var hideFakeApi = null; /* v3.23.5 배포 검증용 (window.__hennyTest.dashboard.hideFakeApi) — save_dash_hide 응답 대신 */
   var PS_FAKE_ACTIONS = ['get_prospects', 'add_prospect', 'update_prospect', 'delete_prospect', 'promote_prospect'];
   function isPendingTask(t){ return String((t && t.status) || '') === 'pending'; }
   function taskCanEdit(t){ return !!(t && hasConn() && isPendingTask(t)); }
@@ -6158,6 +6159,8 @@ main{padding:14px 16px 34px}
       call = Promise.resolve(crmFakeApi(action, extra || {}));
     } else if(psFakeApi && PS_FAKE_ACTIONS.indexOf(action) >= 0){
       call = Promise.resolve(psFakeApi(action, extra || {}));
+    } else if(hideFakeApi && action === 'save_dash_hide'){
+      call = Promise.resolve(hideFakeApi(action, extra || {}));
     } else {
       call = withTimeout(conn.url, {
         method: 'POST',
@@ -7335,7 +7338,7 @@ main{padding:14px 16px 34px}
     if(!total) rows = '<tr class="pr-empty"><td colspan="5">이 기간에는 등록된 일정이 없습니다.</td></tr>';
     var html = '<div class="pr-doc">'
       + '<div class="pr-top"><h1>일정표</h1><span class="pr-sub">' + esc(title) + '</span></div>'
-      + '<div class="pr-meta">출력 ' + nowLabel().full + ' · 총 ' + total + '건 · JK\'s AI 오피스 v3.23.3</div>'
+      + '<div class="pr-meta">출력 ' + nowLabel().full + ' · 총 ' + total + '건 · JK\'s AI 오피스 v3.23.5</div>'
       + '<table class="pr-table"><thead><tr><th>날짜</th><th>시간</th><th>일정</th><th>장소</th><th>캘린더</th></tr></thead><tbody>' + rows + '</tbody></table>'
       + '<div class="pr-foot"><span>프라임에셋 · 센텀마크 양양 관리단</span><span>JK\'s AI 오피스</span></div>'
       + '</div>';
@@ -13294,7 +13297,9 @@ function baAnalyze(raw){
   ];
   var DASH_NOTE_KEY = 'henny-office-notes.v1';
   var dashState = { data: null, busy: false, last: 0, error: '', old: false, claim: false,
-                    sent: null, sending: false, saving: {}, notes: null, dirty: {} };
+                    sent: null, sending: false, saving: {}, notes: null, dirty: {},
+                    /* v3.23.5 — 오늘 할 일 치우기 기기 간 동기화 */
+                    hideSupported: null, hideBusy: 0, hideDirty: false, hideQ: null };
   var dashNoteTimers = {};
 
   function dashQuoteOfDay(){
@@ -13375,33 +13380,92 @@ function baAnalyze(raw){
 
   /* ---------- 오늘 할 일 ----------
      v3.23.0 — 오늘(KST) 날짜 건만 보여 주고, 각 줄의 ✓는 이 화면에서만 치웁니다.
-     틱틱(TickTick)으로는 완료·삭제를 절대 보내지 않습니다(단방향).
-     치운 목록은 브라우저에 날짜별로 저장되고, 날이 바뀌면 자동으로 비워집니다. */
+     v3.23.5 — 치운 목록을 Apps Script(save_dash_hide)에 날짜별로 저장해
+               PC·폰 등 **여러 기기의 AI 오피스끼리만** 같은 목록을 봅니다.
+     틱틱(TickTick)·구글 캘린더로는 완료·삭제·수정을 절대 보내지 않습니다(단방향 유지).
+     서버가 아직 v3.19가 아니면(hiddenKeys 없음) 예전처럼 이 브라우저에만 저장합니다. */
   var DASH_HIDE_KEY = 'henny-office-dash-hide.v1';
-  function dashHiddenSet(){
+
+  function dashHideList(){          /* 오늘 치운 키 배열 — 이 브라우저 캐시 */
     var today = dkey(new Date());
     var ls = null;
     try{ ls = JSON.parse(localStorage.getItem(DASH_HIDE_KEY) || 'null'); }catch(e){ ls = null; }
-    if(!ls || ls.date !== today || !(ls.keys instanceof Array)) return {};
-    var o = {};
-    ls.keys.forEach(function(k){ if(k) o[String(k)] = 1; });
+    if(!ls || ls.date !== today || !(ls.keys instanceof Array)) return [];
+    var out = [];
+    ls.keys.forEach(function(k){ k = String(k || ''); if(k && out.indexOf(k) < 0) out.push(k); });
+    return out;
+  }
+  function dashHiddenSet(){
+    var o = {}, list = dashHideList();
+    list.forEach(function(k){ o[k] = 1; });
     return o;
   }
-  function dashHideSave(set){
-    var keys = [];
-    for(var k in set){ if(Object.prototype.hasOwnProperty.call(set, k)) keys.push(k); }
-    try{ localStorage.setItem(DASH_HIDE_KEY, JSON.stringify({ date: dkey(new Date()), keys: keys })); }catch(e){}
+  function dashHideSaveKeys(keys){  /* 빈 배열 = 오늘 치운 것 없음 */
+    var list = [];
+    (keys || []).forEach(function(k){ k = String(k || ''); if(k && list.indexOf(k) < 0) list.push(k); });
+    try{ localStorage.setItem(DASH_HIDE_KEY, JSON.stringify({ date: dkey(new Date()), keys: list })); }catch(e){}
+    return list;
+  }
+  /* 서버 저장 — 실패하면 한 번 더(2.5초 뒤) 시도하고, 그래도 안 되면 이 기기 저장만 남깁니다 */
+  function dashHideSend(payload, tries){
+    return apiCall('save_dash_hide', payload).then(null, function(err){
+      if(err && err.code === 'unknown_action') return Promise.reject(err);
+      if(tries > 0){
+        return new Promise(function(resolve, reject){
+          setTimeout(function(){ dashHideSend(payload, tries - 1).then(resolve, reject); }, 2500);
+        });
+      }
+      return Promise.reject(err);
+    });
+  }
+  function dashHidePush(extra){
+    if(!hasConn() || dashState.hideSupported === false) return Promise.resolve(false);
+    var payload = { date: dkey(new Date()) };
+    if(extra){ for(var k in extra){ if(Object.prototype.hasOwnProperty.call(extra, k)) payload[k] = extra[k]; } }
+    dashState.hideBusy = (dashState.hideBusy || 0) + 1;
+    if(!dashState.hideQ) dashState.hideQ = Promise.resolve();
+    dashState.hideQ = dashState.hideQ.then(function(){
+      return dashHideSend(payload, 1).then(function(d){
+        dashState.hideBusy = Math.max(0, (dashState.hideBusy || 1) - 1);
+        if(dashState.hideBusy) return true;            /* 아직 보내는 중인 것이 있으면 마지막 응답으로 맞춥니다 */
+        if(d && d.hiddenKeys instanceof Array){
+          dashState.hideSupported = true;
+          dashState.hideDirty = false;
+          dashHideSaveKeys(d.hiddenKeys);
+          dashTry(renderDashDay);
+        }
+        return true;
+      }, function(err){
+        dashState.hideBusy = Math.max(0, (dashState.hideBusy || 1) - 1);
+        dashState.hideDirty = true;                    /* 서버와 어긋난 채 — 다음 성공까지 서버 값을 받지 않음 */
+        if(err && err.code === 'unknown_action') dashState.hideSupported = false;
+        return false;
+      });
+    });
+    return dashState.hideQ;
+  }
+  /* get_dashboard 응답의 hiddenKeys 를 이 기기에 반영 (다른 기기에서 치운 것 받기) */
+  function dashApplyHidden(d){
+    if(d && d.hiddenKeys instanceof Array){
+      dashState.hideSupported = true;
+      if(!dashState.hideBusy && !dashState.hideDirty) dashHideSaveKeys(d.hiddenKeys);
+      return true;
+    }
+    if(d) dashState.hideSupported = false;   /* 구버전 Apps Script — 이 브라우저에만 */
+    return false;
   }
   function dashHideRow(key){
     if(!key) return;
-    var set = dashHiddenSet();
-    set[key] = 1;
-    dashHideSave(set);
+    var list = dashHideList();
+    if(list.indexOf(key) < 0) list.push(key);
+    dashHideSaveKeys(list);        /* 화면은 바로 — 서버 저장은 뒤에서 */
     renderDashDay();
+    dashHidePush({ add: [key] });
   }
   function dashUnhideAll(){
-    try{ localStorage.removeItem(DASH_HIDE_KEY); }catch(e){}
+    dashHideSaveKeys([]);
     renderDashDay();
+    dashHidePush({ clear: 1 });
   }
   function renderDashDay(){
     var d = dashState.data || {};
@@ -13458,7 +13522,7 @@ function baAnalyze(raw){
           + '<span class="dl-x' + (r.team ? ' team' : '') + '">' + esc(r.text) + '</span>'
           + (r.team ? '<span class="dl-tag">팀</span>' : '')
           + '<button class="dl-done" type="button" data-dnow="' + attrEsc(r.key) + '"'
-          + ' title="오늘 목록에서 치우기 · 틱틱은 그대로 둡니다" aria-label="' + esc(String(r.text || '')) + ' 치우기">✓</button>'
+          + ' title="오늘 목록에서만 치우기 · 틱틱·구글 캘린더는 그대로 (AI 오피스끼리만 동기화)" aria-label="' + esc(String(r.text || '')) + ' 치우기">✓</button>'
           + '</li>';
       }).join('') + (rows.length > CAP
         ? '<li class="dempty">외 ' + (rows.length - CAP) + '건 — 캘린더·틱틱에서 보기</li>' : '')
@@ -13858,6 +13922,10 @@ function baAnalyze(raw){
       dashState.error = '';
       dashState.old = false;
       dashState.notes = (d && d.notes && d.notes.ok && d.notes.items && d.notes.items.length >= DASH_NOTE_MIN) ? normNotes(d.notes.items) : null;
+      /* v3.23.5 — 다른 기기에서 ✓로 치운 목록을 받아 이 기기에도 맞춥니다.
+         서버가 hiddenKeys 를 주지 않으면(구버전 Apps Script) 이 브라우저 저장을 그대로 씁니다.
+         방금 이 기기에서 보낸 저장이 아직 날아가는 중이면(hideBusy) 서버 값을 덮어쓰지 않습니다. */
+      dashApplyHidden(d);
       renderDashboard();
       return true;
     }).catch(function(err){
@@ -14193,7 +14261,7 @@ function baAnalyze(raw){
 
     area.innerHTML = '<div class="pr-doc dash">'
       + '<div class="pr-top"><h1>오늘의 오피스</h1><span class="pr-sub">' + esc(dateKo) + '</span></div>'
-      + '<div class="pr-meta">출력 ' + esc(nowLabel().full) + ' · JK\'s AI 오피스 v3.23.3</div>'
+      + '<div class="pr-meta">출력 ' + esc(nowLabel().full) + ' · JK\'s AI 오피스 v3.23.5</div>'
       + (q ? '<div class="dash-quote">“' + esc(q) + '”' + (who ? '<small>' + esc(who) + '</small>' : '') + '</div>' : '')
       + '<div class="dash-stats">' + stats + '</div>'
       + '<div class="dash-sec"><h2>오늘 할 일</h2>' + todayHtml + '</div>'
@@ -14507,7 +14575,7 @@ function baAnalyze(raw){
 
   /* 배포 자동 검증용 훅 (화면에는 아무 영향 없음 · 비밀 정보 없음) */
   window.__hennyTest = {
-    version: '3.23.4',
+    version: '3.23.5',
     /* v3.9.1 — 🧾 보험금 청구 탭 검증용 */
     claimFrame: function(){ return document.getElementById('claimFrame'); },
     claimHeight: function(){ var b = document.getElementById('claimFrame'); return b ? b.style.height : ''; },
@@ -14892,6 +14960,7 @@ function baAnalyze(raw){
       dashState.error = '';
       dashState.old = false;
       dashState.notes = (data && data.notes && data.notes.items) ? data.notes.items : null;
+      dashApplyHidden(data || {});
       switchTab('home');
       return true;
     },
@@ -14906,7 +14975,14 @@ function baAnalyze(raw){
     send: dashSend,
     state: function(){ return { busy: dashState.busy, last: dashState.last, error: dashState.error, claim: dashState.claim }; },
     errors: function(){ return window.__dashErrors || []; },
-    sendState: function(){ return { sending: dashState.sending, sent: dashState.sent }; }
+    sendState: function(){ return { sending: dashState.sending, sent: dashState.sent }; },
+    /* v3.23.5 — ✅ 오늘 할 일 치우기 동기화 검증 */
+    today: function(){ return $$('#dTodayList li').map(function(li){ return (li.textContent || '').replace(/\s+/g, ' ').trim(); }); },
+    hideState: function(){ return { supported: dashState.hideSupported, busy: dashState.hideBusy, dirty: dashState.hideDirty, keys: dashHideList() }; },
+    hide: dashHideRow,
+    unhideAll: dashUnhideAll,
+    adopt: function(d){ var r = dashApplyHidden(d || {}); renderDashboard(); return r; },
+    hideFakeApi: function(fn){ hideFakeApi = (typeof fn === 'function') ? fn : null; return !!hideFakeApi; }
   };
 
   /* v3.23.3 — 🕒 날짜·시계·D-day 검증 훅 */

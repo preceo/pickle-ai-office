@@ -1,5 +1,5 @@
 /**
- * JK's AI 오피스 v3.18 — Google Apps Script 백엔드 (공개 템플릿)
+ * JK's AI 오피스 v3.19 — Google Apps Script 백엔드 (공개 템플릿)
  * ------------------------------------------------------------------
  * 이 파일은 공개 저장소(preceo/pickle-ai-office)에 올라가는 "빈 템플릿"입니다.
  * 실제 시트 ID·비밀번호·노션 토큰은 아래 상수에 직접 채워 넣으세요.
@@ -38,6 +38,21 @@
  *  ※ '가망고객' 탭이 없으면 처음 읽거나 쓸 때 머리글·드롭다운과 함께 자동으로 만듭니다.
  *     A 등록일 | B 고객명 | C 유입경로 | D 관심보종 | E 관심도 | F 상태 | G 한줄메모 | H 전환일 | I 틱틱ID
  *  ※ 계약진행 탭은 건드리지 않습니다 — promote_prospect 만 계약진행에 한 행을 넣습니다.
+ *
+ * v3.18 → v3.19 업데이트 (🔄 오늘 할 일 치우기 — 여러 기기의 AI 오피스끼리만 맞춤)
+ *  1) Code.gs 전체를 이 파일로 교체 — ★ 붙여넣은 뒤 **PASSCODE 한 줄만** 지금 쓰는 값으로 되돌리세요
+ *     (SHEET_ID·CRM_SHEET_ID·AUTO_SHEET_ID·CLAIM_SHEET_ID·TICKTICK_TOKEN 은 이 파일에 채워져 있습니다)
+ *  2) [저장] → [배포] → [배포 관리] → 연필(수정) → 버전: "새 버전" → [배포]
+ *  3) 앱에서 [연결 테스트] → "v3.19" 가 보이면 완료
+ *  ※ 새로 승인할 권한은 없습니다 (스크립트 속성 저장은 승인 항목이 아닙니다).
+ *  ※ 틱틱·구글 캘린더로는 아무것도 보내지 않습니다 — 예전 그대로 단방향입니다.
+ *     · get_dashboard 응답에 hiddenKeys(오늘 ✓로 치운 항목의 키 목록)가 붙습니다.
+ *       저장된 날짜가 오늘이 아니면 빈 목록으로 돌려주므로 날이 바뀌면 자동으로 초기화됩니다.
+ *     · 새 action save_dash_hide — 치운 목록을 저장합니다.
+ *       keys(전체 교체) · add(추가) · remove(빼기) · clear(전부 비우기) 중 보낸 것만 반영하고
+ *       최신 { date, hiddenKeys } 를 돌려줍니다.
+ *     · 저장 위치는 시트가 아니라 **스크립트 속성**(DASH_HIDE_V1)입니다 — 탭이 늘지 않고,
+ *       시트 읽기·쓰기 지연도 없고, 몇 초 만에 모든 기기에 같은 목록이 됩니다(하루 최대 60건).
  *
  * v3.17 → v3.18 업데이트 (🏠 대시보드 정리 — 오늘 할 일은 오늘 건만 · 포스트잇 원하는 장수 · 지시첨부)
  *  1) Code.gs 전체를 이 파일로 교체 — ★ 붙여넣은 뒤 **PASSCODE 한 줄만** 지금 쓰는 값으로 되돌리세요
@@ -219,6 +234,9 @@
  *   action=call_contacts q(2글자 이상)로 내 구글 주소록(People API)에서 이름·전화번호 검색
  *                        → { ok, items:[{name, phone, source:'google'}], peopleEnabled }
  *                        ※ People API 서비스가 없으면 items:[]·peopleEnabled:false 로 조용히 돌려줍니다.
+ *   action=get_dashboard    메인 화면 집계 (v3.17 · 오늘 치운 목록 hiddenKeys 포함 v3.19)
+ *   action=save_dash_hide   오늘 할 일에서 ✓로 치운 목록 저장 (v3.19 · 틱틱·캘린더는 건드리지 않음)
+ *                           (date·keys | add | remove | clear → { ok, date, hiddenKeys, count })
  *   action=get_prospects    가망고객 탭 목록 (v3.16 · 최신 행이 먼저)
  *   action=add_prospect     가망고객 1행 추가 (탭이 없으면 머리글·드롭다운과 함께 만듭니다)
  *   action=update_prospect  rowIndex 로 찾아 이름·유입경로·관심보종·관심도·상태·메모·틱틱ID 수정
@@ -260,6 +278,11 @@ var CLAIM_TAB      = '청구대기';
 var NOTE_TAB       = '포스트잇';          // SHEET_ID 스프레드시트 안에 자동으로 만듭니다
 var DASH_DAYS      = 30;                  // 🚗 자동차보험 만기 타일 창(일)
 var DASH_CACHE_SEC = 120;                 // 대시보드 캐시(초)
+/* 오늘 할 일 치우기 (v3.19) — 시트가 아니라 스크립트 속성에 JSON 한 덩이로 저장합니다 */
+var HIDE_PROP      = 'DASH_HIDE_V1';      // {"date":"YYYY-MM-DD","keys":[...]}
+var HIDE_MAX       = 60;                  // 하루에 치울 수 있는 최대 건수
+var HIDE_KEY_LEN   = 80;                  // 키 한 개 최대 길이
+var HIDE_MAX_BYTES = 8500;                // 속성 값 한도(9KB)보다 조금 아래 — 넘으면 오래된 것부터 버립니다
 
 /* 전화할 사람 (v3.13 · SHEET_ID 의 '전화할사람' 탭 — 피클 미니앱과 같은 탭) */
 var CALL_TAB  = '전화할사람';
@@ -311,7 +334,7 @@ function handle(p) {
       return out({ ok: false, error: 'unauthorized' });
     }
     if (action === 'ping') {
-      return out({ ok: true, time: now(), tz: tz(), version: '3.18', notionConfigured: notionOn(), crmConfigured: crmOn(), claimConfigured: claimOn_(), contractConfigured: crmOn(), prospectConfigured: crmOn(), autoConfigured: autoOn(), callConfigured: true, fileFolder: FILE_FOLDER, fileMaxMB: MAX_FILE_MB, fileMaxCount: MAX_FILE_COUNT, ticktickConfigured: Boolean(TICKTICK_TOKEN), ticktickProject: TICKTICK_PROJECT_ID });
+      return out({ ok: true, time: now(), tz: tz(), version: '3.19', notionConfigured: notionOn(), crmConfigured: crmOn(), claimConfigured: claimOn_(), contractConfigured: crmOn(), prospectConfigured: crmOn(), autoConfigured: autoOn(), callConfigured: true, fileFolder: FILE_FOLDER, fileMaxMB: MAX_FILE_MB, fileMaxCount: MAX_FILE_COUNT, ticktickConfigured: Boolean(TICKTICK_TOKEN), ticktickProject: TICKTICK_PROJECT_ID });
     }
     if (action === 'calendar') {
       return out({ ok: true, time: now(), events: readCalendar(p.start, p.end, Number(p.days || DEFAULT_DAYS)) });
@@ -394,6 +417,10 @@ function handle(p) {
     /* v3.17 — 메인 대시보드 · 지시 자동 분류 · 포스트잇 */
     if (action === 'get_dashboard') {
       return out(dashBuild_(truthy(p.fresh)));
+    }
+    /* v3.19 — 오늘 할 일에서 ✓로 치운 목록 (기기 간 동기화 · 틱틱·캘린더는 그대로) */
+    if (action === 'save_dash_hide') {
+      return out(dashHideSave_(p));
     }
     if (action === 'route_instruction') {
       return out(routeInstruction(p));
@@ -2962,29 +2989,159 @@ function routeInstruction(p) {
   };
 }
 
+/* ---------- 🔄 오늘 할 일 치우기 (v3.19 · 기기 간 동기화) ----------
+   오피스 메인 '오늘 할 일'에서 ✓를 누른 건을 여러 기기(PC·폰)의 AI 오피스끼리만
+   같은 목록으로 맞춥니다. **틱틱·구글 캘린더로는 아무것도 보내지 않습니다** (단방향 유지).
+   - 저장 위치: 스프레드시트가 아니라 스크립트 속성(PropertiesService) 한 칸
+       DASH_HIDE_V1 = {"date":"YYYY-MM-DD","keys":["event|09:00|제목", ...]}
+     → 탭을 만들지 않고, 시트 읽기·쓰기 지연이 없고, 새 권한 승인도 필요 없습니다.
+   - 날짜가 바뀌면 저장된 date 와 오늘이 달라져 자동으로 빈 목록이 됩니다.
+   - 키는 앱이 만드는 행 구분자(kind|시간|제목)를 그대로 씁니다. */
+var DASH_CACHE_KEY = 'dash19';
+
+function dashHideProp_() {
+  try { return PropertiesService.getScriptProperties(); } catch (e) { return null; }
+}
+
+/* 저장된 값 읽기 — 오늘 것이 아니면 빈 목록 */
+function dashHideRead_() {
+  var store = dashHideProp_();
+  if (!store) return { date: '', keys: [] };
+  var raw = '';
+  try { raw = store.getProperty(HIDE_PROP) || ''; } catch (e) { raw = ''; }
+  if (!raw) return { date: '', keys: [] };
+  var o = null;
+  try { o = JSON.parse(raw); } catch (e1) { o = null; }
+  if (!o || Object.prototype.toString.call(o.keys) !== '[object Array]') return { date: '', keys: [] };
+  var keys = [];
+  for (var i = 0; i < o.keys.length && keys.length < HIDE_MAX; i++) {
+    var s = String(o.keys[i] == null ? '' : o.keys[i]).slice(0, HIDE_KEY_LEN);
+    if (s && keys.indexOf(s) < 0) keys.push(s);
+  }
+  return { date: String(o.date || ''), keys: keys };
+}
+
+function dashHideToday_() {
+  return fmtDate(new Date());
+}
+
+/* 오늘 치운 목록 (get_dashboard 응답에 붙습니다) */
+function dashHiddenForToday_() {
+  var today = dashHideToday_();
+  var cur = dashHideRead_();
+  return (cur.date === today) ? cur.keys : [];
+}
+
+/* 문자열의 UTF-8 바이트 수 — 속성 값 9KB 를 넘지 않게 지키려고 */
+function dashHideBytes_(s) {
+  var str = String(s || '');
+  try { return Utilities.newBlob(str).getBytes().length; } catch (e) {}
+  var n = 0;
+  for (var i = 0; i < str.length; i++) {
+    var c = str.charCodeAt(i);
+    if (c < 0x80) n += 1;
+    else if (c < 0x800) n += 2;
+    else if (c >= 0xD800 && c <= 0xDBFF) { n += 4; i++; }
+    else n += 3;
+  }
+  return n;
+}
+
+/* 배열·JSON 문자열·쉼표 문자열을 키 배열로 — 형식이 틀리면 null */
+function dashHideKeys_(v) {
+  if (v === undefined || v === null || v === '') return null;
+  var arr = v;
+  if (typeof arr === 'string') {
+    var s = String(arr).replace(/^\s+|\s+$/g, '');
+    try { arr = JSON.parse(s); } catch (e) { arr = s.indexOf(',') >= 0 ? s.split(',') : [s]; }
+  }
+  if (Object.prototype.toString.call(arr) !== '[object Array]') return null;
+  var list = [];
+  for (var i = 0; i < arr.length; i++) {
+    var k = String(arr[i] == null ? '' : arr[i]).replace(/^\s+|\s+$/g, '').slice(0, HIDE_KEY_LEN);
+    if (k && list.indexOf(k) < 0) list.push(k);
+  }
+  /* 너무 많이 오면 오래된(앞쪽) 것을 버림 */
+  if (list.length > HIDE_MAX) list = list.slice(list.length - HIDE_MAX);
+  return list;
+}
+
+/* 저장·추가·빼기·비우기 — 보낸 것만 반영하고 최신 목록을 돌려줍니다 */
+function dashHideSave_(p) {
+  p = p || {};
+  var today = dashHideToday_();
+  var cur = dashHideRead_();
+  var keys = (cur.date === today) ? cur.keys.slice() : [];
+
+  if (p.keys !== undefined && p.keys !== null && p.keys !== '') {
+    var repl = dashHideKeys_(p.keys);
+    if (repl === null) return { ok: false, error: 'bad_keys', message: 'keys 는 키 배열이어야 합니다.' };
+    keys = repl;
+  }
+  if (truthy(p.clear) || String(p.clear || '') === 'all') keys = [];
+
+  var add = dashHideKeys_(p.add);
+  if (add) for (var i = 0; i < add.length; i++) if (keys.indexOf(add[i]) < 0) keys.push(add[i]);
+
+  var rem = dashHideKeys_(p.remove);
+  if (rem) {
+    var keep = [];
+    for (var j = 0; j < keys.length; j++) if (rem.indexOf(keys[j]) < 0) keep.push(keys[j]);
+    keys = keep;
+  }
+  /* 오래된 것부터 버려 속성 값이 9KB를 넘지 않게 */
+  while (keys.length > HIDE_MAX) keys.shift();
+  var json = JSON.stringify({ date: today, keys: keys });
+  while (keys.length > 1 && dashHideBytes_(json) > HIDE_MAX_BYTES) {
+    keys.shift();
+    json = JSON.stringify({ date: today, keys: keys });
+  }
+
+  var lock = LockService.getScriptLock();
+  try { lock.waitLock(10000); } catch (e0) { return { ok: false, error: 'busy', message: '잠시 뒤 다시 시도해 주세요' }; }
+  try {
+    var store = dashHideProp_();
+    if (!store) return { ok: false, error: 'write_failed', message: '스크립트 속성을 쓸 수 없습니다.' };
+    try {
+      store.setProperty(HIDE_PROP, json);
+    } catch (e1) {
+      return { ok: false, error: 'write_failed', message: String(e1) };
+    }
+    dashForget_();
+    return { ok: true, date: today, hiddenKeys: keys, count: keys.length, time: now() };
+  } finally {
+    try { lock.releaseLock(); } catch (e2) {}
+  }
+}
+
 /* 글을 쓴 뒤에는 캐시를 지워 다음 화면이 새 값을 보게 합니다 */
 function dashForget_() {
-  try { CacheService.getScriptCache().remove('dash18'); } catch (e) {}
+  try { CacheService.getScriptCache().remove(DASH_CACHE_KEY); } catch (e) {}
 }
 
 /* ---------- 한 번에 모으기 (캐시) ---------- */
 function dashBuild_(fresh) {
   var cache = null;
   try { cache = CacheService.getScriptCache(); } catch (e) { cache = null; }
-  var key = 'dash18';
+  var key = DASH_CACHE_KEY;
   if (cache && !fresh) {
     try {
       var hit = cache.get(key);
       if (hit) {
         var old = JSON.parse(hit);
         old.cached = true;
+        /* v3.19 — 치운 목록은 캐시에 담아 두지 않고 매번 속성에서 바로 읽습니다.
+           (숫자·시트 부분만 캐시 — 다른 기기에서 ✓를 누르면 바로 반영됩니다) */
+        old.hiddenKeys = dashHiddenForToday_();
         return old;
       }
     } catch (e1) {}
   }
   var today = fmtDate(new Date());
   var out = {
-    ok: true, version: '3.18', time: now(), tz: tz(), today: today, days: DASH_DAYS,
+    ok: true, version: '3.19', time: now(), tz: tz(), today: today, days: DASH_DAYS,
+    /* v3.19 — 오늘 ✓로 치운 항목 키 목록 (기기 간 동기화 · 보낸 그대로 돌려줍니다) */
+    hiddenKeys: dashHiddenForToday_(),
     prospects: dashProspects_(),
     contracts: dashContracts_(),
     claims: claimList_(),
