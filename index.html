@@ -13515,6 +13515,10 @@ function baAnalyze(raw){
             : '오늘 일정과 마감이 없어요.'))) + '</li>';
     } else {
       var CAP = 8;
+      /* v3.23.5 — 서버가 아직 v3.19가 아니면 이 기기에만 저장되는 중이라고 알려 줍니다 */
+      var hideTip = (dashState.hideSupported === false)
+        ? '오늘 목록에서만 치우기 · 틱틱·구글 캘린더는 그대로 (기기 간 동기화는 Apps Script v3.19 재배포 후 켜집니다)'
+        : '오늘 목록에서만 치우기 · 틱틱·구글 캘린더는 그대로 (AI 오피스끼리만 동기화)';
       host.innerHTML = rows.slice(0, CAP).map(function(r){
         return '<li>'
           + '<span class="dl-ico" aria-hidden="true">' + r.ico + '</span>'
@@ -13522,7 +13526,7 @@ function baAnalyze(raw){
           + '<span class="dl-x' + (r.team ? ' team' : '') + '">' + esc(r.text) + '</span>'
           + (r.team ? '<span class="dl-tag">팀</span>' : '')
           + '<button class="dl-done" type="button" data-dnow="' + attrEsc(r.key) + '"'
-          + ' title="오늘 목록에서만 치우기 · 틱틱·구글 캘린더는 그대로 (AI 오피스끼리만 동기화)" aria-label="' + esc(String(r.text || '')) + ' 치우기">✓</button>'
+          + ' title="' + attrEsc(hideTip) + '" aria-label="' + esc(String(r.text || '')) + ' 치우기">✓</button>'
           + '</li>';
       }).join('') + (rows.length > CAP
         ? '<li class="dempty">외 ' + (rows.length - CAP) + '건 — 캘린더·틱틱에서 보기</li>' : '')
