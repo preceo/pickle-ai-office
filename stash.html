@@ -1385,6 +1385,7 @@ function dzSet(shot, s, tx, ty){
 function dzAttach(shot){
   var mode = 0, d0 = 1, s0 = 1, tx0 = 0, ty0 = 0, ax = 0, ay = 0, px = 0, py = 0;
   var lastTap = 0, lastX = 0, lastY = 0, drag = false;
+  var moved = false, sx = 0, sy = 0;          /* 스크롤한 손은 두 번 탭으로 치지 않는다 */
   function rel(cx, cy){ var r = shot.getBoundingClientRect(); return { x: cx - r.left, y: cy - r.top }; }
   function span(t){ var dx = t[0].clientX - t[1].clientX, dy = t[0].clientY - t[1].clientY; return Math.sqrt(dx * dx + dy * dy) || 1; }
   function midPt(t){ var r = shot.getBoundingClientRect(); return { x: (t[0].clientX + t[1].clientX) / 2 - r.left, y: (t[0].clientY + t[1].clientY) / 2 - r.top }; }
@@ -1393,15 +1394,17 @@ function dzAttach(shot){
   shot.addEventListener('touchstart', function(e){
     if (!hasPic()) return;
     if (e.touches.length >= 2) {
-      mode = 2; d0 = span(e.touches); s0 = DZ.scale; tx0 = DZ.tx; ty0 = DZ.ty;
+      mode = 2; moved = false; d0 = span(e.touches); s0 = DZ.scale; tx0 = DZ.tx; ty0 = DZ.ty;
       var m = midPt(e.touches); ax = m.x; ay = m.y;
     } else if (e.touches.length === 1) {
-      if (DZ.scale > 1.001) { mode = 1; px = e.touches[0].clientX; py = e.touches[0].clientY; tx0 = DZ.tx; ty0 = DZ.ty; }
+      moved = false; sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+      if (DZ.scale > 1.001) { mode = 1; px = sx; py = sy; tx0 = DZ.tx; ty0 = DZ.ty; }
       else mode = 0;
     }
   }, { passive: true });
 
   shot.addEventListener('touchmove', function(e){
+    if (e.touches.length === 1 && (Math.abs(e.touches[0].clientX - sx) > 12 || Math.abs(e.touches[0].clientY - sy) > 12)) moved = true;
     if (mode === 2 && e.touches.length >= 2) {
       var s = Math.max(1, Math.min(5, s0 * span(e.touches) / d0));
       var m = midPt(e.touches);
@@ -1432,6 +1435,7 @@ function dzAttach(shot){
     mode = 0;
     var t = e.changedTouches && e.changedTouches[0];
     if (!t) return;
+    if (moved) { lastTap = 0; return; }
     var now = Date.now();
     if (now - lastTap < 330 && Math.abs(t.clientX - lastX) < 28 && Math.abs(t.clientY - lastY) < 28) {
       lastTap = 0;
