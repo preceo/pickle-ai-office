@@ -213,7 +213,7 @@ body.compact .card-meta{margin:0}
 .mini.dim{background:#F1F5F9;color:var(--faint)}
 /* 2번 영역 — 카드에서는 작은 미리보기(160px)만 */
 .card-body{padding-top:2px}
-.shot{margin:0 12px 9px;background:var(--bg-deep);border-radius:12px;overflow:hidden;line-height:0;position:relative;height:160px}
+.shot{margin:0 12px 9px;background:var(--bg-deep);border-radius:12px;overflow:hidden;line-height:0;position:relative;height:160px;cursor:pointer}
 .shot img{width:100%;height:160px;object-fit:cover;object-position:top;display:block}
 .shot .ph{height:160px;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--faint);font-size:12.5px;line-height:1.4;padding:0 14px}
 .shot .ph.plain{flex-direction:column;gap:5px}
@@ -539,7 +539,7 @@ h1,h2,h3,h4,.brand,.card-head h3,.railtitle{font-family:var(--font);font-weight:
 /* ============================================================
    스냅함 v0.1.0 — 캡처 자동 수집함
    ============================================================ */
-var VERSION = '1.3.0';
+var VERSION = '1.3.1';
 var BUILD = '2026-12-12';
 
 /* ---------- 설정 저장 ----------
@@ -710,6 +710,98 @@ var toastTimer = null;
 function toast(msg){ var t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.classList.remove('on'); }, 2600); }
 function dday(to){ if(!to) return ''; var t = new Date(String(to).slice(0,10) + 'T00:00:00'); var n = new Date(); var a = new Date(n.getFullYear(), n.getMonth(), n.getDate()); var d = Math.round((t - a)/86400000); return d; }
 function todayStr(){ var d = new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+
+/* ============================================================
+   상세에서 사진 돌리기 (v1.3.1) — 이미 올린 사진을 ↺/↻ 90° 로 세운다
+   중계 웹앱(Apps Script)을 다시 배포하지 않아도 되도록, 각도는 이 기기의
+   localStorage(stash.rot.v1)에 id 별로 남기고 화면에서 캔버스로 돌려 그린다.
+   90°/270° 는 캔버스에서 돌린 dataURL 로 바꿔 넣어 비율·확대·썸네일이 그대로 맞는다.
+   ============================================================ */
+var ROT_KEY = 'stash.rot.v1';
+var ROTS = {};
+try { ROTS = JSON.parse(localStorage.getItem(ROT_KEY) || '{}') || {}; } catch (e) { ROTS = {}; }
+function rotOf(id){
+  var r = Number(ROTS[String(id)] || 0);
+  if (!isFinite(r)) r = 0;
+  r = Math.round(r / 90) * 90;
+  return ((r % 360) + 360) % 360;
+}
+function setRot(id, deg){
+  var d = ((Number(deg || 0) % 360) + 360) % 360;
+  if (d) ROTS[String(id)] = d; else delete ROTS[String(id)];
+  try { localStorage.setItem(ROT_KEY, JSON.stringify(ROTS)); } catch (e) {}
+}
+var rotSrcMem = new Map();          // '각도|그림' → 돌린 dataURL
+function rotSrc(src, deg){
+  var d = ((Number(deg || 0) % 360) + 360) % 360;
+  if (!d || !src) return Promise.resolve(src);
+  var key = d + '|' + src;
+  if (rotSrcMem.has(key)) return Promise.resolve(rotSrcMem.get(key));
+  return new Promise(function(resolve, reject){
+    var img = new Image();
+    img.onload = function(){
+      try {
+        var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+        var swap = (d % 180) !== 0;
+        var cv = document.createElement('canvas');
+        cv.width = swap ? h : w; cv.height = swap ? w : h;
+        var g = cv.getContext('2d');
+        g.translate(cv.width / 2, cv.height / 2);
+        g.rotate(d * Math.PI / 180);
+        g.drawImage(img, -w / 2, -h / 2, w, h);
+        var url = cv.toDataURL('image/jpeg', 0.92);
+        rotSrcMem.set(key, url);
+        while (rotSrcMem.size > 10) { var k = rotSrcMem.keys().next().value; rotSrcMem.delete(k); }
+        resolve(url);
+      } catch (err) { reject(err); }
+    };
+    img.onerror = function(){ reject(new Error('그림을 읽지 못했습니다')); };
+    img.src = src;
+  });
+}
+/** 그림을 정해진 각도로 그려 넣는다(src 는 원본 그대로 두고 돌린 dataURL 로 바꿔 치기) */
+function paintRot(img, deg, base){
+  base = String(base || '');
+  img.dataset.base = base;
+  var d = ((Number(deg || 0) % 360) + 360) % 360;
+  if (!base) { img.removeAttribute('src'); return img; }
+  if (!d) { img.src = base; img.style.visibility = ''; return img; }
+  img.style.visibility = 'hidden';
+  rotSrc(base, d).then(function(u){
+    if (img.dataset.base !== base) return;
+    img.src = u; img.style.visibility = '';
+  }).catch(function(){
+    img.src = base; img.style.visibility = '';
+  });
+  return img;
+}
+/** PDF 1쪽처럼 캔버스로 그린 그림을 돌린다 */
+function rotCanvasEl(cv, deg){
+  var d = ((Number(deg || 0) % 360) + 360) % 360;
+  if (!d || !cv) return cv;
+  var swap = (d % 180) !== 0;
+  var out = document.createElement('canvas');
+  out.width = swap ? cv.height : cv.width;
+  out.height = swap ? cv.width : cv.height;
+  var g = out.getContext('2d');
+  g.translate(out.width / 2, out.height / 2);
+  g.rotate(d * Math.PI / 180);
+  g.drawImage(cv, -cv.width / 2, -cv.height / 2, cv.width, cv.height);
+  return out;
+}
+function refreshCardThumb(id){
+  var card = document.querySelector('.card[data-id="' + (window.CSS && CSS.escape ? CSS.escape(String(id)) : String(id)) + '"]');
+  if (!card) return;
+  var img = card.querySelector('.shot img');
+  if (!img) return;
+  var item = null;
+  for (var i = 0; i < state.items.length; i++) {
+    if (String(state.items[i].id) === String(id)) { item = state.items[i]; break; }
+  }
+  paintRot(img, rotOf(id), (item && item.thumb) || '');
+  var wrap = img.parentNode;
+  if (wrap && wrap.style && wrap.classList && wrap.classList.contains('thumbwrap')) wrap.style.display = '';
+}
 
 /* ---------- 상태 ---------- */
 var state = { q:'', category:'', bucket:'', tag:'', personId:'', period:'all', type:'', page:0, size:12,
@@ -1182,17 +1274,10 @@ function cardEl(it){
   var shot = el('div', 'shot' + (it.type === '링크' ? ' link' : ''));
   if (it.thumb || (it.type !== '글' && it.type !== '')) {
     var wrap = el('div', 'thumbwrap');
-    var img = el('img'); img.src = it.thumb || ''; img.alt = it.title || ''; img.loading = 'lazy';
+    var img = el('img'); img.alt = it.title || ''; img.loading = 'lazy';
+    paintRot(img, rotOf(it.id), it.thumb || '');
     img.addEventListener('error', function(){ wrap.style.display = 'none'; });
-    if (it.type === '링크' && it.url) {
-      var ia = el('a', 'imglink');
-      ia.href = it.url; ia.target = '_blank'; ia.rel = 'noopener';
-      ia.addEventListener('click', function(ev){ ev.stopPropagation(); });
-      ia.appendChild(img);
-      wrap.appendChild(ia);
-    } else {
-      wrap.appendChild(img);
-    }
+    wrap.appendChild(img);   // 링크 자료의 미리보기도 상세로 들어간다(원문은 상세·아래 줄에서)
     shot.appendChild(wrap);
   } else if (it.type === 'PDF') {
     shot.appendChild(el('div', 'pdfph', '<span class="ic">📄</span><span>PDF · 1쪽 미리보기 없음</span><span class="nm">' + esc(it.fileName || it.title || '') + '</span>'));
@@ -1201,6 +1286,12 @@ function cardEl(it){
   } else {
     shot.appendChild(el('div', 'ph', '이미지 없이 저장된 자료'));
   }
+  /* 사진(미리보기)을 눌러도 세부 내용으로 들어간다 */
+  shot.title = '누르면 자세히 보기';
+  shot.addEventListener('click', function(ev){
+    if (selMode) { ev.preventDefault(); ev.stopPropagation(); toggleSel(it.id); return; }
+    openDetail(it.id);
+  });
   body.appendChild(shot);
 
   if (it.type === '링크' && it.url) {
@@ -1561,7 +1652,8 @@ function renderDetailShell(it){
 
   var shot = makeShot();
   if (it.thumb && it.type !== '글') {
-    var img = el('img'); img.src = it.thumb; img.alt = it.title || '';
+    var img = el('img'); img.alt = it.title || '';
+    paintRot(img, rotOf(it.id), it.thumb);
     dzAdd(shot, img);
     shot.appendChild(el('div', 'dloading', it.type === 'PDF' ? 'PDF 1쪽 불러오는 중…' : '고화질 불러오는 중…'));
   } else if (it.fileId) {
@@ -1630,13 +1722,14 @@ function renderDetail(it){
   }
 
   if (it.type === '링크') {
-    if (it.thumb) { var li = el('img'); li.src = it.thumb; li.alt = it.title || ''; dzAdd(shot, li); }
+    if (it.thumb) { var li = el('img'); li.alt = it.title || ''; paintRot(li, rotOf(it.id), it.thumb); dzAdd(shot, li); }
     else placeholder('미리보기 이미지가 없는 링크입니다 · 원문에서 확인해 주세요', '🔗');
   } else if (it.type === 'PDF') {
-    if (it.thumb) { var pi = el('img'); pi.src = it.thumb; pi.alt = it.title || ''; dzAdd(shot, pi); }
+    if (it.thumb) { var pi = el('img'); pi.alt = it.title || ''; paintRot(pi, rotOf(it.id), it.thumb); dzAdd(shot, pi); }
     else placeholder('PDF 1쪽을 그리는 중…', '📄');
     drawPdfFirstPage(it, getOriginal, function (canvas) {
       if (!canvas) return;
+      canvas = rotCanvasEl(canvas, rotOf(it.id));   // 돌려 둔 PDF는 1쪽 그림도 같이 돌린다
       dzClear(shot);
       canvas.style.width = '100%';
       canvas.style.height = 'auto';
@@ -1644,12 +1737,13 @@ function renderDetail(it){
     });
   } else if (it.fileId) {
     if (it.__orig && it.__orig.dataUrl) {
-      var imgO = el('img'); imgO.src = it.__orig.dataUrl; imgO.alt = it.title || '';
+      var imgO = el('img'); imgO.alt = it.title || ''; paintRot(imgO, rotOf(it.id), it.__orig.dataUrl);
       dzAdd(shot, imgO);
     } else {
       /* 목록 썸네일을 먼저 띄우고 고화질은 뒤에서 바꿔 끼운다 */
       if (it.thumb) {
-        var pv = el('img'); pv.src = it.thumb; pv.alt = it.title || ''; pv.className = 'preview';
+        var pv = el('img'); pv.alt = it.title || ''; pv.className = 'preview';
+        paintRot(pv, rotOf(it.id), it.thumb);
         dzAdd(shot, pv);
         shot.appendChild(el('div', 'dloading', '고화질 불러오는 중…'));
       } else {
@@ -1657,7 +1751,7 @@ function renderDetail(it){
       }
       getOriginal().then(function(o){
         dzClear(shot);
-        var img = el('img'); img.src = o.dataUrl; img.alt = it.title || '';
+        var img = el('img'); img.alt = it.title || ''; paintRot(img, rotOf(it.id), o.dataUrl);
         dzAdd(shot, img);
       }).catch(function(e){
         var lb = shot.querySelector('.dloading'); if (lb) lb.remove();
@@ -1670,6 +1764,28 @@ function renderDetail(it){
 
   /* 동작 단추 */
   var acts = el('div', 'actions');
+  var canRotate = !!(it.fileId && it.type !== '링크');
+  function turnPhoto(delta){
+    var nd = ((rotOf(it.id) + delta) % 360 + 360) % 360;
+    setRot(it.id, nd);
+    var scroller = $('#detail');
+    var at = scroller ? scroller.scrollTop : 0;
+    dzResetZoom();
+    renderDetail(it);                         // 새 각도로 다시 그린다
+    if (scroller) scroller.scrollTop = at;
+    refreshCardThumb(it.id);                  // 목록 카드 미리보기도 같이 돌린다
+    toast('사진을 ' + (delta > 0 ? '오른쪽' : '왼쪽') + '으로 90° 돌렸습니다 · 이제 ' + nd + '°');
+  }
+  if (canRotate) {
+    var bRotL = el('button', 'btn', '↺ 90° 회전');
+    var bRotR = el('button', 'btn', '↻ 90° 회전');
+    bRotL.type = 'button'; bRotR.type = 'button';
+    bRotL.title = '이 사진을 왼쪽(반시계)으로 90° 돌립니다 (이 기기에 저장)';
+    bRotR.title = '이 사진을 오른쪽(시계)으로 90° 돌립니다 (이 기기에 저장)';
+    bRotL.addEventListener('click', function(){ turnPhoto(-90); });
+    bRotR.addEventListener('click', function(){ turnPhoto(90); });
+    acts.appendChild(bRotL); acts.appendChild(bRotR);
+  }
   var bEdit = el('button', 'btn', '✏️ 제목·요약 수정');
   bEdit.addEventListener('click', function(){ openEditTitleSummary(it); });
   if (it.type === '링크') {
@@ -2688,17 +2804,15 @@ function takeShared(){
           if (!hasConn()) { toast('공유로 받았지만 아직 연결 전입니다 · ⚙ 설정에서 URL을 넣어 주세요'); return; }
           var prog = { textContent: '' };
           var isPdf = /pdf/i.test(mime) || /\.pdf$/i.test(name);
-          toast(isPdf ? '공유한 PDF 를 넣는 중…' : '공유한 사진을 넣는 중…');
+          if (isPdf) toast('공유한 PDF 를 넣는 중…');   // 사진은 바로 뜨는 회전 창이 무엇을 하는지 알려 준다
           if (isPdf) {
             // 공유받은 PDF: 파일 객체로 다시 만들어 1쪽 그림·본문 글자와 함께 등록
             var f = new File([blob], name, { type: 'application/pdf' });
             uploadPdf(f, prog, function(){ loadList(true); });
           } else {
-            blobToB64(blob).then(function(b64){
-              api('add_item', { image: b64, name: name, mime: mime }, 90000)
-                .then(function(){ toast('넣었습니다 · 잠시 뒤 정리되어 나타납니다'); })
-                .catch(function(e){ toast('넣지 못했습니다 · ' + e.message); });
-            });
+            // 공유받은 사진도 바로 올리지 않고 '사진 확인 · 회전' 창을 거친다(v1.3.1)
+            var fi = new File([blob], name, { type: mime || 'image/jpeg' });
+            openImgPrep([fi], function(){ loadList(true); });
           }
         });
       });
