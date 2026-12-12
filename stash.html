@@ -751,7 +751,7 @@ function rotSrc(src, deg){
         g.drawImage(img, -w / 2, -h / 2, w, h);
         var url = cv.toDataURL('image/jpeg', 0.92);
         rotSrcMem.set(key, url);
-        while (rotSrcMem.size > 10) { var k = rotSrcMem.keys().next().value; rotSrcMem.delete(k); }
+        while (rotSrcMem.size > 6) { var k = rotSrcMem.keys().next().value; rotSrcMem.delete(k); }
         resolve(url);
       } catch (err) { reject(err); }
     };
