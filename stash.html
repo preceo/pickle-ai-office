@@ -402,6 +402,10 @@ textarea{width:100%;resize:vertical}
   .detail .inner{padding:10px 12px 140px}
   .dhead{position:sticky;top:0;background:rgba(15,23,42,.96);backdrop-filter:blur(8px);padding:8px 0;margin:0 0 6px;z-index:5}
   .dhead .back{display:inline-flex}
+  /* v1.3.2 — 어두운 바 안에서도 '← 목록'이 또렷하게 보이도록 */
+  .dhead .back{color:#F8FAFC;border-color:rgba(248,250,252,.45);background:rgba(255,255,255,.12);font-weight:600}
+  .dhead .back:active{background:rgba(255,255,255,.26);border-color:#F8FAFC}
+  .dhead .quiet{color:#CBD5E1}
 }
 @media(max-width:560px){
   .brand{font-size:18px;white-space:nowrap}
@@ -539,8 +543,8 @@ h1,h2,h3,h4,.brand,.card-head h3,.railtitle{font-family:var(--font);font-weight:
 /* ============================================================
    스냅함 v0.1.0 — 캡처 자동 수집함
    ============================================================ */
-var VERSION = '1.3.1';
-var BUILD = '2026-12-12';
+var VERSION = '1.3.2';
+var BUILD = '2026-12-13';
 
 /* ---------- 설정 저장 ----------
    중계 웹앱 주소·비밀번호는 이 기기(localStorage)에만 저장합니다.
@@ -821,6 +825,176 @@ var state = { q:'', category:'', bucket:'', tag:'', personId:'', period:'all', t
               cats:{}, tags:{}, people:[], types:{}, current:null, loading:false };
 
 /* ============================================================
+   기기 캐시 (v1.3.2) — 목록·썸네일을 기기에 저장해 켜자마자 0.1초에 뜬다
+   켤 때는 저장해 둔 목록을 먼저 그리고, 뒤에서 조용히 최신 목록과 맞춘다.
+   · 저장소: IndexedDB (base64 썸네일이 들어가 localStorage 5MB 를 넘길 수 있음)
+   · IndexedDB 를 못 쓰는 환경은 localStorage 로 대신한다.
+   · 캐시 키에 연결 주소(cfg.url)를 묶어, 주소를 바꾸면 섞이지 않는다.
+   ============================================================ */
+var LIST_CACHE_DB = 'stash-cache-v1';
+var LIST_CACHE_STORE = 'kv';
+var LIST_CACHE_LS = 'stash.listcache.v1.';
+var LIST_CACHE_VER = 1;
+var LIST_CACHE_MAX = 24;                 /* 기기에 남기는 목록 건수(첫 페이지) */
+var listMem = { key:'', data:null };     /* 이번 실행 동안의 메모리 사본 */
+var saveCacheTimer = null;
+
+function listCacheKey(){ return 'list|' + String(cfg.url || '').replace(/#.*$/, ''); }
+/* 지금 목록이 '기본(필터 없는 전체)' 인가 — 캐시는 이 화면 하나만 담는다 */
+function isDefaultList(){
+  return !state.q && !state.category && !state.bucket && !state.tag && !state.personId &&
+         (!state.period || state.period === 'all') && !state.type;
+}
+
+function listCacheOpenIdb(){
+  return new Promise(function(resolve, reject){
+    if (typeof indexedDB === 'undefined' || !indexedDB) { reject(new Error('IndexedDB 없음')); return; }
+    var req;
+    try { req = indexedDB.open(LIST_CACHE_DB, 1); } catch(e){ reject(e); return; }
+    req.onupgradeneeded = function(){
+      try { if (!req.result.objectStoreNames.contains(LIST_CACHE_STORE)) req.result.createObjectStore(LIST_CACHE_STORE); } catch(e){}
+    };
+    req.onsuccess = function(){ resolve(req.result); };
+    req.onerror = function(){ reject(req.error || new Error('IndexedDB 열기 실패')); };
+  });
+}
+function idbGet(key){
+  return listCacheOpenIdb().then(function(db){
+    return new Promise(function(resolve, reject){
+      var tx, r;
+      try { tx = db.transaction(LIST_CACHE_STORE, 'readonly'); r = tx.objectStore(LIST_CACHE_STORE).get(key); }
+      catch(e){ try{ db.close(); }catch(e2){} reject(e); return; }
+      r.onsuccess = function(){ resolve(r.result || null); };
+      r.onerror = function(){ reject(r.error || new Error('IndexedDB 읽기 실패')); };
+      tx.oncomplete = function(){ try{ db.close(); }catch(e2){} };
+    });
+  });
+}
+function idbSet(key, val){
+  return listCacheOpenIdb().then(function(db){
+    return new Promise(function(resolve, reject){
+      var tx;
+      try { tx = db.transaction(LIST_CACHE_STORE, 'readwrite'); tx.objectStore(LIST_CACHE_STORE).put(val, key); }
+      catch(e){ try{ db.close(); }catch(e2){} reject(e); return; }
+      tx.oncomplete = function(){ try{ db.close(); }catch(e2){} resolve(true); };
+      tx.onerror = function(){ reject(tx.error || new Error('IndexedDB 쓰기 실패')); };
+      tx.onabort = function(){ reject(tx.error || new Error('IndexedDB 쓰기 취소')); };
+    });
+  });
+}
+function lsCacheGet(key){
+  try { var raw = localStorage.getItem(LIST_CACHE_LS + key); return raw ? JSON.parse(raw) : null; } catch(e){ return null; }
+}
+function lsCacheSet(key, val){
+  try { localStorage.setItem(LIST_CACHE_LS + key, JSON.stringify(val)); return true; } catch(e){ return false; }
+}
+function lsCacheDel(key){ try { localStorage.removeItem(LIST_CACHE_LS + key); } catch(e){} }
+function idbDel(key){
+  return listCacheOpenIdb().then(function(db){
+    return new Promise(function(resolve, reject){
+      var tx;
+      try { tx = db.transaction(LIST_CACHE_STORE, 'readwrite'); tx.objectStore(LIST_CACHE_STORE).delete(key); }
+      catch(e){ try{ db.close(); }catch(e2){} reject(e); return; }
+      tx.oncomplete = function(){ try{ db.close(); }catch(e2){} resolve(true); };
+      tx.onerror = function(){ reject(tx.error || new Error('IndexedDB 삭제 실패')); };
+    });
+  });
+}
+
+/* 저장 사본 — 기기에 남길 첫 페이지와 칩 정보들 */
+function buildListSnap(){
+  var items = state.items.slice(0, LIST_CACHE_MAX).map(function(it){
+    var c = {}; for (var k in it) c[k] = it[k];     /* 원본은 건드리지 않는다 */
+    return c;
+  });
+  return { v: LIST_CACHE_VER, at: Date.now(), url: cfg.url,
+           items: items, cats: state.cats || {}, tags: state.tags || {},
+           people: state.people || [], types: state.types || {},
+           total: state.total || items.length, hasMore: !!state.hasMore,
+           counts: (countsCache && countsCache.buckets) || null };
+}
+/* IndexedDB 가 실패하면 localStorage 로, 그것도 차면 썸네일·자세히를 덜어 내고 한 번 더 */
+function listCacheWrite(snap){
+  var key = listCacheKey();
+  listMem = { key: key, data: snap };
+  return idbSet(key, snap).then(function(){
+    lsCacheDel(key);
+    return true;
+  }).catch(function(){
+    if (lsCacheSet(key, snap)) return true;
+    var slim = {}; for (var k in snap) slim[k] = snap[k];
+    slim.items = (snap.items || []).map(function(it){
+      var c = {}; for (var k2 in it) c[k2] = it[k2];
+      c.thumb = ''; c.detail = '';
+      return c;
+    });
+    slim.slim = 1;
+    return lsCacheSet(key, slim);
+  });
+}
+function listCacheRead(){
+  var key = listCacheKey();
+  if (listMem.key === key && listMem.data) return Promise.resolve(listMem.data);
+  return idbGet(key).catch(function(){ return null; }).then(function(v){
+    if (v && v.v === LIST_CACHE_VER) { listMem = { key:key, data:v }; return v; }
+    var lv = lsCacheGet(key);
+    if (lv && lv.v === LIST_CACHE_VER) { listMem = { key:key, data:lv }; return lv; }
+    return null;
+  });
+}
+/* 목록이 바뀔 때마다(새로 받음·지움) 조금 모아서 저장한다 */
+function saveListCacheSoon(){
+  clearTimeout(saveCacheTimer);
+  saveCacheTimer = setTimeout(saveListCache, 400);
+}
+function saveListCache(){
+  if (!hasConn() || !isDefaultList()) return Promise.resolve(false);
+  if (!state.items.length) return listCacheClear();     /* 다 지웠으면 캐시도 비운다 */
+  return listCacheWrite(buildListSnap()).catch(function(){ return false; });
+}
+function listCacheClear(){
+  var key = listCacheKey();
+  listMem = { key:'', data:null };
+  lsCacheDel(key);
+  return idbDel(key).catch(function(){ return false; });
+}
+/* 두 목록이 화면상 같은지 — 같으면 다시 그리지 않아 깜빡이지 않는다 */
+function listSig(items){
+  return (items || []).map(function(it){
+    return [it.id, it.title || '', it.type || '', it.category || '', it.bucket || '',
+            it.when || it.captured || it.created || '', it.summary || '', it.state || '',
+            (it.tags || []).join('|'), (it.people || []).join('|'),
+            (it.detail || '').length, (it.thumb ? String(it.thumb).length : 0)].join('\u0001');
+  }).join('\u0002');
+}
+/* 켤 때 — 저장해 둔 목록을 먼저 그린다(불러오는 중 화면 없이) */
+function paintListFromCache(){
+  if (!hasConn() || !isDefaultList()) return Promise.resolve(false);
+  return listCacheRead().then(function(snap){
+    if (!snap || !snap.items || !snap.items.length) return false;
+    state.items = snap.items.map(function(it){ if (!it.bucket) it.bucket = bucketOf(it); return it; });
+    state.cats = snap.cats || {};
+    state.tags = snap.tags || {};
+    state.people = snap.people || [];
+    state.types = snap.types || {};
+    state.total = (snap.total !== undefined) ? snap.total : state.items.length;
+    state.hasMore = !!snap.hasMore;
+    if (snap.counts) countsCache = { at: 0, buckets: snap.counts };   /* 칩 숫자도 바로 */
+    var list = $('#list');
+    list.innerHTML = '';
+    var frag = document.createDocumentFragment();
+    state.items.forEach(function(it){ frag.appendChild(cardEl(it)); });
+    list.appendChild(frag);
+    $('#loading').hidden = true;
+    $('#listEmpty').hidden = true;
+    renderChips();
+    if (state.hasMore) observeMore();
+    prefetchTop(3);          /* 최근 3건 상세는 미리 받아 두면 누를 때 바로 뜬다 */
+    return true;
+  }).catch(function(){ return false; });
+}
+
+/* ============================================================
    상세 빠른 열기 (v1.2) — 메모리 + sessionStorage 캐시
    한 번 연 상세는 다시 0ms, 목록을 그리면 최근 3건을 미리 받아 둔다.
    ============================================================ */
@@ -1048,6 +1222,7 @@ function dropCard(id){
   if (state.current && String(state.current.id) === String(id)) { state.current = null; closeDetail(); }
   if ($('#listEmpty')) $('#listEmpty').hidden = state.items.length > 0;
   updateSelBar();
+  saveListCacheSoon();     /* 지운 자료가 다음에 켤 때 캐시에서 되살아나지 않게 */
 }
 /** 고른 자료들을 차례대로 지우고 결과를 알린다 */
 function deleteMany(ids){
@@ -1121,6 +1296,19 @@ function loadList(reset, quiet){
       state.items.map(function(x){ return x.id; }).join(',') === got.map(function(x){ return x.id; }).join(',');
     if (quiet && sameIds) return;
 
+    /* v1.3.2 — 캐시로 먼저 그려 둔 화면과 서버 목록이 같으면 다시 그리지 않는다(깜빡임 없음).
+       달라졌을 때만 아래에서 한 번에 갈아 끼운다. */
+    var sameView = reset && quiet && state.items.length &&
+      state.items.length === got.length && listSig(state.items) === listSig(got);
+    if (sameView) {
+      state.items = got;
+      state.total = (state.bucket ? state.items.length : ((meta && meta.total !== undefined) ? meta.total : state.items.length));
+      if (state.hasMore) observeMore();
+      if (reset) refreshBucketCounts();
+      if (isDefaultList()) saveListCacheSoon();
+      return;
+    }
+
     if (reset) { state.items = []; $('#list').innerHTML = ''; }
     state.items = state.items.concat(got);
     got.forEach(function(it){ $('#list').appendChild(cardEl(it)); });
@@ -1136,6 +1324,7 @@ function loadList(reset, quiet){
       if (selMode) { selSet = {}; updateSelBar(); }
       refreshBucketCounts();
       prefetchTop(3);
+      if (isDefaultList()) saveListCacheSoon();   /* 다음에 켜자마자 바로 뜨게 기기에 남긴다 */
     }
   }).catch(function(e){
     state.loading = false; $('#loading').hidden = true;
@@ -1718,17 +1907,36 @@ function renderDetail(it){
     dzClear(shot);
     dzAdd(shot, el('div', 'pdfph', '<span class="ic">' + (icon || '🖼') + '</span><span>' + esc(msg) + '</span>'));
   }
-  function getOriginal(){
-    if (origCache) return origCache;
-    if (it.__orig && it.__orig.dataUrl) { origCache = Promise.resolve(it.__orig); return origCache; }
-    if (!it.fileId) return Promise.reject(new Error('파일이 없습니다'));
-    origCache = getImage(it.id).then(function(g){
-      var bin = atob(String(g.dataUrl || '').split(',')[1] || '');
+  /* v1.3.2 — 원본을 항상 진짜 Blob 으로 만든다
+     (업로드 직후 열면 __orig 는 {dataUrl, mime, name} 만 있어 blob 이 없었고,
+      그래서 복사·공유·다운로드에서 URL.createObjectURL(undefined) 오류가 났다) */
+  function origFromDataUrl(o){
+    var du = String((o && o.dataUrl) || '');
+    var mime = (o && o.mime) || 'image/jpeg';
+    var name = (o && o.name) || ((it.title || 'stash') + (it.type === 'PDF' ? '.pdf' : '.jpg'));
+    if (o && o.blob instanceof Blob) return Promise.resolve({ blob: o.blob, bytes: o.bytes || null, dataUrl: du || o.dataUrl, mime: o.blob.type || mime, name: name });
+    if (!du) return Promise.reject(new Error('원본을 읽지 못했습니다'));
+    try {
+      var cut = du.indexOf(';base64,');
+      if (cut < 0) throw new Error('base64 아님');
+      var bin = atob(du.slice(cut + 8));
       var arr = new Uint8Array(bin.length);
       for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-      var mime = g.mime || 'image/jpeg';
-      return { blob: new Blob([arr], { type: mime }), bytes: arr, dataUrl: g.dataUrl, mime: mime,
-               name: g.name || ((it.title || 'stash') + (it.type === 'PDF' ? '.pdf' : '.jpg')) };
+      if (!arr.length) throw new Error('빈 파일');
+      return Promise.resolve({ blob: new Blob([arr], { type: mime }), bytes: arr, dataUrl: du, mime: mime, name: name });
+    } catch (e) {
+      /* base64 가 아닌 주소면 그대로 받아 Blob 으로 */
+      return fetch(du).then(function(r){ return r.blob(); }).then(function(b){
+        return { blob: b, bytes: null, dataUrl: du, mime: b.type || mime, name: name };
+      });
+    }
+  }
+  function getOriginal(){
+    if (origCache) return origCache;
+    if (it.__orig && it.__orig.dataUrl) { origCache = origFromDataUrl(it.__orig); return origCache; }
+    if (!it.fileId) return Promise.reject(new Error('파일이 없습니다'));
+    origCache = getImage(it.id).then(function(g){
+      return origFromDataUrl({ dataUrl: g.dataUrl, mime: g.mime, name: g.name });
     });
     return origCache;
   }
@@ -1843,7 +2051,9 @@ function renderDetail(it){
     } else {
       bCopy.addEventListener('click', function(){
         getOut().then(function(o){
-          return (o.blob.type === 'image/png') ? o.blob : toPng(o.blob);
+          /* 항상 캔버스로 PNG 로 다시 굽는다 — 원본 PNG 를 그대로 클립보드에 넣으면
+             브라우저가 'Failed to read or decode ClipboardItemData' 로 거절하는 경우가 있다 */
+          return toPng(needBlob(o && o.blob));
         }).then(function(png){
           if (!navigator.clipboard || !window.ClipboardItem) throw new Error('이 브라우저는 이미지 복사를 지원하지 않습니다');
           return navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]).then(function(){ return 'copied'; });
@@ -2314,7 +2524,14 @@ function closeDetail(){
 }
 if (window.addEventListener) window.addEventListener('popstate', function(){ $('#detail').classList.remove('open'); });
 
+/* v1.3.2 — 내보내기 앞단 방어: Blob 이 아니면 곧바로 이유를 알려 준다
+   (예전엔 undefined 가 그대로 URL.createObjectURL 로 들어가 'Overload resolution failed' 가 났다) */
+function needBlob(blob){
+  if (blob instanceof Blob && blob.size >= 0) return blob;
+  throw new Error('내보낼 원본 파일이 없습니다');
+}
 function toPng(blob){
+  blob = needBlob(blob);
   return new Promise(function(resolve, reject){
     var url = URL.createObjectURL(blob);
     var img = new Image();
@@ -2332,12 +2549,14 @@ function toPng(blob){
 }
 function shareOriginal(o, it){
   if (!navigator.share || !window.File) return Promise.resolve(false);
+  if (!o || !(o.blob instanceof Blob)) return Promise.resolve(false);
   var f;
   try { f = new File([o.blob], o.name, { type: o.blob.type || 'image/jpeg' }); } catch(e){ return Promise.resolve(false); }
   if (navigator.canShare && !navigator.canShare({ files: [f] })) return Promise.resolve(false);
   return navigator.share({ files: [f], title: it.title || '스냅함' }).then(function(){ return true; }).catch(function(){ return false; });
 }
 function downloadBlob(blob, name){
+  blob = needBlob(blob);
   var url = URL.createObjectURL(blob);
   var a = document.createElement('a');
   a.href = url; a.download = name || 'stash.jpg';
@@ -2892,6 +3111,7 @@ function takeShared(){
     document.addEventListener('paste', onPasteUrl);
     $('#btnReload').addEventListener('click', function(){
       toast('새 캡처를 정리하는 중…');
+      countsCache = { at: 0, buckets: countsCache.buckets };   /* 직접 누르면 칸 숫자도 새로 센다 */
       api('process', { limit: 4 }).then(function(r){
         if (r.processed) toast(r.processed + '건 정리했습니다' + (r.remaining ? ' · 남은 ' + r.remaining + '건 처리 중' : ''));
         else if (r.remaining) toast('남은 ' + r.remaining + '건 처리 중…');
@@ -2922,7 +3142,11 @@ function takeShared(){
       $('#listEmpty').hidden = false;
       $('#listEmpty').innerHTML = '아직 연결 전입니다.<br>오른쪽 위 ⚙ 를 눌러 중계 웹앱 URL과 비밀번호를 넣어 주세요.<br><br><span class="quiet">연결이 끝나면 폰 스크린샷·PDF·링크가 모입니다.</span>';
     } else {
-      loadList(true);
+      /* v1.3.2 — 기기에 저장해 둔 목록을 먼저 바로 그리고(0.1초),
+         뒤에서 조용히 최신 목록과 맞춘다(같으면 그대로 둔다). */
+      paintListFromCache().then(function(hit){
+        loadList(true, hit);
+      });
     }
 
     /* v3.17.0 — 오피스와 같은 주소(pickle-ai-office/) 안에서 서비스워커가 둘이면
