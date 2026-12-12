@@ -1388,8 +1388,10 @@ function dzAttach(shot){
   function rel(cx, cy){ var r = shot.getBoundingClientRect(); return { x: cx - r.left, y: cy - r.top }; }
   function span(t){ var dx = t[0].clientX - t[1].clientX, dy = t[0].clientY - t[1].clientY; return Math.sqrt(dx * dx + dy * dy) || 1; }
   function midPt(t){ var r = shot.getBoundingClientRect(); return { x: (t[0].clientX + t[1].clientX) / 2 - r.left, y: (t[0].clientY + t[1].clientY) / 2 - r.top }; }
+  function hasPic(){ var st = dzStage(shot); return !!(st.querySelector('img') || st.querySelector('canvas')); }
 
   shot.addEventListener('touchstart', function(e){
+    if (!hasPic()) return;
     if (e.touches.length >= 2) {
       mode = 2; d0 = span(e.touches); s0 = DZ.scale; tx0 = DZ.tx; ty0 = DZ.ty;
       var m = midPt(e.touches); ax = m.x; ay = m.y;
@@ -1440,6 +1442,7 @@ function dzAttach(shot){
 
   /* 컴퓨터 — 두 번 클릭으로 1x↔2.5x · 확대 중 끌기 */
   shot.addEventListener('dblclick', function(e){
+    if (!hasPic()) return;
     e.preventDefault();
     if (DZ.scale > 1.001) dzSet(shot, 1, 0, 0);
     else { var p = rel(e.clientX, e.clientY); dzSet(shot, 2.5, p.x - p.x * 2.5, p.y - p.y * 2.5); }
