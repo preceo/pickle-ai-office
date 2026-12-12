@@ -1,4 +1,5 @@
 /* JK's AI 오피스 — 오프라인 셸 캐시
+ * v3.23.6 — 🔄 새로고침하면 옛 화면이 남지 않습니다(HTML은 no-cache로 GitHub Pages에서 새로 받기 · 캐시 버전 v3.23.6)
  * v3.23.5 — ✅ 오늘 할 일 치우기를 여러 기기의 AI 오피스끼리만 동기화(Apps Script v3.19 · 틱틱·구글 캘린더는 그대로)
  * v3.23.3 — 🕒 메인 왼쪽 아래 날짜·시계·D-day 카드(네모 칩 + 요일 동그라미 · D-day 직접 추가/수정/삭제)
  * v3.23.2 — 지시칸 파일 첨부 진단·파일 읽기 보강(FileReader 실패 시 arrayBuffer) · 서버 버전 자동 확인 · 설정 [🔍 연동·첨부 진단]
@@ -10,7 +11,7 @@
  *   오피스 오프라인 셸이 스냅함 화면으로 바뀌는 문제가 생겨서, 스냅함의 공유받기(share_target)까지
  *   여기로 합쳤습니다. (stash.html · library.html 은 navigator.serviceWorker.register('sw.js') 로 이 파일을 씁니다)
  */
-const CACHE = 'jk-office-v3.23.5';
+const CACHE = 'jk-office-v3.23.6';
 const ASSETS = [
   './',
   './index.html',
@@ -89,8 +90,17 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
 
   if (req.mode === 'navigate') {
+    /* 새로고침 시 GitHub Pages 의 10분 HTTP 캐시를 건너뛰고 최신 HTML 을 받아옵니다.
+       no-cache 요청이 거절되는 브라우저에서는 일반 요청으로 한 번 더 시도합니다. */
+    const goFresh = () => {
+      try {
+        return fetch(req, { cache: 'no-cache' }).catch(() => fetch(req));
+      } catch (err) {
+        return fetch(req);
+      }
+    };
     e.respondWith(
-      fetch(req).then((res) => {
+      goFresh().then((res) => {
         const copy = res.clone();
         caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
         return res;
