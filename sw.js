@@ -1,4 +1,5 @@
 /* JK's AI 오피스 — 오프라인 셸 캐시
+ * v3.23.7 — ➡️ 가망 상세 창에서 바로 ‘계약진행으로’ 넘기기(고친 이름·보종·메모를 들고 이동 · 캐시 버전 v3.23.7)
  * v3.23.6 — 🔄 새로고침하면 옛 화면이 남지 않습니다(HTML은 no-cache로 GitHub Pages에서 새로 받기 · 캐시 버전 v3.23.6)
  * v3.23.5 — ✅ 오늘 할 일 치우기를 여러 기기의 AI 오피스끼리만 동기화(Apps Script v3.19 · 틱틱·구글 캘린더는 그대로)
  * v3.23.3 — 🕒 메인 왼쪽 아래 날짜·시계·D-day 카드(네모 칩 + 요일 동그라미 · D-day 직접 추가/수정/삭제)
@@ -11,7 +12,7 @@
  *   오피스 오프라인 셸이 스냅함 화면으로 바뀌는 문제가 생겨서, 스냅함의 공유받기(share_target)까지
  *   여기로 합쳤습니다. (stash.html · library.html 은 navigator.serviceWorker.register('sw.js') 로 이 파일을 씁니다)
  */
-const CACHE = 'jk-office-v3.23.6';
+const CACHE = 'jk-office-v3.23.7';
 const ASSETS = [
   './',
   './index.html',

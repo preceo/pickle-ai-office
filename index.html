@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>JK's AI 오피스 v3.23.5</title>
+<title>JK's AI 오피스 v3.23.7</title>
 <meta name="description" content="프라임에셋 지사장 정진규 대표님의 AI 오피스 — 메인 대시보드(가망고객·청구 대기·자동차 만기·오늘 할 일·포스트잇), 통합 검색, 월·주·일 캘린더, 고객 CRM·계약진행·보장분석·전화할 사람·보험금 청구, 노션 업무 매뉴얼." />
 <meta name="theme-color" content="#F4F6FA" />
 <meta name="color-scheme" content="light" />
@@ -801,6 +801,16 @@ body.is-locked .toast,body.is-locked #printArea{display:none !important}
 .chk input{width:16px;height:16px;accent-color:#16A34A}
 .md-foot{display:flex;gap:7px;margin-top:13px;flex-wrap:wrap}
 .md-foot .btn{flex:1;min-width:90px}
+/* v3.23.7 — 가망 상세 창에서 바로 ‘계약진행으로’ 넘기는 버튼(저장 다음 자리) */
+.md-foot .btn.go{flex:0 1 auto;background:var(--green-soft);border-color:#BBF7D0;color:var(--green-dark);font-weight:700}
+.md-foot .btn.go:hover{background:#BBF7D0;border-color:#86EFAC;color:var(--green-dark)}
+@media (max-width:520px){
+  /* 좁은 화면에서는 버튼 줄을 창 아래에 붙박이로 두어, 스크롤하지 않아도 ‘저장·➡️ 계약진행으로’가 바로 보이게 */
+  #psModal .md-foot{position:sticky;bottom:0;z-index:2;background:#FFFFFF;padding:9px 0 2px;border-top:1px solid var(--line-soft)}
+}
+@media (max-width:430px){
+  #psModal .md-foot .btn{flex:1 1 calc(50% - 4px);min-width:0;padding-left:10px;padding-right:10px;font-size:13px}
+}
 .md-note{font-size:11.5px;color:#64748B;line-height:1.55;background:#F1F5F9;border:1px solid #EDF1F6;border-radius:11px;padding:8px 10px}
 .md-note:empty{display:none}
 .md-note.warn{background:#FFFBEB;border-color:#E2E8F0;color:#64748B}
@@ -2665,7 +2675,7 @@ main{padding:14px 16px 34px}
       </div>
     </nav>
 
-    <div class="sn-foot"><b>v3.23.5</b> · 5묶음 13개 화면</div>
+    <div class="sn-foot"><b>v3.23.7</b> · 5묶음 13개 화면</div>
   </aside>
 
   <div class="shell">
@@ -3280,7 +3290,7 @@ main{padding:14px 16px 34px}
       </div>
 
       <div class="about">
-        JK's AI 오피스 · v3.23.5<br />
+        JK's AI 오피스 · v3.23.7<br />
         <a href="https://github.com/preceo/pickle-ai-office" target="_blank" rel="noopener">github.com/preceo/pickle-ai-office</a>
       </div>
     </section>
@@ -3640,6 +3650,7 @@ main{padding:14px 16px 34px}
     <p class="md-note" id="psFormNote"></p>
     <div class="md-foot">
       <button class="btn primary" type="submit" id="psSave">등록</button>
+      <button class="btn go" type="button" id="psPromote" hidden>➡️ 계약진행으로</button>
       <button class="btn danger" type="button" id="psDelete" hidden>삭제</button>
       <button class="btn" type="button" id="psCancel">닫기</button>
     </div>
@@ -7338,7 +7349,7 @@ main{padding:14px 16px 34px}
     if(!total) rows = '<tr class="pr-empty"><td colspan="5">이 기간에는 등록된 일정이 없습니다.</td></tr>';
     var html = '<div class="pr-doc">'
       + '<div class="pr-top"><h1>일정표</h1><span class="pr-sub">' + esc(title) + '</span></div>'
-      + '<div class="pr-meta">출력 ' + nowLabel().full + ' · 총 ' + total + '건 · JK\'s AI 오피스 v3.23.5</div>'
+      + '<div class="pr-meta">출력 ' + nowLabel().full + ' · 총 ' + total + '건 · JK\'s AI 오피스 v3.23.7</div>'
       + '<table class="pr-table"><thead><tr><th>날짜</th><th>시간</th><th>일정</th><th>장소</th><th>캘린더</th></tr></thead><tbody>' + rows + '</tbody></table>'
       + '<div class="pr-foot"><span>프라임에셋 · 센텀마크 양양 관리단</span><span>JK\'s AI 오피스</span></div>'
       + '</div>';
@@ -9525,6 +9536,13 @@ main{padding:14px 16px 34px}
   /* ---------- 모달 ---------- */
   function openPsModal(){ var m = $('#psModal'), b = $('#psBack'); if(m) m.classList.add('open'); if(b) b.classList.add('open'); }
   function closePsModal(){ var m = $('#psModal'), b = $('#psBack'); if(m) m.classList.remove('open'); if(b) b.classList.remove('open'); }
+  /* v3.23.7 — ‘➡️ 계약진행으로’는 수정 모드에서 상태가 ‘계약전환’이 아닐 때만 보입니다 */
+  function psPromoteBtnSync(){
+    var b = $('#psPromote');
+    if(!b) return;
+    var st = String(($('#psStatus') || {}).value || '');
+    b.hidden = !(psState.mode === 'edit' && psState.editing && st !== '계약전환');
+  }
   function psRenderChips(){ var host = $('#psPtypes'); if(host) host.innerHTML = ctChipsHtml(psState.ptypes); }
   function psProdJoin(){ var inp = $('#psProduct'); return ctProdJoin(psState.ptypes, inp ? inp.value : ''); }
   function psProductSave(){
@@ -9576,6 +9594,7 @@ main{padding:14px 16px 34px}
     if(del) del.hidden = true;
     var btn = $('#psSave');
     if(btn){ btn.disabled = false; btn.textContent = '등록'; }
+    psPromoteBtnSync();
     openPsModal();
     setTimeout(function(){ try{ $('#psName').focus(); }catch(e){} }, 60);
   }
@@ -9600,6 +9619,7 @@ main{padding:14px 16px 34px}
     if(del){ del.hidden = false; del.disabled = false; del.textContent = '삭제'; }
     var btn = $('#psSave');
     if(btn){ btn.disabled = false; btn.textContent = '저장'; }
+    psPromoteBtnSync();
     openPsModal();
     return true;
   }
@@ -9658,21 +9678,44 @@ main{padding:14px 16px 34px}
   }
 
   /* ➡️ 계약진행으로 — 기존 계약 등록 모달을 이름·관심보종·메모로 채워 엽니다.
-     저장하면 promote_prospect 가 계약진행에 한 행 넣고 이 가망고객을 ‘계약전환’으로 바꿉니다. */
-  function psPromoteOpen(row){
+     저장하면 promote_prospect 가 계약진행에 한 행 넣고 이 가망고객을 ‘계약전환’으로 바꿉니다.
+     v3.23.7 — draft(상세 창에서 고친 이름·보종·메모)를 넘기면 그 값을 계약진행 입력창에 이어 씁니다.
+     단, ctState.fromPs 는 원래 row·원래 이름 그대로 두어 시트의 그 행을 찾아 바꿉니다. */
+  function psPromoteOpen(row, draft){
     var p = psById(row);
     if(!p){ toast('가망고객을 찾지 못했어요 · 새로고침 후 다시 시도해 주세요'); return; }
     openCtAdd();
     if(!ctState.mode) return;              /* 연동·버전 문제로 열리지 않았으면 그대로 */
     ctState.fromPs = { row: p.row, name: p.name };
+    var d = draft || {};
+    var dName = String(d.name == null ? '' : d.name).trim() || p.name || '';
+    var dProd = String(d.product == null ? '' : d.product).trim();
+    if(!dProd) dProd = p.product || '';
+    var dMemo = String(d.memo == null ? '' : d.memo).trim();
+    if(!dMemo) dMemo = p.memo || '';
     $('#ctModalTitle').textContent = '계약진행으로 등록';
-    $('#ctModalMeta').textContent = (p.name || '') + ' · 가망고객에서 넘어옴';
-    $('#ctName').value = p.name;
-    ctProdFill(p.product);
-    $('#ctMemo').value = p.memo;
+    $('#ctModalMeta').textContent = (dName || '') + ' · 가망고객에서 넘어옴';
+    $('#ctName').value = dName;
+    ctProdFill(dProd);
+    $('#ctMemo').value = dMemo;
     $('#ctStage').value = '상담중';
     $('#ctFormNote').textContent = '저장하면 계약진행 시트에 행이 추가되고, 이 가망고객은 ‘계약전환’(전환일 오늘)으로 바뀝니다.';
     setTimeout(function(){ try{ $('#ctInsurer').focus(); }catch(e){} }, 60);
+  }
+
+  /* v3.23.7 — 가망 상세 창 하단 ‘➡️ 계약진행으로’:
+     상세 창에서 방금 고친 이름·관심보종·메모를 그대로 들고 계약진행 입력창으로 넘어갑니다.
+     (상세 창의 수정 내용을 시트에 저장하는 것은 기존 ‘저장’ 버튼 그대로입니다) */
+  function promotePsToContract(){
+    var row = psState.editing;
+    if(!row) return;
+    var draft = {
+      name: String(($('#psName') || {}).value || '').trim(),
+      product: String(psProductSave() || '').trim(),
+      memo: String(($('#psMemo') || {}).value || '').trim()
+    };
+    closePsModal();
+    psPromoteOpen(row, draft);
   }
 
   function bindProspects(){
@@ -9729,6 +9772,10 @@ main{padding:14px 16px 34px}
     if(back) back.addEventListener('click', closePsModal);
     if(del) del.addEventListener('click', function(){ deletePsItem(psState.editing); });
     if(form) form.addEventListener('submit', savePsForm);
+    var promote = $('#psPromote');
+    if(promote) promote.addEventListener('click', promotePsToContract);
+    var psStatusSel = $('#psStatus');
+    if(psStatusSel) psStatusSel.addEventListener('change', psPromoteBtnSync);
     var ptypes = $('#psPtypes');
     if(ptypes) ptypes.addEventListener('click', function(e){
       var b = e.target.closest('[data-ctp]');
@@ -14265,7 +14312,7 @@ function baAnalyze(raw){
 
     area.innerHTML = '<div class="pr-doc dash">'
       + '<div class="pr-top"><h1>오늘의 오피스</h1><span class="pr-sub">' + esc(dateKo) + '</span></div>'
-      + '<div class="pr-meta">출력 ' + esc(nowLabel().full) + ' · JK\'s AI 오피스 v3.23.5</div>'
+      + '<div class="pr-meta">출력 ' + esc(nowLabel().full) + ' · JK\'s AI 오피스 v3.23.7</div>'
       + (q ? '<div class="dash-quote">“' + esc(q) + '”' + (who ? '<small>' + esc(who) + '</small>' : '') + '</div>' : '')
       + '<div class="dash-stats">' + stats + '</div>'
       + '<div class="dash-sec"><h2>오늘 할 일</h2>' + todayHtml + '</div>'
@@ -14947,6 +14994,8 @@ function baAnalyze(raw){
     setField: function(id, v){ var el = $('#' + id); if(el) el.value = String(v == null ? '' : v); return el ? el.value : null; },
     modalOpen: function(){ var m = $('#psModal'); return !!(m && m.classList.contains('open')); },
     promoteOpen: psPromoteOpen,
+    promoteBtnVisible: function(){ var b = $('#psPromote'); return !!(b && !b.hidden); },
+    promote: promotePsToContract,
     deleteItem: deletePsItem,
     oldHtml: psOldHtml,
     fakeApi: function(fn){ psFakeApi = (typeof fn === 'function') ? fn : null; return !!psFakeApi; }
