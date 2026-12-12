@@ -789,6 +789,18 @@ function rotCanvasEl(cv, deg){
   g.drawImage(cv, -cv.width / 2, -cv.height / 2, cv.width, cv.height);
   return out;
 }
+/** 공유·다운로드·이미지 복사는 돌린 사진으로 내보낸다(웹앱은 서버 원본을 바꾸지 않으므로) */
+function rotOriginal(it, o){
+  var d = rotOf(it && it.id);
+  if (!d || !o || !o.dataUrl || !/^image\//.test(String(o.mime || 'image/'))) return Promise.resolve(o);
+  return rotSrc(o.dataUrl, d).then(function(url){
+    return fetch(url).then(function(r){ return r.blob(); }).then(function(b){
+      var nm = String(o.name || 'stash.jpg').replace(/\.[^.]+$/, '') + '.jpg';
+      return { blob: b, bytes: null, dataUrl: url, url: url, mime: 'image/jpeg', name: nm };
+    });
+  }).catch(function(){ return o; });
+}
+
 function refreshCardThumb(id){
   var card = document.querySelector('.card[data-id="' + (window.CSS && CSS.escape ? CSS.escape(String(id)) : String(id)) + '"]');
   if (!card) return;
@@ -1720,6 +1732,10 @@ function renderDetail(it){
     });
     return origCache;
   }
+  /** 내보내기(공유·다운로드·복사)에는 화면에서 돌린 각도를 적용한다 */
+  function getOut(){
+    return getOriginal().then(function(o){ return rotOriginal(it, o); });
+  }
 
   if (it.type === '링크') {
     if (it.thumb) { var li = el('img'); li.alt = it.title || ''; paintRot(li, rotOf(it.id), it.thumb); dzAdd(shot, li); }
@@ -1826,7 +1842,7 @@ function renderDetail(it){
       });
     } else {
       bCopy.addEventListener('click', function(){
-        getOriginal().then(function(o){
+        getOut().then(function(o){
           return (o.blob.type === 'image/png') ? o.blob : toPng(o.blob);
         }).then(function(png){
           if (!navigator.clipboard || !window.ClipboardItem) throw new Error('이 브라우저는 이미지 복사를 지원하지 않습니다');
@@ -1835,10 +1851,10 @@ function renderDetail(it){
           toast('복사했습니다 — 카톡에 붙여넣기 하세요');
         }).catch(function(err){
           console.warn('copy failed', err);
-          getOriginal().then(function(o){ return shareOriginal(o, it); })
+          getOut().then(function(o){ return shareOriginal(o, it); })
           .then(function(ok){ if (ok) toast('복사가 안 돼 공유 창으로 넘겼습니다'); else throw new Error('share unsupported'); })
           .catch(function(){
-            getOriginal().then(function(o){ downloadBlob(o.blob, o.name); toast('복사가 안 돼 원본 파일로 내려받았습니다'); })
+            getOut().then(function(o){ downloadBlob(o.blob, o.name); toast('복사가 안 돼 원본 파일로 내려받았습니다'); })
             .catch(function(e2){ toast('복사·공유·다운로드 모두 안 됩니다 · ' + e2.message); });
           });
         });
@@ -1846,13 +1862,13 @@ function renderDetail(it){
     }
 
     bShare.addEventListener('click', function(){
-      getOriginal().then(function(o){ return shareOriginal(o, it); })
+      getOut().then(function(o){ return shareOriginal(o, it); })
         .then(function(ok){ if (!ok) throw new Error('no share'); })
-        .catch(function(){ getOriginal().then(function(o){ downloadBlob(o.blob, o.name); toast('공유를 지원하지 않아 원본을 내려받았습니다'); }); });
+        .catch(function(){ getOut().then(function(o){ downloadBlob(o.blob, o.name); toast('공유를 지원하지 않아 원본을 내려받았습니다'); }); });
     });
 
     bDown.addEventListener('click', function(){
-      getOriginal().then(function(o){ downloadBlob(o.blob, o.name); toast(it.type === 'PDF' ? 'PDF 원본을 내려받았습니다' : '원본 화질 그대로 내려받았습니다'); })
+      getOut().then(function(o){ downloadBlob(o.blob, o.name); toast(it.type === 'PDF' ? 'PDF 원본을 내려받았습니다' : '원본 화질 그대로 내려받았습니다'); })
         .catch(function(e){ toast(e.message); });
     });
 
